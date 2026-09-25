@@ -1,0 +1,32 @@
+{% load langlabel %}
+<article class="card">
+  <div class="card-top">
+    <p class="kicker">{{ listing.company_name }}</p>
+    <div class="chips">
+      <span class="chip">{{ listing.get_category_display|in_lang:ui_lang }}</span>
+      <span class="chip">{{ listing.get_listing_type_display|in_lang:ui_lang }}</span>
+    </div>
+  </div>
+  <h2><a href="{{ listing.get_absolute_url }}">{{ listing.title }}</a></h2>
+  <p class="place">{{ listing.city_text }} · {{ listing.get_district_display|in_lang:ui_lang }}</p>
+  {% if listing.listing_type == "walk_in" and listing.walk_in_date %}
+  <p class="meta-line">{% if ui_lang == "ta" %}நேரடி நாள்{% else %}Walk-in date{% endif %}: <time datetime="{{ listing.walk_in_date|date:'Y-m-d' }}">{{ listing.walk_in_date|date:"d M Y" }}</time></p>
+  {% endif %}
+  <p class="verified">
+    <span>{% if ui_lang == "ta" %}கடைசியாக சரிபார்த்தது{% else %}Last verified{% endif %}</span>
+    <time datetime="{{ listing.last_verified|date:'Y-m-d' }}">{{ listing.last_verified|date:"d M Y" }}</time>
+  </p>
+  {% if listing.verify_before_you_go %}
+  <p class="badge-stale">{% if ui_lang == "ta" %}போவதற்கு முன் உறுதிப்படுத்து{% else %}Verify before you go{% endif %}</p>
+  {% endif %}
+  <div class="card-action">
+    <a class="btn-external" href="{{ listing.apply_url }}" target="_blank" rel="noopener noreferrer">
+      {% if ui_lang == "ta" %}நிறுவன இணையத்தைத் திற{% else %}Open company website (external){% endif %}
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 5h5v5"></path>
+        <path d="M19 5l-9 9"></path>
+        <path d="M17 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5"></path>
+      </svg>
+    </a>
+  </div>
+</article>

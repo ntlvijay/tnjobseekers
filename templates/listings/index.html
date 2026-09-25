@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{% if ui_lang == "ta" %}வேலைகள் — TN வேலை{% else %}Listings — TN Job Search{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலைப் பட்டியல்{% else %}Job listings in Tamil Nadu{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வெளியிடப்பட்ட நேரடி நேர்காணல் மற்றும் நிறுவன பணிப்பக்கங்கள். மாவட்டம் வாரியாகத் தேடுங்கள்.{% else %}Published walk-ins and company career pages in Tamil Nadu. Filter by district, category, and type.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வெளியிடப்பட்ட நேரடி நேர்காணல் மற்றும் நிறுவன பணிப்பக்கங்கள்.{% else %}Published walk-ins and company career pages in Tamil Nadu.{% endif %}{% endblock %}
+{% block robots %}{% if selected_district or selected_category or selected_type or not page_obj.object_list %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
+
+{% block content %}
+<header class="page-intro">
+  <h1>{% if ui_lang == "ta" %}வேலைப் பட்டியல்{% else %}Listings{% endif %}</h1>
+  <p>{% if ui_lang == "ta" %}வெளியிடப்பட்ட பட்டியல்கள். வடிகட்டி முகப்புப் பக்கத்தைப் போலவே இருக்கும்.{% else %}Published listings. The filters match the home page.{% endif %}</p>
+</header>
+
+{% include "partials/filter_bar.html" %}
+
+<div class="list-layout" style="margin-top: 1.25rem;">
+  <div>
+    {% if page_obj.object_list %}
+    <div class="stack">
+      {% for listing in page_obj %}
+        {% include "partials/listing_card.html" %}
+        {% if forloop.counter|divisibleby:5 %}
+          {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" %}
+        {% endif %}
+      {% endfor %}
+    </div>
+    <nav class="pager" aria-label="{% if ui_lang == 'ta' %}பக்கங்கள்{% else %}Pages{% endif %}">
+      {% if page_obj.has_previous %}
+      <a href="?{{ query_no_page }}{% if query_no_page %}&{% endif %}page={{ page_obj.previous_page_number }}">{% if ui_lang == "ta" %}முந்தைய{% else %}Previous{% endif %}</a>
+      {% endif %}
+      <span>{% if ui_lang == "ta" %}பக்கம்{% else %}Page{% endif %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+      <a href="?{{ query_no_page }}{% if query_no_page %}&{% endif %}page={{ page_obj.next_page_number }}">{% if ui_lang == "ta" %}அடுத்து{% else %}Next{% endif %}</a>
+      {% endif %}
+    </nav>
+    {% else %}
+    <div class="empty-state">
+      {% if ui_lang == "ta" %}
+      {% if not selected_district and not selected_category and not selected_type %}
+      <p>இப்போது வெளியிடப்பட்ட பட்டியல் இல்லை.</p>
+      <p>பணியாளர்கள் உண்மையான நிறுவனப் பக்கத்தை admin-ல் வெளியிட்ட பிறகே இங்கே தெரியும். மாதிரி வரிசைகள் வெளியிடப்படாமல் இருக்கும்.</p>
+      {% else %}
+      <p>இந்த வடிகட்டிக்கு வெளியிடப்பட்ட பட்டியல் இல்லை.</p>
+      <p>இந்தப் பக்கம் காலியாகவே இருக்கும். வேலைகளை நாங்கள் உருவாக்க மாட்டோம்.</p>
+      {% endif %}
+      {% else %}
+    {% if not selected_district and not selected_category and not selected_type %}
+    <p>No published listings yet.</p>
+    <p>Staff publish a real company page from the admin. Sample rows in the admin stay unpublished, so they are not shown here.</p>
+    {% else %}
+    <p>No published listings match these filters.</p>
+    <p>This page stays empty. We do not invent jobs.</p>
+    {% endif %}
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% if page_obj.object_list %}
+  <aside class="hidden xl:block" aria-label="{% if ui_lang == 'ta' %}பக்க விளம்பரம்{% else %}Sidebar advertisement{% endif %}">
+    {% include "partials/ad_slot.html" with slot_id=adsense_slots.sidebar size="sidebar" %}
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

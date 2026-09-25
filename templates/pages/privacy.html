@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}{% if ui_lang == "ta" %}தனியுரிமை — TN வேலை{% else %}Privacy — TN Job Search{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}தனியுரிமை{% else %}Privacy{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}TN வேலை வேலை தேடுபவர் சுயவிவரக் கோப்புகளை சேமிக்காது. மொழி குக்கீ மற்றும் விளம்பர குக்கீகள் பற்றிய விவரம்.{% else %}Job Search in TN does not store seeker CVs. How language cookies and advertising cookies are used.{% endif %}{% endblock %}
+
+{% block content %}
+<article>
+  <header class="page-intro">
+    <h1>{% if ui_lang == "ta" %}தனியுரிமை{% else %}Privacy{% endif %}</h1>
+  </header>
+  <div class="info-stack">
+    {% if ui_lang == "ta" %}
+    <section class="info-card"><p>இந்த பதிப்பு (v1) வேலை தேடுபவர் கணக்குகளை சேமிக்காது. சுயவிவரக் கோப்புகளையும் (CV / resume) சேமிக்காது. பொதுப் பக்கத்தில் பதிவு, உள்நுழைவு, அல்லது விண்ணப்பப் படிவம் இல்லை.</p></section>
+    <section class="info-card">
+      <h2>என்ன சேமிக்கிறோம்</h2>
+      <p>வேலைப் பட்டியல்களை பணியாளர்கள் மட்டும் admin-ல் உள்ளிடுகிறார்கள். அதில் நிறுவனப் பெயர், இடம், நிறுவன இணைப்பு, சரிபார்த்த தேதி ஆகியவை இருக்கும். பொதுப் பக்கங்களில் தொலைபேசி எண் காட்டப்படாது.</p>
+    </section>
+    <section class="info-card">
+      <h2>குக்கீகள்</h2>
+      <p>மொழித் தேர்வு tn_lang என்ற குக்கீயில் சேமிக்கப்படும். இயல்பு மொழி ஆங்கிலம். பணியாளர் உள்நுழைவுக்கு மட்டும் ஒரு அமர்வு குக்கீ பயன்படும். பக்கங்களைப் படிக்க நீங்கள் கணக்கு உருவாக்க வேண்டியதில்லை.</p>
+    </section>
+    <section class="info-card">
+      <h2>விளம்பரம்</h2>
+      <p>பக்கங்களில் Google AdSense இடம் ஒதுக்கப்பட்டுள்ளது. விளம்பரக் குறியீடு இயங்கும்போது Google மற்றும் அதன் விளம்பரக் கூட்டாளர்கள் குக்கீகளைப் பயன்படுத்தலாம். அந்தக் குக்கீகள் இந்த தளத்தின் வேலைப் பட்டியல் அல்ல.</p>
+      <p>AdSense அனுமதி Google-இன் முடிவு. விளம்பரம் இயக்கப்படும் வரை அந்த இடம் “விளம்பரம்” என்று காட்டப்படும்.</p>
+    </section>
+    {% else %}
+    <section class="info-card"><p>Version 1 stores no job-seeker accounts and no CV or resume files. Public pages have no registration, login, or application form.</p></section>
+    <section class="info-card">
+      <h2>What we store</h2>
+      <p>Only staff enter listings, through the admin. A listing holds the company name, place, company link, and last verified date. Public pages do not show phone numbers.</p>
+    </section>
+    <section class="info-card">
+      <h2>Cookies</h2>
+      <p>Your language choice is stored in a cookie named tn_lang. English is the default. A session cookie is used only so staff can sign in to the admin. You do not create an account to read pages.</p>
+    </section>
+    <section class="info-card">
+      <h2>Advertising</h2>
+      <p>Pages reserve space for Google AdSense. When ads are enabled, Google and its advertising partners may use cookies. Those cookies are not this site’s job listings.</p>
+      <p>AdSense approval is Google’s decision. Empty ad spaces stay labelled Advertisement until advertising is turned on.</p>
+    </section>
+    {% endif %}
+    <section class="info-card">
+      <p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a></p>
+      <p><a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google advertising policies</a></p>
+    </section>
+  </div>
+</article>
+{% endblock %}

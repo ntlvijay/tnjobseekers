@@ -1,0 +1,74 @@
+from django import forms
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.models import User
+
+from seekers.models import Comment, JobRequest
+
+
+class RegisterForm(UserCreationForm):
+    name = forms.CharField(max_length=80, label="Name")
+    email = forms.EmailField()
+
+    class Meta:
+        model = User
+        fields = ("email", "name")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.setdefault("class", "control")
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if User.objects.filter(username__iexact=email).exists():
+            raise forms.ValidationError("An account with this email already exists. Log in instead.")
+        if len(email) > 150:
+            raise forms.ValidationError("Use an email address of 150 characters or fewer.")
+        return email
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.username = self.cleaned_data["email"]
+        user.email = self.cleaned_data["email"]
+        user.first_name = self.cleaned_data["name"].strip()
+        if commit:
+            user.save()
+        return user
+
+
+class LoginForm(AuthenticationForm):
+    username = forms.EmailField(label="Email")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.setdefault("class", "control")
+
+    def clean_username(self):
+        return self.cleaned_data["username"].strip().lower()
+
+
+class JobRequestForm(forms.ModelForm):
+    class Meta:
+        model = JobRequest
+        fields = ("title", "district", "category", "description")
+        labels = {
+            "title": "What work do you want?",
+            "district": "District",
+            "category": "Department",
+            "description": "Description",
+        }
+        widgets = {
+            "title": forms.TextInput(attrs={"class": "control"}),
+            "district": forms.Select(attrs={"class": "control"}),
+            "category": forms.Select(attrs={"class": "control"}),
+            "description": forms.Textarea(attrs={"class": "control", "rows": 6}),
+        }
+
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ("body",)
+        labels = {"body": "Comment"}
+        widgets = {"body": forms.Textarea(attrs={"class": "control", "rows": 4})}

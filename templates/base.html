@@ -1,0 +1,142 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ ui_lang|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% if ui_lang == "ta" %}TN வேலை{% else %}TN Job Search{% endif %}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. நேரடி நேர்காணல், நிறுவன பணிப்பக்கங்கள், வேலை கோரிக்கைகள்.{% else %}Independent guide to walk-ins, company career pages, and job requests in Tamil Nadu.{% endif %}{% endblock %}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta name="robots" content="{% block robots %}{% if '/accounts/' in request.path or '/edit/' in request.path or '/delete/' in request.path or request.path == '/requests/new/' %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}">
+  <meta property="og:site_name" content="{% if ui_lang == 'ta' %}TN வேலை{% else %}Job Search in TN{% endif %}">
+  <meta property="og:title" content="{% block og_title %}{% if ui_lang == 'ta' %}TN வேலை{% else %}Job Search in TN{% endif %}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. நேரடி நேர்காணல், நிறுவன பணிப்பக்கங்கள், வேலை கோரிக்கைகள்.{% else %}Independent guide to walk-ins, company career pages, and job requests in Tamil Nadu.{% endif %}{% endblock %}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:locale" content="{% if ui_lang == 'ta' %}ta_IN{% else %}en_IN{% endif %}">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "{% if ui_lang == 'ta' %}TN வேலை{% else %}Job Search in TN{% endif %}",
+    "url": "{{ site_origin }}/",
+    "inLanguage": "{% if ui_lang == 'ta' %}ta{% else %}en{% endif %}",
+    "description": "{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.{% else %}Independent guide to walk-ins, company career pages, and job requests in Tamil Nadu.{% endif %}"
+  }
+  </script>
+  {% block structured_data %}{% endblock %}
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#F4F7FB",
+            ink: "#0A1628",
+            muted: "#5C6B7A",
+            line: "#D9E2EC",
+            accent: "#0B63F6",
+            stale: "#D97706",
+            adwell: "#EEF2F6",
+          },
+          fontFamily: {
+            tamil: ['"Anek Tamil"', '"Noto Sans Tamil"', "sans-serif"],
+            latin: ['"Plus Jakarta Sans"', '"Segoe UI"', "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  {% if show_real_ads %}
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>
+  {% endif %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-canvas text-ink">
+  <a class="skip" href="#main">{% if ui_lang == "ta" %}உள்ளடக்கத்துக்குச் செல்{% else %}Skip to content{% endif %}</a>
+  <header class="site-header">
+    <div class="wrap flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <a class="brand" href="{% url 'home' %}">
+        {% if ui_lang == "ta" %}
+        <span class="brand-ta">TN வேலை</span>
+        {% else %}
+        <span class="brand-ta" lang="en">Job Search in TN</span>
+        {% endif %}
+      </a>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <nav class="nav-links" aria-label="{% if ui_lang == 'ta' %}முதன்மை{% else %}Main{% endif %}">
+          <a href="{% url 'seekers:list' %}">{% if ui_lang == "ta" %}வேலை கோரிக்கை{% else %}Job requests{% endif %}</a>
+          <a href="{% url 'listings:index' %}">{% if ui_lang == "ta" %}வேலைகள்{% else %}Listings{% endif %}</a>
+          <a href="{% url 'pages:ctc' %}">CTC</a>
+          <a href="{% url 'pages:resume' %}">{% if ui_lang == "ta" %}சுயவிவரம்{% else %}Resume{% endif %}</a>
+          <a href="{% url 'pages:about' %}">{% if ui_lang == "ta" %}பற்றி{% else %}About{% endif %}</a>
+        </nav>
+        <nav class="nav-links" aria-label="{% if ui_lang == 'ta' %}கணக்கு{% else %}Account{% endif %}">
+          {% if user.is_authenticated %}
+          <a href="{% url 'password_change' %}">{% if ui_lang == "ta" %}கடவுச்சொல்{% else %}Password{% endif %}</a>
+          <a href="{% url 'seekers:create' %}">{% if ui_lang == "ta" %}கோரிக்கை சேர்{% else %}Add post{% endif %}</a>
+          <form method="post" action="{% url 'logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="link-button">{% if ui_lang == "ta" %}வெளியேறு{% else %}Log out{% endif %}</button>
+          </form>
+          {% else %}
+          <a href="{% url 'login' %}">{% if ui_lang == "ta" %}உள்நுழை{% else %}Log in{% endif %}</a>
+          {% endif %}
+        </nav>
+        <nav class="lang-switch" aria-label="Language">
+          {% if ui_lang == "en" %}
+          <span class="lang-current" aria-current="true">ENGLISH</span>
+          {% else %}
+          <a href="{% url 'set-lang' 'en' %}?next={{ request.get_full_path|urlencode }}">ENGLISH</a>
+          {% endif %}
+          <span aria-hidden="true">/</span>
+          {% if ui_lang == "ta" %}
+          <span class="lang-current" aria-current="true">TAMIL</span>
+          {% else %}
+          <a href="{% url 'set-lang' 'ta' %}?next={{ request.get_full_path|urlencode }}">TAMIL</a>
+          {% endif %}
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  {% include "partials/disclaimer_ticker.html" %}
+  <div class="wrap">
+    {% include "partials/ad_slot.html" with slot_id=adsense_slots.header size="header" %}
+  </div>
+
+  {% if messages %}
+  <div class="wrap">
+    {% for message in messages %}
+    <p class="info-card" role="status" style="margin-top: 0.75rem;">{{ message }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <main id="main" class="wrap py-6">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div class="wrap ad-above-footer">
+    {% include "partials/ad_slot.html" with slot_id=adsense_slots.footer size="header" %}
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-top">
+      <p class="footer-brand">{% if ui_lang == "ta" %}TN வேலை{% else %}Job Search in TN{% endif %}</p>
+      <p class="footer-note">{% if ui_lang == "ta" %}சுயாதீன வழிகாட்டி. அரசு இணையதளம் அல்ல.{% else %}Independent guide. Not a government portal.{% endif %}</p>
+      <nav class="footer-links" aria-label="{% if ui_lang == 'ta' %}அடிக்குறிப்பு{% else %}Footer{% endif %}">
+        <a href="{% url 'pages:about' %}">{% if ui_lang == "ta" %}பற்றி{% else %}About{% endif %}</a>
+        <a href="{% url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}மறுப்புரை{% else %}Disclaimer{% endif %}</a>
+        <a href="{% url 'pages:privacy' %}">{% if ui_lang == "ta" %}தனியுரிமை{% else %}Privacy{% endif %}</a>
+      </nav>
+    </div>
+    {% include "partials/disclaimer_strip.html" %}
+  </footer>
+</body>
+</html>

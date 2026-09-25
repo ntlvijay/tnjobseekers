@@ -1,0 +1,206 @@
+from datetime import timedelta
+
+from django.core.exceptions import ValidationError
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from listings.choices import District
+from listings.models import WalkIn
+from moderation.models import BlockedPhrase
+
+
+def make_listing(**overrides):
+    data = {
+        "title": "Warehouse assistant",
+        "company_name": "South Mill",
+        "district": "chennai",
+        "city_text": "Ambattur",
+        "category": "factory",
+        "listing_type": "walk_in",
+        "apply_url": "https://careers.example.com/job/1",
+        "walk_in_date": timezone.localdate(),
+        "last_verified": timezone.localdate(),
+        "is_published": True,
+        "source_name": "company careers",
+        "notes_ta": "",
+        "notes_en": "",
+    }
+    data.update(overrides)
+    listing = WalkIn(**data)
+    listing.save()
+    return listing
+
+
+class PublicPageTests(TestCase):
+    def test_home_and_listings_index_return_200(self):
+        home = self.client.get("/")
+        index = self.client.get("/listings/")
+        self.assertEqual(home.status_code, 200)
+        self.assertEqual(index.status_code, 200)
+
+    def test_unpublished_listing_not_in_public_index(self):
+        hidden = make_listing(title="Hidden Draft Role", is_published=False)
+        response = self.client.get("/listings/")
+        self.assertNotContains(response, hidden.title)
+        self.assertEqual(self.client.get(hidden.get_absolute_url()).status_code, 404)
+
+    def test_disclaimer_strip_on_home(self):
+        response = self.client.get("/")
+        text = response.content.decode()
+        self.assertIn("Never pay", text)
+        self.assertGreaterEqual(text.count("Never pay anyone for a job"), 2)
+        self.assertIn('lang="en"', text)
+        self.assertNotIn("வேலைக்கு யாருக்கும் பணம்", text)
+
+    def test_tamil_switch(self):
+        switched = self.client.get("/lang/ta/?next=/")
+        self.assertEqual(switched.status_code, 302)
+        self.assertEqual(switched.cookies["tn_lang"].value, "ta")
+        home = self.client.get("/")
+        self.assertContains(home, "பணம்")
+        self.assertContains(home, 'lang="ta"')
+        self.assertContains(home, "TAMIL")
+        back = self.client.get("/lang/en/?next=/about/")
+        self.assertEqual(back.status_code, 302)
+        self.assertEqual(back["Location"], "/about/")
+        about = self.client.get("/about/")
+        self.assertContains(about, "What this site is")
+        self.assertContains(about, 'lang="en"')
+
+    def test_lang_rejects_external_next(self):
+        response = self.client.get("/lang/en/?next=https://evil.example")
+        self.assertEqual(response["Location"], "/")
+
+    @override_settings(ADSENSE_CLIENT="", DEBUG=True)
+    def test_ads_script_absent_when_client_empty(self):
+        response = self.client.get("/")
+        self.assertNotContains(response, "adsbygoogle")
+        self.assertContains(response, "Advertisement")
+
+    def test_example_seed_stays_unpublished(self):
+        examples = WalkIn.objects.filter(title__startswith="EXAMPLE")
+        self.assertEqual(examples.count(), 5)
+        self.assertFalse(examples.filter(is_published=True).exists())
+        self.assertNotContains(self.client.get("/listings/"), "EXAMPLE")
+
+
+class WalkInRuleTests(TestCase):
+    def test_processing_fee_cannot_be_saved_published(self):
+        listing = WalkIn(
+            title="Office helper",
+            company_name="North Store",
+            district="salem",
+            city_text="Hasthampatti",
+            category="shop",
+            listing_type="career_page",
+            apply_url="https://careers.example.com/job/1",
+            last_verified=timezone.localdate(),
+            is_published=True,
+            notes_en="There is a processing fee before the interview.",
+        )
+        with self.assertRaises(ValidationError):
+            listing.full_clean()
+
+    def test_whatsapp_url_cannot_publish(self):
+        listing = WalkIn(
+            title="Clean title",
+            company_name="Example Co",
+            district="madurai",
+            city_text="Anna Nagar",
+            category="other",
+            listing_type="career_page",
+            apply_url="https://wa.me/919999999999",
+            last_verified=timezone.localdate(),
+            is_published=True,
+        )
+        with self.assertRaises(ValidationError):
+            listing.full_clean()
+
+    def test_clean_https_career_page_can_publish(self):
+        listing = make_listing(
+            title="Clean title",
+            apply_url="https://careers.example.com/job/1",
+            is_published=True,
+        )
+        self.assertTrue(listing.is_published)
+        self.assertTrue(listing.slug.endswith(f"-{listing.pk}"))
+        self.assertEqual(self.client.get(listing.get_absolute_url()).status_code, 200)
+
+    def test_last_verified_31_days_ago_excluded(self):
+        old = make_listing(
+            title="Old Notice Alpha",
+            last_verified=timezone.localdate() - timedelta(days=31),
+        )
+        self.assertFalse(WalkIn.objects.public().filter(pk=old.pk).exists())
+        self.assertNotContains(self.client.get("/listings/"), old.title)
+
+    def test_google_maps_url_cannot_publish(self):
+        listing = WalkIn(
+            title="Map link",
+            company_name="Example Co",
+            district="erode",
+            city_text="Brough Road",
+            category="shop",
+            listing_type="walk_in",
+            apply_url="https://www.google.com/maps/place/example",
+            last_verified=timezone.localdate(),
+            is_published=True,
+        )
+        with self.assertRaises(ValidationError):
+            listing.full_clean()
+
+    def test_flagged_phrase_needs_review_before_publish(self):
+        self.assertTrue(
+            BlockedPhrase.objects.filter(phrase="telegram only", severity="flag").exists()
+        )
+        listing = WalkIn(
+            title="Shift helper",
+            company_name="Example Co",
+            district="vellore",
+            city_text="Katpadi",
+            category="bpo",
+            listing_type="career_page",
+            apply_url="https://careers.example.com/job/9",
+            last_verified=timezone.localdate(),
+            is_published=True,
+            notes_en="Updates are telegram only for this drive.",
+            reviewed_ok=False,
+        )
+        with self.assertRaises(ValidationError):
+            listing.full_clean()
+        listing.reviewed_ok = True
+        listing.full_clean()
+
+    def test_flag_stale_listings_command(self):
+        stale = make_listing(
+            title="Very Old Drive",
+            last_verified=timezone.localdate() - timedelta(days=31),
+        )
+        recent = make_listing(
+            title="Two Week Drive",
+            last_verified=timezone.localdate() - timedelta(days=20),
+        )
+        call_command("flag_stale_listings")
+        stale.refresh_from_db()
+        recent.refresh_from_db()
+        self.assertFalse(stale.is_published)
+        self.assertTrue(recent.is_published)
+
+    def test_thirty_eight_districts(self):
+        self.assertEqual(len(District.choices), 38)
+
+
+class ToolTests(TestCase):
+    def test_ctc_estimate(self):
+        response = self.client.get(reverse("pages:ctc"), {"ctc": "30000", "pf": "12"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Estimate only, not advice")
+        self.assertContains(response, "28,560")
+
+    def test_resume_checklist(self):
+        response = self.client.get("/tools/resume/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No photo unless the employer asks")
+        self.assertNotContains(response, "போலி")

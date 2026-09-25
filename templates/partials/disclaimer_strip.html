@@ -1,0 +1,8 @@
+<aside class="disclaimer-strip" aria-label="{% if ui_lang == 'ta' %}மறுப்புரை{% else %}Disclaimer{% endif %}">
+  <div class="wrap">
+    <ol class="disclaimer-list">
+      {% include "partials/disclaimer_items.html" with item="li" %}
+    </ol>
+    <p class="disclaimer-more"><a href="{% url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}முழு மறுப்புரை{% else %}Full disclaimer{% endif %}</a></p>
+  </div>
+</aside>

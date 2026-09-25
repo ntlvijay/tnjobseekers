@@ -1,0 +1,57 @@
+from django.contrib import admin
+from django.contrib.auth.views import (
+    PasswordChangeDoneView,
+    PasswordResetCompleteView,
+    PasswordResetDoneView,
+)
+from django.urls import include, path
+
+from pages import views as page_views
+
+from seekers import views as seeker_views
+
+admin.site.site_header = "TN job listings"
+admin.site.site_title = "TN job listings"
+admin.site.index_title = "Staff listings"
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("accounts/register/", seeker_views.register, name="register"),
+    path("accounts/login/", seeker_views.SeekerLoginView.as_view(), name="login"),
+    path("accounts/logout/", seeker_views.SeekerLogoutView.as_view(), name="logout"),
+    path("accounts/password-reset/", seeker_views.SeekerPasswordResetView.as_view(), name="password_reset"),
+    path(
+        "accounts/password-reset/sent/",
+        PasswordResetDoneView.as_view(template_name="accounts/password_reset_done.html"),
+        name="password_reset_done",
+    ),
+    path(
+        "accounts/password-reset/<uidb64>/<token>/",
+        seeker_views.SeekerPasswordResetConfirmView.as_view(),
+        name="password_reset_confirm",
+    ),
+    path(
+        "accounts/password-reset/done/",
+        PasswordResetCompleteView.as_view(template_name="accounts/password_reset_complete.html"),
+        name="password_reset_complete",
+    ),
+    path(
+        "accounts/password/",
+        seeker_views.SeekerPasswordChangeView.as_view(),
+        name="password_change",
+    ),
+    path(
+        "accounts/password/done/",
+        PasswordChangeDoneView.as_view(template_name="accounts/password_change_done.html"),
+        name="password_change_done",
+    ),
+    path("requests/", include("seekers.urls")),
+    path("listings/", include("listings.urls")),
+    path("", include("pages.urls")),
+    path("", page_views.home, name="home"),
+    path("lang/<slug:code>/", page_views.set_lang, name="set-lang"),
+    path("health/", page_views.health, name="health"),
+    path("ads.txt", page_views.ads_txt, name="ads-txt"),
+    path("robots.txt", page_views.robots_txt, name="robots"),
+    path("sitemap.xml", page_views.sitemap_xml, name="sitemap"),
+]

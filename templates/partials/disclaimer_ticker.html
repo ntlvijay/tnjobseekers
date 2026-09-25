@@ -1,0 +1,12 @@
+<aside class="ticker" aria-label="{% if ui_lang == 'ta' %}மறுப்புரை{% else %}Disclaimer{% endif %}">
+  <div class="ticker-viewport">
+    <div class="ticker-track">
+      {% for copy in "12" %}
+      <p class="ticker-seq"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+        {% include "partials/disclaimer_items.html" with item="span" %}
+      </p>
+      {% endfor %}
+    </div>
+  </div>
+  <a class="ticker-more" href="{% url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}முழு மறுப்புரை{% else %}Full disclaimer{% endif %}</a>
+</aside>

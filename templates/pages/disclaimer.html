@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{% if ui_lang == "ta" %}மறுப்புரை — TN வேலை{% else %}Disclaimer — TN Job Search{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}மறுப்புரை{% else %}Disclaimer{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}TN வேலை வேலைவாய்ப்பு முகமை அல்ல. வேலைக்கு பணம் கொடுக்க வேண்டாம். இணைப்புகள் காலி இடத்தை உறுதி செய்யாது.{% else %}Job Search in TN is not a placement agency. Never pay for a job. Listings do not guarantee a vacancy.{% endif %}{% endblock %}
+
+{% block content %}
+<article>
+  <header class="page-intro">
+    <h1>{% if ui_lang == "ta" %}மறுப்புரை{% else %}Disclaimer{% endif %}</h1>
+    <p>{% if ui_lang == "ta" %}இந்த இணையதளத்தைப் பயன்படுத்துவதற்கு முன் கீழே உள்ளவை பொருந்தும்.{% else %}The following terms apply before you use this website.{% endif %}</p>
+  </header>
+  <div class="info-stack">
+    {% if ui_lang == "ta" %}
+    <section class="info-card">
+      <h2>1. தன்மை</h2>
+      <p>இந்த இணையதளம் வேலைவாய்ப்பு முகமை அல்ல. நாங்கள் உங்களுக்காக வேலை வாங்கித் தருவதில்லை. வேலை உறுதி, விசா உறுதி, அல்லது வெளிநாட்டு வேலைவாய்ப்பு எதுவும் இங்கு இல்லை.</p>
+    </section>
+    <section class="info-card">
+      <h2>2. கட்டணம்</h2>
+      <p>வேலைக்கு யாருக்கும் பணம் கொடுக்க வேண்டாம். இந்த இணையதளத்திற்கும் கொடுக்க வேண்டாம். பதிவுக் கட்டணம், நேர்காணல் கட்டணம், அல்லது செயலாக்கக் கட்டணம் கேட்டால் அதை சந்தேகியுங்கள். இந்த இணையதளம் விண்ணப்பங்களை ஏற்காது, வேலை தேடுபவர்களிடம் கட்டணம் வசூலிக்காது.</p>
+    </section>
+    <section class="info-card">
+      <h2>3. மூன்றாம் தரப்பு இணைப்புகள்</h2>
+      <p>இணைப்புகள் நிறுவனப் பக்கங்களைத் திறக்கும். இங்குள்ள பட்டியல் காலி இடத்தை உறுதி செய்யாது. செல்வதற்கு முன் நிறுவன இணையதளத்தில் பாருங்கள்.</p>
+    </section>
+    <section class="info-card">
+      <h2>4. சரிபார்ப்பு</h2>
+      <p>கடைசியாக சரிபார்த்த தேதியைப் படியுங்கள். அது 14 நாட்களுக்கு மேல் ஆகியிருந்தால், செல்வதற்கு முன் காலி இடத்தை உறுதிப்படுத்துங்கள். 30 நாட்களுக்கு மேல் ஆன பட்டியல் பொதுப் பக்கத்தில் காட்டப்படாது.</p>
+    </section>
+    <section class="info-card">
+      <h2>5. துல்லியம்</h2>
+      <p>பட்டியல்கள் பணியாளர் குறிப்புகள். அவை நிறுவனத்தின் அறிக்கை அல்ல.</p>
+    </section>
+    {% else %}
+    <section class="info-card">
+      <h2>1. Status</h2>
+      <p>This website is not a placement or recruiting agency. We do not get you a job. There are no visa promises and no overseas placement offers.</p>
+    </section>
+    <section class="info-card">
+      <h2>2. Fees</h2>
+      <p>Never pay anyone for a job, including this website. Treat a registration fee, an interview fee, or a processing fee as a warning. This website does not accept job applications and does not charge job seekers.</p>
+    </section>
+    <section class="info-card">
+      <h2>3. Third-party links</h2>
+      <p>Links open third-party company pages, and a listing does not guarantee a vacancy. Check the company website before you travel.</p>
+    </section>
+    <section class="info-card">
+      <h2>4. Verification</h2>
+      <p>Read the last verified date. If it is older than 14 days, confirm the vacancy before you go. Listings last verified more than 30 days ago are not shown on public pages.</p>
+    </section>
+    <section class="info-card">
+      <h2>5. Accuracy</h2>
+      <p>Listings are staff-entered notes. They are not a statement by the employer.</p>
+    </section>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

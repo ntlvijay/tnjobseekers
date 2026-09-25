@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{% if ui_lang == "ta" %}சுயவிவர சரிபார்ப்பு — TN வேலை{% else %}Resume checklist — TN Job Search{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}சுயவிவர சரிபார்ப்பு{% else %}Resume checklist{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலைக்கு சுயவிவரம் எழுதும் முன் பார்க்க வேண்டியவை. இது சுயவிவரத்தை உருவாக்காது.{% else %}What to check before you write a resume for work in Tamil Nadu. This page does not generate a resume.{% endif %}{% endblock %}
+
+{% block content %}
+<article>
+  <header class="page-intro">
+    {% if ui_lang == "ta" %}
+    <h1>சுயவிவர சரிபார்ப்பு</h1>
+    <p>இது ஒரு பட்டியல். இந்தப் பக்கம் உங்களுக்காக சுயவிவரம் எழுதாது. வேலை அனுபவத்தை கற்பனை செய்யாது.</p>
+    {% else %}
+    <h1>Resume checklist</h1>
+    <p>A checklist. This page does not write a resume for you and does not invent employment.</p>
+    {% endif %}
+  </header>
+  <ol class="step-grid">
+    {% if ui_lang == "ta" %}
+    <li><span>01</span><p>ஒன்று அல்லது இரண்டு பக்கம் போதும். நீண்ட புனைவு வேண்டாம்.</p></li>
+    <li><span>02</span><p>வேலை கேட்கும் மொழியில் எழுதுங்கள்.</p></li>
+    <li><span>03</span><p>நீங்கள் செய்த வேலையையும், காட்டக்கூடிய திறனையும் மட்டும் எழுதுங்கள்.</p></li>
+    <li><span>04</span><p>புகைப்படம் கேட்காவிட்டால் போட வேண்டாம்.</p></li>
+    <li><span>05</span><p>இல்லாத அனுபவம், போலி பதவி, போலி தேதி வேண்டாம்.</p></li>
+    <li><span>06</span><p>படிப்பு, ஊர், ஆண்டு ஆகியவை உண்மையாக இருக்கட்டும்.</p></li>
+    <li><span>07</span><p>மின்னஞ்சல் போதும். ஆதார் எண், OTP, வங்கி விவரம் வேண்டாம்.</p></li>
+    <li><span>08</span><p>உங்கள் பெயரில் PDF ஆக சேமியுங்கள்.</p></li>
+    {% else %}
+    <li><span>01</span><p>One page, or two if you have a long real history. Keep it short.</p></li>
+    <li><span>02</span><p>Use the language the employer will read.</p></li>
+    <li><span>03</span><p>List work you did and skills you can show.</p></li>
+    <li><span>04</span><p>No photo unless the employer asks.</p></li>
+    <li><span>05</span><p>No fake experience, titles, or dates.</p></li>
+    <li><span>06</span><p>Keep education, city, and years accurate.</p></li>
+    <li><span>07</span><p>An email is enough. Do not put Aadhaar, OTP, or bank details.</p></li>
+    <li><span>08</span><p>Save a PDF named with your name.</p></li>
+    {% endif %}
+  </ol>
+</article>
+{% endblock %}

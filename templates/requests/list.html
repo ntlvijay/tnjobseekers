@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}வேலை கோரிக்கைகள் — TN வேலை{% else %}Job requests — TN Job Search{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலை கோரிக்கைகள்{% else %}Job requests in Tamil Nadu{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}வேலை தேடுபவர்கள் எந்தத் துறையில் வேலை வேண்டும் என்று பதிவிடும் பக்கம். மாவட்டம் மற்றும் துறை வாரியாகத் தேடுங்கள்.{% else %}Job seekers in Tamil Nadu post the department they want. Filter by district and department.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களின் பொதுக் கோரிக்கைகள்.{% else %}Public posts from job seekers in Tamil Nadu.{% endif %}{% endblock %}
+{% block robots %}{% if selected_district or selected_category %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
+
+{% block content %}
+<header class="page-intro">
+  <h1>{% if ui_lang == "ta" %}வேலை கோரிக்கைகள்{% else %}Job requests{% endif %}</h1>
+  <p>{% if ui_lang == "ta" %}வேலை தேடுபவர்கள் எந்தத் துறையில் வேலை வேண்டும் என்று இங்கே எழுதுகிறார்கள். இது நிறுவன காலி இடம் அல்ல.{% else %}Job seekers write the department they want work in. These are not company vacancies.{% endif %}</p>
+</header>
+<p style="margin-bottom: 1rem;"><a class="btn-primary" href="{% url 'seekers:create' %}">{% if ui_lang == "ta" %}கோரிக்கை சேர்{% else %}Add post{% endif %}</a></p>
+<form class="filter-bar" method="get" action="{% url 'seekers:list' %}" style="margin-bottom: 1.25rem;">
+  <div class="filter-grid">
+    <div>
+      <label class="field-label" for="district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>
+      <select class="control" id="district" name="district">
+        <option value="">{% if ui_lang == "ta" %}அனைத்து மாவட்டங்கள்{% else %}All districts{% endif %}</option>
+        {% for value, label in districts %}
+        <option value="{{ value }}" {% if value == selected_district %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="field-label" for="category">{% if ui_lang == "ta" %}துறை{% else %}Department{% endif %}</label>
+      <select class="control" id="category" name="category">
+        <option value="">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All{% endif %}</option>
+        {% for value, label in categories %}
+        <option value="{{ value }}" {% if value == selected_category %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}தேடு{% else %}Search{% endif %}</button>
+  </div>
+</form>
+<div class="stack">
+  {% for post in page_obj %}
+  <article class="card">
+    <div class="card-top">
+      <p class="kicker">{{ post.author_name }}</p>
+      <div class="chips">
+        <span class="chip">{{ post.get_category_display|in_lang:ui_lang }}</span>
+        <span class="chip">{{ post.get_district_display|in_lang:ui_lang }}</span>
+      </div>
+    </div>
+    <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+    <p class="meta-line">{{ post.created_at|date:"d M Y" }} · {{ post.comment_count }} {% if ui_lang == "ta" %}கருத்துகள்{% else %}comments{% endif %}</p>
+  </article>
+  {% empty %}
+  <div class="empty-state">
+    {% if selected_district or selected_category %}
+    <p>{% if ui_lang == "ta" %}இந்த வடிகட்டிக்கு கோரிக்கை இல்லை.{% else %}No requests match these filters.{% endif %}</p>
+    {% else %}
+    <p>{% if ui_lang == "ta" %}இன்னும் கோரிக்கை இல்லை. முதல் பதிவை நீங்கள் சேர்க்கலாம்.{% else %}No requests yet. You can add the first post.{% endif %}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pager" aria-label="{% if ui_lang == 'ta' %}பக்கங்கள்{% else %}Pages{% endif %}">
+  {% if page_obj.has_previous %}
+  <a href="?{{ query_no_page }}{% if query_no_page %}&{% endif %}page={{ page_obj.previous_page_number }}">{% if ui_lang == "ta" %}முந்தைய{% else %}Previous{% endif %}</a>
+  {% endif %}
+  <span>{% if ui_lang == "ta" %}பக்கம்{% else %}Page{% endif %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a href="?{{ query_no_page }}{% if query_no_page %}&{% endif %}page={{ page_obj.next_page_number }}">{% if ui_lang == "ta" %}அடுத்து{% else %}Next{% endif %}</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

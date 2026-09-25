@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{% if ui_lang == "ta" %}நீக்குவதை உறுதிசெய்{% else %}Confirm delete{% endif %} — TN Job Search{% endblock %}
+
+{% block content %}
+<section class="auth-shell">
+  <h1>{% if ui_lang == "ta" %}{{ heading_ta }}{% else %}{{ heading_en }}{% endif %}</h1>
+  <div class="info-card" style="text-align: left; margin-top: 1rem;">
+    <p>{{ label }}</p>
+  </div>
+  <form method="post" action="{{ action }}" class="stack" style="margin-top: 1rem;">
+    {% csrf_token %}
+    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}ஆம், நீக்கு{% else %}Yes, delete{% endif %}</button>
+  </form>
+  <p class="auth-switch"><a href="{{ cancel }}">{% if ui_lang == "ta" %}வேண்டாம், திரும்பு{% else %}No, go back{% endif %}</a></p>
+</section>
+{% endblock %}
