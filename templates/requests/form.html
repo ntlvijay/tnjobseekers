@@ -1,35 +1,35 @@
 {% extends "base.html" %}
 
-{% block title %}{% if editing %}{% if ui_lang == "ta" %}கோரிக்கை திருத்து{% else %}Edit request{% endif %}{% else %}{% if ui_lang == "ta" %}கோரிக்கை சேர்{% else %}Add post{% endif %}{% endif %} — TN Job Search{% endblock %}
+{% block title %}{% if editing %}{% if ui_lang == "ta" %}கோரிக்கையைத் திருத்துக{% else %}Edit request{% endif %}{% else %}{% if ui_lang == "ta" %}வேலை வாய்ப்புக் கோரிக்கைப் பதிவு{% else %}Post a request{% endif %}{% endif %} — TN Job Search{% endblock %}
 
 {% block content %}
 <header class="page-intro">
-  <h1>{% if editing %}{% if ui_lang == "ta" %}கோரிக்கையைத் திருத்து{% else %}Edit your request{% endif %}{% else %}{% if ui_lang == "ta" %}வேலை கோரிக்கை சேர்{% else %}Post that you need a job{% endif %}{% endif %}</h1>
-  <p>{% if ui_lang == "ta" %}துறை, மாவட்டம், விவரம் எழுதுங்கள். தொலைபேசி எண்ணை இங்கே போட வேண்டாம்.{% else %}Say the department, district, and what you can do. Do not put a phone number here.{% endif %}</p>
+  <h1>{% if editing %}{% if ui_lang == "ta" %}உங்கள் கோரிக்கையைத் திருத்துக{% else %}Edit your request{% endif %}{% else %}{% if ui_lang == "ta" %}உங்கள் வேலைத் தேவையைப் பதிவிடுங்கள்{% else %}Post that you need a job{% endif %}{% endif %}</h1>
+  <p>{% if ui_lang == "ta" %}நீங்கள் எதிர்பார்க்கும் பணி, மாவட்டம் மற்றும் உங்களால் செய்ய முடிந்தவற்றை விவரிக்கவும். தொலைபேசி எண்களை இங்கு பகிர வேண்டாம்.{% else %}Say the department, district, and what you can do. Do not put a phone number here.{% endif %}</p>
 </header>
 <form method="post" class="info-card tool-form stack">
   {% csrf_token %}
   {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% endif %}
   <div>
-    <label class="field-label" for="id_title">{% if ui_lang == "ta" %}எந்த வேலை வேண்டும்?{% else %}What work do you want?{% endif %}</label>
+    <label class="field-label" for="id_title">{% if ui_lang == "ta" %}எதிர்பார்க்கும் பணி / பதவி{% else %}What work do you want?{% endif %}</label>
     {{ form.title }}
     {{ form.title.errors }}
   </div>
   <div>
-    <label class="field-label" for="id_district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>
+    <label class="field-label" for="id_district">{% if ui_lang == "ta" %}விருப்பமான மாவட்டம்{% else %}District{% endif %}</label>
     {{ form.district }}
     {{ form.district.errors }}
   </div>
   <div>
-    <label class="field-label" for="id_category">{% if ui_lang == "ta" %}துறை{% else %}Department{% endif %}</label>
+    <label class="field-label" for="id_category">{% if ui_lang == "ta" %}பணித்துறை{% else %}Department{% endif %}</label>
     {{ form.category }}
     {{ form.category.errors }}
   </div>
   <div>
-    <label class="field-label" for="id_description">{% if ui_lang == "ta" %}விவரம்{% else %}Description{% endif %}</label>
+    <label class="field-label" for="id_description">{% if ui_lang == "ta" %}பணி விவரம் & தகுதிகள்{% else %}Description{% endif %}</label>
     {{ form.description }}
     {{ form.description.errors }}
   </div>
-  <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}பதிவிடு{% else %}Publish{% endif %}</button>
+  <button class="btn-primary" type="submit">{% if editing %}{% if ui_lang == "ta" %}மாற்றங்களைச் சேமிக்க{% else %}Save changes{% endif %}{% else %}{% if ui_lang == "ta" %}கோரிக்கையைப் பதிவிடுக{% else %}Post request{% endif %}{% endif %}</button>
 </form>
 {% endblock %}

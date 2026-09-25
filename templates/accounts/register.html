@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}{% if ui_lang == "ta" %}கணக்கு — TN வேலை{% else %}Create account — TN Job Search{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}புதிய கணக்கு — TN வேலை{% else %}Create account — TN Job Search{% endif %}{% endblock %}
 
 {% block content %}
 <section class="auth-shell">
-  <div class="hub-mark" aria-hidden="true">TN</div>
+  <div class="hub-mark" aria-hidden="true"><i data-lucide="sparkles"></i></div>
   {% if ui_lang == "ta" %}
-  <h1>கணக்கு உருவாக்கு</h1>
-  <p class="lede">பெயரும் மின்னஞ்சலும் போதும். தொலைபேசி எண் கேட்க மாட்டோம்.</p>
+  <h1>புதிய கணக்கு தொடங்குங்கள்</h1>
+  <p class="lede">உங்கள் பெயரும் மின்னஞ்சல் முகவரியும் போதுமானது. தொலைபேசி எண்கள் தேவையில்லை.</p>
   {% else %}
   <h1>Create an account</h1>
   <p class="lede">A name and email are enough. We do not ask for a phone number.</p>
@@ -19,12 +19,12 @@
     <p role="alert">{{ form.non_field_errors }}</p>
     {% endif %}
     <div>
-      <label class="field-label" for="id_name">{% if ui_lang == "ta" %}பெயர்{% else %}Name{% endif %}</label>
+      <label class="field-label" for="id_name">{% if ui_lang == "ta" %}உங்கள் பெயர்{% else %}Name{% endif %}</label>
       {{ form.name }}
       {{ form.name.errors }}
     </div>
     <div>
-      <label class="field-label" for="id_email">{% if ui_lang == "ta" %}மின்னஞ்சல்{% else %}Email{% endif %}</label>
+      <label class="field-label" for="id_email">{% if ui_lang == "ta" %}மின்னஞ்சல் முகவரி{% else %}Email{% endif %}</label>
       {{ form.email }}
       {{ form.email.errors }}
     </div>
@@ -34,14 +34,14 @@
       {{ form.password1.errors }}
     </div>
     <div>
-      <label class="field-label" for="id_password2">{% if ui_lang == "ta" %}கடவுச்சொல்லை மீண்டும்{% else %}Password again{% endif %}</label>
+      <label class="field-label" for="id_password2">{% if ui_lang == "ta" %}கடவுச்சொல்லை மீண்டும் உள்ளிடவும்{% else %}Password again{% endif %}</label>
       {{ form.password2 }}
       {{ form.password2.errors }}
     </div>
-    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}கணக்கை உருவாக்கு{% else %}Create account{% endif %}</button>
+    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}கணக்கை உருவாக்குக{% else %}Create account{% endif %}</button>
     <p class="auth-switch">
       {% if ui_lang == "ta" %}ஏற்கெனவே கணக்கு உள்ளதா?{% else %}Already have an account?{% endif %}
-      <a href="{% url 'login' %}">{% if ui_lang == "ta" %}உள்நுழை{% else %}Log in{% endif %}</a>
+      <a href="{% url 'login' %}">{% if ui_lang == "ta" %}உள்நுழைக{% else %}Log in{% endif %}</a>
     </p>
   </form>
 </section>

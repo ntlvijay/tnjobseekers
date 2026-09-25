@@ -22,23 +22,23 @@
   <h1>{{ listing.title }}</h1>
   <p class="place">{{ listing.city_text }} · {{ listing.get_district_display|in_lang:ui_lang }}</p>
   {% if listing.listing_type == "walk_in" and listing.walk_in_date %}
-  <p class="meta-line">{% if ui_lang == "ta" %}நேரடி நாள்{% else %}Walk-in date{% endif %}: <time datetime="{{ listing.walk_in_date|date:'Y-m-d' }}">{{ listing.walk_in_date|date:"d M Y" }}</time></p>
+  <p class="meta-line">{% if ui_lang == "ta" %}நேரடி நேர்காணல் நாள்{% else %}Walk-in date{% endif %}: <time datetime="{{ listing.walk_in_date|date:'Y-m-d' }}">{{ listing.walk_in_date|date:"d M Y" }}</time></p>
   {% endif %}
   <p class="verified">
-    <span>{% if ui_lang == "ta" %}கடைசியாக சரிபார்த்தது{% else %}Last verified{% endif %}</span>
+    <span>{% if ui_lang == "ta" %}கடைசியாக சரிபார்க்கப்பட்ட நாள்{% else %}Last verified{% endif %}</span>
     <time datetime="{{ listing.last_verified|date:'Y-m-d' }}">{{ listing.last_verified|date:"d M Y" }}</time>
   </p>
-  <p class="meta-line">{% if ui_lang == "ta" %}மூலம்{% else %}Source{% endif %}: {{ listing.source_name }}</p>
+  <p class="meta-line">{% if ui_lang == "ta" %}தகவல் மூலம்{% else %}Source{% endif %}: {{ listing.source_name }}</p>
   {% if listing.verify_before_you_go %}
-  <p class="badge-stale">{% if ui_lang == "ta" %}போவதற்கு முன் உறுதிப்படுத்து{% else %}Verify before you go{% endif %}</p>
+  <p class="badge-stale">{% if ui_lang == "ta" %}நேரில் செல்லும் முன் காலிப்பணியிடத்தை உறுதிசெய்யவும்{% else %}Verify before you go{% endif %}</p>
   {% endif %}
 
   {% if ui_lang == "ta" %}
     {% if listing.notes_ta %}
-    <h2 class="note-block">குறிப்பு</h2>
+    <h2 class="note-block">கூடுதல் விவரங்கள் / குறிப்பு</h2>
     <div class="info-card">{{ listing.notes_ta|linebreaksbr }}</div>
     {% elif listing.notes_en %}
-    <h2 class="note-block">குறிப்பு</h2>
+    <h2 class="note-block">கூடுதல் விவரங்கள் / குறிப்பு</h2>
     <div class="info-card" lang="en">{{ listing.notes_en|linebreaksbr }}</div>
     {% endif %}
   {% else %}
@@ -55,7 +55,7 @@
 {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
 
 <div class="disclaimer-box">
-  <p class="disclaimer-kicker">{% if ui_lang == "ta" %}இணைப்பைத் திறப்பதற்கு முன் படியுங்கள்{% else %}Please read this before you open the link{% endif %}</p>
+  <p class="disclaimer-kicker">{% if ui_lang == "ta" %}இணைப்பைத் திறக்கும் முன் கவனிக்க வேண்டிய முக்கியக் குறிப்புகள்{% else %}Please read this before you open the link{% endif %}</p>
   <ol class="disclaimer-list">
     {% include "partials/disclaimer_items.html" with item="li" %}
   </ol>
@@ -63,7 +63,7 @@
 
 <p class="card-action">
   <a class="btn-external" href="{{ listing.apply_url }}" target="_blank" rel="noopener noreferrer">
-    {% if ui_lang == "ta" %}நிறுவன இணையத்தைத் திற{% else %}Open company website (external){% endif %}
+    {% if ui_lang == "ta" %}நிறுவனத்தின் அதிகாரப்பூர்வ தளத்திற்குச் செல்க{% else %}Open company website (external){% endif %}
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M14 5h5v5"></path>
       <path d="M19 5l-9 9"></path>

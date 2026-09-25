@@ -58,7 +58,7 @@ class JobRequest(models.Model):
             if hits:
                 errors[field] = phrase(
                     "Remove blocked wording before posting: ",
-                    "பதிவிடுவதற்கு முன் இவற்றை நீக்குங்கள்: ",
+                    "பதிவிடுவதற்கு முன் தடைசெய்யப்பட்ட சொற்களை நீக்குங்கள்: ",
                 ) + ", ".join(sorted(set(hits)))
         if errors:
             raise ValidationError(errors)
@@ -101,7 +101,7 @@ class Comment(models.Model):
                 {
                     "body": phrase(
                         "This comment cannot be posted: ",
-                        "இந்த கருத்தை பதிவிட முடியாது: ",
+                        "தடைசெய்யப்பட்ட சொற்கள் உள்ளதால் இந்தப் பதிலை வெளியிட முடியாது: ",
                     )
                     + ", ".join(sorted(set(hits)))
                 }

@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}{% if ui_lang == "ta" %}உள்நுழை — TN வேலை{% else %}Log in — TN Job Search{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}உள்நுழைக — TN வேலை{% else %}Log in — TN Job Search{% endif %}{% endblock %}
 
 {% block content %}
 <section class="auth-shell">
-  <div class="hub-mark" aria-hidden="true">TN</div>
+  <div class="hub-mark" aria-hidden="true"><i data-lucide="sparkles"></i></div>
   {% if ui_lang == "ta" %}
-  <h1>உள்நுழை</h1>
-  <p class="lede">வேலை கோரிக்கை பதிவிடவும், கருத்து சொல்லவும் கணக்கு வேண்டும்.</p>
+  <h1>கணக்கில் உள்நுழைக</h1>
+  <p class="lede">உங்கள் வேலைத் தேவையைப் பதிவிடவும், பொதுப் பதில்களைப் பகிரவும் உள்நுழையவும்.</p>
   {% else %}
   <h1>Log in</h1>
   <p class="lede">An account is how you post a job request and comment.</p>
@@ -18,7 +18,7 @@
     <p role="alert">{{ form.non_field_errors }}</p>
     {% endif %}
     <div>
-      <label class="field-label" for="id_username">{% if ui_lang == "ta" %}மின்னஞ்சல்{% else %}Email{% endif %}</label>
+      <label class="field-label" for="id_username">{% if ui_lang == "ta" %}மின்னஞ்சல் முகவரி{% else %}Email{% endif %}</label>
       {{ form.username }}
       {{ form.username.errors }}
     </div>
@@ -27,13 +27,13 @@
       {{ form.password }}
       {{ form.password.errors }}
     </div>
-    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}உள்நுழை{% else %}Log in{% endif %}</button>
+    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}உள்நுழைக{% else %}Log in{% endif %}</button>
     <p class="auth-switch">
-      <a href="{% url 'password_reset' %}">{% if ui_lang == "ta" %}கடவுச்சொல் மறந்துவிட்டதா?{% else %}Forgot password?{% endif %}</a>
+      <a href="{% url 'password_reset' %}">{% if ui_lang == "ta" %}கடவுச்சொல்லை மறந்துவிட்டீர்களா?{% else %}Forgot password?{% endif %}</a>
     </p>
     <p class="auth-switch">
-      {% if ui_lang == "ta" %}கணக்கு இல்லையா?{% else %}New here?{% endif %}
-      <a href="{% url 'register' %}?next={{ request.GET.next|urlencode }}">{% if ui_lang == "ta" %}கணக்கு உருவாக்கு{% else %}Create an account{% endif %}</a>
+      {% if ui_lang == "ta" %}புதிய பயனரா?{% else %}New here?{% endif %}
+      <a href="{% url 'register' %}?next={{ request.GET.next|urlencode }}">{% if ui_lang == "ta" %}புதிய கணக்கை உருவாக்கவும்{% else %}Create an account{% endif %}</a>
     </p>
   </form>
 </section>

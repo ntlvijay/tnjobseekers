@@ -67,7 +67,11 @@ def register(request):
         login(request, user)
         messages.success(
             request,
-            _say(request, "Account created. You can post the job you want.", "கணக்கு உருவானது. வேண்டும் வேலையைப் பதிவிடலாம்."),
+            _say(
+                request,
+                "Account created. You can post the job you want.",
+                "கணக்கு வெற்றிகரமாக உருவாக்கப்பட்டது. உங்கள் வேலைத் தேவையைப் பதிவிடலாம்.",
+            ),
         )
         nxt = request.GET.get("next") or request.POST.get("next")
         if nxt and nxt.startswith("/") and not nxt.startswith("//"):
@@ -120,7 +124,7 @@ def request_detail(request, slug):
             comment.job_request = post
             comment.author = request.user
             comment.save()
-            messages.success(request, _say(request, "Comment posted.", "கருத்து பதிவானது."))
+            messages.success(request, _say(request, "Comment posted.", "உங்கள் பதில் வெற்றிகரமாகப் பதிவானது."))
             return redirect(post.get_absolute_url())
     summary = " ".join(post.description.split())[:300]
     page_ld = json.dumps(
@@ -152,7 +156,7 @@ def request_create(request):
         post = form.save(commit=False)
         post.author = request.user
         post.save()
-        messages.success(request, _say(request, "Your request is public.", "உங்கள் கோரிக்கை பகிரங்கமானது."))
+        messages.success(request, _say(request, "Your request is public.", "உங்கள் வேலைத் தேவை வெற்றிகரமாகப் பொதுவில் பதிவிடப்பட்டது."))
         return redirect(post.get_absolute_url())
     return render(request, "requests/form.html", {"form": form, "editing": False})
 
@@ -163,7 +167,7 @@ def request_edit(request, slug):
     form = JobRequestForm(request.POST or None, instance=post)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, _say(request, "Request updated.", "கோரிக்கை புதுப்பிக்கப்பட்டது."))
+        messages.success(request, _say(request, "Request updated.", "கோரிக்கை வெற்றிகரமாகப் புதுப்பிக்கப்பட்டது."))
         return redirect(post.get_absolute_url())
     return render(request, "requests/form.html", {"form": form, "editing": True, "post": post})
 
@@ -180,7 +184,7 @@ def request_delete(request, slug):
         "requests/confirm_delete.html",
         {
             "heading_en": "Delete this request?",
-            "heading_ta": "இந்த கோரிக்கையை நீக்கவா?",
+            "heading_ta": "இந்தக் கோரிக்கையை நீக்க விரும்புகிறீர்களா?",
             "label": post.title,
             "action": request.path,
             "cancel": post.get_absolute_url(),
@@ -194,14 +198,14 @@ def comment_delete(request, pk):
     back = comment.job_request.get_absolute_url()
     if request.method == "POST":
         comment.delete()
-        messages.success(request, _say(request, "Comment removed.", "கருத்து நீக்கப்பட்டது."))
+        messages.success(request, _say(request, "Comment removed.", "பதில் நீக்கப்பட்டது."))
         return redirect(back)
     return render(
         request,
         "requests/confirm_delete.html",
         {
             "heading_en": "Delete this comment?",
-            "heading_ta": "இந்த கருத்தை நீக்கவா?",
+            "heading_ta": "இந்தப் பதிலை நீக்க விரும்புகிறீர்களா?",
             "label": comment.body,
             "action": request.path,
             "cancel": back,

@@ -70,10 +70,10 @@ def ctc(request):
 def _ctc_error(request, kind):
     tamil = current_lang(request) == "ta"
     if kind == "number":
-        return "ஒரு எண்ணை உள்ளிடுங்கள்." if tamil else "Enter a number."
+        return "சரியான எண்ணை உள்ளிடவும்." if tamil else "Enter a number."
     if kind == "amount":
-        return "மாத CTC-ஐ சரிபாருங்கள்." if tamil else "Check the monthly CTC."
-    return "PF சதவீதம் 0 முதல் 40 வரை." if tamil else "PF percent must be from 0 to 40."
+        return "மாத CTC தொகையைச் சரியாக உள்ளிடவும்." if tamil else "Check the monthly CTC."
+    return "PF சதவீதம் 0 முதல் 40 வரை மட்டுமே இருக்க வேண்டும்." if tamil else "PF percent must be from 0 to 40."
 
 
 def set_lang(request, code):

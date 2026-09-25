@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}{% if ui_lang == "ta" %}CTC மதிப்பீடு — TN வேலை{% else %}CTC estimate — TN Job Search{% endif %}{% endblock %}
-{% block og_title %}{% if ui_lang == "ta" %}மாத CTC மதிப்பீடு{% else %}Monthly CTC estimate{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}மாத CTC-யிலிருந்து தோராய கைப்பணம். மதிப்பீடு மட்டும், ஆலோசனை அல்ல.{% else %}Rough monthly in-hand from monthly CTC in India. Estimate only, not advice.{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}CTC கணக்கீடு — TN வேலை{% else %}CTC estimate — TN Job Search{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}மாத சம்பள (CTC) கணக்கீடு{% else %}Monthly CTC estimate{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}மாத சம்பளத்தில் (CTC) கையில் கிடைக்கும் தொகை (In-hand salary) கணக்கீடு. தோராய மதிப்பீடு மட்டுமே.{% else %}Rough monthly in-hand from monthly CTC in India. Estimate only, not advice.{% endif %}{% endblock %}
 
 {% block content %}
 <article>
   <header class="page-intro">
     {% if ui_lang == "ta" %}
-    <h1>மாத CTC மதிப்பீடு</h1>
-    <p>மதிப்பீடு மட்டும். ஆலோசனை அல்ல. வருமான வரி, போனஸ், தொழில் வரி சேர்க்கப்படவில்லை. PF-க்கு அடிப்படை ஊதியமாக மாத CTC-யின் 40% எடுத்துக்கொள்கிறோம், அதிகபட்சம் ₹15,000.</p>
+    <h1>மாத சம்பள (CTC) கணக்கீடு</h1>
+    <p>இது தோராய மதிப்பீடு மட்டுமே; நிதி ஆலோசனையல்ல. வருமான வரி, போனஸ் மற்றும் தொழில் வரி இதில் சேர்க்கப்படவில்லை. ஊழியர் வருங்கால வைப்பு நிதிக்கு (PF) மாத CTC-யின் 40% அடிப்படை ஊதியமாகக் கருதப்படுகிறது (அதிகபட்ச வரம்பு ₹15,000).</p>
     {% else %}
     <h1>Monthly CTC estimate</h1>
     <p>Estimate only, not advice. Income tax, bonus, and professional tax are not included. Employee PF is estimated on 40% of monthly CTC, capped at ₹15,000.</p>
@@ -18,14 +18,14 @@
 
   <form method="get" action="{% url 'pages:ctc' %}" class="stack tool-form info-card">
     <div>
-      <label class="field-label" for="ctc">{% if ui_lang == "ta" %}மாத CTC (₹){% else %}Monthly CTC (INR){% endif %}</label>
+      <label class="field-label" for="ctc">{% if ui_lang == "ta" %}மாத CTC ஊதியம் (₹){% else %}Monthly CTC (INR){% endif %}</label>
       <input class="control" id="ctc" name="ctc" inputmode="decimal" required value="{{ ctc_input }}">
     </div>
     <div>
-      <label class="field-label" for="pf">{% if ui_lang == "ta" %}PF % (விருப்பம், இயல்பு 12){% else %}PF % (optional, default 12){% endif %}</label>
+      <label class="field-label" for="pf">{% if ui_lang == "ta" %}PF பிடித்தம் % (விருப்பத்தேர்வு, இயல்பு 12%){% else %}PF % (optional, default 12){% endif %}</label>
       <input class="control" id="pf" name="pf" inputmode="decimal" value="{{ pf_input|default:'12' }}">
     </div>
-    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}மதிப்பிடு{% else %}Estimate{% endif %}</button>
+    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}கணக்கிடுக{% else %}Estimate{% endif %}</button>
   </form>
 
   {% if error %}
@@ -36,10 +36,10 @@
   <div class="card result-card">
     {% if ui_lang == "ta" %}
     <p class="meta-line">மாத CTC: ₹{{ result.monthly }}</p>
-    <p class="meta-line">PF அடிப்படை: ₹{{ result.basic_guess }} ({{ result.pf_percent }}%)</p>
-    <p class="meta-line">பணியாளர் PF: ₹{{ result.employee_pf }}</p>
-    <p class="verified"><span>தோராய மாத கைப்பணம்</span> ₹{{ result.in_hand }}</p>
-    <p class="meta-line">மதிப்பீடு மட்டும். ஆலோசனை அல்ல.</p>
+    <p class="meta-line">PF கணக்கீட்டு அடிப்படை ஊதியம்: ₹{{ result.basic_guess }} ({{ result.pf_percent }}%)</p>
+    <p class="meta-line">ஊழியர் PF பிடித்தம்: ₹{{ result.employee_pf }}</p>
+    <p class="verified"><span>தோராயமாக கையில் கிடைக்கும் தொகை (In-hand)</span> ₹{{ result.in_hand }}</p>
+    <p class="meta-line">தோராய மதிப்பீடு மட்டுமே; நிதி ஆலோசனையல்ல.</p>
     {% else %}
     <p class="meta-line">Monthly CTC: ₹{{ result.monthly }}</p>
     <p class="meta-line">PF wage base: ₹{{ result.basic_guess }} at {{ result.pf_percent }}%</p>

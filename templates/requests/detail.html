@@ -23,8 +23,8 @@
   <div class="info-card" style="margin-top: 1rem;">{{ post.description|linebreaks }}</div>
   {% if user == post.author %}
   <p style="margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
-    <a class="btn-external" href="{% url 'seekers:edit' post.slug %}">{% if ui_lang == "ta" %}திருத்து{% else %}Edit{% endif %}</a>
-    <a class="link-button" href="{% url 'seekers:delete' post.slug %}">{% if ui_lang == "ta" %}நீக்கு{% else %}Delete{% endif %}</a>
+    <a class="btn-external" href="{% url 'seekers:edit' post.slug %}">{% if ui_lang == "ta" %}திருத்துக{% else %}Edit{% endif %}</a>
+    <a class="link-button" href="{% url 'seekers:delete' post.slug %}">{% if ui_lang == "ta" %}நீக்குக{% else %}Delete{% endif %}</a>
   </p>
   {% endif %}
 </article>
@@ -32,8 +32,8 @@
 <section class="panel">
   <header class="section-head">
     <div>
-      <h2><i data-lucide="message-square"></i> {% if ui_lang == "ta" %}பகிரங்க விவாதம்{% else %}Public discussion{% endif %}</h2>
-      <p class="section-note">{% if ui_lang == "ta" %}தனிப்பட்ட செய்தி இல்லை. இந்த நூல் பகிரங்கம்.{% else %}No DMs. This thread is public.{% endif %}</p>
+      <h2><i data-lucide="message-square"></i> {% if ui_lang == "ta" %}பொதுக் கலந்துரையாடல் & பதில்கள்{% else %}Public discussion{% endif %}</h2>
+      <p class="section-note">{% if ui_lang == "ta" %}தனிப்பட்ட நேரடிச் செய்திகள் (DM) இல்லை; அனைத்துப் பதிவுகளும் பொதுப்பார்வைக்கு உரியவை.{% else %}No DMs. This thread is public.{% endif %}</p>
     </div>
   </header>
   {% for comment in comments %}
@@ -41,24 +41,24 @@
     <p class="kicker">{{ comment.author_name }} · {{ comment.created_at|date:"d M Y" }}</p>
     <div>{{ comment.body|linebreaks }}</div>
     {% if user == comment.author %}
-    <a class="link-button" href="{% url 'seekers:comment-delete' comment.pk %}">{% if ui_lang == "ta" %}நீக்கு{% else %}Delete{% endif %}</a>
+    <a class="link-button" href="{% url 'seekers:comment-delete' comment.pk %}">{% if ui_lang == "ta" %}நீக்குக{% else %}Delete{% endif %}</a>
     {% endif %}
   </article>
   {% empty %}
-  <p class="page-lead">{% if ui_lang == "ta" %}இன்னும் கருத்து இல்லை.{% else %}No comments yet.{% endif %}</p>
+  <p class="page-lead">{% if ui_lang == "ta" %}இன்னும் பதில்கள் எதுவும் பதிவாகவில்லை. முதல் பதிலை நீங்கள் பதிவு செய்யலாம்.{% else %}No comments yet.{% endif %}</p>
   {% endfor %}
 
   {% if user.is_authenticated %}
   <form method="post" class="info-card stack" style="margin-top: 1rem;">
     {% csrf_token %}
     {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% endif %}
-    <label class="field-label" for="id_body">{% if ui_lang == "ta" %}கருத்து{% else %}Comment{% endif %}</label>
+    <label class="field-label" for="id_body">{% if ui_lang == "ta" %}உங்கள் பதில் / கருத்து{% else %}Comment{% endif %}</label>
     {{ form.body }}
     {{ form.body.errors }}
-    <button class="btn-primary" type="submit" style="width: fit-content;">{% if ui_lang == "ta" %}கருத்து சேர்{% else %}Post comment{% endif %}</button>
+    <button class="btn-primary" type="submit" style="width: fit-content;">{% if ui_lang == "ta" %}பதிலை சமர்ப்பிக்கவும்{% else %}Post reply{% endif %}</button>
   </form>
   {% else %}
-  <p style="margin-top: 1rem;"><a href="{% url 'login' %}?next={{ request.path }}">{% if ui_lang == "ta" %}கருத்து சொல்ல உள்நுழையுங்கள்{% else %}Log in to comment{% endif %}</a></p>
+  <p style="margin-top: 1rem;"><a href="{% url 'login' %}?next={{ request.path }}">{% if ui_lang == "ta" %}பதிலளிக்க உள்நுழையவும்{% else %}Log in to reply{% endif %}</a></p>
   {% endif %}
 </section>
 {% endblock %}

@@ -46,12 +46,12 @@ class District(models.TextChoices):
 
 class Category(models.TextChoices):
     IT = "it", "IT / தகவல் தொழில்நுட்பம்"
-    BPO = "bpo", "BPO / அழைப்பு மையம்"
-    HOSPITAL = "hospital", "Hospital / மருத்துவமனை"
-    SHOP = "shop", "Shop / கடை"
-    FACTORY = "factory", "Factory / தொழிற்சாலை"
-    GOVERNMENT = "government", "Government / அரசு"
-    OTHER = "other", "Other / பிற"
+    BPO = "bpo", "BPO / வாடிக்கையாளர் சேவை & BPO"
+    HOSPITAL = "hospital", "Hospital / மருத்துவம் & நலம்"
+    SHOP = "shop", "Shop / விற்பனை & சில்லறை வணிகம்"
+    FACTORY = "factory", "Factory / உற்பத்தி & தொழிற்சாலை"
+    GOVERNMENT = "government", "Government / அரசுப் பணிகள்"
+    OTHER = "other", "Other / பிற துறைகள்"
 
 
 class ListingType(models.TextChoices):

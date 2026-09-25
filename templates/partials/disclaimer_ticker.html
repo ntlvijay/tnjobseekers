@@ -1,4 +1,4 @@
-<aside class="ticker" aria-label="{% if ui_lang == 'ta' %}மறுப்புரை{% else %}Disclaimer{% endif %}">
+<aside class="ticker" aria-label="{% if ui_lang == 'ta' %}பொறுப்புத் துறப்பு அறிக்கை{% else %}Disclaimer{% endif %}">
   <div class="ticker-viewport">
     <div class="ticker-track">
       {% for copy in "12" %}
@@ -8,5 +8,5 @@
       {% endfor %}
     </div>
   </div>
-  <a class="ticker-more" href="{% url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}முழு மறுப்புரை{% else %}Full disclaimer{% endif %}</a>
+  <a class="ticker-more" href="{% url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}முழுப் பொறுப்புத் துறப்பு{% else %}Full disclaimer{% endif %}</a>
 </aside>

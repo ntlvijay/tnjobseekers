@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}{% if ui_lang == "ta" %}சுயவிவர சரிபார்ப்பு — TN வேலை{% else %}Resume checklist — TN Job Search{% endif %}{% endblock %}
-{% block og_title %}{% if ui_lang == "ta" %}சுயவிவர சரிபார்ப்பு{% else %}Resume checklist{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலைக்கு சுயவிவரம் எழுதும் முன் பார்க்க வேண்டியவை. இது சுயவிவரத்தை உருவாக்காது.{% else %}What to check before you write a resume for work in Tamil Nadu. This page does not generate a resume.{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி — TN வேலை{% else %}Resume checklist — TN Job Search{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}ரெஸ்யூம் சரிபார்ப்பு வழிகாட்டி{% else %}Resume checklist{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலைவாய்ப்புகளுக்கு ரெஸ்யூம் (Resume) தயாரிக்கும் முன் கவனிக்க வேண்டிய முக்கியக் குறிப்புகள்.{% else %}What to check before you write a resume for work in Tamil Nadu. This page does not generate a resume.{% endif %}{% endblock %}
 
 {% block content %}
 <article>
   <header class="page-intro">
     {% if ui_lang == "ta" %}
-    <h1>சுயவிவர சரிபார்ப்பு</h1>
-    <p>இது ஒரு பட்டியல். இந்தப் பக்கம் உங்களுக்காக சுயவிவரம் எழுதாது. வேலை அனுபவத்தை கற்பனை செய்யாது.</p>
+    <h1>ரெஸ்யூம் (Resume) சரிபார்ப்பு வழிகாட்டி</h1>
+    <p>பணி விண்ணப்பக் குறிப்பு தயாரிப்பதற்கான சரிபார்ப்புப் பட்டியல். இந்தப் பக்கம் தானியங்கி முறையில் ரெஸ்யூம் உருவாக்காது; உங்கள் உண்மையான தகுதிகளைச் சரியாக வெளிப்படுத்த உதவும் வழிகாட்டுதல் மட்டுமே.</p>
     {% else %}
     <h1>Resume checklist</h1>
     <p>A checklist. This page does not write a resume for you and does not invent employment.</p>
@@ -17,14 +17,14 @@
   </header>
   <ol class="step-grid">
     {% if ui_lang == "ta" %}
-    <li><span>01</span><p>ஒன்று அல்லது இரண்டு பக்கம் போதும். நீண்ட புனைவு வேண்டாம்.</p></li>
-    <li><span>02</span><p>வேலை கேட்கும் மொழியில் எழுதுங்கள்.</p></li>
-    <li><span>03</span><p>நீங்கள் செய்த வேலையையும், காட்டக்கூடிய திறனையும் மட்டும் எழுதுங்கள்.</p></li>
-    <li><span>04</span><p>புகைப்படம் கேட்காவிட்டால் போட வேண்டாம்.</p></li>
-    <li><span>05</span><p>இல்லாத அனுபவம், போலி பதவி, போலி தேதி வேண்டாம்.</p></li>
-    <li><span>06</span><p>படிப்பு, ஊர், ஆண்டு ஆகியவை உண்மையாக இருக்கட்டும்.</p></li>
-    <li><span>07</span><p>மின்னஞ்சல் போதும். ஆதார் எண், OTP, வங்கி விவரம் வேண்டாம்.</p></li>
-    <li><span>08</span><p>உங்கள் பெயரில் PDF ஆக சேமியுங்கள்.</p></li>
+    <li><span>01</span><p>ஒன்று அல்லது இரண்டு பக்கங்களுக்குள் சுருக்கமாக அமையுங்கள்; தேவையற்ற விவரங்களைத் தவிர்க்கவும்.</p></li>
+    <li><span>02</span><p>நிறுவனம் மற்றும் நேர்காணல் குழு எதிர்பார்க்கும் மொழியில் (பெரும்பாலும் ஆங்கிலம்) தெளிவாக எழுதவும்.</p></li>
+    <li><span>03</span><p>நீங்கள் ஆற்றிய பணிகள், கற்றறிந்த திறன்கள் மற்றும் அடைந்த சாதனைகளை மட்டும் குறிப்பிடவும்.</p></li>
+    <li><span>04</span><p>நிறுவனம் வெளிப்படையாகக் கேட்காதவரை புகைப்படம் இணைக்கத் தேவையில்லை.</p></li>
+    <li><span>05</span><p>இல்லாத அனுபவம், தவறான பதவி அல்லது போலி வேலைத் தேதிகளை ஒருபோதும் குறிப்பிட வேண்டாம்.</p></li>
+    <li><span>06</span><p>கல்வித் தகுதி, வசிக்கும் ஊர் மற்றும் கல்வி பயின்ற ஆண்டுகளைத் துல்லியமாகக் குறிப்பிடவும்.</p></li>
+    <li><span>07</span><p>மின்னஞ்சல் முகவரியும் தொடர்பு எண்ணும் போதுமானது; ஆதார் எண், வங்கி விவரங்களை இணைக்க வேண்டாம்.</p></li>
+    <li><span>08</span><p>ஆவணத்தை உங்கள் பெயரிட்டு (எ.கா: Ramesh_Resume.pdf) PDF வடிவத்தில் சேமித்துப் பகிரவும்.</p></li>
     {% else %}
     <li><span>01</span><p>One page, or two if you have a long real history. Keep it short.</p></li>
     <li><span>02</span><p>Use the language the employer will read.</p></li>

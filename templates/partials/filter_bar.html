@@ -4,30 +4,30 @@
     <div>
       <label class="field-label" for="district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>
       <select class="control" id="district" name="district">
-        <option value="">{% if ui_lang == "ta" %}அனைத்து மாவட்டங்கள்{% else %}All districts{% endif %}</option>
+        <option value="">{% if ui_lang == "ta" %}அனைத்து மாவட்டங்களும்{% else %}All districts{% endif %}</option>
         {% for value, label in districts %}
         <option value="{{ value }}" {% if value == selected_district %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
         {% endfor %}
       </select>
     </div>
     <div>
-      <label class="field-label" for="category">{% if ui_lang == "ta" %}வகை{% else %}Category{% endif %}</label>
+      <label class="field-label" for="category">{% if ui_lang == "ta" %}பணித்துறை{% else %}Category{% endif %}</label>
       <select class="control" id="category" name="category">
-        <option value="">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All{% endif %}</option>
+        <option value="">{% if ui_lang == "ta" %}அனைத்துத் துறைகளும்{% else %}All{% endif %}</option>
         {% for value, label in categories %}
         <option value="{{ value }}" {% if value == selected_category %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
         {% endfor %}
       </select>
     </div>
     <div>
-      <label class="field-label" for="type">{% if ui_lang == "ta" %}வகைப்பாடு{% else %}Type{% endif %}</label>
+      <label class="field-label" for="type">{% if ui_lang == "ta" %}பணி வகை{% else %}Type{% endif %}</label>
       <select class="control" id="type" name="type">
-        <option value="">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All{% endif %}</option>
+        <option value="">{% if ui_lang == "ta" %}அனைத்து வகைகளும்{% else %}All{% endif %}</option>
         {% for value, label in listing_types %}
         <option value="{{ value }}" {% if value == selected_type %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
         {% endfor %}
       </select>
     </div>
-    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}தேடு{% else %}Search{% endif %}</button>
+    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}வாய்ப்புகளைத் தேடுக{% else %}Search{% endif %}</button>
   </div>
 </form>

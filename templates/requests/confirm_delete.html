@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{% if ui_lang == "ta" %}நீக்குவதை உறுதிசெய்{% else %}Confirm delete{% endif %} — TN Job Search{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}நீக்குவதை உறுதிசெய்க{% else %}Confirm delete{% endif %} — TN Job Search{% endblock %}
 
 {% block content %}
 <section class="auth-shell">
@@ -10,8 +10,8 @@
   </div>
   <form method="post" action="{{ action }}" class="stack" style="margin-top: 1rem;">
     {% csrf_token %}
-    <button class="btn-primary btn-danger" type="submit">{% if ui_lang == "ta" %}ஆம், நீக்கு{% else %}Yes, delete{% endif %}</button>
+    <button class="btn-primary btn-danger" type="submit">{% if ui_lang == "ta" %}ஆம், நீக்குக{% else %}Yes, delete{% endif %}</button>
   </form>
-  <p class="auth-switch"><a href="{{ cancel }}">{% if ui_lang == "ta" %}வேண்டாம், திரும்பு{% else %}No, go back{% endif %}</a></p>
+  <p class="auth-switch"><a href="{{ cancel }}">{% if ui_lang == "ta" %}வேண்டாம், பின்செல்க{% else %}No, go back{% endif %}</a></p>
 </section>
 {% endblock %}

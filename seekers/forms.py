@@ -25,14 +25,14 @@ class RegisterForm(UserCreationForm):
             raise forms.ValidationError(
                 phrase(
                     "An account with this email already exists. Log in instead.",
-                    "இந்த மின்னஞ்சலுக்கு கணக்கு உள்ளது. உள்நுழையுங்கள்.",
+                    "இந்த மின்னஞ்சல் முகவரியில் ஏற்கனவே ஒரு கணக்கு உள்ளது. உள்நுழையவும்.",
                 )
             )
         if len(email) > 150:
             raise forms.ValidationError(
                 phrase(
                     "Use an email address of 150 characters or fewer.",
-                    "மின்னஞ்சல் 150 எழுத்துகளுக்குள் இருக்கட்டும்.",
+                    "மின்னஞ்சல் முகவரி 150 எழுத்துகளுக்குள் இருக்க வேண்டும்.",
                 )
             )
         return email

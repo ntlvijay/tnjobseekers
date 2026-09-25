@@ -1,58 +1,58 @@
 {% extends "base.html" %}
 
-{% block title %}{% if ui_lang == "ta" %}TN வேலை — தமிழ்நாட்டு வேலை தேடல்{% else %}TN Job Search{% endif %}{% endblock %}
-{% block og_title %}{% if ui_lang == "ta" %}TN வேலை — தமிழ்நாட்டு வேலை தேடல்{% else %}Job Search in Tamil Nadu{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுகிறீர்களா? நேரடி நேர்காணல், நிறுவன இணைப்புகள், மற்றும் உங்கள் வேலை கோரிக்கையைப் பதிவிடுங்கள்.{% else %}Looking for work in Tamil Nadu? Browse walk-ins and company pages, or post the job you want.{% endif %}{% endblock %}
-{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் நேரடி நேர்காணல், நிறுவன இணைப்புகள், வேலை கோரிக்கைகள்.{% else %}Walk-ins, company career pages, and job requests in Tamil Nadu.{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}TN வேலை — தமிழ்நாடு வேலைவாய்ப்பு வழிகாட்டி{% else %}TN Job Search{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}TN வேலை — தமிழ்நாடு வேலைவாய்ப்பு வழிகாட்டி{% else %}Job Search in Tamil Nadu{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் நேரடி நேர்காணல்கள், நிறுவன வேலைவாய்ப்புகள் மற்றும் உங்கள் வேலைத் தேவைகளுக்கான வழிகாட்டி.{% else %}Looking for work in Tamil Nadu? Browse walk-ins and company pages, or post the job you want.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் நேரடி நேர்காணல்கள், நிறுவன வேலைவாய்ப்புகள் மற்றும் பொது வேலைக் கோரிக்கைகள்.{% else %}Walk-ins, company career pages, and job requests in Tamil Nadu.{% endif %}{% endblock %}
 
 {% block content %}
 <section class="bento">
   <div class="bento-hero">
-    <p class="hero-badge"><i data-lucide="zap"></i> {% if ui_lang == "ta" %}பொது வேலை கோரிக்கைப் பலகை{% else %}Public job request board{% endif %}</p>
+    <p class="hero-badge"><i data-lucide="zap"></i> {% if ui_lang == "ta" %}வேலை வாய்ப்புக் கோரிக்கைப் பலகை{% else %}Public job request board{% endif %}</p>
     {% if ui_lang == "ta" %}
-    <h1>வேண்டும் வேலையைப் பதிவிடுங்கள்.<br><span class="gradient-text">பகிரங்கமாகப் பேசுங்கள்.</span></h1>
-    <p class="lede">வேலை தேடுபவர்கள் துறையையும் விவரத்தையும் எழுதுகிறார்கள். மற்றவர்கள் பகிரங்கமாகக் கருத்து சொல்லலாம். தனிப்பட்ட செய்தி இல்லை.</p>
+    <h1>நீங்கள் விரும்பும் பணியைப் பதிவிடுங்கள்.<br><span class="gradient-text">நேரடியாகப் பதில்களைப் பெறுங்கள்.</span></h1>
+    <p class="lede">வேலை நாடுவோர் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பகிரலாம். நிறுவனங்களும் பிற பயனர்களும் பொதுவெளியில் பதிலளிக்கலாம். தனிப்பட்ட நேரடிச் செய்திகள் (DM) இல்லை.</p>
     {% else %}
     <h1>Post the role you want.<br><span class="gradient-text">Talk about it in public.</span></h1>
     <p class="lede">Job seekers post the department they want. Other people comment in public. There are no private messages.</p>
     {% endif %}
-    <a class="btn-primary" href="{% url 'seekers:create' %}"><i data-lucide="plus-circle"></i> {% if ui_lang == "ta" %}“வேலை வேண்டும்” என்று பதிவிடு{% else %}Post “I want a job”{% endif %}</a>
+    <a class="btn-primary" href="{% url 'seekers:create' %}"><i data-lucide="plus-circle"></i> {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a>
     <div id="find" class="hero-search">
       {% include "partials/filter_bar.html" %}
     </div>
   </div>
   <a class="bento-tile bento-tile-accent" href="{% url 'seekers:list' %}">
     <i data-lucide="user-search"></i>
-    <strong>{% if ui_lang == "ta" %}வேலை தேடுபவர்கள்{% else %}Job seekers{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}பகிரங்கப் பதிவு. பகிரங்கக் கருத்து. தனிச் செய்தி இல்லை.{% else %}Public posts. Public comments. No private messages.{% endif %}</p>
+    <strong>{% if ui_lang == "ta" %}பணி நாடுபவர்கள்{% else %}Job seekers{% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}வேலைத் தேவைப் பதிவுகள் மற்றும் பொதுக் கலந்துரையாடல்கள்.{% else %}Public posts. Public comments. No private messages.{% endif %}</p>
   </a>
   <a class="bento-tile" href="{% url 'listings:index' %}">
     <i data-lucide="briefcase"></i>
-    <strong>{% if ui_lang == "ta" %}நிறுவன பட்டியல்{% else %}Company openings{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}மாவட்டம், வகை, வகைப்பாடு.{% else %}Filter by district, category, and type.{% endif %}</p>
+    <strong>{% if ui_lang == "ta" %}நிறுவன வேலைவாய்ப்புகள்{% else %}Company openings{% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}மாவட்டம் மற்றும் துறை வாரியாக நிறுவனங்களின் அதிகாரப்பூர்வ அறிவிப்புகள்.{% else %}Filter by district, category, and type.{% endif %}</p>
   </a>
   <a class="bento-tile" href="{% url 'pages:ctc' %}">
     <i data-lucide="calculator"></i>
-    <strong>{% if ui_lang == "ta" %}CTC மதிப்பீடு{% else %}CTC estimate{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}மதிப்பீடு மட்டும். ஆலோசனை அல்ல.{% else %}A rough in-hand figure. Not advice.{% endif %}</p>
+    <strong>{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC estimate{% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}கையில் கிடைக்கும் நிகர ஊதியத்தின் தோராய மதிப்பீடு.{% else %}A rough in-hand figure. Not advice.{% endif %}</p>
   </a>
   <a class="bento-tile" href="{% url 'pages:resume' %}">
     <i data-lucide="file-text"></i>
-    <strong>{% if ui_lang == "ta" %}சுயவிவரம்{% else %}Resume{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}எழுதுவதற்கு முன் சரிபார்க்கவும்.{% else %}Check the list before you write.{% endif %}</p>
+    <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume{% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}விண்ணப்பக் குறிப்பு தயாரிக்கும் முன் கவனிக்க வேண்டியவை.{% else %}Check the list before you write.{% endif %}</p>
   </a>
   <a class="bento-tile" href="{% url 'pages:about' %}">
     <i data-lucide="info"></i>
-    <strong>{% if ui_lang == "ta" %}பற்றி{% else %}About{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}இது முகமை அல்ல.{% else %}Not an agency. Not a government site.{% endif %}</p>
+    <strong>{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}சுயாதீன வழிகாட்டி தளம்; வேலைவாய்ப்பு முகமை அல்ல.{% else %}Not an agency. Not a government site.{% endif %}</p>
   </a>
 </section>
 
-<section class="panel" aria-label="{% if ui_lang == 'ta' %}நிறுவனப் பக்கங்கள்{% else %}Company openings{% endif %}">
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}சமீபத்திய நிறுவன வேலைவாய்ப்புகள்{% else %}Company openings{% endif %}">
   <header class="section-head">
     <div>
-      <h2>{% if ui_lang == "ta" %}நிறுவனப் பக்கங்கள்{% else %}Company openings{% endif %}</h2>
-      <p class="section-note">{% if ui_lang == "ta" %}பணியாளர்கள் சரிபார்த்த நிறுவன இணைப்புகள். பட்டியல் காலி இடத்தை உறுதி செய்யாது.{% else %}Staff-checked company pages. A listing does not guarantee a vacancy.{% endif %}</p>
+      <h2>{% if ui_lang == "ta" %}சமீபத்திய நிறுவன வேலைவாய்ப்புகள்{% else %}Company openings{% endif %}</h2>
+      <p class="section-note">{% if ui_lang == "ta" %}சரிபார்க்கப்பட்ட நிறுவனப் பணிப்பக்கங்கள். இங்குள்ள பட்டியல் காலிப்பணியிடத்தை உறுதி செய்யாது.{% else %}Staff-checked company pages. A listing does not guarantee a vacancy.{% endif %}</p>
     </div>
   </header>
   <div class="stack">
@@ -61,8 +61,8 @@
   {% empty %}
   <div class="empty-state">
     {% if ui_lang == "ta" %}
-    <p>இப்போது வெளியிடப்பட்ட பட்டியல் இல்லை.</p>
-    <p>பணியாளர்கள் உண்மையான நிறுவனப் பக்கத்தை வெளியிட்ட பிறகே இங்கே தெரியும். மாதிரி வரிசைகள் வெளியிடப்படாமல் இருக்கும்.</p>
+    <p>தற்போது வெளியிடப்பட்ட வேலைவாய்ப்புகள் எதுவும் இல்லை.</p>
+    <p>நிறுவனங்களின் அதிகாரப்பூர்வ அறிவிப்புகள் சரிபார்க்கப்பட்டு விரைவில் இங்கு வெளியிடப்படும்.</p>
     {% else %}
     <p>No published listings yet.</p>
     <p>Staff publish a real company page before it shows here. Sample rows stay unpublished, so they are not shown.</p>
@@ -75,13 +75,13 @@
 <section class="panel">
   <header class="section-head">
     <p class="section-kicker">02</p>
-    <h2>{% if ui_lang == "ta" %}எப்படிப் பயன்படுத்துவது{% else %}How to use this guide{% endif %}</h2>
+    <h2>{% if ui_lang == "ta" %}இத்தளத்தை எவ்வாறு பயன்படுத்துவது?{% else %}How to use this guide{% endif %}</h2>
   </header>
   <ol class="step-grid">
     {% if ui_lang == "ta" %}
-    <li><span>01</span><p>மாவட்டம் மற்றும் வகையைத் தேர்ந்தெடுங்கள்.</p></li>
-    <li><span>02</span><p>கடைசியாக சரிபார்த்த தேதியைப் பாருங்கள்.</p></li>
-    <li><span>03</span><p>நிறுவன இணையதளத்தில் நீங்களே பாருங்கள்.</p></li>
+    <li><span>01</span><p>மாவட்டம் மற்றும் பணித்துறையைத் தேர்வு செய்யுங்கள்.</p></li>
+    <li><span>02</span><p>கடைசியாக சரிபார்க்கப்பட்ட தேதியைக் கவனியுங்கள்.</p></li>
+    <li><span>03</span><p>நிறுவனத்தின் இணையதளத்திற்குச் சென்று காலிப்பணியிடத்தை உறுதிசெய்யுங்கள்.</p></li>
     {% else %}
     <li><span>01</span><p>Choose a district and a category.</p></li>
     <li><span>02</span><p>Read the last verified date.</p></li>
