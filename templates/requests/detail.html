@@ -31,7 +31,10 @@
 
 <section class="panel">
   <header class="section-head">
-    <h2>{% if ui_lang == "ta" %}பொதுக் கருத்துகள்{% else %}Public comments{% endif %}</h2>
+    <div>
+      <h2><i data-lucide="message-square"></i> {% if ui_lang == "ta" %}பகிரங்க விவாதம்{% else %}Public discussion{% endif %}</h2>
+      <p class="section-note">{% if ui_lang == "ta" %}தனிப்பட்ட செய்தி இல்லை. இந்த நூல் பகிரங்கம்.{% else %}No DMs. This thread is public.{% endif %}</p>
+    </div>
   </header>
   {% for comment in comments %}
   <article class="info-card comment">

@@ -18,7 +18,7 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000/
 
-The public site opens in English. Use **ENGLISH / TAMIL** in the header to switch. The choice is stored in a `tn_lang` cookie. Tamil pages use the same URLs.
+The public site opens in English. Use **EN / த** in the header to switch. The choice is stored in a `tn_lang` cookie. Tamil pages use the same URLs.
 
 Job seekers post what work they want at **Job requests** (`/requests/`). Create an account at `/accounts/register/`, then use **Add post**. Filter that list by district and department. Other signed-in people can comment on a post in public. Delete asks you to confirm first. There is no private messaging.
 
@@ -85,18 +85,18 @@ python manage.py test
 
 ## Deploy
 
-Local development stays on SQLite. A container host such as Koyeb wipes the disk on every deploy, so production should use Neon Postgres.
+Local development stays on SQLite. Production uses Neon Postgres on Render (`https://tnjobseekers.onrender.com`). The free web service sleeps after a period with no visits.
 
 1. Create a free private GitHub repo and push this project. Do not commit `.env`.
 2. Create a free Neon database and copy its connection string.
-3. Create a Koyeb web service from that GitHub repo. It builds the `Dockerfile`. Set the health check path to `/health/`.
+3. Create a Render web service from that GitHub repo. It builds the `Dockerfile`. Set the health check path to `/health/`.
 4. Set these environment variables on the host:
 
 ```
 DEBUG=False
 SECRET_KEY=a-long-random-string-at-least-50-characters
-ALLOWED_HOSTS=your-app.koyeb.app
-CSRF_TRUSTED_ORIGINS=https://your-app.koyeb.app
+ALLOWED_HOSTS=tnjobseekers.onrender.com
+CSRF_TRUSTED_ORIGINS=https://tnjobseekers.onrender.com
 SECURE_SSL_REDIRECT=True
 DATABASE_URL=postgres://USER:PASSWORD@HOST/DBNAME
 EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
@@ -119,13 +119,12 @@ Password reset needs the SMTP variables. Until those are set, keep the console e
 
 ## Moderation
 
-The phrase list is a leaky filter. It is not legal protection. v1 has no public posts, so there is no user content to filter. Staff-entered title, company name, and notes are checked on save. A **block** phrase cannot be published. A **flag** phrase sets “needs review” and cannot be published until “reviewed ok” is ticked. The isolated Tamil word கட்டணம் is not blocked, because the disclaimer uses it.
+The phrase list is a leaky filter. It is not legal protection. Staff listings and public job requests and comments are checked on save. A **block** phrase cannot be saved. A **flag** phrase on a company listing sets “needs review” and cannot be published until “reviewed ok” is ticked. The isolated Tamil word கட்டணம் is not blocked, because the disclaimer uses it.
 
 ## Intentionally not built
 
-- Job-seeker registration, login, or “I need a job” posts
+- Private messages, likes, or follows
 - Seeker profiles, phone numbers, or “contact the poster”
-- DMs, chat, comments, likes, follows
 - Scraping LinkedIn, Naukri, Indeed, Google Jobs, or Google Maps
 - Google ratings or reviews
 - Gulf or overseas placement, visa promises, or “we will get you a job”
@@ -134,4 +133,3 @@ The phrase list is a leaky filter. It is not legal protection. v1 has no public 
 - CV or resume uploads, or a resume generator
 - Employer self-serve dashboard
 - Fake job inventory for ads
-- Public user-generated posts

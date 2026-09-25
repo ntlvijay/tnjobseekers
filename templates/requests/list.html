@@ -8,13 +8,16 @@
 {% block robots %}{% if selected_district or selected_category %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
 
 {% block content %}
-<header class="page-intro">
-  <h1>{% if ui_lang == "ta" %}வேலை கோரிக்கைகள்{% else %}Job requests{% endif %}</h1>
-  <p>{% if ui_lang == "ta" %}வேலை தேடுபவர்கள் எந்தத் துறையில் வேலை வேண்டும் என்று இங்கே எழுதுகிறார்கள். இது நிறுவன காலி இடம் அல்ல.{% else %}Job seekers write the department they want work in. These are not company vacancies.{% endif %}</p>
+<header class="section-head">
+  <div>
+    <h1>{% if ui_lang == "ta" %}வேலை தேடுபவர் கோரிக்கைகள்{% else %}Job seeker requests{% endif %}</h1>
+    <p class="section-note">{% if ui_lang == "ta" %}பகிரங்கப் பதிவுகள். பகிரங்க விவாதம். தனிப்பட்ட செய்தி இல்லை.{% else %}Public job requests with open discussion. No private messages.{% endif %}</p>
+  </div>
+  <span class="count-pill">{{ page_obj.paginator.count }} {% if ui_lang == "ta" %}கோரிக்கைகள்{% else %}requests{% endif %}</span>
 </header>
-<p style="margin-bottom: 1rem;"><a class="btn-primary" href="{% url 'seekers:create' %}">{% if ui_lang == "ta" %}கோரிக்கை சேர்{% else %}Add post{% endif %}</a></p>
+<p style="margin-bottom: 1rem;"><a class="btn-primary" href="{% url 'seekers:create' %}"><i data-lucide="plus-circle"></i> {% if ui_lang == "ta" %}“வேலை வேண்டும்” என்று பதிவிடு{% else %}Post “I want a job”{% endif %}</a></p>
 <form class="filter-bar" method="get" action="{% url 'seekers:list' %}" style="margin-bottom: 1.25rem;">
-  <div class="filter-grid">
+  <div class="filter-grid filter-grid--pair">
     <div>
       <label class="field-label" for="district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>
       <select class="control" id="district" name="district">
@@ -36,18 +39,19 @@
     <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}தேடு{% else %}Search{% endif %}</button>
   </div>
 </form>
-<div class="stack">
+<div class="post-grid">
   {% for post in page_obj %}
-  <article class="card">
+  <article class="card post-card">
     <div class="card-top">
-      <p class="kicker">{{ post.author_name }}</p>
-      <div class="chips">
-        <span class="chip">{{ post.get_category_display|in_lang:ui_lang }}</span>
-        <span class="chip">{{ post.get_district_display|in_lang:ui_lang }}</span>
+      <div>
+        <p class="post-name">{{ post.author_name }}</p>
+        <p class="meta-line">{{ post.created_at|date:"d M Y" }}</p>
       </div>
+      <span class="chip">{{ post.get_category_display|in_lang:ui_lang }}</span>
     </div>
     <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
-    <p class="meta-line">{{ post.created_at|date:"d M Y" }} · {{ post.comment_count }} {% if ui_lang == "ta" %}கருத்துகள்{% else %}comments{% endif %}</p>
+    <p class="meta-icon"><i data-lucide="map-pin"></i> {{ post.get_district_display|in_lang:ui_lang }}</p>
+    <p class="thread-note"><i data-lucide="message-square"></i> {% if ui_lang == "ta" %}பகிரங்க விவாதம்{% else %}Public discussion{% endif %} ({{ post.comment_count }}) <span>{% if ui_lang == "ta" %}தனிச் செய்தி இல்லை{% else %}No DMs{% endif %}</span></p>
   </article>
   {% empty %}
   <div class="empty-state">

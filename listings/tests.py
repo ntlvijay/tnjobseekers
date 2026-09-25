@@ -61,13 +61,25 @@ class PublicPageTests(TestCase):
         home = self.client.get("/")
         self.assertContains(home, "பணம்")
         self.assertContains(home, 'lang="ta"')
-        self.assertContains(home, "TAMIL")
+        self.assertContains(home, "TN வேலை")
         back = self.client.get("/lang/en/?next=/about/")
         self.assertEqual(back.status_code, 302)
         self.assertEqual(back["Location"], "/about/")
         about = self.client.get("/about/")
         self.assertContains(about, "What this site is")
         self.assertContains(about, 'lang="en"')
+
+    def test_about_and_privacy_describe_accounts(self):
+        about = self.client.get("/about/")
+        self.assertContains(about, "create an account")
+        self.assertNotContains(about, "no public registration")
+        privacy = self.client.get("/privacy/")
+        self.assertContains(privacy, "An account stores your name")
+        self.assertNotContains(privacy, "stores no job-seeker")
+        self.client.get("/lang/ta/?next=/about/")
+        tamil = self.client.get("/about/")
+        self.assertContains(tamil, "கணக்கு தொடங்கி")
+        self.assertNotContains(tamil, "கணக்கு தொடங்க முடியாது")
 
     def test_lang_rejects_external_next(self):
         response = self.client.get("/lang/en/?next=https://evil.example")

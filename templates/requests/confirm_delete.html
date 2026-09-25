@@ -10,7 +10,7 @@
   </div>
   <form method="post" action="{{ action }}" class="stack" style="margin-top: 1rem;">
     {% csrf_token %}
-    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}ஆம், நீக்கு{% else %}Yes, delete{% endif %}</button>
+    <button class="btn-primary btn-danger" type="submit">{% if ui_lang == "ta" %}ஆம், நீக்கு{% else %}Yes, delete{% endif %}</button>
   </form>
   <p class="auth-switch"><a href="{{ cancel }}">{% if ui_lang == "ta" %}வேண்டாம், திரும்பு{% else %}No, go back{% endif %}</a></p>
 </section>

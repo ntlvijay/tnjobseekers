@@ -29,20 +29,20 @@
   <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            canvas: "#F4F7FB",
-            ink: "#0A1628",
-            muted: "#5C6B7A",
-            line: "#D9E2EC",
-            accent: "#0B63F6",
-            stale: "#D97706",
-            adwell: "#EEF2F6",
+            canvas: "#fafbfc",
+            ink: "#0f172a",
+            muted: "#64748b",
+            line: "#e2e8f0",
+            accent: "#4f46e5",
+            stale: "#b45309",
+            adwell: "#f1f5f9",
           },
           fontFamily: {
             tamil: ['"Anek Tamil"', '"Noto Sans Tamil"', "sans-serif"],
@@ -53,23 +53,29 @@
     };
   </script>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <script src="https://unpkg.com/lucide@latest"></script>
   {% if show_real_ads %}
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>
   {% endif %}
   {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-canvas text-ink">
+<body>
   <a class="skip" href="#main">{% if ui_lang == "ta" %}உள்ளடக்கத்துக்குச் செல்{% else %}Skip to content{% endif %}</a>
   <header class="site-header">
     <div class="wrap header-bar">
       <a class="brand" href="{% url 'home' %}">
+        <span class="brand-mark" aria-hidden="true"><i data-lucide="sparkles"></i></span>
         {% if ui_lang == "ta" %}
-        <span class="brand-ta">TN வேலை</span>
+        <span class="brand-ta">TN <span class="gradient-text">வேலை</span></span>
         {% else %}
-        <span class="brand-ta" lang="en">Job Search in TN</span>
+        <span class="brand-ta" lang="en">Job Search <span class="gradient-text">in TN</span></span>
         {% endif %}
       </a>
       <div class="header-tools">
+        <a class="btn-primary header-post" href="{% url 'seekers:create' %}">
+          <i data-lucide="plus-circle"></i>
+          <span>{% if ui_lang == "ta" %}வேலை வேண்டும்{% else %}Post “I want a job”{% endif %}</span>
+        </a>
         <nav class="lang-switch" aria-label="Language">
           {% if ui_lang == "en" %}
           <span class="lang-current" aria-current="true">EN</span>
@@ -83,28 +89,13 @@
           <a href="{% url 'set-lang' 'ta' %}?next={{ request.get_full_path|urlencode }}">த</a>
           {% endif %}
         </nav>
+        <div class="nav-desktop">
+          {% include "partials/site_nav.html" %}
+        </div>
         <details class="nav-drawer">
           <summary class="nav-toggle">{% if ui_lang == "ta" %}பட்டி{% else %}Menu{% endif %}</summary>
           <div class="nav-panel">
-            <nav class="nav-links" aria-label="{% if ui_lang == 'ta' %}முதன்மை{% else %}Main{% endif %}">
-              <a href="{% url 'seekers:list' %}">{% if ui_lang == "ta" %}வேலை கோரிக்கை{% else %}Job requests{% endif %}</a>
-              <a href="{% url 'listings:index' %}">{% if ui_lang == "ta" %}வேலைகள்{% else %}Listings{% endif %}</a>
-              <a href="{% url 'pages:ctc' %}">CTC</a>
-              <a href="{% url 'pages:resume' %}">{% if ui_lang == "ta" %}சுயவிவரம்{% else %}Resume{% endif %}</a>
-              <a href="{% url 'pages:about' %}">{% if ui_lang == "ta" %}பற்றி{% else %}About{% endif %}</a>
-            </nav>
-            <nav class="nav-links" aria-label="{% if ui_lang == 'ta' %}கணக்கு{% else %}Account{% endif %}">
-              {% if user.is_authenticated %}
-              <a href="{% url 'password_change' %}">{% if ui_lang == "ta" %}கடவுச்சொல்{% else %}Password{% endif %}</a>
-              <a href="{% url 'seekers:create' %}">{% if ui_lang == "ta" %}கோரிக்கை சேர்{% else %}Add post{% endif %}</a>
-              <form method="post" action="{% url 'logout' %}" class="logout-form">
-                {% csrf_token %}
-                <button type="submit" class="link-button">{% if ui_lang == "ta" %}வெளியேறு{% else %}Log out{% endif %}</button>
-              </form>
-              {% else %}
-              <a class="nav-login" href="{% url 'login' %}">{% if ui_lang == "ta" %}உள்நுழை{% else %}Log in{% endif %}</a>
-              {% endif %}
-            </nav>
+            {% include "partials/site_nav.html" %}
           </div>
         </details>
       </div>
@@ -143,5 +134,8 @@
     </div>
     {% include "partials/disclaimer_strip.html" %}
   </footer>
+  <script>
+    if (window.lucide) lucide.createIcons();
+  </script>
 </body>
 </html>

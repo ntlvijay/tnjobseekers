@@ -8,6 +8,7 @@ from django.utils.text import slugify
 
 from listings.choices import Category, District
 from listings.models import phrase_in_text
+from pages.language import phrase
 
 
 def _blocked_hits(text):
@@ -55,7 +56,10 @@ class JobRequest(models.Model):
         for field in ("title", "description"):
             hits = _blocked_hits(getattr(self, field) or "")
             if hits:
-                errors[field] = "Remove blocked wording before posting: " + ", ".join(sorted(set(hits)))
+                errors[field] = phrase(
+                    "Remove blocked wording before posting: ",
+                    "பதிவிடுவதற்கு முன் இவற்றை நீக்குங்கள்: ",
+                ) + ", ".join(sorted(set(hits)))
         if errors:
             raise ValidationError(errors)
 
@@ -93,7 +97,15 @@ class Comment(models.Model):
         super().clean()
         hits = _blocked_hits(self.body)
         if hits:
-            raise ValidationError({"body": "This comment cannot be posted: " + ", ".join(sorted(set(hits)))})
+            raise ValidationError(
+                {
+                    "body": phrase(
+                        "This comment cannot be posted: ",
+                        "இந்த கருத்தை பதிவிட முடியாது: ",
+                    )
+                    + ", ".join(sorted(set(hits)))
+                }
+            )
 
     def save(self, *args, **kwargs):
         self.full_clean()

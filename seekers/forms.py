@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 
+from pages.language import phrase
 from seekers.models import Comment, JobRequest
 
 
@@ -21,9 +22,19 @@ class RegisterForm(UserCreationForm):
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(username__iexact=email).exists():
-            raise forms.ValidationError("An account with this email already exists. Log in instead.")
+            raise forms.ValidationError(
+                phrase(
+                    "An account with this email already exists. Log in instead.",
+                    "இந்த மின்னஞ்சலுக்கு கணக்கு உள்ளது. உள்நுழையுங்கள்.",
+                )
+            )
         if len(email) > 150:
-            raise forms.ValidationError("Use an email address of 150 characters or fewer.")
+            raise forms.ValidationError(
+                phrase(
+                    "Use an email address of 150 characters or fewer.",
+                    "மின்னஞ்சல் 150 எழுத்துகளுக்குள் இருக்கட்டும்.",
+                )
+            )
         return email
 
     def save(self, commit=True):

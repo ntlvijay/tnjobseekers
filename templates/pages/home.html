@@ -6,41 +6,54 @@
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் நேரடி நேர்காணல், நிறுவன இணைப்புகள், வேலை கோரிக்கைகள்.{% else %}Walk-ins, company career pages, and job requests in Tamil Nadu.{% endif %}{% endblock %}
 
 {% block content %}
-<section class="hub">
-  <div class="hub-mark" aria-hidden="true">TN</div>
-  {% if ui_lang == "ta" %}
-  <h1>தமிழ்நாட்டில் வேலை தேடுகிறீர்களா?</h1>
-  <p class="lede">வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.</p>
-  <div class="seeker-banner">
-    <strong>எந்த வேலையைத் தேடுகிறீர்கள்?</strong>
-    <p>துறை, மாவட்டம், விவரத்தை எழுதிப் பதிவிடுங்கள். மற்றவர்கள் பகிரங்கமாகக் கருத்து சொல்லலாம்.</p>
+<section class="bento">
+  <div class="bento-hero">
+    <p class="hero-badge"><i data-lucide="zap"></i> {% if ui_lang == "ta" %}பொது வேலை கோரிக்கைப் பலகை{% else %}Public job request board{% endif %}</p>
+    {% if ui_lang == "ta" %}
+    <h1>வேண்டும் வேலையைப் பதிவிடுங்கள்.<br><span class="gradient-text">பகிரங்கமாகப் பேசுங்கள்.</span></h1>
+    <p class="lede">வேலை தேடுபவர்கள் துறையையும் விவரத்தையும் எழுதுகிறார்கள். மற்றவர்கள் பகிரங்கமாகக் கருத்து சொல்லலாம். தனிப்பட்ட செய்தி இல்லை.</p>
+    {% else %}
+    <h1>Post the role you want.<br><span class="gradient-text">Talk about it in public.</span></h1>
+    <p class="lede">Job seekers post the department they want. Other people comment in public. There are no private messages.</p>
+    {% endif %}
+    <a class="btn-primary" href="{% url 'seekers:create' %}"><i data-lucide="plus-circle"></i> {% if ui_lang == "ta" %}“வேலை வேண்டும்” என்று பதிவிடு{% else %}Post “I want a job”{% endif %}</a>
+    <div id="find" class="hero-search">
+      {% include "partials/filter_bar.html" %}
+    </div>
   </div>
-  {% else %}
-  <h1>Looking for work in Tamil Nadu?</h1>
-  <p class="lede">An independent guide for job seekers.</p>
-  <div class="seeker-banner">
-    <strong>What job are you looking for?</strong>
-    <p>Post the department and a short description. Other people can comment in public. There are no private messages.</p>
-  </div>
-  {% endif %}
-  <nav class="link-stack" aria-label="{% if ui_lang == 'ta' %}முக்கிய இணைப்புகள்{% else %}Main links{% endif %}">
-    <a class="link-pill link-pill-primary" href="{% url 'seekers:create' %}">{% if ui_lang == "ta" %}வேலை கோரிக்கை பதிவிடு{% else %}Post that you need a job{% endif %}</a>
-    <a class="link-pill" href="{% url 'seekers:list' %}">{% if ui_lang == "ta" %}கோரிக்கைகளைப் பார்{% else %}Browse job requests{% endif %}</a>
-    <a class="link-pill" href="#find">{% if ui_lang == "ta" %}நிறுவன பட்டியல்{% else %}Company listings{% endif %}</a>
-    <a class="link-pill" href="{% url 'pages:ctc' %}">{% if ui_lang == "ta" %}CTC மதிப்பீடு{% else %}CTC estimate{% endif %}</a>
-    <a class="link-pill" href="{% url 'pages:resume' %}">{% if ui_lang == "ta" %}சுயவிவர சரிபார்ப்பு{% else %}Resume checklist{% endif %}</a>
-    <a class="link-pill" href="{% url 'pages:about' %}">{% if ui_lang == "ta" %}இந்த தளம் பற்றி{% else %}About this guide{% endif %}</a>
-  </nav>
+  <a class="bento-tile bento-tile-accent" href="{% url 'seekers:list' %}">
+    <i data-lucide="user-search"></i>
+    <strong>{% if ui_lang == "ta" %}வேலை தேடுபவர்கள்{% else %}Job seekers{% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}பகிரங்கப் பதிவு. பகிரங்கக் கருத்து. தனிச் செய்தி இல்லை.{% else %}Public posts. Public comments. No private messages.{% endif %}</p>
+  </a>
+  <a class="bento-tile" href="{% url 'listings:index' %}">
+    <i data-lucide="briefcase"></i>
+    <strong>{% if ui_lang == "ta" %}நிறுவன பட்டியல்{% else %}Company openings{% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}மாவட்டம், வகை, வகைப்பாடு.{% else %}Filter by district, category, and type.{% endif %}</p>
+  </a>
+  <a class="bento-tile" href="{% url 'pages:ctc' %}">
+    <i data-lucide="calculator"></i>
+    <strong>{% if ui_lang == "ta" %}CTC மதிப்பீடு{% else %}CTC estimate{% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}மதிப்பீடு மட்டும். ஆலோசனை அல்ல.{% else %}A rough in-hand figure. Not advice.{% endif %}</p>
+  </a>
+  <a class="bento-tile" href="{% url 'pages:resume' %}">
+    <i data-lucide="file-text"></i>
+    <strong>{% if ui_lang == "ta" %}சுயவிவரம்{% else %}Resume{% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}எழுதுவதற்கு முன் சரிபார்க்கவும்.{% else %}Check the list before you write.{% endif %}</p>
+  </a>
+  <a class="bento-tile" href="{% url 'pages:about' %}">
+    <i data-lucide="info"></i>
+    <strong>{% if ui_lang == "ta" %}பற்றி{% else %}About{% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}இது முகமை அல்ல.{% else %}Not an agency. Not a government site.{% endif %}</p>
+  </a>
 </section>
 
-<div id="find">
-  {% include "partials/filter_bar.html" %}
-</div>
-
-<section class="panel" aria-label="{% if ui_lang == 'ta' %}சமீபத்திய பட்டியல்{% else %}Latest listings{% endif %}">
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}நிறுவனப் பக்கங்கள்{% else %}Company openings{% endif %}">
   <header class="section-head">
-    <p class="section-kicker">01</p>
-    <h2>{% if ui_lang == "ta" %}சமீபத்திய பட்டியல்{% else %}Latest listings{% endif %}</h2>
+    <div>
+      <h2>{% if ui_lang == "ta" %}நிறுவனப் பக்கங்கள்{% else %}Company openings{% endif %}</h2>
+      <p class="section-note">{% if ui_lang == "ta" %}பணியாளர்கள் சரிபார்த்த நிறுவன இணைப்புகள். பட்டியல் காலி இடத்தை உறுதி செய்யாது.{% else %}Staff-checked company pages. A listing does not guarantee a vacancy.{% endif %}</p>
+    </div>
   </header>
   <div class="stack">
   {% for listing in listings %}
@@ -49,10 +62,10 @@
   <div class="empty-state">
     {% if ui_lang == "ta" %}
     <p>இப்போது வெளியிடப்பட்ட பட்டியல் இல்லை.</p>
-    <p>பணியாளர்கள் உண்மையான நிறுவனப் பக்கத்தை admin-ல் வெளியிட்ட பிறகே இங்கே தெரியும். மாதிரி வரிசைகள் வெளியிடப்படாமல் இருக்கும்.</p>
+    <p>பணியாளர்கள் உண்மையான நிறுவனப் பக்கத்தை வெளியிட்ட பிறகே இங்கே தெரியும். மாதிரி வரிசைகள் வெளியிடப்படாமல் இருக்கும்.</p>
     {% else %}
     <p>No published listings yet.</p>
-    <p>Staff publish a real company page from the admin. Sample rows in the admin stay unpublished, so they are not shown here.</p>
+    <p>Staff publish a real company page before it shows here. Sample rows stay unpublished, so they are not shown.</p>
     {% endif %}
   </div>
   {% endfor %}

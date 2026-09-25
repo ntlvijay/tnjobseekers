@@ -63,6 +63,18 @@ class JobRequestFlowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(JobRequest.objects.exists())
         self.assertContains(response, "processing fee")
+        self.assertContains(response, "Remove blocked wording")
+        self.client.get("/lang/ta/?next=/requests/new/")
+        tamil = self.client.post(
+            reverse("seekers:create"),
+            {
+                "title": "Any work",
+                "district": "chennai",
+                "category": "other",
+                "description": "Pay the processing fee and I will join.",
+            },
+        )
+        self.assertContains(tamil, "நீக்குங்கள்")
 
 
 class AccountAndListTests(TestCase):

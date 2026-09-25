@@ -1,0 +1,19 @@
+<nav class="nav-links" aria-label="{% if ui_lang == 'ta' %}முதன்மை{% else %}Main{% endif %}">
+  <a href="{% url 'seekers:list' %}" {% if request.resolver_match and request.resolver_match.namespace == "seekers" and request.resolver_match.url_name == "list" %}aria-current="page"{% endif %}><i data-lucide="user-search"></i><span>{% if ui_lang == "ta" %}வேலை கோரிக்கை{% else %}Job requests{% endif %}</span></a>
+  <a href="{% url 'listings:index' %}" {% if request.resolver_match and request.resolver_match.namespace == "listings" %}aria-current="page"{% endif %}><i data-lucide="briefcase"></i><span>{% if ui_lang == "ta" %}வேலைகள்{% else %}Listings{% endif %}</span></a>
+  <a href="{% url 'pages:ctc' %}" {% if request.resolver_match and request.resolver_match.url_name == "ctc" %}aria-current="page"{% endif %}><i data-lucide="calculator"></i><span>CTC</span></a>
+  <a href="{% url 'pages:resume' %}" {% if request.resolver_match and request.resolver_match.url_name == "resume" %}aria-current="page"{% endif %}><i data-lucide="file-text"></i><span>{% if ui_lang == "ta" %}சுயவிவரம்{% else %}Resume{% endif %}</span></a>
+  <a href="{% url 'pages:about' %}" {% if request.resolver_match and request.resolver_match.url_name == "about" %}aria-current="page"{% endif %}><i data-lucide="info"></i><span>{% if ui_lang == "ta" %}பற்றி{% else %}About{% endif %}</span></a>
+</nav>
+<nav class="nav-links" aria-label="{% if ui_lang == 'ta' %}கணக்கு{% else %}Account{% endif %}">
+  {% if user.is_authenticated %}
+  <a href="{% url 'password_change' %}">{% if ui_lang == "ta" %}கடவுச்சொல்{% else %}Password{% endif %}</a>
+  <a href="{% url 'seekers:create' %}">{% if ui_lang == "ta" %}கோரிக்கை சேர்{% else %}Add post{% endif %}</a>
+  <form method="post" action="{% url 'logout' %}" class="logout-form">
+    {% csrf_token %}
+    <button type="submit" class="link-button">{% if ui_lang == "ta" %}வெளியேறு{% else %}Log out{% endif %}</button>
+  </form>
+  {% else %}
+  <a class="nav-login" href="{% url 'login' %}">{% if ui_lang == "ta" %}உள்நுழை{% else %}Log in{% endif %}</a>
+  {% endif %}
+</nav>

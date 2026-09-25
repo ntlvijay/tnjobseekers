@@ -10,8 +10,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 
 from listings.choices import Category, District
+from pages.language import current_lang
 from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm
 from seekers.models import Comment, JobRequest
+
+
+def _say(request, en, ta):
+    return ta if current_lang(request) == "ta" else en
 
 
 class SeekerLoginView(LoginView):
@@ -60,7 +65,10 @@ def register(request):
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
-        messages.success(request, "Account created. You can post the job you want.")
+        messages.success(
+            request,
+            _say(request, "Account created. You can post the job you want.", "கணக்கு உருவானது. வேண்டும் வேலையைப் பதிவிடலாம்."),
+        )
         nxt = request.GET.get("next") or request.POST.get("next")
         if nxt and nxt.startswith("/") and not nxt.startswith("//"):
             return redirect(nxt)
@@ -112,7 +120,7 @@ def request_detail(request, slug):
             comment.job_request = post
             comment.author = request.user
             comment.save()
-            messages.success(request, "Comment posted.")
+            messages.success(request, _say(request, "Comment posted.", "கருத்து பதிவானது."))
             return redirect(post.get_absolute_url())
     summary = " ".join(post.description.split())[:300]
     page_ld = json.dumps(
@@ -144,7 +152,7 @@ def request_create(request):
         post = form.save(commit=False)
         post.author = request.user
         post.save()
-        messages.success(request, "Your request is public.")
+        messages.success(request, _say(request, "Your request is public.", "உங்கள் கோரிக்கை பகிரங்கமானது."))
         return redirect(post.get_absolute_url())
     return render(request, "requests/form.html", {"form": form, "editing": False})
 
@@ -155,7 +163,7 @@ def request_edit(request, slug):
     form = JobRequestForm(request.POST or None, instance=post)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Request updated.")
+        messages.success(request, _say(request, "Request updated.", "கோரிக்கை புதுப்பிக்கப்பட்டது."))
         return redirect(post.get_absolute_url())
     return render(request, "requests/form.html", {"form": form, "editing": True, "post": post})
 
@@ -165,7 +173,7 @@ def request_delete(request, slug):
     post = get_object_or_404(JobRequest, slug=slug, author=request.user)
     if request.method == "POST":
         post.delete()
-        messages.success(request, "Request removed.")
+        messages.success(request, _say(request, "Request removed.", "கோரிக்கை நீக்கப்பட்டது."))
         return redirect("seekers:list")
     return render(
         request,
@@ -186,7 +194,7 @@ def comment_delete(request, pk):
     back = comment.job_request.get_absolute_url()
     if request.method == "POST":
         comment.delete()
-        messages.success(request, "Comment removed.")
+        messages.success(request, _say(request, "Comment removed.", "கருத்து நீக்கப்பட்டது."))
         return redirect(back)
     return render(
         request,

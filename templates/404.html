@@ -6,9 +6,11 @@
 {% block content %}
 <section class="page-intro">
   <h1>{% if ui_lang == "ta" %}இந்தப் பக்கம் இல்லை{% else %}That page is not here{% endif %}</h1>
+  <p>{% if ui_lang == "ta" %}இந்த முகவரி இந்தத் தளத்தில் இல்லை.{% else %}This address is not a page on this site.{% endif %}</p>
 </section>
-<div class="empty-state">
-  <p>{% if ui_lang == "ta" %}வெளியிடப்படாத பட்டியல் பொதுவில் இல்லை.{% else %}Unpublished listings are not public.{% endif %}</p>
-  <p style="margin-top: 0.85rem;"><a class="link-pill" href="{% url 'listings:index' %}">{% if ui_lang == "ta" %}பட்டியலுக்குத் திரும்பு{% else %}Back to listings{% endif %}</a></p>
+<div class="empty-actions">
+  <a class="link-pill" href="{% url 'home' %}">{% if ui_lang == "ta" %}முகப்பு{% else %}Home{% endif %}</a>
+  <a class="link-pill" href="{% url 'seekers:list' %}">{% if ui_lang == "ta" %}வேலை கோரிக்கைகள்{% else %}Job requests{% endif %}</a>
+  <a class="link-pill" href="{% url 'listings:index' %}">{% if ui_lang == "ta" %}நிறுவன பட்டியல்{% else %}Company listings{% endif %}</a>
 </div>
 {% endblock %}
