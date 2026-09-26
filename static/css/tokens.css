@@ -1412,19 +1412,29 @@ html body {
 .nav-toggle {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0 0.9rem;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--bg-elev);
-  font: inherit;
-  font-weight: 600;
+  color: var(--ink);
   cursor: pointer;
   list-style: none;
 }
 
-.nav-toggle::-webkit-details-marker {
+.nav-toggle::-webkit-details-marker,
+.nav-toggle::marker {
   display: none;
+  content: none;
+}
+
+.nav-toggle .lucide {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: none;
 }
 
 .nav-panel {

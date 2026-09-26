@@ -89,7 +89,9 @@
           {% include "partials/site_nav.html" %}
         </div>
         <details class="nav-drawer">
-          <summary class="nav-toggle" aria-expanded="false">{% if ui_lang == "ta" %}மெனு{% else %}Menu{% endif %}</summary>
+          <summary class="nav-toggle" aria-expanded="false" aria-label="{% if ui_lang == 'ta' %}மெனு{% else %}Menu{% endif %}">
+            <i data-lucide="menu" aria-hidden="true"></i>
+          </summary>
           <div class="nav-panel">
             {% include "partials/site_nav.html" %}
           </div>
