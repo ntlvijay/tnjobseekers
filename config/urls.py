@@ -7,6 +7,7 @@ from django.contrib.auth.views import (
 from django.urls import include, path
 
 from pages import views as page_views
+from pages.feeds import JobRequestFeed
 
 from seekers import views as seeker_views
 
@@ -54,4 +55,5 @@ urlpatterns = [
     path("ads.txt", page_views.ads_txt, name="ads-txt"),
     path("robots.txt", page_views.robots_txt, name="robots"),
     path("sitemap.xml", page_views.sitemap_xml, name="sitemap"),
+    path("feed.xml", JobRequestFeed(), name="feed"),
 ]

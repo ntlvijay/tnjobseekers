@@ -1,13 +1,24 @@
 from django.conf import settings
 
 from pages.language import current_lang
+from pages.seo import (
+    canonical_url,
+    dumps_ld,
+    hreflang_links,
+    origin,
+    robots_for_request,
+    switch_urls,
+    website_graph,
+)
 
 
 def site(request):
     client = (settings.ADSENSE_CLIENT or "").strip()
     show_real_ads = bool(client) and not settings.DEBUG
+    lang = current_lang(request)
+    langs = switch_urls(request)
     return {
-        "ui_lang": current_lang(request),
+        "ui_lang": lang,
         "adsense_client": client,
         "adsense_slots": {
             "header": settings.ADSENSE_SLOT_HEADER,
@@ -17,6 +28,15 @@ def site(request):
             "footer": settings.ADSENSE_SLOT_FOOTER,
         },
         "show_real_ads": show_real_ads,
-        "canonical_url": request.build_absolute_uri(request.path),
-        "site_origin": f"{request.scheme}://{request.get_host()}",
+        "canonical_url": canonical_url(request),
+        "site_origin": origin(request),
+        "hreflang_links": hreflang_links(request),
+        "lang_en_url": langs["en"],
+        "lang_ta_url": langs["ta"],
+        "robots_content": robots_for_request(request),
+        "og_image_url": request.build_absolute_uri("/static/og-cover.png"),
+        "og_locale": "ta_IN" if lang == "ta" else "en_IN",
+        "og_locale_alt": "en_IN" if lang == "ta" else "ta_IN",
+        "site_ld": dumps_ld(website_graph(request)),
+        "feed_url": request.build_absolute_uri("/feed.xml"),
     }

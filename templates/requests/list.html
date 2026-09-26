@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% load langlabel %}
 
-{% block title %}{% if ui_lang == "ta" %}வேலை வாய்ப்புக் கோரிக்கைகள் — TN வேலை{% else %}Job requests — TN Job Search{% endif %}{% endblock %}
-{% block og_title %}{% if ui_lang == "ta" %}தமிழ்நாடு வேலை வாய்ப்புக் கோரிக்கைகள்{% else %}Job requests in Tamil Nadu{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பதிவிடும் பக்கம். துறை வாரியாகத் தேடுங்கள்.{% else %}Job seekers in Tamil Nadu post the work they need. Filter by district and category.{% endif %}{% endblock %}
+{% block title %}{% if facet_place and not facet_work %}{% if ui_lang == "ta" %}{{ facet_place }} வேலைத் தேவைகள் — வேலைப்பேச்சு{% else %}Job requests in {{ facet_place }} — வேலைப்பேச்சு{% endif %}{% elif facet_work and not facet_place %}{% if ui_lang == "ta" %}{{ facet_work }} வேலைத் தேவைகள் — வேலைப்பேச்சு{% else %}{{ facet_work }} job requests in Tamil Nadu — வேலைப்பேச்சு{% endif %}{% elif ui_lang == "ta" %}வேலை வாய்ப்புக் கோரிக்கைகள் — வேலைப்பேச்சு{% else %}Job requests in Tamil Nadu — வேலைப்பேச்சு{% endif %}{% endblock %}
+{% block og_title %}{% if facet_place and not facet_work %}{% if ui_lang == "ta" %}{{ facet_place }} வேலைத் தேவைகள்{% else %}Job requests in {{ facet_place }}{% endif %}{% elif facet_work and not facet_place %}{% if ui_lang == "ta" %}{{ facet_work }} வேலைத் தேவைகள்{% else %}{{ facet_work }} job requests{% endif %}{% elif ui_lang == "ta" %}தமிழ்நாடு வேலை வாய்ப்புக் கோரிக்கைகள்{% else %}Job requests in Tamil Nadu{% endif %}{% endblock %}
+{% block description %}{% if facet_place and not facet_work %}{% if ui_lang == "ta" %}{{ facet_place }} மாவட்டத்தில் வேலை தேடுபவர்களின் பொதுப் பதிவுகள். பதில்கள் பொதுவில் இருக்கும்.{% else %}Public job requests from people looking for work in {{ facet_place }}, Tamil Nadu.{% endif %}{% elif facet_work and not facet_place %}{% if ui_lang == "ta" %}{{ facet_work }} துறையில் வேலை தேடுபவர்களின் பொதுப் பதிவுகள்.{% else %}Public {{ facet_work }} job requests from seekers in Tamil Nadu.{% endif %}{% elif ui_lang == "ta" %}வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பதிவிடும் பக்கம். துறை வாரியாகத் தேடுங்கள்.{% else %}Job seekers in Tamil Nadu post the work they need. Filter by district and category.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களின் பொது வேலை வாய்ப்புக் கோரிக்கைகள்.{% else %}Public posts from job seekers in Tamil Nadu.{% endif %}{% endblock %}
-{% block robots %}{% if selected_district or selected_category or selected_posted %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
 
 {% block content %}
+{% include "partials/breadcrumbs.html" %}
 <header class="section-head">
   <div>
-    <h1>{% if ui_lang == "ta" %}வேலை நாடுவோரின் கோரிக்கைகள்{% else %}Job seeker requests{% endif %}</h1>
+    <h1>{% if facet_place and not facet_work %}{% if ui_lang == "ta" %}{{ facet_place }} — வேலை நாடுவோரின் கோரிக்கைகள்{% else %}Job seeker requests in {{ facet_place }}{% endif %}{% elif facet_work and not facet_place %}{% if ui_lang == "ta" %}{{ facet_work }} — வேலை நாடுவோரின் கோரிக்கைகள்{% else %}{{ facet_work }} job seeker requests{% endif %}{% elif ui_lang == "ta" %}வேலை நாடுவோரின் கோரிக்கைகள்{% else %}Job seeker requests{% endif %}</h1>
     <p class="section-note">{% if ui_lang == "ta" %}பணி எதிர்பார்ப்புகளின் பொதுப் பதிவுகள். கலந்துரையாடல்கள் பொதுப்பார்வைக்கு உரியவை; தனிப்பட்ட நேரடிச் செய்திகள் (DM) இல்லை.{% else %}Public job requests with open discussion. No private messages.{% endif %}</p>
   </div>
   <span class="count-pill">{{ page_obj.paginator.count }} {% if ui_lang == "ta" %}பதிவுகள்{% else %}requests{% endif %}</span>
 </header>
-<p style="margin-bottom: 1rem;"><a class="btn-primary" href="{% url 'seekers:create' %}"><i data-lucide="plus-circle"></i> {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a></p>
+<p style="margin-bottom: 1rem;"><a class="btn-primary" href="{% lang_url 'seekers:create' %}"><i data-lucide="plus-circle"></i> {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a></p>
 <div style="margin-bottom: 1.25rem;">
   {% include "partials/filter_bar.html" %}
 </div>

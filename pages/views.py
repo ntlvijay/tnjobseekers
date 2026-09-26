@@ -134,6 +134,12 @@ def robots_txt(request):
             "Disallow: /accounts/",
             "Disallow: /requests/new/",
             "Disallow: /requests/comments/",
+            "Disallow: /*/edit/",
+            "Disallow: /*/delete/",
+            "Disallow: /*/thread/",
+            "Disallow: /*/typing/",
+            "Disallow: /health/",
+            "Disallow: /lang/",
             f"Sitemap: {sitemap_url}",
             "",
         ]
@@ -142,28 +148,11 @@ def robots_txt(request):
 
 
 def sitemap_xml(request):
-    entries = []
-    static_names = [
-        "home",
-        "pages:ctc",
-        "pages:resume",
-        "pages:about",
-        "pages:disclaimer",
-        "pages:privacy",
-        "seekers:list",
-    ]
-    for name in static_names:
-        entries.append({"loc": request.build_absolute_uri(reverse(name)), "lastmod": ""})
-    for post in JobRequest.objects.order_by("-updated_at"):
-        entries.append(
-            {
-                "loc": request.build_absolute_uri(post.get_absolute_url()),
-                "lastmod": post.updated_at.date().isoformat(),
-            }
-        )
+    from pages.seo import sitemap_pairs
+
     return render(
         request,
         "sitemap.xml",
-        {"entries": entries},
+        {"entries": sitemap_pairs(request)},
         content_type="application/xml",
     )

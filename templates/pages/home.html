@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load langlabel %}
 
 {% block title %}{% if ui_lang == "ta" %}வேலைப்பேச்சு (Velaipechu) — TN jobs and job talk{% else %}Velaipechu (வேலைப்பேச்சு) — TN jobs and job talk{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}வேலைப்பேச்சு (Velaipechu) — TN jobs and job talk{% else %}Velaipechu (வேலைப்பேச்சு) — TN jobs and job talk{% endif %}{% endblock %}
@@ -16,27 +17,27 @@
     <h1>Looking for a job in Tamil Nadu?<br><span class="gradient-text">Post what you need.</span></h1>
     <p class="lede">A job discussion website for <strong class="gradient-text" lang="ta">நம்ம தமிழ் மக்கள்</strong>.</p>
     {% endif %}
-    <a class="btn-primary" href="{% url 'seekers:create' %}"><i data-lucide="plus-circle"></i> {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a>
+    <a class="btn-primary" href="{% lang_url 'seekers:create' %}"><i data-lucide="plus-circle"></i> {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a>
     <div id="find" class="hero-search">
       {% include "partials/filter_bar.html" %}
     </div>
   </div>
-  <a class="bento-tile bento-tile-accent" href="{% url 'seekers:list' %}">
+  <a class="bento-tile bento-tile-accent" href="{% lang_url 'seekers:list' %}">
     <i data-lucide="user-search"></i>
     <strong>{% if ui_lang == "ta" %}பணி நாடுபவர்கள்{% else %}Job seekers{% endif %}</strong>
     <p>{% if ui_lang == "ta" %}வேலைத் தேவைப் பதிவுகள் மற்றும் பொதுக் கலந்துரையாடல்கள்.{% else %}Public posts. Public comments. No private messages.{% endif %}</p>
   </a>
-  <a class="bento-tile" href="{% url 'pages:ctc' %}">
+  <a class="bento-tile" href="{% lang_url 'pages:ctc' %}">
     <i data-lucide="calculator"></i>
     <strong>{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC estimate{% endif %}</strong>
     <p>{% if ui_lang == "ta" %}கையில் கிடைக்கும் நிகர ஊதியத்தின் தோராய மதிப்பீடு.{% else %}A rough in-hand figure. Not advice.{% endif %}</p>
   </a>
-  <a class="bento-tile" href="{% url 'pages:resume' %}">
+  <a class="bento-tile" href="{% lang_url 'pages:resume' %}">
     <i data-lucide="file-text"></i>
     <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume{% endif %}</strong>
     <p>{% if ui_lang == "ta" %}விண்ணப்பக் குறிப்பு தயாரிக்கும் முன் கவனிக்க வேண்டியவை.{% else %}Check the list before you write.{% endif %}</p>
   </a>
-  <a class="bento-tile" href="{% url 'pages:about' %}">
+  <a class="bento-tile" href="{% lang_url 'pages:about' %}">
     <i data-lucide="info"></i>
     <strong>{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</strong>
     <p>{% if ui_lang == "ta" %}சுயாதீன வழிகாட்டி தளம்; வேலைவாய்ப்பு முகமை அல்ல.{% else %}Not an agency. Not a government site.{% endif %}</p>
@@ -49,7 +50,7 @@
       <h2>{% if ui_lang == "ta" %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent job requests{% endif %}</h2>
       <p class="section-note">{% if ui_lang == "ta" %}பொதுப் பதிவுகள். பதில்களும் பொதுவில் இருக்கும்.{% else %}Public posts. Replies stay public.{% endif %}</p>
     </div>
-    <a class="link-pill" href="{% url 'seekers:list' %}">{% if ui_lang == "ta" %}அனைத்தும்{% else %}See all{% endif %}</a>
+    <a class="link-pill" href="{% lang_url 'seekers:list' %}">{% if ui_lang == "ta" %}அனைத்தும்{% else %}See all{% endif %}</a>
   </header>
   <div class="post-grid">
   {% for post in posts %}

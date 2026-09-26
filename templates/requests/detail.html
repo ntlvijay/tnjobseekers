@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 {% load static langlabel %}
 
-{% block title %}{{ post.title }} — {% if ui_lang == "ta" %}TN வேலை{% else %}TN Job Search{% endif %}{% endblock %}
-{% block og_title %}{{ post.title }}{% endblock %}
-{% block description %}{{ post.title }} in {{ post.get_district_display }}. A job seeker in Tamil Nadu describes the work they want.{% endblock %}
-{% block og_description %}{{ post.title }}. Public job request in Tamil Nadu.{% endblock %}
+{% block title %}{{ post.title }} in {{ district_label }} — வேலைப்பேச்சு{% endblock %}
+{% block og_title %}{{ post.title }} in {{ district_label }}{% endblock %}
+{% block description %}{{ post.title }} in {{ district_label }}, Tamil Nadu. {{ meta_summary }}{% endblock %}
+{% block og_description %}{{ post.title }} — public job request in {{ district_label }}, Tamil Nadu.{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block extra_head %}
+<meta property="article:published_time" content="{{ post.created_at|date:'c' }}">
+<meta property="article:modified_time" content="{{ post.updated_at|date:'c' }}">
+{% endblock %}
 {% block structured_data %}
 <script type="application/ld+json">{{ page_ld|safe }}</script>
 {% endblock %}
@@ -13,6 +18,7 @@
 {% endblock %}
 
 {% block content %}
+{% include "partials/breadcrumbs.html" %}
 <article class="card detail-sheet">
   <div class="card-top">
     <p class="kicker">{{ post.author_name }}</p>
@@ -82,4 +88,17 @@
   </p>
   {% endif %}
 </section>
+
+{% if related_posts %}
+<section class="panel related-posts" aria-label="{% if ui_lang == 'ta' %}தொடர்புடைய கோரிக்கைகள்{% else %}Related requests{% endif %}">
+  <header class="section-head">
+    <h2>{% if ui_lang == "ta" %}இதே மாவட்டம் / துறை{% else %}Related job requests{% endif %}</h2>
+  </header>
+  <div class="post-grid">
+    {% for post in related_posts %}
+      {% include "partials/request_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

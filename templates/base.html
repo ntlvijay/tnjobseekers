@@ -1,60 +1,46 @@
-{% load static %}
+{% load static langlabel %}
 <!DOCTYPE html>
 <html lang="{{ ui_lang|default:'en' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}{% if ui_lang == "ta" %}TN வேலை{% else %}TN Job Search{% endif %}{% endblock %}</title>
+  <title>{% block title %}{% if ui_lang == "ta" %}வேலைப்பேச்சு — தமிழ்நாடு வேலைத் தேவைகள்{% else %}Velaipechu — job talk in Tamil Nadu{% endif %}{% endblock %}</title>
   <meta name="description" content="{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. வேலைத் தேவைகளைப் பதிவிடுங்கள்; பதில்கள் பொதுவில் இருக்கும்.{% else %}Public job requests in Tamil Nadu. Post what you need. Others can reply in public.{% endif %}{% endblock %}">
   <link rel="canonical" href="{{ canonical_url }}">
-  <meta name="robots" content="{% block robots %}{% if '/accounts/' in request.path or '/edit/' in request.path or '/delete/' in request.path or request.path == '/requests/new/' %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}">
-  <meta property="og:site_name" content="{% if ui_lang == 'ta' %}TN வேலை{% else %}Job Search in TN{% endif %}">
-  <meta property="og:title" content="{% block og_title %}{% if ui_lang == 'ta' %}TN வேலை{% else %}Job Search in TN{% endif %}{% endblock %}">
+  {% for link in hreflang_links %}
+  <link rel="alternate" hreflang="{{ link.lang }}" href="{{ link.href }}">
+  {% endfor %}
+  <link rel="alternate" type="application/rss+xml" title="{% if ui_lang == 'ta' %}வேலைப்பேச்சு வேலைத் தேவைகள்{% else %}Velaipechu job requests{% endif %}" href="{{ feed_url }}">
+  <meta name="robots" content="{% block robots %}{{ robots_content }}{% endblock %}">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="color-scheme" content="light">
+  <meta property="og:site_name" content="வேலைப்பேச்சு">
+  <meta property="og:title" content="{% block og_title %}{% if ui_lang == 'ta' %}வேலைப்பேச்சு — தமிழ்நாடு வேலைத் தேவைகள்{% else %}Velaipechu — job talk in Tamil Nadu{% endif %}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. வேலைத் தேவைகளைப் பதிவிடுங்கள்; பதில்கள் பொதுவில் இருக்கும்.{% else %}Public job requests in Tamil Nadu. Post what you need. Others can reply in public.{% endif %}{% endblock %}">
   <meta property="og:url" content="{{ canonical_url }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  <meta property="og:locale" content="{% if ui_lang == 'ta' %}ta_IN{% else %}en_IN{% endif %}">
-  <meta name="twitter:card" content="summary">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "{% if ui_lang == 'ta' %}TN வேலை{% else %}Job Search in TN{% endif %}",
-    "url": "{{ site_origin }}/",
-    "inLanguage": "{% if ui_lang == 'ta' %}ta{% else %}en{% endif %}",
-    "description": "{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.{% else %}Public job requests in Tamil Nadu. Not a placement agency.{% endif %}"
-  }
-  </script>
+  <meta property="og:locale" content="{{ og_locale }}">
+  <meta property="og:locale:alternate" content="{{ og_locale_alt }}">
+  <meta property="og:image" content="{{ og_image_url }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="வேலைப்பேச்சு / Velaipechu — job talk for Tamil Nadu">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% block twitter_title %}{% if ui_lang == 'ta' %}வேலைப்பேச்சு — தமிழ்நாடு வேலைத் தேவைகள்{% else %}Velaipechu — job talk in Tamil Nadu{% endif %}{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.{% else %}Public job requests and discussion in Tamil Nadu.{% endif %}{% endblock %}">
+  <meta name="twitter:image" content="{{ og_image_url }}">
+  <script type="application/ld+json">{{ site_ld|safe }}</script>
   {% block structured_data %}{% endblock %}
   <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% static 'site.webmanifest' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="{% static 'css/tokens.css' %}" as="style">
   <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            canvas: "#fafbfc",
-            ink: "#0f172a",
-            muted: "#64748b",
-            line: "#e2e8f0",
-            accent: "#4f46e5",
-            stale: "#b45309",
-            adwell: "#f1f5f9",
-          },
-          fontFamily: {
-            tamil: ['"Anek Tamil"', '"Noto Sans Tamil"', "sans-serif"],
-            latin: ['"Plus Jakarta Sans"', '"Segoe UI"', "sans-serif"],
-          },
-        },
-      },
-    };
-  </script>
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-  <script src="https://unpkg.com/lucide@latest"></script>
   {% if show_real_ads %}
+  <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>
   {% endif %}
   {% block extra_head %}{% endblock %}
@@ -63,12 +49,12 @@
   <a class="skip" href="#main">{% if ui_lang == "ta" %}முக்கிய உள்ளடக்கத்திற்குச் செல்க{% else %}Skip to content{% endif %}</a>
   <header class="site-header">
     <div class="wrap header-bar">
-      <a class="brand" href="{% url 'home' %}">
+      <a class="brand" href="{% lang_url 'home' %}">
         <span class="brand-mark" aria-hidden="true"><i data-lucide="messages-square"></i></span>
         <span class="brand-ta" lang="ta">வேலை<span class="gradient-text">ப்பேச்சு</span></span>
       </a>
       <div class="header-tools">
-        <a class="btn-primary header-post" href="{% url 'seekers:create' %}">
+        <a class="btn-primary header-post" href="{% lang_url 'seekers:create' %}">
           <i data-lucide="plus-circle"></i>
           <span>{% if ui_lang == "ta" %}பதிவிடுக{% else %}Post “I want a job”{% endif %}</span>
         </a>
@@ -76,13 +62,13 @@
           {% if ui_lang == "en" %}
           <span class="lang-current" aria-current="true">EN</span>
           {% else %}
-          <a href="{% url 'set-lang' 'en' %}?next={{ request.get_full_path|urlencode }}">EN</a>
+          <a href="{{ lang_en_url }}" hreflang="en-IN">EN</a>
           {% endif %}
           <span aria-hidden="true">/</span>
           {% if ui_lang == "ta" %}
           <span class="lang-current" aria-current="true">த</span>
           {% else %}
-          <a href="{% url 'set-lang' 'ta' %}?next={{ request.get_full_path|urlencode }}">த</a>
+          <a href="{{ lang_ta_url }}" hreflang="ta-IN">த</a>
           {% endif %}
         </nav>
         <div class="nav-desktop">
@@ -112,7 +98,7 @@
     {% endfor %}
   </div>
   {% endif %}
-  <main id="main" class="wrap py-6">
+  <main id="main" class="wrap main-wrap">
     {% block content %}{% endblock %}
   </main>
 
@@ -122,19 +108,19 @@
 
   <footer class="site-footer">
     <div class="wrap footer-top">
-      <p class="footer-brand">{% if ui_lang == "ta" %}TN வேலை{% else %}Job Search in TN{% endif %}</p>
+      <p class="footer-brand" lang="ta">வேலைப்பேச்சு</p>
       <p class="footer-note">{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலை தேடுபவர்களுக்கான ஒரு சுயாதீன வழிகாட்டி. அரசு இணையதளம் அல்ல.{% else %}Independent guide. Not a government portal.{% endif %}</p>
       <nav class="footer-links" aria-label="{% if ui_lang == 'ta' %}அடிக்குறிப்பு வழிசெலுத்தல்{% else %}Footer{% endif %}">
-        <a href="{% url 'pages:about' %}">{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</a>
-        <a href="{% url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Disclaimer{% endif %}</a>
-        <a href="{% url 'pages:privacy' %}">{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை{% else %}Privacy{% endif %}</a>
+        <a href="{% lang_url 'pages:about' %}">{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</a>
+        <a href="{% lang_url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Disclaimer{% endif %}</a>
+        <a href="{% lang_url 'pages:privacy' %}">{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை{% else %}Privacy{% endif %}</a>
+        <a href="{{ feed_url }}">RSS</a>
       </nav>
     </div>
     {% include "partials/disclaimer_strip.html" %}
   </footer>
-  <script>
-    if (window.lucide) lucide.createIcons();
-  </script>
+  <script src="{% static 'js/lucide.min.js' %}" defer></script>
+  <script src="{% static 'js/icons.js' %}" defer></script>
   <script src="{% static 'js/header-nav.js' %}" defer></script>
   {% block extra_js %}{% endblock %}
 </body>

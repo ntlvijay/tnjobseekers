@@ -4,7 +4,15 @@ LANG_COOKIE = "tn_lang"
 LANGS = ("en", "ta")
 
 
+def query_lang(request):
+    lang = (request.GET.get("lang") or "").strip().lower()
+    return lang if lang in LANGS else ""
+
+
 def current_lang(request):
+    explicit = query_lang(request)
+    if explicit:
+        return explicit
     lang = request.COOKIES.get(LANG_COOKIE, "en")
     return lang if lang in LANGS else "en"
 
@@ -30,6 +38,16 @@ class UiLanguageMiddleware:
         translation.activate(lang)
         request.LANGUAGE_CODE = lang
         try:
-            return self.get_response(request)
+            response = self.get_response(request)
         finally:
             translation.deactivate()
+        chosen = query_lang(request)
+        if chosen:
+            response.set_cookie(
+                LANG_COOKIE,
+                chosen,
+                max_age=60 * 60 * 24 * 365,
+                samesite="Lax",
+                path="/",
+            )
+        return response

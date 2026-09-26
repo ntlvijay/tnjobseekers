@@ -1,5 +1,6 @@
 {% load langlabel %}
 <form class="filter-bar" method="get" action="{% url 'seekers:list' %}">
+  {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
   <div class="filter-grid">
     <div>
       <label class="field-label" for="district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>

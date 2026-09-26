@@ -1,0 +1,9 @@
+{% if crumbs %}
+<nav class="crumbs" aria-label="{% if ui_lang == 'ta' %}வழித்தடம்{% else %}Breadcrumb{% endif %}">
+  <ol>
+    {% for crumb in crumbs %}
+    <li>{% if not forloop.last %}<a href="{{ crumb.url }}">{{ crumb.name }}</a>{% else %}<span aria-current="page">{{ crumb.name }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}

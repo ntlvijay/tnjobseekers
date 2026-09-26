@@ -11,10 +11,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.utils.http import http_date
 from django.views.decorators.http import require_GET, require_POST
 
 from listings.choices import Category, District
 from pages.language import current_lang
+from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld
 from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm
 from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, JobRequest, ThreadTyping
 from seekers.thread import serialize_comment, serialize_thread
@@ -121,6 +123,19 @@ def request_list(request):
     page_obj = Paginator(posts, 10).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
+    lang = current_lang(request)
+    if lang == "ta" and not params.get("lang"):
+        params["lang"] = "ta"
+    facet_place = choice_label(District(district).label, lang) if district else ""
+    facet_work = choice_label(Category(category).label, lang) if category else ""
+    crumbs = [
+        {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
+        {"name": "வேலைத் தேவைகள்" if lang == "ta" else "Job requests", "url": request.build_absolute_uri("/requests/")},
+    ]
+    if facet_place:
+        crumbs.append({"name": facet_place, "url": request.build_absolute_uri(request.get_full_path())})
+    elif facet_work:
+        crumbs.append({"name": facet_work, "url": request.build_absolute_uri(request.get_full_path())})
     return render(
         request,
         "requests/list.html",
@@ -133,12 +148,21 @@ def request_list(request):
             "selected_category": category,
             "selected_posted": posted,
             "query_no_page": params.urlencode(),
+            "facet_place": facet_place,
+            "facet_work": facet_work,
+            "crumbs": crumbs,
         },
     )
 
 
 def _wants_json(request):
     return "application/json" in request.headers.get("Accept", "")
+
+
+def _json(payload, status=200):
+    response = JsonResponse(payload, status=status)
+    response["X-Robots-Tag"] = "noindex, follow"
+    return response
 
 
 def _comment_form(request, data=None):
@@ -173,7 +197,7 @@ def request_detail(request, slug):
     if request.method == "POST":
         if not request.user.is_authenticated:
             if _wants_json(request):
-                return JsonResponse({"ok": False, "error": "auth"}, status=401)
+                return _json({"ok": False, "error": "auth"}, status=401)
             return redirect(f"/accounts/login/?next={post.get_absolute_url()}")
         form = _comment_form(request, request.POST)
         if form.is_valid():
@@ -184,7 +208,7 @@ def request_detail(request, slug):
             comment.save()
             ThreadTyping.objects.filter(job_request=post, user=request.user).delete()
             if _wants_json(request):
-                return JsonResponse(
+                return _json(
                     {
                         "ok": True,
                         "comment": serialize_comment(
@@ -199,19 +223,42 @@ def request_detail(request, slug):
             messages.success(request, _say(request, "Comment posted.", "உங்கள் பதில் வெற்றிகரமாகப் பதிவானது."))
             return redirect(post.get_absolute_url())
         if _wants_json(request):
-            return JsonResponse({"ok": False, "errors": form.errors.get_json_data()}, status=400)
-    summary = " ".join(post.description.split())[:300]
-    page_ld = json.dumps(
+            return _json({"ok": False, "errors": form.errors.get_json_data()}, status=400)
+    comment_count = post.comments.count()
+    related = list(
+        JobRequest.objects.select_related("author")
+        .annotate(comment_count=Count("comments"))
+        .filter(district=post.district)
+        .exclude(pk=post.pk)
+        .order_by("-created_at")[:4]
+    )
+    if len(related) < 3:
+        extra = (
+            JobRequest.objects.select_related("author")
+            .annotate(comment_count=Count("comments"))
+            .filter(category=post.category)
+            .exclude(pk=post.pk)
+            .exclude(pk__in=[row.pk for row in related])
+            .order_by("-created_at")[: 4 - len(related)]
+        )
+        related.extend(extra)
+    lang = current_lang(request)
+    list_url = request.build_absolute_uri("/requests/")
+    crumbs = [
+        {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
+        {"name": "வேலைத் தேவைகள்" if lang == "ta" else "Job requests", "url": list_url},
+        {"name": post.title, "url": request.build_absolute_uri(post.get_absolute_url())},
+    ]
+    page_ld = dumps_ld(
         {
             "@context": "https://schema.org",
-            "@type": "WebPage",
-            "name": post.title,
-            "description": summary,
-            "url": request.build_absolute_uri(post.get_absolute_url()),
-        },
-        ensure_ascii=False,
-    ).replace("<", "\\u003c")
-    return render(
+            "@graph": [
+                discussion_ld(request, post, comment_count),
+                breadcrumb_ld(request, crumbs),
+            ],
+        }
+    )
+    response = render(
         request,
         "requests/detail.html",
         {
@@ -219,20 +266,27 @@ def request_detail(request, slug):
             "form": form,
             "thread": serialize_thread(request, post),
             "page_ld": page_ld,
+            "related_posts": related,
+            "crumbs": crumbs,
+            "district_label": choice_label(post.get_district_display(), lang),
+            "category_label": choice_label(post.get_category_display(), lang),
+            "meta_summary": " ".join(post.description.split())[:150],
         },
     )
+    response["Last-Modified"] = http_date(post.updated_at.timestamp())
+    return response
 
 
 @require_GET
 def thread_snapshot(request, slug):
     post = get_object_or_404(JobRequest, slug=slug)
-    return JsonResponse(serialize_thread(request, post))
+    return _json(serialize_thread(request, post))
 
 
 @require_POST
 def thread_typing(request, slug):
     if not request.user.is_authenticated:
-        return JsonResponse({"ok": False, "error": "auth"}, status=401)
+        return _json({"ok": False, "error": "auth"}, status=401)
     post = get_object_or_404(JobRequest, slug=slug)
     payload = _read_json_body(request) if "application/json" in (request.content_type or "") else request.POST
     flag = payload.get("typing", True)
@@ -241,27 +295,27 @@ def thread_typing(request, slug):
         ThreadTyping.objects.update_or_create(job_request=post, user=request.user)
     else:
         ThreadTyping.objects.filter(job_request=post, user=request.user).delete()
-    return JsonResponse({"ok": True})
+    return _json({"ok": True})
 
 
 @require_POST
 def comment_react(request, pk):
     if not request.user.is_authenticated:
-        return JsonResponse({"ok": False, "error": "auth"}, status=401)
+        return _json({"ok": False, "error": "auth"}, status=401)
     comment = get_object_or_404(Comment.objects.select_related("author"), pk=pk)
     payload = _read_json_body(request) if "application/json" in (request.content_type or "") else request.POST
     emoji = payload.get("emoji") or ""
     if emoji in {"❤", "♥️"}:
         emoji = "❤️"
     if emoji not in REACTION_EMOJIS:
-        return JsonResponse({"ok": False, "error": "emoji"}, status=400)
+        return _json({"ok": False, "error": "emoji"}, status=400)
     existing = CommentReaction.objects.filter(comment=comment, user=request.user, emoji=emoji)
     if existing.exists():
         existing.delete()
     else:
         CommentReaction.objects.create(comment=comment, user=request.user, emoji=emoji)
     packed = serialize_comment(comment, request.user, current_lang(request), include_replies=False)
-    return JsonResponse({"ok": True, "id": comment.pk, "reactions": packed["reactions"]})
+    return _json({"ok": True, "id": comment.pk, "reactions": packed["reactions"]})
 
 
 @login_required
@@ -315,7 +369,7 @@ def comment_delete(request, pk):
         comment_id = comment.pk
         comment.delete()
         if _wants_json(request):
-            return JsonResponse({"ok": True, "id": comment_id})
+            return _json({"ok": True, "id": comment_id})
         messages.success(request, _say(request, "Comment removed.", "பதில் நீக்கப்பட்டது."))
         return redirect(back)
     return render(

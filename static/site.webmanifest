@@ -1,0 +1,17 @@
+{
+  "name": "வேலைப்பேச்சு",
+  "short_name": "Velaipechu",
+  "description": "Public job requests and discussion for Tamil Nadu.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#fafbfc",
+  "theme_color": "#4f46e5",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/static/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
