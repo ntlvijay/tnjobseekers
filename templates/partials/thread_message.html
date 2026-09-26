@@ -1,0 +1,33 @@
+<article class="thread-msg{% if node.mine %} is-mine{% endif %}{% if nested %} is-reply{% endif %}" data-comment-id="{{ node.id }}" id="comment-{{ node.id }}">
+  <span class="thread-avatar" aria-hidden="true" style="background: {{ node.avatar }}">{{ node.initials }}</span>
+  <div class="thread-col">
+    <p class="thread-meta">
+      <strong>{{ node.author_name }}</strong>
+      <time datetime="{{ node.created_iso }}" data-created="{{ node.created_iso }}">{{ node.created_label }}</time>
+    </p>
+    <div class="thread-bubble">{{ node.body|linebreaksbr }}</div>
+    <div class="thread-actions">
+      <div class="thread-reacts">
+        {% for reaction in node.reactions %}
+        <button type="button" class="thread-react{% if reaction.mine %} is-on{% endif %}" data-emoji="{{ reaction.emoji }}" data-comment="{{ node.id }}" {% if not user.is_authenticated %}disabled{% endif %}>
+          <span>{{ reaction.emoji }}</span>
+          <span class="thread-react-count"{% if not reaction.count %} hidden{% endif %}>{{ reaction.count }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      {% if user.is_authenticated %}
+      <button type="button" class="thread-reply-btn" data-parent="{{ node.id }}" data-name="{{ node.author_name }}">{% if ui_lang == "ta" %}இதற்குப் பதில்{% else %}Reply{% endif %}</button>
+      {% endif %}
+      {% if node.delete_url %}
+      <a class="thread-delete" href="{{ node.delete_url }}" data-delete="{{ node.id }}">{% if ui_lang == "ta" %}நீக்குக{% else %}Delete{% endif %}</a>
+      {% endif %}
+    </div>
+    {% if not nested %}
+    <div class="thread-replies">
+      {% for reply in node.replies %}
+      {% include "partials/thread_message.html" with node=reply nested=True %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</article>

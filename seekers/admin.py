@@ -1,12 +1,12 @@
 from django.contrib import admin
 
-from seekers.models import Comment, JobRequest
+from seekers.models import Comment, CommentReaction, JobRequest, ThreadTyping
 
 
 class CommentInline(admin.TabularInline):
     model = Comment
     extra = 0
-    readonly_fields = ("author", "body", "created_at")
+    readonly_fields = ("author", "parent", "body", "created_at")
 
 
 @admin.register(JobRequest)
@@ -20,5 +20,15 @@ class JobRequestAdmin(admin.ModelAdmin):
 
 @admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):
-    list_display = ("job_request", "author", "created_at")
+    list_display = ("job_request", "author", "parent", "created_at")
     search_fields = ("body", "author__email")
+
+
+@admin.register(CommentReaction)
+class CommentReactionAdmin(admin.ModelAdmin):
+    list_display = ("comment", "user", "emoji", "created_at")
+
+
+@admin.register(ThreadTyping)
+class ThreadTypingAdmin(admin.ModelAdmin):
+    list_display = ("job_request", "user", "updated_at")

@@ -78,8 +78,29 @@ class JobRequestForm(forms.ModelForm):
 
 
 class CommentForm(forms.ModelForm):
+    parent = forms.IntegerField(required=False, widget=forms.HiddenInput)
+
     class Meta:
         model = Comment
         fields = ("body",)
         labels = {"body": "Comment"}
-        widgets = {"body": forms.Textarea(attrs={"class": "control", "rows": 4})}
+        widgets = {
+            "body": forms.Textarea(
+                attrs={
+                    "class": "control thread-input",
+                    "rows": 1,
+                    "maxlength": 2000,
+                    "autocomplete": "off",
+                    "required": True,
+                }
+            )
+        }
+
+    def clean_body(self):
+        body = (self.cleaned_data.get("body") or "").strip()
+        if not body:
+            raise forms.ValidationError(phrase("Write a reply first.", "முதலில் ஒரு பதிலை எழுதுங்கள்."))
+        return body
+
+    def clean_parent(self):
+        return self.cleaned_data.get("parent") or None

@@ -8,13 +8,16 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
+from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.views.decorators.http import require_GET, require_POST
 
 from listings.choices import Category, District
 from pages.language import current_lang
 from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm
-from seekers.models import Comment, JobRequest
+from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, JobRequest, ThreadTyping
+from seekers.thread import serialize_comment, serialize_thread
 
 POSTED_WINDOWS = {
     "day": timedelta(days=1),
@@ -134,20 +137,69 @@ def request_list(request):
     )
 
 
+def _wants_json(request):
+    return "application/json" in request.headers.get("Accept", "")
+
+
+def _comment_form(request, data=None):
+    form = CommentForm(data)
+    form.fields["body"].widget.attrs["placeholder"] = _say(
+        request,
+        "Write a public reply…",
+        "பொதுப் பதிலை எழுதுங்கள்…",
+    )
+    return form
+
+
+def _resolve_parent(post, parent_id):
+    if not parent_id:
+        return None
+    parent = Comment.objects.filter(pk=parent_id, job_request=post).first()
+    if parent and parent.parent_id:
+        return parent.parent
+    return parent
+
+
+def _read_json_body(request):
+    try:
+        return json.loads(request.body.decode() or "{}")
+    except json.JSONDecodeError:
+        return {}
+
+
 def request_detail(request, slug):
     post = get_object_or_404(JobRequest.objects.select_related("author"), slug=slug)
-    form = CommentForm()
+    form = _comment_form(request)
     if request.method == "POST":
         if not request.user.is_authenticated:
+            if _wants_json(request):
+                return JsonResponse({"ok": False, "error": "auth"}, status=401)
             return redirect(f"/accounts/login/?next={post.get_absolute_url()}")
-        form = CommentForm(request.POST)
+        form = _comment_form(request, request.POST)
         if form.is_valid():
             comment = form.save(commit=False)
             comment.job_request = post
             comment.author = request.user
+            comment.parent = _resolve_parent(post, form.cleaned_data.get("parent"))
             comment.save()
+            ThreadTyping.objects.filter(job_request=post, user=request.user).delete()
+            if _wants_json(request):
+                return JsonResponse(
+                    {
+                        "ok": True,
+                        "comment": serialize_comment(
+                            comment,
+                            request.user,
+                            current_lang(request),
+                            include_replies=not comment.parent_id,
+                        ),
+                        "thread": serialize_thread(request, post),
+                    }
+                )
             messages.success(request, _say(request, "Comment posted.", "உங்கள் பதில் வெற்றிகரமாகப் பதிவானது."))
             return redirect(post.get_absolute_url())
+        if _wants_json(request):
+            return JsonResponse({"ok": False, "errors": form.errors.get_json_data()}, status=400)
     summary = " ".join(post.description.split())[:300]
     page_ld = json.dumps(
         {
@@ -165,10 +217,51 @@ def request_detail(request, slug):
         {
             "post": post,
             "form": form,
-            "comments": post.comments.select_related("author"),
+            "thread": serialize_thread(request, post),
             "page_ld": page_ld,
         },
     )
+
+
+@require_GET
+def thread_snapshot(request, slug):
+    post = get_object_or_404(JobRequest, slug=slug)
+    return JsonResponse(serialize_thread(request, post))
+
+
+@require_POST
+def thread_typing(request, slug):
+    if not request.user.is_authenticated:
+        return JsonResponse({"ok": False, "error": "auth"}, status=401)
+    post = get_object_or_404(JobRequest, slug=slug)
+    payload = _read_json_body(request) if "application/json" in (request.content_type or "") else request.POST
+    flag = payload.get("typing", True)
+    active = str(flag).lower() not in {"0", "false", "off", ""}
+    if active:
+        ThreadTyping.objects.update_or_create(job_request=post, user=request.user)
+    else:
+        ThreadTyping.objects.filter(job_request=post, user=request.user).delete()
+    return JsonResponse({"ok": True})
+
+
+@require_POST
+def comment_react(request, pk):
+    if not request.user.is_authenticated:
+        return JsonResponse({"ok": False, "error": "auth"}, status=401)
+    comment = get_object_or_404(Comment.objects.select_related("author"), pk=pk)
+    payload = _read_json_body(request) if "application/json" in (request.content_type or "") else request.POST
+    emoji = payload.get("emoji") or ""
+    if emoji in {"❤", "♥️"}:
+        emoji = "❤️"
+    if emoji not in REACTION_EMOJIS:
+        return JsonResponse({"ok": False, "error": "emoji"}, status=400)
+    existing = CommentReaction.objects.filter(comment=comment, user=request.user, emoji=emoji)
+    if existing.exists():
+        existing.delete()
+    else:
+        CommentReaction.objects.create(comment=comment, user=request.user, emoji=emoji)
+    packed = serialize_comment(comment, request.user, current_lang(request), include_replies=False)
+    return JsonResponse({"ok": True, "id": comment.pk, "reactions": packed["reactions"]})
 
 
 @login_required
@@ -219,7 +312,10 @@ def comment_delete(request, pk):
     comment = get_object_or_404(Comment, pk=pk, author=request.user)
     back = comment.job_request.get_absolute_url()
     if request.method == "POST":
+        comment_id = comment.pk
         comment.delete()
+        if _wants_json(request):
+            return JsonResponse({"ok": True, "id": comment_id})
         messages.success(request, _say(request, "Comment removed.", "பதில் நீக்கப்பட்டது."))
         return redirect(back)
     return render(

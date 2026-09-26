@@ -1,0 +1,381 @@
+(() => {
+  const board = document.querySelector("#thread-board");
+  if (!board) return;
+
+  const log = board.querySelector("#thread-log");
+  const form = board.querySelector("#thread-form");
+  const typingEl = board.querySelector("#thread-typing");
+  const emptyEl = () => log.querySelector(".thread-empty");
+  const parentInput = form && form.querySelector("#id_parent");
+  const bodyInput = form && form.querySelector("#id_body");
+  const replying = board.querySelector("#thread-replying");
+  const replyingLabel = board.querySelector("#thread-replying-label");
+  const lang = board.dataset.lang === "ta" ? "ta" : "en";
+  const canReply = board.dataset.canReply === "1";
+  const copy = lang === "ta"
+    ? {
+        replyTo: (name) => `${name} அவர்களுக்குப் பதில்`,
+        typingOne: (name) => `${name} எழுதிக்கொண்டிருக்கிறார்கள்…`,
+        typingMany: (names) => `${names} எழுதிக்கொண்டிருக்கிறார்கள்…`,
+        sendFail: "பதிலை அனுப்ப முடியவில்லை.",
+        deleteFail: "பதிலை நீக்க முடியவில்லை.",
+        confirmDelete: "இந்தப் பதிலை நீக்கவா?",
+        reply: "இதற்குப் பதில்",
+        remove: "நீக்குக",
+        justNow: "இப்போது",
+        minute: "1 நிமிடத்திற்கு முன்",
+        minutes: (n) => `${n} நிமிடங்களுக்கு முன்`,
+        hour: "1 மணி நேரத்திற்கு முன்",
+        hours: (n) => `${n} மணி நேரத்திற்கு முன்`,
+        yesterday: "நேற்று",
+        days: (n) => `${n} நாட்களுக்கு முன்`,
+      }
+    : {
+        replyTo: (name) => `Replying to ${name}`,
+        typingOne: (name) => `${name} is typing…`,
+        typingMany: (names) => `${names} are typing…`,
+        sendFail: "Could not send that reply.",
+        deleteFail: "Could not delete that reply.",
+        confirmDelete: "Delete this reply?",
+        reply: "Reply",
+        remove: "Delete",
+        justNow: "Just now",
+        minute: "1 minute ago",
+        minutes: (n) => `${n} minutes ago`,
+        hour: "1 hour ago",
+        hours: (n) => `${n} hours ago`,
+        yesterday: "Yesterday",
+        days: (n) => `${n} days ago`,
+      };
+
+  function csrfToken() {
+    const field = board.querySelector("[name=csrfmiddlewaretoken]");
+    if (field && field.value) return field.value;
+    const match = document.cookie.match(/csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  function relativeLabel(iso) {
+    const then = new Date(iso);
+    if (Number.isNaN(then.getTime())) return "";
+    const seconds = Math.max(0, Math.round((Date.now() - then.getTime()) / 1000));
+    if (seconds < 45) return copy.justNow;
+    if (seconds < 90) return copy.minute;
+    if (seconds < 3600) return copy.minutes(Math.floor(seconds / 60));
+    if (seconds < 5400) return copy.hour;
+    if (seconds < 86400) return copy.hours(Math.floor(seconds / 3600));
+    if (seconds < 172800) return copy.yesterday;
+    if (seconds < 2592000) return copy.days(Math.floor(seconds / 86400));
+    return then.toLocaleDateString(lang === "ta" ? "ta-IN" : "en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  function refreshTimes() {
+    log.querySelectorAll("time[data-created]").forEach((el) => {
+      el.textContent = relativeLabel(el.dataset.created);
+    });
+  }
+
+  function setBody(target, text) {
+    target.replaceChildren();
+    String(text || "").split("\n").forEach((line, index) => {
+      if (index) target.append(document.createElement("br"));
+      target.append(document.createTextNode(line));
+    });
+  }
+
+  function reactUrl(id) {
+    return `${board.dataset.reactBase}${id}/react/`;
+  }
+
+  function renderReactions(wrap, node) {
+    wrap.replaceChildren();
+    (node.reactions || []).forEach((reaction) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "thread-react" + (reaction.mine ? " is-on" : "");
+      btn.dataset.emoji = reaction.emoji;
+      btn.dataset.comment = String(node.id);
+      if (!canReply) btn.disabled = true;
+      const emoji = document.createElement("span");
+      emoji.textContent = reaction.emoji;
+      const count = document.createElement("span");
+      count.className = "thread-react-count";
+      count.textContent = reaction.count || "";
+      count.hidden = !reaction.count;
+      btn.append(emoji, count);
+      wrap.append(btn);
+    });
+  }
+
+  function renderMessage(node, nested) {
+    const article = document.createElement("article");
+    article.className = "thread-msg" + (node.mine ? " is-mine" : "") + (nested ? " is-reply" : "");
+    article.dataset.commentId = String(node.id);
+    article.id = "comment-" + node.id;
+
+    const avatar = document.createElement("span");
+    avatar.className = "thread-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.style.background = node.avatar || "#4f46e5";
+    avatar.textContent = node.initials || "?";
+
+    const col = document.createElement("div");
+    col.className = "thread-col";
+
+    const meta = document.createElement("p");
+    meta.className = "thread-meta";
+    const name = document.createElement("strong");
+    name.textContent = node.author_name || "";
+    const time = document.createElement("time");
+    time.dateTime = node.created_iso || "";
+    time.dataset.created = node.created_iso || "";
+    time.textContent = node.created_label || relativeLabel(node.created_iso);
+    meta.append(name, time);
+
+    const bubble = document.createElement("div");
+    bubble.className = "thread-bubble";
+    setBody(bubble, node.body);
+
+    const actions = document.createElement("div");
+    actions.className = "thread-actions";
+    const reacts = document.createElement("div");
+    reacts.className = "thread-reacts";
+    renderReactions(reacts, node);
+    actions.append(reacts);
+
+    if (canReply) {
+      const reply = document.createElement("button");
+      reply.type = "button";
+      reply.className = "thread-reply-btn";
+      reply.dataset.parent = String(node.id);
+      reply.dataset.name = node.author_name || "";
+      reply.textContent = copy.reply;
+      actions.append(reply);
+    }
+    if (node.delete_url) {
+      const del = document.createElement("a");
+      del.className = "thread-delete";
+      del.href = node.delete_url;
+      del.dataset.delete = String(node.id);
+      del.textContent = copy.remove;
+      actions.append(del);
+    }
+
+    col.append(meta, bubble, actions);
+    if (!nested) {
+      const nest = document.createElement("div");
+      nest.className = "thread-replies";
+      (node.replies || []).forEach((reply) => nest.append(renderMessage(reply, true)));
+      col.append(nest);
+    }
+
+    article.append(avatar, col);
+    return article;
+  }
+
+  function nearBottom() {
+    return log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  }
+
+  function upsert(node, nested) {
+    const existing = log.querySelector(`[data-comment-id="${node.id}"]`);
+    if (existing) {
+      const reacts = existing.querySelector(":scope > .thread-col > .thread-actions > .thread-reacts");
+      if (reacts) renderReactions(reacts, node);
+      const time = existing.querySelector("time[data-created]");
+      if (time && node.created_iso) {
+        time.dataset.created = node.created_iso;
+        time.textContent = node.created_label || relativeLabel(node.created_iso);
+      }
+      (node.replies || []).forEach((reply) => upsert(reply, true));
+      return existing;
+    }
+    const el = renderMessage(node, nested);
+    if (node.parent_id) {
+      const parent = log.querySelector(`[data-comment-id="${node.parent_id}"]`);
+      const nest = parent && parent.querySelector(":scope > .thread-col > .thread-replies");
+      if (nest) nest.append(el);
+      else log.append(el);
+    } else {
+      const blank = emptyEl();
+      if (blank) blank.remove();
+      log.append(el);
+    }
+    return el;
+  }
+
+  function syncThread(payload, stick) {
+    const shouldStick = stick || nearBottom();
+    (payload.comments || []).forEach((node) => upsert(node, false));
+    const names = payload.typing || [];
+    if (!names.length) {
+      typingEl.hidden = true;
+      typingEl.textContent = "";
+    } else {
+      typingEl.hidden = false;
+      typingEl.textContent = names.length === 1 ? copy.typingOne(names[0]) : copy.typingMany(names.join(", "));
+    }
+    if (shouldStick) log.scrollTop = log.scrollHeight;
+    refreshTimes();
+  }
+
+  async function fetchJSON(url, options) {
+    const headers = Object.assign({ Accept: "application/json", "X-CSRFToken": csrfToken() }, options && options.headers);
+    const response = await fetch(url, Object.assign({ credentials: "same-origin" }, options, { headers }));
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error("request failed"), { data, status: response.status });
+    return data;
+  }
+
+  function clearReply() {
+    if (parentInput) parentInput.value = "";
+    if (replying) replying.hidden = true;
+  }
+
+  function startReply(id, name) {
+    if (!parentInput) return;
+    parentInput.value = id;
+    if (replying && replyingLabel) {
+      replying.hidden = false;
+      replyingLabel.textContent = copy.replyTo(name);
+    }
+    if (bodyInput) bodyInput.focus();
+  }
+
+  board.addEventListener("click", async (event) => {
+    const replyBtn = event.target.closest(".thread-reply-btn");
+    if (replyBtn) {
+      event.preventDefault();
+      startReply(replyBtn.dataset.parent, replyBtn.dataset.name);
+      return;
+    }
+    const reactBtn = event.target.closest(".thread-react");
+    if (reactBtn && !reactBtn.disabled) {
+      event.preventDefault();
+      try {
+        const data = await fetchJSON(reactUrl(reactBtn.dataset.comment), {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRFToken": csrfToken() },
+          body: JSON.stringify({ emoji: reactBtn.dataset.emoji }),
+        });
+        const host = log.querySelector(`[data-comment-id="${data.id}"] .thread-reacts`);
+        if (host) renderReactions(host, { id: data.id, reactions: data.reactions });
+      } catch (err) {
+        if (err.status === 401) window.location.href = "/accounts/login/?next=" + encodeURIComponent(location.pathname);
+      }
+      return;
+    }
+    const del = event.target.closest("a.thread-delete");
+    if (del) {
+      event.preventDefault();
+      if (!window.confirm(copy.confirmDelete)) return;
+      try {
+        await fetchJSON(del.href, { method: "POST" });
+        const row = log.querySelector(`[data-comment-id="${del.dataset.delete}"]`);
+        if (row) row.remove();
+        if (!log.querySelector(".thread-msg")) {
+          const p = document.createElement("p");
+          p.className = "thread-empty";
+          p.id = "thread-empty";
+          p.textContent = lang === "ta" ? "இன்னும் பதில்கள் இல்லை. முதல் பதிலை நீங்கள் எழுதலாம்." : "No replies yet. Be the first to join this thread.";
+          log.append(p);
+        }
+      } catch (err) {
+        window.alert(copy.deleteFail);
+      }
+    }
+  });
+
+  const cancel = board.querySelector("#thread-reply-cancel");
+  if (cancel) cancel.addEventListener("click", clearReply);
+
+  let typingTimer;
+  let lastTypingPing = 0;
+  async function pingTyping(on) {
+    if (!canReply) return;
+    try {
+      await fetchJSON(board.dataset.typingUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRFToken": csrfToken() },
+        body: JSON.stringify({ typing: on }),
+      });
+    } catch (err) {
+      /* typing is best-effort */
+    }
+  }
+
+  if (bodyInput) {
+    bodyInput.addEventListener("input", () => {
+      bodyInput.style.height = "auto";
+      bodyInput.style.height = Math.min(bodyInput.scrollHeight, 128) + "px";
+      if (bodyInput.value.trim()) {
+        const now = Date.now();
+        if (now - lastTypingPing > 2000) {
+          lastTypingPing = now;
+          pingTyping(true);
+        }
+        window.clearTimeout(typingTimer);
+        typingTimer = window.setTimeout(() => pingTyping(false), 1800);
+      } else {
+        window.clearTimeout(typingTimer);
+        pingTyping(false);
+      }
+    });
+  }
+
+  if (form) {
+    let sending = false;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (sending) return;
+      sending = true;
+      const sendBtn = form.querySelector(".thread-send");
+      if (sendBtn) sendBtn.disabled = true;
+      const payload = new FormData(form);
+      try {
+        const data = await fetchJSON(board.dataset.postUrl, { method: "POST", body: payload });
+        if (data.thread) syncThread(data.thread, true);
+        else if (data.comment) upsert(data.comment, Boolean(data.comment.parent_id));
+        form.reset();
+        if (bodyInput) {
+          bodyInput.style.height = "";
+          bodyInput.focus();
+        }
+        clearReply();
+        pingTyping(false);
+      } catch (err) {
+        window.alert(copy.sendFail);
+      } finally {
+        sending = false;
+        if (sendBtn) sendBtn.disabled = false;
+      }
+    });
+  }
+
+  async function poll() {
+    if (document.hidden) return;
+    try {
+      const data = await fetchJSON(board.dataset.threadUrl);
+      syncThread(data, false);
+    } catch (err) {
+      /* keep the last painted thread if the poll misses */
+    }
+  }
+
+  const bootstrap = document.querySelector("#thread-data");
+  if (bootstrap) {
+    try {
+      const initial = JSON.parse(bootstrap.textContent);
+      if (initial.typing) syncThread(initial, true);
+    } catch (err) {
+      /* server HTML already has the messages */
+    }
+  }
+  log.scrollTop = log.scrollHeight;
+  refreshTimes();
+  window.setInterval(poll, 2500);
+  window.setInterval(refreshTimes, 30000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) poll();
+  });
+})();

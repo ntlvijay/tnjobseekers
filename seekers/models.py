@@ -77,10 +77,34 @@ class JobRequest(models.Model):
         super().save(*args, **kwargs)
 
 
+REACTION_EMOJIS = ("👍", "❤️", "🙏")
+AVATAR_COLORS = ("#4f46e5", "#7c3aed", "#0f766e", "#b45309", "#be123c", "#0369a1", "#4338ca", "#c2410c")
+
+
+def author_initials(name):
+    parts = [p for p in (name or "").split() if p]
+    if not parts:
+        return "?"
+    if len(parts) == 1:
+        return parts[0][:2].upper()
+    return (parts[0][0] + parts[-1][0]).upper()
+
+
+def avatar_color(user_id):
+    return AVATAR_COLORS[int(user_id or 0) % len(AVATAR_COLORS)]
+
+
 class Comment(models.Model):
     job_request = models.ForeignKey(JobRequest, on_delete=models.CASCADE, related_name="comments")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="request_comments")
-    body = models.TextField()
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="replies",
+    )
+    body = models.TextField(max_length=2000)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -93,20 +117,71 @@ class Comment(models.Model):
     def author_name(self):
         return (self.author.first_name or self.author.username).strip()
 
+    @property
+    def initials(self):
+        return author_initials(self.author_name)
+
+    @property
+    def avatar_hex(self):
+        return avatar_color(self.author_id)
+
     def clean(self):
         super().clean()
+        errors = {}
         hits = _blocked_hits(self.body)
         if hits:
-            raise ValidationError(
-                {
-                    "body": phrase(
-                        "This comment cannot be posted: ",
-                        "தடைசெய்யப்பட்ட சொற்கள் உள்ளதால் இந்தப் பதிலை வெளியிட முடியாது: ",
-                    )
-                    + ", ".join(sorted(set(hits)))
-                }
-            )
+            errors["body"] = phrase(
+                "This comment cannot be posted: ",
+                "தடைசெய்யப்பட்ட சொற்கள் உள்ளதால் இந்தப் பதிலை வெளியிட முடியாது: ",
+            ) + ", ".join(sorted(set(hits)))
+        if self.parent_id:
+            if self.pk and self.parent_id == self.pk:
+                errors["parent"] = phrase("A reply cannot point to itself.", "பதில் தன்னையே சுட்ட முடியாது.")
+            else:
+                parent = Comment.objects.filter(pk=self.parent_id).only("id", "job_request_id", "parent_id").first()
+                if not parent:
+                    errors["parent"] = phrase("That reply is gone.", "அந்தப் பதில் இல்லை.")
+                elif parent.job_request_id != self.job_request_id:
+                    errors["parent"] = phrase("Reply the same request thread.", "அதே கோரிக்கை உரையாடலில் மட்டும் பதிலளிக்கவும்.")
+        if errors:
+            raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        if self.parent_id:
+            parent = Comment.objects.filter(pk=self.parent_id).only("id", "parent_id").first()
+            if parent and parent.parent_id:
+                self.parent_id = parent.parent_id
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+
+class CommentReaction(models.Model):
+    comment = models.ForeignKey(Comment, on_delete=models.CASCADE, related_name="reactions")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="comment_reactions")
+    emoji = models.CharField(max_length=8)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("comment", "user", "emoji"), name="unique_comment_user_emoji"),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.emoji not in REACTION_EMOJIS:
+            raise ValidationError({"emoji": "Choose a reaction on this thread."})
 
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)
+
+
+class ThreadTyping(models.Model):
+    job_request = models.ForeignKey(JobRequest, on_delete=models.CASCADE, related_name="typing")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="thread_typing")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("job_request", "user"), name="unique_thread_typing_user"),
+        ]

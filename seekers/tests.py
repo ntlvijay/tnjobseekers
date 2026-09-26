@@ -45,11 +45,94 @@ class JobRequestFlowTests(TestCase):
         self.assertTrue(post.slug.endswith(f"-{post.pk}"))
         self.assertContains(self.client.get(post.get_absolute_url()), "Updated receptionist title")
 
-        other = User.objects.create_user("bala@example.com", "bala@example.com", "B-strong-pass-99")
+        other = User.objects.create_user("bala@example.com", "bala@example.com", "B-strong-pass-99", first_name="Bala")
         self.client.force_login(other)
         commented = self.client.post(post.get_absolute_url(), {"body": "Our clinic may have a desk role."})
         self.assertRedirects(commented, post.get_absolute_url())
         self.assertContains(self.client.get(post.get_absolute_url()), "Our clinic may have a desk role.")
+        thread = self.client.get(reverse("seekers:thread", args=[post.slug]))
+        self.assertEqual(thread.status_code, 200)
+        payload = thread.json()
+        self.assertEqual(payload["comments"][0]["body"], "Our clinic may have a desk role.")
+        self.assertIn("Just now", payload["comments"][0]["created_label"])
+
+        comment_id = payload["comments"][0]["id"]
+        nested = self.client.post(post.get_absolute_url(), {"body": "Come to the front desk at 9.", "parent": comment_id})
+        self.assertRedirects(nested, post.get_absolute_url())
+        tree = self.client.get(reverse("seekers:thread", args=[post.slug])).json()
+        self.assertEqual(tree["comments"][0]["replies"][0]["body"], "Come to the front desk at 9.")
+        self.assertEqual(tree["comments"][0]["replies"][0]["parent_id"], comment_id)
+
+        reply_id = tree["comments"][0]["replies"][0]["id"]
+        grandchild = self.client.post(
+            post.get_absolute_url(),
+            {"body": "Sit near the window.", "parent": reply_id},
+        )
+        self.assertRedirects(grandchild, post.get_absolute_url())
+        collapsed = self.client.get(reverse("seekers:thread", args=[post.slug])).json()
+        self.assertEqual(len(collapsed["comments"][0]["replies"]), 2)
+        self.assertEqual(collapsed["comments"][0]["replies"][1]["parent_id"], comment_id)
+        self.assertEqual(collapsed["comments"][0]["replies"][1]["body"], "Sit near the window.")
+
+        reacted = self.client.post(
+            reverse("seekers:comment-react", args=[comment_id]),
+            data='{"emoji": "👍"}',
+            content_type="application/json",
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(reacted.status_code, 200)
+        self.assertTrue(reacted.json()["reactions"][0]["mine"])
+        self.assertEqual(reacted.json()["reactions"][0]["count"], 1)
+        toggled = self.client.post(
+            reverse("seekers:comment-react", args=[comment_id]),
+            data='{"emoji": "👍"}',
+            content_type="application/json",
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertFalse(toggled.json()["reactions"][0]["mine"])
+        self.assertEqual(toggled.json()["reactions"][0]["count"], 0)
+        self.client.post(
+            reverse("seekers:comment-react", args=[comment_id]),
+            data='{"emoji": "👍"}',
+            content_type="application/json",
+            HTTP_ACCEPT="application/json",
+        )
+
+        self.client.logout()
+        denied = self.client.post(
+            reverse("seekers:comment-react", args=[comment_id]),
+            data='{"emoji": "❤️"}',
+            content_type="application/json",
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(denied.status_code, 401)
+        self.assertContains(self.client.get(post.get_absolute_url()), "Log in to reply")
+
+        self.client.force_login(other)
+        typing = self.client.post(
+            reverse("seekers:typing", args=[post.slug]),
+            data='{"typing": true}',
+            content_type="application/json",
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(typing.status_code, 200)
+        asha = User.objects.get(email="asha@example.com")
+        self.client.force_login(asha)
+        live = self.client.get(reverse("seekers:thread", args=[post.slug])).json()
+        self.assertEqual(live["typing"], ["Bala"])
+        live_post = self.client.post(
+            post.get_absolute_url(),
+            {"body": "Thank you."},
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(live_post.status_code, 200)
+        self.assertTrue(live_post.json()["ok"])
+        self.assertEqual(live_post.json()["comment"]["body"], "Thank you.")
+        page = self.client.get(post.get_absolute_url())
+        self.assertContains(page, "thread.js")
+        self.assertContains(page, "thread-board")
+        self.assertContains(page, "is-mine")
+        self.assertContains(page, "Thank you.")
 
     def test_processing_fee_cannot_be_posted(self):
         user = User.objects.create_user("c@example.com", "c@example.com", "C-strong-pass-99", first_name="Cibi")
