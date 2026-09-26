@@ -34,17 +34,20 @@ def make_listing(**overrides):
 
 
 class PublicPageTests(TestCase):
-    def test_home_and_listings_index_return_200(self):
+    def test_home_returns_200_and_listings_redirect(self):
         home = self.client.get("/")
         index = self.client.get("/listings/")
         self.assertEqual(home.status_code, 200)
-        self.assertEqual(index.status_code, 200)
+        self.assertEqual(index.status_code, 301)
+        self.assertEqual(index["Location"], "/requests/")
+        self.assertContains(home, "Recent job requests")
+        self.assertNotContains(home, "Company openings")
 
-    def test_unpublished_listing_not_in_public_index(self):
+    def test_listing_detail_redirects_to_requests(self):
         hidden = make_listing(title="Hidden Draft Role", is_published=False)
-        response = self.client.get("/listings/")
-        self.assertNotContains(response, hidden.title)
-        self.assertEqual(self.client.get(hidden.get_absolute_url()).status_code, 404)
+        response = self.client.get(hidden.get_absolute_url())
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response["Location"], "/requests/")
 
     def test_disclaimer_strip_on_home(self):
         response = self.client.get("/")
@@ -54,6 +57,21 @@ class PublicPageTests(TestCase):
         self.assertIn('lang="en"', text)
         self.assertNotIn("வேலைக்கு யாருக்கும் பணம்", text)
 
+    def test_header_menu_and_language_toggle(self):
+        home = self.client.get("/")
+        self.assertContains(home, "header-nav.js")
+        self.assertContains(home, 'aria-label="Language"')
+        self.assertContains(home, "Menu")
+        self.assertContains(home, 'class="nav-drawer"')
+        self.assertContains(home, 'class="nav-desktop"')
+        self.assertContains(home, "Post “I want a job”")
+        self.client.get("/lang/ta/?next=/")
+        tamil = self.client.get("/")
+        self.assertContains(tamil, 'aria-label="மொழி"')
+        self.assertContains(tamil, "மெனு")
+        self.assertContains(tamil, "பதிவிடுக")
+        self.assertNotContains(tamil, 'aria-label="Language"')
+
     def test_tamil_switch(self):
         switched = self.client.get("/lang/ta/?next=/")
         self.assertEqual(switched.status_code, 302)
@@ -61,7 +79,7 @@ class PublicPageTests(TestCase):
         home = self.client.get("/")
         self.assertContains(home, "பணம்")
         self.assertContains(home, 'lang="ta"')
-        self.assertContains(home, "TN வேலை")
+        self.assertContains(home, "வேலைப்பேச்சு")
         back = self.client.get("/lang/en/?next=/about/")
         self.assertEqual(back.status_code, 302)
         self.assertEqual(back["Location"], "/about/")
@@ -95,7 +113,7 @@ class PublicPageTests(TestCase):
         examples = WalkIn.objects.filter(title__startswith="EXAMPLE")
         self.assertEqual(examples.count(), 5)
         self.assertFalse(examples.filter(is_published=True).exists())
-        self.assertNotContains(self.client.get("/listings/"), "EXAMPLE")
+        self.assertNotContains(self.client.get("/"), "EXAMPLE")
 
 
 class WalkInRuleTests(TestCase):
@@ -138,7 +156,7 @@ class WalkInRuleTests(TestCase):
         )
         self.assertTrue(listing.is_published)
         self.assertTrue(listing.slug.endswith(f"-{listing.pk}"))
-        self.assertEqual(self.client.get(listing.get_absolute_url()).status_code, 200)
+        self.assertEqual(self.client.get(listing.get_absolute_url()).status_code, 301)
 
     def test_last_verified_31_days_ago_excluded(self):
         old = make_listing(
@@ -146,7 +164,7 @@ class WalkInRuleTests(TestCase):
             last_verified=timezone.localdate() - timedelta(days=31),
         )
         self.assertFalse(WalkIn.objects.public().filter(pk=old.pk).exists())
-        self.assertNotContains(self.client.get("/listings/"), old.title)
+        self.assertEqual(self.client.get("/listings/").status_code, 301)
 
     def test_google_maps_url_cannot_publish(self):
         listing = WalkIn(

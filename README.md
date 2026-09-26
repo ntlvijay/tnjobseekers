@@ -1,8 +1,8 @@
 # TN வேலை / Job Search in TN
 
-A small independent guide to walk-in notices and company career pages in Tamil Nadu. Django project name: `tnjobseekers` (Python package: `config`).
+A public board for job seekers in Tamil Nadu. Django project name: `tnjobseekers` (Python package: `config`).
 
-This is not a government portal and not a job board. It does not take applications.
+This is not a government portal, not a placement agency, and not a company job board. It does not take applications.
 
 ## Setup
 
@@ -20,36 +20,11 @@ Open http://127.0.0.1:8000/
 
 The public site opens in English. Use **EN / த** in the header to switch. The choice is stored in a `tn_lang` cookie. Tamil pages use the same URLs.
 
-Job seekers post what work they want at **Job requests** (`/requests/`). Create an account at `/accounts/register/`, then use **Add post**. Filter that list by district and department. Other signed-in people can comment on a post in public. Delete asks you to confirm first. There is no private messaging.
+Job seekers post what work they want at **Job requests** (`/requests/`). Create an account at `/accounts/register/`, then use **Add post**. Filter that list by district and category. Other signed-in people can comment on a post in public. Delete asks you to confirm first. There is no private messaging.
 
 **Forgot password** is on the login page. With the default email setting, the reset link is printed in the `runserver` window. Signed-in users change a password from **Password** in the header.
 
-Company listings under `/listings/` stay empty until a staff user publishes a real company page in the admin. The five `EXAMPLE` rows are unpublished on purpose and are not shown to the public.
-
-`migrate` loads blocked phrases and five unpublished listings whose titles start with `EXAMPLE`.
-
-## Add a real walk-in
-
-1. Sign in at http://127.0.0.1:8000/admin/
-2. Add a listing.
-3. Set the company name, district, city, category, and type (`walk_in` or `career_page`).
-4. Paste the company’s own `https://` career page or notice. Messaging links and shorteners are rejected.
-5. Set **Last verified** to the day you checked that page.
-6. Tick **Published** only when the text is clean. Flagged phrases also need **Reviewed ok**.
-7. Save. The public slug is built from the title and id.
-
-There is no employer dashboard. Staff use Django admin only.
-
-## Stale listings
-
-```powershell
-python manage.py flag_stale_listings
-```
-
-- Last verified more than 14 days ago: stays public, with “Verify before you go”.
-- Last verified more than 30 days ago: `is_published` is set to false. The public queryset also hides those rows.
-
-Run this on a schedule if the site stays up. The queryset does not wait for the command.
+`/listings/` redirects to `/requests/`. `migrate` still loads blocked phrases and five unpublished sample rows whose titles start with `EXAMPLE`; they are not shown on public pages.
 
 ## AdSense
 
@@ -110,8 +85,7 @@ DEFAULT_FROM_EMAIL=noreply@yourdomain.example
 
 `DEBUG=False` refuses the insecure example `SECRET_KEY`. Static files are served by WhiteNoise. Each start runs migrations, then Gunicorn.
 
-5. Open a shell on the host and run `python manage.py createsuperuser`. Publish real company listings in the admin. The EXAMPLE rows stay unpublished.
-6. Schedule `python manage.py flag_stale_listings` once a day if the host offers a job. Otherwise listings older than 30 days stay hidden by the public query until you run the command.
+5. Open a shell on the host and run `python manage.py createsuperuser`.
 
 A push to `main` rebuilds the live site. Ask for a push after a change; it is not sent automatically.
 
@@ -119,7 +93,7 @@ Password reset needs the SMTP variables. Until those are set, keep the console e
 
 ## Moderation
 
-The phrase list is a leaky filter. It is not legal protection. Staff listings and public job requests and comments are checked on save. A **block** phrase cannot be saved. A **flag** phrase on a company listing sets “needs review” and cannot be published until “reviewed ok” is ticked. The isolated Tamil word கட்டணம் is not blocked, because the disclaimer uses it.
+The phrase list is a leaky filter. It is not legal protection. Public job requests and comments are checked on save. A **block** phrase cannot be saved. The isolated Tamil word கட்டணம் is not blocked, because the disclaimer uses it.
 
 ## Intentionally not built
 
@@ -132,4 +106,5 @@ The phrase list is a leaky filter. It is not legal protection. Staff listings an
 - OTP / SMS
 - CV or resume uploads, or a resume generator
 - Employer self-serve dashboard
+- Public company listing pages
 - Fake job inventory for ads

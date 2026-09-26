@@ -1,4 +1,5 @@
 import json
+from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth import login
@@ -8,11 +9,25 @@ from django.core.paginator import Paginator
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.utils import timezone
 
 from listings.choices import Category, District
 from pages.language import current_lang
 from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm
 from seekers.models import Comment, JobRequest
+
+POSTED_WINDOWS = {
+    "day": timedelta(days=1),
+    "week": timedelta(days=7),
+    "month": timedelta(days=30),
+    "year": timedelta(days=365),
+}
+POSTED_CHOICES = (
+    ("day", "Past day / கடந்த 1 நாள்"),
+    ("week", "Past week / கடந்த 1 வாரம்"),
+    ("month", "Past month / கடந்த 1 மாதம்"),
+    ("year", "Past year / கடந்த 1 ஆண்டு"),
+)
 
 
 def _say(request, en, ta):
@@ -85,15 +100,20 @@ def request_list(request):
     category_values = {value for value, _label in Category.choices}
     district = request.GET.get("district", "")
     category = request.GET.get("category", "")
+    posted = request.GET.get("posted", "")
     if district not in district_values:
         district = ""
     if category not in category_values:
         category = ""
+    if posted not in POSTED_WINDOWS:
+        posted = ""
     posts = JobRequest.objects.select_related("author").annotate(comment_count=Count("comments"))
     if district:
         posts = posts.filter(district=district)
     if category:
         posts = posts.filter(category=category)
+    if posted:
+        posts = posts.filter(created_at__gte=timezone.now() - POSTED_WINDOWS[posted])
     posts = posts.order_by("-created_at")
     page_obj = Paginator(posts, 10).get_page(request.GET.get("page"))
     params = request.GET.copy()
@@ -105,8 +125,10 @@ def request_list(request):
             "page_obj": page_obj,
             "districts": District.choices,
             "categories": Category.choices,
+            "posted_choices": POSTED_CHOICES,
             "selected_district": district,
             "selected_category": category,
+            "selected_posted": posted,
             "query_no_page": params.urlencode(),
         },
     )

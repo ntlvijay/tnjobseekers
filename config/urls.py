@@ -10,9 +10,9 @@ from pages import views as page_views
 
 from seekers import views as seeker_views
 
-admin.site.site_header = "TN job listings"
-admin.site.site_title = "TN job listings"
-admin.site.index_title = "Staff listings"
+admin.site.site_header = "TN Job Search"
+admin.site.site_title = "TN Job Search"
+admin.site.index_title = "Staff"
 
 urlpatterns = [
     path("admin/", admin.site.urls),

@@ -3,9 +3,9 @@
 
 {% block title %}{% if ui_lang == "ta" %}வேலை வாய்ப்புக் கோரிக்கைகள் — TN வேலை{% else %}Job requests — TN Job Search{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}தமிழ்நாடு வேலை வாய்ப்புக் கோரிக்கைகள்{% else %}Job requests in Tamil Nadu{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பதிவிடும் பக்கம். துறை வாரியாகத் தேடுங்கள்.{% else %}Job seekers in Tamil Nadu post the department they want. Filter by district and department.{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பதிவிடும் பக்கம். துறை வாரியாகத் தேடுங்கள்.{% else %}Job seekers in Tamil Nadu post the work they need. Filter by district and category.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களின் பொது வேலை வாய்ப்புக் கோரிக்கைகள்.{% else %}Public posts from job seekers in Tamil Nadu.{% endif %}{% endblock %}
-{% block robots %}{% if selected_district or selected_category %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
+{% block robots %}{% if selected_district or selected_category or selected_posted %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
 
 {% block content %}
 <header class="section-head">
@@ -16,46 +16,15 @@
   <span class="count-pill">{{ page_obj.paginator.count }} {% if ui_lang == "ta" %}பதிவுகள்{% else %}requests{% endif %}</span>
 </header>
 <p style="margin-bottom: 1rem;"><a class="btn-primary" href="{% url 'seekers:create' %}"><i data-lucide="plus-circle"></i> {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a></p>
-<form class="filter-bar" method="get" action="{% url 'seekers:list' %}" style="margin-bottom: 1.25rem;">
-  <div class="filter-grid filter-grid--pair">
-    <div>
-      <label class="field-label" for="district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>
-      <select class="control" id="district" name="district">
-        <option value="">{% if ui_lang == "ta" %}அனைத்து மாவட்டங்களும்{% else %}All districts{% endif %}</option>
-        {% for value, label in districts %}
-        <option value="{{ value }}" {% if value == selected_district %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div>
-      <label class="field-label" for="category">{% if ui_lang == "ta" %}பணித்துறை{% else %}Department{% endif %}</label>
-      <select class="control" id="category" name="category">
-        <option value="">{% if ui_lang == "ta" %}அனைத்துத் துறைகளும்{% else %}All{% endif %}</option>
-        {% for value, label in categories %}
-        <option value="{{ value }}" {% if value == selected_category %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}தேடுக{% else %}Search{% endif %}</button>
-  </div>
-</form>
+<div style="margin-bottom: 1.25rem;">
+  {% include "partials/filter_bar.html" %}
+</div>
 <div class="post-grid">
   {% for post in page_obj %}
-  <article class="card post-card">
-    <div class="card-top">
-      <div>
-        <p class="post-name">{{ post.author_name }}</p>
-        <p class="meta-line">{{ post.created_at|date:"d M Y" }}</p>
-      </div>
-      <span class="chip">{{ post.get_category_display|in_lang:ui_lang }}</span>
-    </div>
-    <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
-    <p class="meta-icon"><i data-lucide="map-pin"></i> {{ post.get_district_display|in_lang:ui_lang }}</p>
-    <p class="thread-note"><i data-lucide="message-square"></i> {% if ui_lang == "ta" %}பொதுப் பதில்கள்{% else %}Public discussion{% endif %} ({{ post.comment_count }}) <span>{% if ui_lang == "ta" %}தனிச் செய்திகள் இல்லை{% else %}No DMs{% endif %}</span></p>
-  </article>
+    {% include "partials/request_card.html" %}
   {% empty %}
   <div class="empty-state">
-    {% if selected_district or selected_category %}
+    {% if selected_district or selected_category or selected_posted %}
     <p>{% if ui_lang == "ta" %}இந்தத் தேடலுக்கு ஏற்ற கோரிக்கைகள் எதுவும் கிடைக்கவில்லை.{% else %}No requests match these filters.{% endif %}</p>
     {% else %}
     <p>{% if ui_lang == "ta" %}இதுவரை கோரிக்கைகள் எதுவும் பதிவாகவில்லை. உங்கள் வேலைத் தேவையை முதன்முதலில் பதிவிடுங்கள்.{% else %}No requests yet. You can add the first post.{% endif %}</p>

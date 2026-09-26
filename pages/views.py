@@ -1,21 +1,36 @@
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
+from django.db.models import Count
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
-from listings.models import WalkIn
+from listings.choices import Category, District
 from seekers.models import JobRequest
-from listings.views import filter_context
+from seekers.views import POSTED_CHOICES
 from pages.language import LANG_COOKIE, current_lang, safe_next
 
 
 def home(request):
-    listings = list(WalkIn.objects.public().order_by("-created_at", "-pk")[:20])
-    context = filter_context(request)
-    context["listings"] = listings
-    return render(request, "pages/home.html", context)
+    posts = list(
+        JobRequest.objects.select_related("author")
+        .annotate(comment_count=Count("comments"))
+        .order_by("-created_at", "-pk")[:10]
+    )
+    return render(
+        request,
+        "pages/home.html",
+        {
+            "posts": posts,
+            "districts": District.choices,
+            "categories": Category.choices,
+            "posted_choices": POSTED_CHOICES,
+            "selected_district": "",
+            "selected_category": "",
+            "selected_posted": "",
+        },
+    )
 
 
 def about(request):
@@ -130,7 +145,6 @@ def sitemap_xml(request):
     entries = []
     static_names = [
         "home",
-        "listings:index",
         "pages:ctc",
         "pages:resume",
         "pages:about",
@@ -140,13 +154,6 @@ def sitemap_xml(request):
     ]
     for name in static_names:
         entries.append({"loc": request.build_absolute_uri(reverse(name)), "lastmod": ""})
-    for listing in WalkIn.objects.public().order_by("-updated_at"):
-        entries.append(
-            {
-                "loc": request.build_absolute_uri(listing.get_absolute_url()),
-                "lastmod": listing.updated_at.date().isoformat(),
-            }
-        )
     for post in JobRequest.objects.order_by("-updated_at"):
         entries.append(
             {

@@ -1,6 +1,9 @@
+from datetime import timedelta
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from seekers.models import JobRequest
 
@@ -121,6 +124,37 @@ class AccountAndListTests(TestCase):
         self.assertContains(sitemap, "/requests/")
         self.assertContains(sitemap, "salem-shop-role")
         self.assertContains(sitemap, "<lastmod>")
+        self.assertNotContains(sitemap, "/listings/")
         home = self.client.get("/")
         self.assertContains(home, 'rel="canonical"')
         self.assertContains(home, "application/ld+json")
+        self.assertContains(home, "Salem shop role")
+        self.assertNotContains(home, "/listings/")
+
+    def test_request_posted_date_filter(self):
+        user = User.objects.create_user("f@example.com", "f@example.com", "F-strong-pass-99", first_name="Fathima")
+        JobRequest.objects.create(
+            author=user,
+            title="Today factory role",
+            district="erode",
+            category="factory",
+            description="Packing work in Erode.",
+        )
+        old = JobRequest.objects.create(
+            author=user,
+            title="Older shop role",
+            district="salem",
+            category="shop",
+            description="Counter work last month.",
+        )
+        JobRequest.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=10))
+        day = self.client.get(reverse("seekers:list"), {"posted": "day"})
+        self.assertContains(day, "Today factory role")
+        self.assertNotContains(day, "Older shop role")
+        self.assertContains(day, 'name="robots" content="noindex, follow"')
+        month = self.client.get(reverse("seekers:list"), {"posted": "month"})
+        self.assertContains(month, "Today factory role")
+        self.assertContains(month, "Older shop role")
+        ignored = self.client.get(reverse("seekers:list"), {"posted": "yesterday"})
+        self.assertContains(ignored, "Today factory role")
+        self.assertContains(ignored, "Older shop role")

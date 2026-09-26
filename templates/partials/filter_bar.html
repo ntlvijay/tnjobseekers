@@ -1,5 +1,5 @@
 {% load langlabel %}
-<form class="filter-bar" method="get" action="{% url 'listings:index' %}">
+<form class="filter-bar" method="get" action="{% url 'seekers:list' %}">
   <div class="filter-grid">
     <div>
       <label class="field-label" for="district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>
@@ -20,14 +20,14 @@
       </select>
     </div>
     <div>
-      <label class="field-label" for="type">{% if ui_lang == "ta" %}பணி வகை{% else %}Type{% endif %}</label>
-      <select class="control" id="type" name="type">
-        <option value="">{% if ui_lang == "ta" %}அனைத்து வகைகளும்{% else %}All{% endif %}</option>
-        {% for value, label in listing_types %}
-        <option value="{{ value }}" {% if value == selected_type %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
+      <label class="field-label" for="posted">{% if ui_lang == "ta" %}பதிவிட்ட காலம்{% else %}Posted{% endif %}</label>
+      <select class="control" id="posted" name="posted">
+        <option value="">{% if ui_lang == "ta" %}எல்லா காலமும்{% else %}Any time{% endif %}</option>
+        {% for value, label in posted_choices %}
+        <option value="{{ value }}" {% if value == selected_posted %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
         {% endfor %}
       </select>
     </div>
-    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}வாய்ப்புகளைத் தேடுக{% else %}Search{% endif %}</button>
+    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}தேடுக{% else %}Search{% endif %}</button>
   </div>
 </form>

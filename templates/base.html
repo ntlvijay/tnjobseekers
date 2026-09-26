@@ -5,12 +5,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{% if ui_lang == "ta" %}TN வேலை{% else %}TN Job Search{% endif %}{% endblock %}</title>
-  <meta name="description" content="{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. நேரடி நேர்காணல், நிறுவன பணிப்பக்கங்கள், வேலை கோரிக்கைகள்.{% else %}Independent guide to walk-ins, company career pages, and job requests in Tamil Nadu.{% endif %}{% endblock %}">
+  <meta name="description" content="{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. வேலைத் தேவைகளைப் பதிவிடுங்கள்; பதில்கள் பொதுவில் இருக்கும்.{% else %}Public job requests in Tamil Nadu. Post what you need. Others can reply in public.{% endif %}{% endblock %}">
   <link rel="canonical" href="{{ canonical_url }}">
   <meta name="robots" content="{% block robots %}{% if '/accounts/' in request.path or '/edit/' in request.path or '/delete/' in request.path or request.path == '/requests/new/' %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}">
   <meta property="og:site_name" content="{% if ui_lang == 'ta' %}TN வேலை{% else %}Job Search in TN{% endif %}">
   <meta property="og:title" content="{% block og_title %}{% if ui_lang == 'ta' %}TN வேலை{% else %}Job Search in TN{% endif %}{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. நேரடி நேர்காணல், நிறுவன பணிப்பக்கங்கள், வேலை கோரிக்கைகள்.{% else %}Independent guide to walk-ins, company career pages, and job requests in Tamil Nadu.{% endif %}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. வேலைத் தேவைகளைப் பதிவிடுங்கள்; பதில்கள் பொதுவில் இருக்கும்.{% else %}Public job requests in Tamil Nadu. Post what you need. Others can reply in public.{% endif %}{% endblock %}">
   <meta property="og:url" content="{{ canonical_url }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:locale" content="{% if ui_lang == 'ta' %}ta_IN{% else %}en_IN{% endif %}">
@@ -22,7 +22,7 @@
     "name": "{% if ui_lang == 'ta' %}TN வேலை{% else %}Job Search in TN{% endif %}",
     "url": "{{ site_origin }}/",
     "inLanguage": "{% if ui_lang == 'ta' %}ta{% else %}en{% endif %}",
-    "description": "{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.{% else %}Independent guide to walk-ins, company career pages, and job requests in Tamil Nadu.{% endif %}"
+    "description": "{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.{% else %}Public job requests in Tamil Nadu. Not a placement agency.{% endif %}"
   }
   </script>
   {% block structured_data %}{% endblock %}
@@ -64,19 +64,15 @@
   <header class="site-header">
     <div class="wrap header-bar">
       <a class="brand" href="{% url 'home' %}">
-        <span class="brand-mark" aria-hidden="true"><i data-lucide="sparkles"></i></span>
-        {% if ui_lang == "ta" %}
-        <span class="brand-ta">TN <span class="gradient-text">வேலை</span></span>
-        {% else %}
-        <span class="brand-ta" lang="en">Job Search <span class="gradient-text">in TN</span></span>
-        {% endif %}
+        <span class="brand-mark" aria-hidden="true"><i data-lucide="messages-square"></i></span>
+        <span class="brand-ta" lang="ta">வேலை<span class="gradient-text">ப்பேச்சு</span></span>
       </a>
       <div class="header-tools">
         <a class="btn-primary header-post" href="{% url 'seekers:create' %}">
           <i data-lucide="plus-circle"></i>
-          <span>{% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</span>
+          <span>{% if ui_lang == "ta" %}பதிவிடுக{% else %}Post “I want a job”{% endif %}</span>
         </a>
-        <nav class="lang-switch" aria-label="Language">
+        <nav class="lang-switch" aria-label="{% if ui_lang == 'ta' %}மொழி{% else %}Language{% endif %}">
           {% if ui_lang == "en" %}
           <span class="lang-current" aria-current="true">EN</span>
           {% else %}
@@ -93,7 +89,7 @@
           {% include "partials/site_nav.html" %}
         </div>
         <details class="nav-drawer">
-          <summary class="nav-toggle">{% if ui_lang == "ta" %}மெனு{% else %}Menu{% endif %}</summary>
+          <summary class="nav-toggle" aria-expanded="false">{% if ui_lang == "ta" %}மெனு{% else %}Menu{% endif %}</summary>
           <div class="nav-panel">
             {% include "partials/site_nav.html" %}
           </div>
@@ -137,5 +133,6 @@
   <script>
     if (window.lucide) lucide.createIcons();
   </script>
+  <script src="{% static 'js/header-nav.js' %}" defer></script>
 </body>
 </html>
