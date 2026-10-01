@@ -14,7 +14,7 @@
           <header class="page-intro">
             <h1><xsl:value-of select="rss/channel/title"/></h1>
             <p><xsl:value-of select="rss/channel/description"/></p>
-            <p><a class="link-pill" href="/feed/">Open on Velaipechu</a></p>
+            <p><a class="link-pill" href="/feed/">Open on வேலைPechu</a></p>
           </header>
           <ol class="step-grid">
             <xsl:for-each select="rss/channel/item">

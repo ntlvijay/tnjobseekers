@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% load langlabel %}
 
-{% block title %}{% if ui_lang == "ta" %}வேலைப்பேச்சு (Velaipechu) — TN jobs and job talk{% else %}Velaipechu (வேலைப்பேச்சு) — TN jobs and job talk{% endif %}{% endblock %}
-{% block og_title %}{% if ui_lang == "ta" %}வேலைப்பேச்சு (Velaipechu) — TN jobs and job talk{% else %}Velaipechu (வேலைப்பேச்சு) — TN jobs and job talk{% endif %}{% endblock %}
+{% block title %}வேலைPechu — TN jobs and job talk{% endblock %}
+{% block og_title %}வேலைPechu — TN jobs and job talk{% endblock %}
+{% block twitter_title %}வேலைPechu — TN jobs and job talk{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணியைப் பதிவிடலாம். பதில்கள் பொதுவில் இருக்கும்.{% else %}Looking for a job in Tamil Nadu? Post what you need. Others can reply in public.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களின் பொது வேலைத் தேவைகள் மற்றும் பதில்கள்.{% else %}Public job requests and discussion in Tamil Nadu.{% endif %}{% endblock %}
 
 {% block content %}
 <section class="bento">
   <div class="bento-hero">
-    <p class="hero-title">{% if ui_lang == "ta" %}<span lang="ta">வேலை</span><span class="gradient-text" lang="ta">ப்பேச்சு</span> (Velaipechu) — TN jobs and job talk{% else %}Velai<span class="gradient-text">pechu</span> <span lang="ta">(வேலைப்பேச்சு)</span> — TN jobs and job talk{% endif %}</p>
+    <p class="hero-title"><span lang="ta">வேலை</span><span class="gradient-text">Pechu</span> — TN jobs and job talk</p>
     {% if ui_lang == "ta" %}
     <h1>நீங்கள் விரும்பும் பணியைப் பதிவிடுங்கள்.<br><span class="gradient-text">நேரடியாகப் பதில்களைப் பெறுங்கள்.</span></h1>
     <p class="lede">வேலை நாடுவோர் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பகிரலாம். பிற பயனர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>

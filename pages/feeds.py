@@ -7,7 +7,7 @@ from seekers.models import JobRequest
 
 class JobRequestFeed(Feed):
     feed_type = Rss201rev2Feed
-    title = "வேலைப்பேச்சு / Velaipechu — job requests in Tamil Nadu"
+    title = "வேலைPechu — job requests in Tamil Nadu"
     description = "Public job requests from people looking for work in Tamil Nadu. Replies stay public. Not a placement agency."
     stylesheets = ["/static/rss.xsl"]
 

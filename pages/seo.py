@@ -9,7 +9,7 @@ from listings.choices import Category, District
 from pages.language import current_lang
 
 
-SITE_NAME = "வேலைப்பேச்சு"
+SITE_NAME = "வேலைPechu"
 SITE_NAME_EN = "Velaipechu"
 INDEX_DIRECTIVE = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
 NOINDEX_DIRECTIVE = "noindex, follow"
@@ -115,7 +115,7 @@ def website_graph(request):
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": SITE_NAME,
-        "alternateName": [SITE_NAME_EN, "TN Job Search", "TN வேலை"],
+        "alternateName": [SITE_NAME_EN, "வேலைப்பேச்சு", "TN Job Search", "TN வேலை"],
         "url": home,
         "inLanguage": ["en", "ta"],
         "description": "Public job requests and discussion for people looking for work in Tamil Nadu. Not a placement agency.",

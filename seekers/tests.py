@@ -230,6 +230,7 @@ class AccountAndListTests(TestCase):
         self.assertNotContains(home, "fonts.googleapis.com")
         self.assertNotContains(home, "fonts.gstatic.com")
         self.assertNotContains(home, "cdn.tailwindcss.com")
+        self.assertContains(home, "வேலைPechu")
         self.assertContains(home, "How to use this guide")
         self.assertNotContains(home, 'class="section-kicker"')
         self.assertContains(home, "Salem shop role")

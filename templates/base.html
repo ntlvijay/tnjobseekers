@@ -4,18 +4,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}{% if ui_lang == "ta" %}வேலைப்பேச்சு — தமிழ்நாடு வேலைத் தேவைகள்{% else %}Velaipechu — job talk in Tamil Nadu{% endif %}{% endblock %}</title>
+  <title>{% block title %}{% if ui_lang == "ta" %}வேலைPechu — தமிழ்நாடு வேலைத் தேவைகள்{% else %}வேலைPechu — job talk in Tamil Nadu{% endif %}{% endblock %}</title>
   <meta name="description" content="{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. வேலைத் தேவைகளைப் பதிவிடுங்கள்; பதில்கள் பொதுவில் இருக்கும்.{% else %}Public job requests in Tamil Nadu. Post what you need. Others can reply in public.{% endif %}{% endblock %}">
   <link rel="canonical" href="{{ canonical_url }}">
   {% for link in hreflang_links %}
   <link rel="alternate" hreflang="{{ link.lang }}" href="{{ link.href }}">
   {% endfor %}
-  <link rel="alternate" type="application/rss+xml" title="{% if ui_lang == 'ta' %}வேலைப்பேச்சு வேலைத் தேவைகள்{% else %}Velaipechu job requests{% endif %}" href="{{ feed_url }}">
+  <link rel="alternate" type="application/rss+xml" title="{% if ui_lang == 'ta' %}வேலைPechu வேலைத் தேவைகள்{% else %}வேலைPechu job requests{% endif %}" href="{{ feed_url }}">
   <meta name="robots" content="{% block robots %}{{ robots_content }}{% endblock %}">
   <meta name="theme-color" content="#4f46e5">
   <meta name="color-scheme" content="light">
-  <meta property="og:site_name" content="வேலைப்பேச்சு">
-  <meta property="og:title" content="{% block og_title %}{% if ui_lang == 'ta' %}வேலைப்பேச்சு — தமிழ்நாடு வேலைத் தேவைகள்{% else %}Velaipechu — job talk in Tamil Nadu{% endif %}{% endblock %}">
+  <meta property="og:site_name" content="வேலைPechu">
+  <meta property="og:title" content="{% block og_title %}{% if ui_lang == 'ta' %}வேலைPechu — தமிழ்நாடு வேலைத் தேவைகள்{% else %}வேலைPechu — job talk in Tamil Nadu{% endif %}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. வேலைத் தேவைகளைப் பதிவிடுங்கள்; பதில்கள் பொதுவில் இருக்கும்.{% else %}Public job requests in Tamil Nadu. Post what you need. Others can reply in public.{% endif %}{% endblock %}">
   <meta property="og:url" content="{{ canonical_url }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
@@ -25,9 +25,9 @@
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="720">
   <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:alt" content="வேலைப்பேச்சு / Velaipechu — job talk for Tamil Nadu">
+  <meta property="og:image:alt" content="வேலைPechu — job talk for Tamil Nadu">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{% block twitter_title %}{% if ui_lang == 'ta' %}வேலைப்பேச்சு — தமிழ்நாடு வேலைத் தேவைகள்{% else %}Velaipechu — job talk in Tamil Nadu{% endif %}{% endblock %}">
+  <meta name="twitter:title" content="{% block twitter_title %}{% if ui_lang == 'ta' %}வேலைPechu — தமிழ்நாடு வேலைத் தேவைகள்{% else %}வேலைPechu — job talk in Tamil Nadu{% endif %}{% endblock %}">
   <meta name="twitter:description" content="{% block twitter_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.{% else %}Public job requests and discussion in Tamil Nadu.{% endif %}{% endblock %}">
   <meta name="twitter:image" content="{{ og_image_url }}">
   <script type="application/ld+json">{{ site_ld|safe }}</script>
@@ -51,7 +51,7 @@
     <div class="wrap header-bar">
       <a class="brand" href="{% lang_url 'home' %}">
         <span class="brand-mark" aria-hidden="true">{% icon "messages-square" %}</span>
-        <span class="brand-ta" lang="ta">வேலை<span class="gradient-text">ப்பேச்சு</span></span>
+        <span class="brand-ta"><span lang="ta">வேலை</span><span class="gradient-text">Pechu</span></span>
       </a>
       <div class="header-tools">
         <a class="btn-primary header-post" href="{% lang_url 'seekers:create' %}">
@@ -108,7 +108,7 @@
 
   <footer class="site-footer">
     <div class="wrap footer-top">
-      <p class="footer-brand" lang="ta">வேலைப்பேச்சு</p>
+      <p class="footer-brand"><span lang="ta">வேலை</span>Pechu</p>
       <p class="footer-note">{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலை தேடுபவர்களுக்கான ஒரு சுயாதீன வழிகாட்டி. அரசு இணையதளம் அல்ல.{% else %}Independent guide. Not a government portal.{% endif %}</p>
       <nav class="footer-links" aria-label="{% if ui_lang == 'ta' %}அடிக்குறிப்பு வழிசெலுத்தல்{% else %}Footer{% endif %}">
         <a href="{% lang_url 'pages:about' %}">{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</a>

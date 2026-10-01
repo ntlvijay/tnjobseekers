@@ -11,8 +11,8 @@ from pages.feeds import JobRequestFeed
 
 from seekers import views as seeker_views
 
-admin.site.site_header = "வேலைப்பேச்சு"
-admin.site.site_title = "வேலைப்பேச்சு"
+admin.site.site_header = "வேலைPechu"
+admin.site.site_title = "வேலைPechu"
 admin.site.index_title = "Staff"
 
 urlpatterns = [

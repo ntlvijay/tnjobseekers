@@ -1,6 +1,6 @@
 {
-  "name": "வேலைப்பேச்சு",
-  "short_name": "Velaipechu",
+  "name": "வேலைPechu",
+  "short_name": "வேலைPechu",
   "description": "Public job requests and discussion for Tamil Nadu.",
   "start_url": "/",
   "display": "browser",

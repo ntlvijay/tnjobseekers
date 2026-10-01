@@ -81,7 +81,7 @@ class PublicPageTests(TestCase):
         home = self.client.get("/")
         self.assertContains(home, "பணம்")
         self.assertContains(home, 'lang="ta"')
-        self.assertContains(home, "வேலைப்பேச்சு")
+        self.assertContains(home, "வேலைPechu")
         back = self.client.get("/lang/en/?next=/about/")
         self.assertEqual(back.status_code, 302)
         self.assertEqual(back["Location"], "/about/")
