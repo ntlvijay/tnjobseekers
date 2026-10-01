@@ -113,3 +113,31 @@ class ContentReport(models.Model):
         if self.comment_id and not self.job_request_id:
             self.job_request_id = self.comment.job_request_id
         super().save(*args, **kwargs)
+
+
+class SiteFeedback(models.Model):
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        READ = "read", "Read"
+
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="site_feedback",
+    )
+    name = models.CharField(max_length=80)
+    email = models.EmailField()
+    body = models.TextField(max_length=2000)
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.OPEN)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["status", "-created_at"]
+        verbose_name = "Write to us"
+        verbose_name_plural = "Write to us"
+
+    def __str__(self):
+        return f"{self.name}: {self.body[:40]}"

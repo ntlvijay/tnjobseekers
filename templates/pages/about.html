@@ -44,4 +44,38 @@
   </div>
   {% endif %}
 </article>
+
+<section class="panel" id="write-to-us" aria-labelledby="write-to-us-title">
+  <header class="section-head">
+    <div>
+      <h2 id="write-to-us-title">{% if ui_lang == "ta" %}எங்களுக்கு எழுதுங்கள்{% else %}Write to us{% endif %}</h2>
+      <p class="section-note">{% if ui_lang == "ta" %}கருத்து அல்லது பரிந்துரை. பணியாளர்கள் மட்டும் இதைப் பார்ப்பார்கள். பொதுவில் இது தெரியாது.{% else %}Feedback or a suggestion. Staff read this. It does not appear on the public site.{% endif %}</p>
+    </div>
+  </header>
+  <form method="post" action="{% url 'pages:about' %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}" class="info-card tool-form stack">
+    {% csrf_token %}
+    {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
+    {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% endif %}
+    <div>
+      <label class="field-label" for="id_name">{% if ui_lang == "ta" %}பெயர்{% else %}Name{% endif %}</label>
+      {{ form.name }}
+      {{ form.name.errors }}
+    </div>
+    <div>
+      <label class="field-label" for="id_email">{% if ui_lang == "ta" %}மின்னஞ்சல்{% else %}Email{% endif %}</label>
+      {{ form.email }}
+      {{ form.email.errors }}
+    </div>
+    <div>
+      <label class="field-label" for="id_body">{% if ui_lang == "ta" %}செய்தி{% else %}Message{% endif %}</label>
+      {{ form.body }}
+      {{ form.body.errors }}
+    </div>
+    <div class="visually-hidden" aria-hidden="true">
+      <label for="id_website">Company</label>
+      {{ form.website }}
+    </div>
+    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}அனுப்புக{% else %}Send{% endif %}</button>
+  </form>
+</section>
 {% endblock %}

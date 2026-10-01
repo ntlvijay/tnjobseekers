@@ -105,6 +105,50 @@ class PublicPageTests(TestCase):
         self.assertContains(tamil, "கணக்கு தொடங்கி")
         self.assertNotContains(tamil, "கணக்கு தொடங்க முடியாது")
 
+    def test_about_write_to_us_is_staff_only(self):
+        from django.contrib.auth.models import User
+        from django.core.cache import cache
+        from django.urls import reverse
+
+        from moderation.models import SiteFeedback
+
+        cache.clear()
+        about = self.client.get("/about/")
+        self.assertContains(about, "Write to us")
+        self.assertContains(about, "Staff read this")
+        sent = self.client.post(
+            "/about/",
+            {
+                "name": "Kavi",
+                "email": "kavi@example.com",
+                "body": "Please add a Coimbatore filter hint on home.",
+            },
+            follow=True,
+        )
+        self.assertContains(sent, "Staff will read this")
+        self.assertEqual(SiteFeedback.objects.count(), 1)
+        note = SiteFeedback.objects.get()
+        self.assertEqual(note.email, "kavi@example.com")
+        public = self.client.get("/about/")
+        self.assertNotContains(public, "Coimbatore filter hint")
+        self.assertEqual(self.client.get("/admin/moderation/sitefeedback/").status_code, 302)
+        staff = User.objects.create_superuser("staff-fb@example.com", "staff-fb@example.com", "A-strong-pass-99")
+        self.client.force_login(staff)
+        queue = self.client.get("/admin/moderation/sitefeedback/")
+        self.assertEqual(queue.status_code, 200)
+        self.assertContains(queue, "Coimbatore filter hint")
+        trap = self.client.post(
+            "/about/",
+            {
+                "name": "Bot",
+                "email": "bot@example.com",
+                "body": "Please ignore this automated note.",
+                "website": "https://spam.example",
+            },
+        )
+        self.assertEqual(trap.status_code, 302)
+        self.assertEqual(SiteFeedback.objects.count(), 1)
+
     def test_lang_rejects_external_next(self):
         response = self.client.get("/lang/en/?next=https://evil.example")
         self.assertEqual(response["Location"], "/")

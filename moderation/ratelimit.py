@@ -8,6 +8,7 @@ LIMITS = {
     "post": (8, 3600),
     "comment": (20, 600),
     "poll": (30, 60),
+    "feedback": (5, 3600),
 }
 
 

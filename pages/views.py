@@ -1,12 +1,15 @@
 from decimal import InvalidOperation
 
 from django.conf import settings
+from django.contrib import messages
 from django.db.models import Count
 from django.http import HttpResponse, HttpResponseNotFound
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
 from listings.choices import Category, District
+from moderation.ratelimit import allow_rate
+from pages.forms import FeedbackForm
 from seekers.models import JobRequest
 from seekers.views import POSTED_CHOICES
 from pages.ctc import estimate_annual_ctc, format_inr, parse_money
@@ -36,7 +39,46 @@ def home(request):
 
 
 def about(request):
-    return render(request, "pages/about.html")
+    initial = {}
+    if request.user.is_authenticated:
+        initial = {
+            "name": (request.user.first_name or "").strip(),
+            "email": request.user.email or "",
+        }
+    form = FeedbackForm(request.POST or None, initial=initial)
+    if request.method == "POST":
+        if form.is_valid():
+            if form.cleaned_data.get("website"):
+                messages.success(request, _feedback_thanks(request))
+                return redirect(_about_url(request))
+            if not allow_rate(request, "feedback"):
+                form.add_error(
+                    None,
+                    "பல முறை முயன்றீர்கள். ஒரு நிமிடம் கழித்து மீண்டும் முயல்க."
+                    if current_lang(request) == "ta"
+                    else "Too many attempts. Wait a minute and try again.",
+                )
+            else:
+                note = form.save(commit=False)
+                if request.user.is_authenticated:
+                    note.author = request.user
+                note.save()
+                messages.success(request, _feedback_thanks(request))
+                return redirect(_about_url(request))
+    return render(request, "pages/about.html", {"form": form})
+
+
+def _about_url(request):
+    url = reverse("pages:about")
+    if current_lang(request) == "ta":
+        return f"{url}?lang=ta"
+    return url
+
+
+def _feedback_thanks(request):
+    if current_lang(request) == "ta":
+        return "நன்றி. பணியாளர்கள் மட்டும் இதைப் பார்ப்பார்கள்."
+    return "Thanks. Staff will read this. It is not public."
 
 
 def disclaimer(request):

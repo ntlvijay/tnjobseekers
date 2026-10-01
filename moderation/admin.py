@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.utils import timezone
 
-from moderation.models import BlockedPhrase, ContentReport, ModerationEvent
+from moderation.models import BlockedPhrase, ContentReport, ModerationEvent, SiteFeedback
 
 
 @admin.register(BlockedPhrase)
@@ -53,3 +53,25 @@ class ContentReportAdmin(admin.ModelAdmin):
     @admin.action(description="Dismiss")
     def mark_dismissed(self, request, queryset):
         queryset.update(status=ContentReport.Status.DISMISSED, reviewed_at=timezone.now())
+
+
+@admin.register(SiteFeedback)
+class SiteFeedbackAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "status", "name", "email", "short_body", "author")
+    list_filter = ("status",)
+    search_fields = ("name", "email", "body", "author__email")
+    readonly_fields = ("author", "name", "email", "body", "created_at")
+    actions = ("mark_read",)
+    ordering = ("status", "-created_at")
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description="Message")
+    def short_body(self, obj):
+        text = " ".join((obj.body or "").split())
+        return text[:80] + ("…" if len(text) > 80 else "")
+
+    @admin.action(description="Mark as read")
+    def mark_read(self, request, queryset):
+        queryset.update(status=SiteFeedback.Status.READ, reviewed_at=timezone.now())
