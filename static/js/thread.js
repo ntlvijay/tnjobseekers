@@ -12,6 +12,11 @@
   const replyingLabel = board.querySelector("#thread-replying-label");
   const lang = board.dataset.lang === "ta" ? "ta" : "en";
   const canReply = board.dataset.canReply === "1";
+  const POLL_MIN = 8000;
+  const POLL_MAX = 15000;
+  let pollDelay = POLL_MIN;
+  let pollEtag = "";
+  let pollTimer;
   const copy = lang === "ta"
     ? {
         replyTo: (name) => `${name} அவர்களுக்குப் பதில்`,
@@ -268,6 +273,8 @@
         });
         const host = log.querySelector(`[data-comment-id="${data.id}"] .thread-reacts`);
         if (host) renderReactions(host, { id: data.id, reactions: data.reactions });
+        pollEtag = "";
+        pollDelay = POLL_MIN;
       } catch (err) {
         if (err.status === 401) window.location.href = "/accounts/login/?next=" + encodeURIComponent(location.pathname);
       }
@@ -281,6 +288,8 @@
         await fetchJSON(del.href, { method: "POST" });
         const row = log.querySelector(`[data-comment-id="${del.dataset.delete}"]`);
         if (row) row.remove();
+        pollEtag = "";
+        pollDelay = POLL_MIN;
         if (!log.querySelector(".thread-msg")) {
           const p = document.createElement("p");
           p.className = "thread-empty";
@@ -318,12 +327,12 @@
       bodyInput.style.height = Math.min(bodyInput.scrollHeight, 128) + "px";
       if (bodyInput.value.trim()) {
         const now = Date.now();
-        if (now - lastTypingPing > 2000) {
+        if (now - lastTypingPing > 4000) {
           lastTypingPing = now;
           pingTyping(true);
         }
         window.clearTimeout(typingTimer);
-        typingTimer = window.setTimeout(() => pingTyping(false), 1800);
+        typingTimer = window.setTimeout(() => pingTyping(false), 4000);
       } else {
         window.clearTimeout(typingTimer);
         pingTyping(false);
@@ -344,6 +353,8 @@
         const data = await fetchJSON(board.dataset.postUrl, { method: "POST", body: payload });
         if (data.thread) syncThread(data.thread, true);
         else if (data.comment) upsert(data.comment, Boolean(data.comment.parent_id));
+        pollEtag = "";
+        pollDelay = POLL_MIN;
         form.reset();
         if (bodyInput) {
           bodyInput.style.height = "";
@@ -361,13 +372,30 @@
   }
 
   async function poll() {
-    if (document.hidden) return;
-    try {
-      const data = await fetchJSON(board.dataset.threadUrl);
-      syncThread(data, false);
-    } catch (err) {
-      /* keep the last painted thread if the poll misses */
+    window.clearTimeout(pollTimer);
+    if (document.hidden) {
+      pollTimer = window.setTimeout(poll, pollDelay);
+      return;
     }
+    try {
+      const headers = { Accept: "application/json" };
+      if (pollEtag) headers["If-None-Match"] = pollEtag;
+      const response = await fetch(board.dataset.threadUrl, { credentials: "same-origin", headers });
+      const nextTag = response.headers.get("ETag");
+      if (nextTag) pollEtag = nextTag;
+      if (response.status === 304) {
+        pollDelay = Math.min(POLL_MAX, Math.round(pollDelay * 1.2));
+      } else if (response.ok) {
+        const data = await response.json();
+        syncThread(data, false);
+        pollDelay = POLL_MIN;
+      } else if (response.status === 429) {
+        pollDelay = POLL_MAX;
+      }
+    } catch (err) {
+      pollDelay = Math.min(POLL_MAX, pollDelay + 2000);
+    }
+    pollTimer = window.setTimeout(poll, pollDelay);
   }
 
   const bootstrap = document.querySelector("#thread-data");
@@ -381,7 +409,7 @@
   }
   log.scrollTop = log.scrollHeight;
   refreshTimes();
-  window.setInterval(poll, 2500);
+  pollTimer = window.setTimeout(poll, POLL_MIN);
   window.setInterval(refreshTimes, 30000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) poll();

@@ -1,11 +1,13 @@
 from datetime import timedelta
 
-from django.db.models import Prefetch
+from django.db.models import Count, Max, Prefetch
 from django.urls import reverse
 from django.utils import timezone
 
 from pages.language import current_lang
-from seekers.models import REACTION_EMOJIS, Comment, ThreadTyping
+from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, ThreadTyping
+
+TYPING_WINDOW = timedelta(seconds=8)
 
 
 def relative_time(dt, lang="en"):
@@ -84,9 +86,41 @@ def thread_comments(post):
     )
 
 
+def _stamp(dt):
+    return int(dt.timestamp()) if dt else 0
+
+
+def thread_version(post):
+    """Cheap fingerprint so unchanged polls can return 304 without loading the thread."""
+    typing_cutoff = timezone.now() - TYPING_WINDOW
+    comments = Comment.objects.filter(job_request=post).aggregate(n=Count("pk"), latest=Max("created_at"))
+    reacts = CommentReaction.objects.filter(comment__job_request=post).aggregate(
+        n=Count("pk"), latest=Max("created_at")
+    )
+    typing = ThreadTyping.objects.filter(job_request=post, updated_at__gte=typing_cutoff).aggregate(
+        n=Count("pk"), latest=Max("updated_at")
+    )
+    return (
+        f"{comments['n']}:{_stamp(comments['latest'])}:"
+        f"{reacts['n']}:{_stamp(reacts['latest'])}:"
+        f"{typing['n']}:{_stamp(typing['latest'])}"
+    )
+
+
+def thread_etag(request, post, version=None):
+    version = version or thread_version(post)
+    viewer = request.user.pk if request.user.is_authenticated else 0
+    return f'W/"t{post.pk}-{version}-{viewer}-{current_lang(request)}"'
+
+
+def etag_matches(request, etag):
+    incoming = (request.headers.get("If-None-Match") or request.META.get("HTTP_IF_NONE_MATCH") or "").strip()
+    return bool(incoming) and etag in incoming
+
+
 def serialize_thread(request, post):
     lang = current_lang(request)
-    typing_cutoff = timezone.now() - timedelta(seconds=8)
+    typing_cutoff = timezone.now() - TYPING_WINDOW
     typers = []
     typing_qs = ThreadTyping.objects.filter(job_request=post, updated_at__gte=typing_cutoff).select_related("user")
     if request.user.is_authenticated:

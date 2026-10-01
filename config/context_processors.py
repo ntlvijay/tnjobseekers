@@ -12,9 +12,24 @@ from pages.seo import (
 )
 
 
+def show_ad_slots(request):
+    """Skip ads on thin, legal, and account pages so they stay readable and policy-safe."""
+    if getattr(request, "resolver_match", None) is None:
+        return False
+    path = request.path
+    if path.startswith("/accounts/") or path.startswith("/admin/") or path.startswith("/health/"):
+        return False
+    if path in {"/disclaimer/", "/privacy/", "/requests/new/"}:
+        return False
+    if path.endswith("/report/") or path.endswith("/edit/") or path.endswith("/delete/"):
+        return False
+    return True
+
+
 def site(request):
     client = (settings.ADSENSE_CLIENT or "").strip()
-    show_real_ads = bool(client) and not settings.DEBUG
+    slots_ok = show_ad_slots(request)
+    show_real_ads = bool(client) and not settings.DEBUG and slots_ok
     lang = current_lang(request)
     langs = switch_urls(request)
     return {
@@ -27,6 +42,7 @@ def site(request):
             "sidebar": settings.ADSENSE_SLOT_SIDEBAR,
             "footer": settings.ADSENSE_SLOT_FOOTER,
         },
+        "show_ad_slots": slots_ok,
         "show_real_ads": show_real_ads,
         "canonical_url": canonical_url(request),
         "site_origin": origin(request),

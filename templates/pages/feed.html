@@ -25,6 +25,9 @@
   <div class="post-grid">
     {% for post in posts %}
       {% include "partials/request_card.html" %}
+      {% if forloop.counter == 4 and not forloop.last or forloop.counter == 8 and not forloop.last %}
+        {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+      {% endif %}
     {% empty %}
     <div class="empty-state">
       <p>{% if ui_lang == "ta" %}இதுவரை கோரிக்கைகள் எதுவும் பதிவாகவில்லை.{% else %}No requests yet.{% endif %}</p>

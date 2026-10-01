@@ -46,6 +46,8 @@ If `ADSENSE_CLIENT` is empty, or `DEBUG=True`, pages show grey “Advertisement�
 google.com, pub-YOURID, DIRECT, f08c47fec0942fa0
 ```
 
+Ads sit in the feed after the 4th and 8th cards (only when more posts follow), once between a request and its thread, and once above the footer. There is no site-wide header ad. Login, register, password, report, disclaimer, and privacy pages have no ad slots.
+
 Approval is Google’s decision, not something this project can guarantee.
 
 Do not click your own ads. Do not tell people to disable an ad blocker. Do not invent listings to fill ad space.
@@ -72,6 +74,10 @@ ALLOWED_HOSTS=tnjobseekers.onrender.com
 CSRF_TRUSTED_ORIGINS=https://tnjobseekers.onrender.com
 SECURE_SSL_REDIRECT=True
 DATABASE_URL=postgres://USER:PASSWORD@HOST/DBNAME
+REDIS_URL=
+WEB_CONCURRENCY=2
+GUNICORN_THREADS=8
+CONN_MAX_AGE=60
 EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
 EMAIL_HOST=smtp.example.com
 EMAIL_PORT=587
@@ -81,13 +87,19 @@ EMAIL_USE_TLS=True
 DEFAULT_FROM_EMAIL=noreply@yourdomain.example
 ```
 
-`DEBUG=False` refuses the insecure example `SECRET_KEY`. Static files are served by WhiteNoise. Each start runs migrations, then Gunicorn.
+`DEBUG=False` refuses the insecure example `SECRET_KEY`. Static files are hashed and served by WhiteNoise. Each start runs migrations, then Gunicorn with `gthread` workers (2 workers × 8 threads by default).
 
 5. Open a shell on the host and run `python manage.py createsuperuser`.
 
 A push to `main` rebuilds the live site. Ask for a push after a change; it is not sent automatically.
 
 Password reset needs the SMTP variables. Until those are set, keep the console email backend and the link only appears in the process log.
+
+## Custom domain and about 1,000 people at once
+
+A domain name does not add capacity. The current free Render web service sleeps and cannot hold 1,000 open tabs. After you buy a domain, point it at a **paid** Render web service (about 1 GB RAM or more, always on) and add **Render Redis**. Set `REDIS_URL`, `WEB_CONCURRENCY=4`, and `GUNICORN_THREADS=8`. Use Neon’s pooled `DATABASE_URL` if the dashboard offers one, and then `CONN_MAX_AGE=0`. Put Cloudflare in front of the domain and cache `/static/` if you want; the app already emits hashed static URLs.
+
+That stack is built for about 1,000 people browsing at once, including many with a discussion tab open (polls every 8–15 seconds, `304` when nothing changed). It is still WSGI polling, not WebSockets. One very busy thread where everyone is typing at once will be heavier than mixed browsing.
 
 ## Moderation
 

@@ -134,7 +134,7 @@ class JobRequestFlowTests(TestCase):
         self.assertTrue(live_post.json()["ok"])
         self.assertEqual(live_post.json()["comment"]["body"], "Thank you.")
         page = self.client.get(post.get_absolute_url())
-        self.assertContains(page, "thread.js")
+        self.assertContains(page, "static/js/thread")
         self.assertContains(page, "thread-board")
         self.assertContains(page, "is-mine")
         self.assertContains(page, "Thank you.")
@@ -228,8 +228,8 @@ class AccountAndListTests(TestCase):
         self.assertContains(home, "og-cover.jpg")
         self.assertContains(home, "max-image-preview:large")
         self.assertContains(home, "feed.xml")
-        self.assertContains(home, "plus-jakarta-sans-latin.woff2")
-        self.assertContains(home, "anek-tamil-tamil.woff2")
+        self.assertContains(home, "plus-jakarta-sans-latin")
+        self.assertContains(home, "anek-tamil-tamil")
         self.assertContains(home, 'data-lucide="menu"')
         self.assertNotContains(home, "lucide.min.js")
         self.assertNotContains(home, "fonts.googleapis.com")
@@ -252,7 +252,7 @@ class AccountAndListTests(TestCase):
         self.assertEqual(feed.status_code, 200)
         self.assertContains(feed, "Salem shop role")
         self.assertContains(feed, "xml-stylesheet")
-        self.assertContains(feed, "/static/rss.xsl")
+        self.assertContains(feed, "/static/rss")
         html_feed = self.client.get("/feed/?lang=en")
         self.assertEqual(html_feed.status_code, 200)
         self.assertContains(html_feed, "Salem shop role")
@@ -264,6 +264,51 @@ class AccountAndListTests(TestCase):
         robots = self.client.get("/robots.txt")
         self.assertContains(robots, "Sitemap:")
         self.assertContains(robots, "Disallow: /accounts/")
+
+    def test_keyword_search_and_infeed_ads(self):
+        user = User.objects.create_user("search@example.com", "search@example.com", "A-strong-pass-99", first_name="Kavi")
+        JobRequest.objects.create(
+            author=user,
+            title="Night cashier in Salem",
+            district="salem",
+            category="shop",
+            description="Counter work near the bus stand.",
+        )
+        JobRequest.objects.create(
+            author=user,
+            title="Hospital desk in Madurai",
+            district="madurai",
+            category="hospital",
+            description="Front office on day shift.",
+        )
+        found = self.client.get(reverse("seekers:list"), {"q": "cashier salem"})
+        self.assertContains(found, "Night cashier in Salem")
+        self.assertNotContains(found, "Hospital desk in Madurai")
+        self.assertContains(found, 'name="q"')
+        self.assertContains(found, "Night cashier in Salem", html=False)
+        self.assertContains(found, 'value="cashier salem"')
+        self.assertContains(found, "noindex")
+        missed = self.client.get(reverse("seekers:list"), {"q": "welding"})
+        self.assertContains(missed, "No requests match these filters.")
+        login = self.client.get(reverse("login"))
+        self.assertNotContains(login, 'class="ad-slot"')
+        privacy = self.client.get("/privacy/")
+        self.assertNotContains(privacy, 'class="ad-slot"')
+        for index in range(5):
+            JobRequest.objects.create(
+                author=user,
+                title=f"Extra shop role {index}",
+                district="erode",
+                category="shop",
+                description="Packing work.",
+            )
+        listing = self.client.get(reverse("seekers:list"))
+        self.assertContains(listing, 'class="ad-slot ad-slot--infeed"', html=False)
+        home = self.client.get("/")
+        self.assertContains(home, 'class="ad-slot ad-slot--infeed"', html=False)
+        home_ads = home.content.decode().count('class="ad-slot')
+        self.assertLessEqual(home_ads, 3)
+        self.assertNotContains(home, "ad-slot--header")
 
     def test_request_posted_date_filter(self):
         user = User.objects.create_user("f@example.com", "f@example.com", "F-strong-pass-99", first_name="Fathima")
@@ -495,6 +540,29 @@ class RateLimitTests(TestCase):
         self.assertEqual(self.client.get(url, **extra).status_code, 200)
         limited = self.client.get(url, **extra)
         self.assertEqual(limited.status_code, 429)
+
+
+class ThreadPollCacheTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_unchanged_poll_returns_304_until_a_comment_lands(self):
+        user = _make_user("etag@example.com")
+        post = _make_post(user)
+        url = reverse("seekers:thread", args=[post.slug])
+        first = self.client.get(url)
+        self.assertEqual(first.status_code, 200)
+        etag = first["ETag"]
+        self.assertTrue(etag)
+        self.assertEqual(first["Cache-Control"], "private, no-cache")
+        again = self.client.get(url, HTTP_IF_NONE_MATCH=etag)
+        self.assertEqual(again.status_code, 304)
+        self.assertEqual(again["ETag"], etag)
+        Comment.objects.create(job_request=post, author=user, body="A later public reply.")
+        changed = self.client.get(url, HTTP_IF_NONE_MATCH=etag)
+        self.assertEqual(changed.status_code, 200)
+        self.assertEqual(changed.json()["comments"][0]["body"], "A later public reply.")
+        self.assertNotEqual(changed["ETag"], etag)
 
 
 class PasswordResetMailTests(TestCase):

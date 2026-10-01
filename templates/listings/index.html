@@ -20,8 +20,8 @@
     <div class="stack">
       {% for listing in page_obj %}
         {% include "partials/listing_card.html" %}
-        {% if forloop.counter|divisibleby:5 %}
-          {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" %}
+        {% if forloop.counter|divisibleby:5 and not forloop.last %}
+          {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
         {% endif %}
       {% endfor %}
     </div>
@@ -56,10 +56,5 @@
     </div>
     {% endif %}
   </div>
-  {% if page_obj.object_list %}
-  <aside class="list-sidebar" aria-label="{% if ui_lang == 'ta' %}பக்க விளம்பரம்{% else %}Sidebar advertisement{% endif %}">
-    {% include "partials/ad_slot.html" with slot_id=adsense_slots.sidebar size="sidebar" %}
-  </aside>
-  {% endif %}
 </div>
 {% endblock %}

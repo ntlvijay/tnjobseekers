@@ -52,7 +52,9 @@
   {% endif %}
 </article>
 
+{% if show_ad_slots %}
 {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
+{% endif %}
 
 <div class="disclaimer-box">
   <p class="disclaimer-kicker">{% if ui_lang == "ta" %}இணைப்பைத் திறக்கும் முன் கவனிக்க வேண்டிய முக்கியக் குறிப்புகள்{% else %}Please read this before you open the link{% endif %}</p>

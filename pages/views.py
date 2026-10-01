@@ -30,6 +30,7 @@ def home(request):
             "selected_district": "",
             "selected_category": "",
             "selected_posted": "",
+            "search_q": "",
         },
     )
 

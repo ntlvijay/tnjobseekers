@@ -1,4 +1,5 @@
 """Settings for tnjobseekers — a small independent Tamil Nadu job guide."""
+import logging
 import mimetypes
 from pathlib import Path
 
@@ -68,6 +69,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.gzip.GZipMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "pages.language.UiLanguageMiddleware",
@@ -126,12 +128,37 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        "BACKEND": "config.storage.HashedStaticStorage",
     },
 }
+WHITENOISE_MAX_AGE = 0 if DEBUG else 31536000
+
+REDIS_URL = env("REDIS_URL", default="")
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+            "TIMEOUT": 300,
+        }
+    }
+    SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "tnjobseekers",
+            "TIMEOUT": 300,
+        }
+    }
+    if not DEBUG:
+        logging.getLogger(__name__).warning(
+            "REDIS_URL is unset. Rate limits and cache stay per-process and will not hold 1,000 concurrent users."
+        )
 
 if "postgresql" in DATABASES["default"]["ENGINE"]:
     DATABASES["default"]["CONN_MAX_AGE"] = env.int("CONN_MAX_AGE", default=60)
+    DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -157,8 +184,6 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@localhost")
 if not DEBUG and "console.EmailBackend" in EMAIL_BACKEND:
-    import logging
-
     logging.getLogger(__name__).warning(
         "DEBUG=False still uses the console email backend. Password reset will not reach inboxes until SMTP is set."
     )

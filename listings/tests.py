@@ -61,7 +61,7 @@ class PublicPageTests(TestCase):
 
     def test_header_menu_and_language_toggle(self):
         home = self.client.get("/")
-        self.assertContains(home, "header-nav.js")
+        self.assertContains(home, "js/header-nav")
         self.assertContains(home, 'aria-label="Language"')
         self.assertContains(home, 'data-lucide="menu"')
         self.assertContains(home, 'aria-label="Menu"')

@@ -87,9 +87,6 @@
   </header>
 
   {% include "partials/disclaimer_ticker.html" %}
-  <div class="wrap">
-    {% include "partials/ad_slot.html" with slot_id=adsense_slots.header size="header" %}
-  </div>
 
   {% if messages %}
   <div class="wrap">
@@ -102,9 +99,11 @@
     {% block content %}{% endblock %}
   </main>
 
+  {% if show_ad_slots %}
   <div class="wrap ad-above-footer">
     {% include "partials/ad_slot.html" with slot_id=adsense_slots.footer size="header" %}
   </div>
+  {% endif %}
 
   <footer class="site-footer">
     <div class="wrap footer-top">

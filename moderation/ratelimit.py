@@ -1,4 +1,4 @@
-"""Cache-backed request limits. LocMem is per-process; two Gunicorn workers share load, not counters."""
+"""Cache-backed request limits. LocMem is per-process; Redis (REDIS_URL) is shared across workers."""
 
 from django.core.cache import cache
 
@@ -7,7 +7,7 @@ LIMITS = {
     "register": (5, 3600),
     "post": (8, 3600),
     "comment": (20, 600),
-    "poll": (80, 60),
+    "poll": (30, 60),
 }
 
 

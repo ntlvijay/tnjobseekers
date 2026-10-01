@@ -56,6 +56,9 @@
   <div class="post-grid">
   {% for post in posts %}
     {% include "partials/request_card.html" %}
+    {% if forloop.counter == 4 and not forloop.last or forloop.counter == 8 and not forloop.last %}
+      {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+    {% endif %}
   {% empty %}
   <div class="empty-state">
     {% if ui_lang == "ta" %}
@@ -75,11 +78,11 @@
   <ol class="step-grid">
     {% if ui_lang == "ta" %}
     <li><span>01</span><p>கணக்கு தொடங்கி நீங்கள் தேடும் பணியைப் பதிவிடுங்கள்.</p></li>
-    <li><span>02</span><p>மாவட்டம், பணித்துறை அல்லது பதிவிட்ட காலம் வாரியாகக் கோரிக்கைகளைத் தேடுங்கள்.</p></li>
+    <li><span>02</span><p>மாவட்டம், பணித்துறை, சொற்கள் அல்லது பதிவிட்ட காலம் வாரியாகக் கோரிக்கைகளைத் தேடுங்கள்.</p></li>
     <li><span>03</span><p>பொதுவில் பதிலளிக்கவும்.</p></li>
     {% else %}
     <li><span>01</span><p>Create an account and post the job you need.</p></li>
-    <li><span>02</span><p>Filter requests by district, category, or when they were posted.</p></li>
+    <li><span>02</span><p>Search requests by keyword, district, category, or when they were posted.</p></li>
     <li><span>03</span><p>Reply in public.</p></li>
     {% endif %}
   </ol>

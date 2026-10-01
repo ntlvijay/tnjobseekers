@@ -42,6 +42,12 @@
   {% endif %}
 </article>
 
+{% if show_ad_slots %}
+<div class="ad-after-detail">
+  {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
+</div>
+{% endif %}
+
 <section
   class="thread-board"
   id="thread-board"

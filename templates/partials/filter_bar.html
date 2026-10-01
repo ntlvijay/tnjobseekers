@@ -1,6 +1,19 @@
 {% load langlabel %}
 <form class="filter-bar" method="get" action="{% url 'seekers:list' %}">
   {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
+  <div class="filter-search">
+    <label class="field-label" for="q">{% if ui_lang == "ta" %}சொற்கள்{% else %}Keywords{% endif %}</label>
+    <input
+      class="control"
+      type="search"
+      id="q"
+      name="q"
+      value="{{ search_q|default:'' }}"
+      maxlength="80"
+      autocomplete="off"
+      placeholder="{% if ui_lang == 'ta' %}தலைப்பு அல்லது விவரம்{% else %}Title or description{% endif %}"
+    >
+  </div>
   <div class="filter-grid">
     <div>
       <label class="field-label" for="district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>

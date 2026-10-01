@@ -487,6 +487,14 @@ a.brand:hover .brand-ta {
   }
 }
 
+.filter-search {
+  margin: 0 0 0.85rem;
+}
+
+.filter-search .control {
+  width: 100%;
+}
+
 label.field-label {
   display: block;
   font-weight: 600;
@@ -967,6 +975,22 @@ textarea.control:focus {
 
 .ad-placeholder--detail {
   min-height: 250px;
+}
+
+.post-grid .ad-slot--infeed {
+  grid-column: 1 / -1;
+  margin: 0;
+  min-height: 0;
+}
+
+.ad-slot--infeed .ad-placeholder {
+  min-height: 96px;
+  border: 1px dashed var(--line);
+}
+
+.ad-after-detail {
+  max-width: 40rem;
+  margin: 1rem 0 1.35rem;
 }
 
 .list-layout {

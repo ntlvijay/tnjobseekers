@@ -7,9 +7,9 @@ from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView,
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.http import JsonResponse
+from django.http import HttpResponseNotModified, JsonResponse
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.http import http_date
@@ -22,7 +22,7 @@ from pages.language import current_lang
 from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld
 from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm, ReportForm
 from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, JobRequest, ThreadTyping
-from seekers.thread import serialize_comment, serialize_thread
+from seekers.thread import etag_matches, serialize_comment, serialize_thread, thread_etag, thread_version
 
 POSTED_WINDOWS = {
     "day": timedelta(days=1),
@@ -36,6 +36,8 @@ POSTED_CHOICES = (
     ("month", "Past month / கடந்த 1 மாதம்"),
     ("year", "Past year / கடந்த 1 ஆண்டு"),
 )
+SEARCH_MAX = 80
+SEARCH_TOKEN_CAP = 8
 
 
 def _say(request, en, ta):
@@ -106,12 +108,25 @@ def register(request):
     return render(request, "accounts/register.html", {"form": form})
 
 
+def parse_search_query(raw):
+    text = " ".join((raw or "").split())[:SEARCH_MAX]
+    tokens = [part for part in text.split() if part][:SEARCH_TOKEN_CAP]
+    return text, tokens
+
+
+def apply_keyword_search(posts, tokens):
+    for token in tokens:
+        posts = posts.filter(Q(title__icontains=token) | Q(description__icontains=token))
+    return posts
+
+
 def request_list(request):
     district_values = {value for value, _label in District.choices}
     category_values = {value for value, _label in Category.choices}
     district = request.GET.get("district", "")
     category = request.GET.get("category", "")
     posted = request.GET.get("posted", "")
+    search_q, tokens = parse_search_query(request.GET.get("q", ""))
     if district not in district_values:
         district = ""
     if category not in category_values:
@@ -125,10 +140,15 @@ def request_list(request):
         posts = posts.filter(category=category)
     if posted:
         posts = posts.filter(created_at__gte=timezone.now() - POSTED_WINDOWS[posted])
+    posts = apply_keyword_search(posts, tokens)
     posts = posts.order_by("-created_at")
     page_obj = Paginator(posts, 10).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
+    if search_q:
+        params["q"] = search_q
+    else:
+        params.pop("q", None)
     lang = current_lang(request)
     if lang == "ta" and not params.get("lang"):
         params["lang"] = "ta"
@@ -153,6 +173,7 @@ def request_list(request):
             "selected_district": district,
             "selected_category": category,
             "selected_posted": posted,
+            "search_q": search_q,
             "query_no_page": params.urlencode(),
             "facet_place": facet_place,
             "facet_work": facet_work,
@@ -302,12 +323,22 @@ def request_detail(request, slug):
     return response
 
 
+def _thread_headers(response, etag):
+    response["ETag"] = etag
+    response["Cache-Control"] = "private, no-cache"
+    return response
+
+
 @require_GET
 def thread_snapshot(request, slug):
     if not allow_rate(request, "poll"):
         return _rate_json(request)
-    post = get_object_or_404(JobRequest, slug=slug)
-    return _json(serialize_thread(request, post))
+    post = get_object_or_404(JobRequest.objects.only("pk", "slug"), slug=slug)
+    version = thread_version(post)
+    etag = thread_etag(request, post, version)
+    if etag_matches(request, etag):
+        return _thread_headers(HttpResponseNotModified(), etag)
+    return _thread_headers(_json(serialize_thread(request, post)), etag)
 
 
 @require_POST

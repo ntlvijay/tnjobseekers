@@ -13,7 +13,7 @@ SITE_NAME = "வேலைPechu"
 SITE_NAME_EN = "Velaipechu"
 INDEX_DIRECTIVE = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
 NOINDEX_DIRECTIVE = "noindex, follow"
-CANONICAL_KEYS = ("district", "category", "page")
+CANONICAL_KEYS = ("district", "category", "page", "q")
 
 
 def origin(request):
@@ -99,7 +99,8 @@ def robots_for_request(request):
     posted = request.GET.get("posted")
     district = request.GET.get("district")
     category = request.GET.get("category")
-    if posted or (district and category):
+    query = (request.GET.get("q") or "").strip()
+    if posted or query or (district and category):
         return NOINDEX_DIRECTIVE
     return INDEX_DIRECTIVE
 
