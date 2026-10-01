@@ -6,6 +6,7 @@ BASIC_SHARE = Decimal("0.40")
 PF_WAGE_CEILING = Decimal("15000")
 DEFAULT_PF = Decimal("12")
 MAX_ANNUAL = Decimal("100000000")
+MONTHLY_HINT_BELOW = Decimal("100000")
 RUPEE = Decimal("1")
 
 
@@ -86,4 +87,5 @@ def estimate_annual_ctc(annual, fixed=None, variable=None, pf_percent=DEFAULT_PF
         "monthly_in_hand": monthly_in_hand,
         "annual_in_hand": annual_fixed_in_hand,
         "annual_in_hand_with_variable": annual_fixed_in_hand + _rupees(variable),
+        "looks_monthly": _rupees(annual) < MONTHLY_HINT_BELOW,
     }

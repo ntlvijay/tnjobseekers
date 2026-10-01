@@ -9,14 +9,17 @@
   <header class="page-intro">
     {% if ui_lang == "ta" %}
     <h1>ஆண்டு சம்பள (CTC) கணக்கீடு</h1>
-    <p>இது தோராய மதிப்பீடு மட்டுமே; நிதி ஆலோசனையல்ல. வருமான வரி மற்றும் தொழில் வரி இதில் சேர்க்கப்படவில்லை. மாதத்தில் கையில் கிடைக்கும் தொகை நிலையான ஊதியத்திலிருந்து மட்டுமே கணக்கிடப்படும். மாறும் ஊதியம் (போனஸ்/ஊக்கத்தொகை) வருடாந்திர மதிப்பீட்டில் தனியாகக் காட்டப்படும். ஊழியர் PF மாத நிலையான ஊதியத்தின் 40%-ஐ அடிப்படையாகக் கொண்டு கணக்கிடப்படும் (அதிகபட்ச வரம்பு ₹15,000).</p>
+    <p>இது தோராய மதிப்பீடு மட்டுமே; நிதி ஆலோசனையல்ல. வருமான வரி, தொழில் வரி, முதலாளர் PF மற்றும் பணிக்கொடை இதில் கழிக்கப்படவில்லை. மாதத்தில் கையில் கிடைக்கும் தொகை நிலையான ஊதியத்திலிருந்து ஊழியர் PF மட்டுமே கழித்துக் கணக்கிடப்படும். மாறும் ஊதியம் (போனஸ்/ஊக்கத்தொகை) வருடாந்திர மதிப்பீட்டில் தனியாகக் காட்டப்படும். ஊழியர் PF மாத நிலையான ஊதியத்தின் 40%-ஐ அடிப்படையாகக் கொண்டு கணக்கிடப்படும் (அதிகபட்ச வரம்பு ₹15,000).</p>
     {% else %}
     <h1>Annual CTC estimate</h1>
-    <p>Estimate only, not advice. Income tax and professional tax are not included. Monthly in-hand is from fixed pay only. Variable (bonus or incentive) is shown on the annual figure when you include it. Employee PF is estimated on 40% of monthly fixed pay, capped at ₹15,000.</p>
+    <p>Estimate only, not advice. Income tax, professional tax, employer PF, and gratuity are not deducted. Monthly in-hand is fixed pay minus employee PF only. Variable (bonus or incentive) is shown on the annual figure when you include it. Employee PF is estimated on 40% of monthly fixed pay, capped at ₹15,000.</p>
     {% endif %}
   </header>
 
   <form method="get" action="{% url 'pages:ctc' %}" class="stack tool-form info-card">
+    {% if ui_lang == "ta" %}
+    <input type="hidden" name="lang" value="ta">
+    {% endif %}
     <div>
       <label class="field-label" for="ctc">{% if ui_lang == "ta" %}ஆண்டு CTC (₹){% else %}Annual CTC (INR){% endif %}</label>
       <input class="control" id="ctc" name="ctc" inputmode="decimal" placeholder="{% if ui_lang == "ta" %}எ.கா. 600000{% else %}e.g. 600000{% endif %}" value="{{ ctc_input }}">
@@ -45,10 +48,15 @@
 
   {% if result %}
   <div class="card result-card">
+    {% if result.looks_monthly %}
+    <p class="ctc-hint" role="status">{% if ui_lang == "ta" %}இது மாத CTC போலத் தெரிகிறது. இந்தப் பக்கம் ஆண்டுத் தொகையை எதிர்பார்க்கிறது. மாதச் சம்பளம் என்றால் அதை 12 ஆல் பெருக்கி உள்ளிடவும். கீழே உள்ள மதிப்பீடு இதை ஆண்டு CTC ஆகக் கருதுகிறது.{% else %}This looks like a monthly CTC. This page expects an annual amount. If this is monthly pay, multiply by 12 and estimate again. The figure below treats this as annual CTC.{% endif %}</p>
+    {% endif %}
     {% if ui_lang == "ta" %}
     <p class="meta-line">ஆண்டு CTC: ₹{{ result.annual }}</p>
     <p class="meta-line">நிலையான ஊதியம்: ₹{{ result.fixed }} ஆண்டு (மாதம் ₹{{ result.monthly_fixed }})</p>
+    {% if result.has_variable %}
     <p class="meta-line">மாறும் ஊதியம்: ₹{{ result.variable }} ஆண்டு</p>
+    {% endif %}
     <p class="meta-line">PF கணக்கீட்டு அடிப்படை ஊதியம்: ₹{{ result.basic_guess }} ({{ result.pf_percent }}%)</p>
     <p class="meta-line">ஊழியர் PF பிடித்தம் (மாதம்): ₹{{ result.employee_pf }}</p>
     <p class="verified"><span>தோராயமாக மாதத்தில் கையில் கிடைக்கும் தொகை</span> <strong>₹{{ result.monthly_in_hand }}</strong></p>
@@ -56,11 +64,13 @@
     {% if result.has_variable %}
     <p class="meta-line">மாறும் ஊதியம் முழுவதும் கிடைத்தால் ஆண்டில் கையில் கிடைக்கும் தொகை: ₹{{ result.annual_in_hand_with_variable }}</p>
     {% endif %}
-    <p class="meta-line">தோராய மதிப்பீடு மட்டுமே; நிதி ஆலோசனையல்ல.</p>
+    <p class="meta-line">தோராய மதிப்பீடு மட்டுமே; நிதி ஆலோசனையல்ல. முதலாளர் PF மற்றும் பணிக்கொடை கையில் கிடைக்காது.</p>
     {% else %}
     <p class="meta-line">Annual CTC: ₹{{ result.annual }}</p>
     <p class="meta-line">Fixed: ₹{{ result.fixed }} a year (₹{{ result.monthly_fixed }} a month)</p>
+    {% if result.has_variable %}
     <p class="meta-line">Variable: ₹{{ result.variable }} a year</p>
+    {% endif %}
     <p class="meta-line">PF wage base: ₹{{ result.basic_guess }} at {{ result.pf_percent }}%</p>
     <p class="meta-line">Employee PF (monthly): ₹{{ result.employee_pf }}</p>
     <p class="verified"><span>Rough monthly in-hand</span> <strong>₹{{ result.monthly_in_hand }}</strong></p>
@@ -68,7 +78,7 @@
     {% if result.has_variable %}
     <p class="meta-line">If variable is paid in full: ₹{{ result.annual_in_hand_with_variable }} a year</p>
     {% endif %}
-    <p class="meta-line">Estimate only, not advice.</p>
+    <p class="meta-line">Estimate only, not advice. Employer PF and gratuity in CTC are not cash in hand.</p>
     {% endif %}
   </div>
   {% endif %}

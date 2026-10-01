@@ -83,6 +83,7 @@ def ctc(request):
                     breakdown["annual_in_hand_with_variable"]
                 ),
                 "has_variable": breakdown["variable"] > 0,
+                "looks_monthly": breakdown["looks_monthly"],
             }
     return render(request, "pages/ctc.html", context)
 

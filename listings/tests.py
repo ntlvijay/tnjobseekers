@@ -234,8 +234,11 @@ class ToolTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Annual CTC")
         self.assertContains(response, "Estimate only, not advice")
+        self.assertContains(response, "employer PF")
         self.assertContains(response, "28,560")
         self.assertNotContains(response, "Monthly CTC (INR)")
+        self.assertNotContains(response, "Variable: ₹")
+        self.assertNotContains(response, "This looks like a monthly CTC")
 
     def test_ctc_fixed_and_variable(self):
         response = self.client.get(
@@ -247,6 +250,7 @@ class ToolTests(TestCase):
         self.assertContains(response, "If variable is paid in full")
         self.assertContains(response, "4,58,400")
         self.assertContains(response, "5,78,400")
+        self.assertContains(response, "Variable: ₹1,20,000")
 
     def test_ctc_split_mismatch(self):
         response = self.client.get(
@@ -255,15 +259,47 @@ class ToolTests(TestCase):
         )
         self.assertContains(response, "Fixed plus variable should equal annual CTC")
 
+    def test_ctc_monthly_looking_amount(self):
+        response = self.client.get(reverse("pages:ctc"), {"ctc": "30000", "pf": "12"})
+        self.assertContains(response, "This looks like a monthly CTC")
+        self.assertContains(response, "2,500")
+
+    def test_ctc_tamil_errors_and_lang(self):
+        mismatch = self.client.get(
+            reverse("pages:ctc"),
+            {"ctc": "600000", "fixed": "400000", "variable": "300000", "lang": "ta"},
+        )
+        self.assertContains(
+            mismatch,
+            "நிலையான ஊதியம் + மாறும் ஊதியம் ஆண்டு CTC-க்குச் சமமாக இருக்க வேண்டும்.",
+        )
+        self.assertContains(mismatch, 'name="lang"')
+        self.assertContains(mismatch, 'value="ta"')
+        pf_high = self.client.get(
+            reverse("pages:ctc"),
+            {"ctc": "360000", "pf": "41", "lang": "ta"},
+        )
+        self.assertContains(pf_high, "PF சதவீதம் 0 முதல் 40 வரை மட்டுமே இருக்க வேண்டும்.")
+
+    def test_ctc_pf_bounds(self):
+        high = self.client.get(reverse("pages:ctc"), {"ctc": "360000", "pf": "41"})
+        self.assertContains(high, "PF percent must be from 0 to 40")
+        zero = self.client.get(reverse("pages:ctc"), {"ctc": "360000", "pf": "0"})
+        self.assertContains(zero, "30,000")
+        self.assertNotContains(zero, "PF percent must be from 0 to 40")
+
     def test_ctc_math_helper(self):
         result = estimate_annual_ctc(Decimal("360000"))
         self.assertEqual(result["monthly_in_hand"], Decimal("28560"))
+        self.assertFalse(result["looks_monthly"])
         split = estimate_annual_ctc(
             Decimal("600000"),
             variable=Decimal("120000"),
         )
         self.assertEqual(split["fixed"], Decimal("480000"))
         self.assertEqual(split["monthly_in_hand"], Decimal("38200"))
+        monthly = estimate_annual_ctc(Decimal("30000"))
+        self.assertTrue(monthly["looks_monthly"])
 
     def test_resume_checklist(self):
         response = self.client.get("/tools/resume/")

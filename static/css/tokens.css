@@ -1368,6 +1368,17 @@ html body .hero .lede {
   margin-top: 1rem;
 }
 
+.ctc-hint {
+  margin: 0 0 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.85rem;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
 .detail-sheet,
 .detail-sheet ~ .ad-slot,
 .detail-sheet ~ .disclaimer-box,
