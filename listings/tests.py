@@ -84,6 +84,10 @@ class PublicPageTests(TestCase):
         self.assertContains(home, "பணம்")
         self.assertContains(home, 'lang="ta"')
         self.assertContains(home, "வேலைPechu")
+        self.assertContains(home, ">பொறுப்புத் துறப்பு</a>")
+        ticker = home.content.decode().split('class="ticker-more"', 1)[1][:180]
+        self.assertIn("பொறுப்புத் துறப்பு", ticker)
+        self.assertNotIn("முழுப்", ticker)
         back = self.client.get("/lang/en/?next=/about/")
         self.assertEqual(back.status_code, 302)
         self.assertEqual(back["Location"], "/about/")

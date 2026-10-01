@@ -174,8 +174,7 @@ a:hover {
 }
 
 .site-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 40;
   background: #fafbfc;
   border: 0;
@@ -373,14 +372,18 @@ a.brand:hover .brand-ta {
 .ticker-more {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   flex: none;
-  padding: 0 1rem;
+  max-width: 11rem;
+  padding: 0 0.85rem;
   border-left: 1px solid var(--line);
   background: #fff;
   color: var(--accent);
   font-weight: 700;
   text-decoration: none;
   min-height: 44px;
+  text-align: center;
+  line-height: 1.2;
 }
 
 .ticker-more:hover {
@@ -1654,8 +1657,9 @@ html body {
   }
 
   .ticker-more {
-    padding-inline: 0.65rem;
-    font-size: 0.82rem;
+    max-width: 7.75rem;
+    padding-inline: 0.55rem;
+    font-size: 0.78rem;
   }
 
   .footer-top {
@@ -1803,7 +1807,7 @@ html body {
   display: flex;
   gap: 0.7rem;
   margin-bottom: 0.95rem;
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .thread-msg.is-mine {
@@ -1821,6 +1825,7 @@ html body {
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
+  margin-top: 0.15rem;
   border-radius: 999px;
   color: #fff;
   font-size: 0.72rem;

@@ -19,7 +19,7 @@ from listings.choices import Category, District
 from moderation.models import ContentReport
 from moderation.ratelimit import allow_rate
 from pages.language import current_lang
-from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld
+from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld, title_with_place
 from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm, ReportForm
 from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, JobRequest, ThreadTyping
 from seekers.thread import etag_matches, serialize_comment, serialize_thread, thread_etag, thread_version
@@ -289,6 +289,13 @@ def request_detail(request, slug):
         )
         related.extend(extra)
     lang = current_lang(request)
+    district_label = choice_label(post.get_district_display(), lang)
+    page_title = title_with_place(
+        post.title,
+        district_label,
+        choice_label(post.get_district_display(), "en"),
+        choice_label(post.get_district_display(), "ta"),
+    )
     list_url = request.build_absolute_uri("/requests/")
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
@@ -314,7 +321,8 @@ def request_detail(request, slug):
             "page_ld": page_ld,
             "related_posts": related,
             "crumbs": crumbs,
-            "district_label": choice_label(post.get_district_display(), lang),
+            "page_title": page_title,
+            "district_label": district_label,
             "category_label": choice_label(post.get_category_display(), lang),
             "meta_summary": " ".join(post.description.split())[:150],
         },

@@ -577,3 +577,36 @@ class PasswordResetMailTests(TestCase):
         self.assertNotIn("Job Search in TN", mail.outbox[0].subject)
         self.assertNotIn("Job Search in TN", mail.outbox[0].body)
 
+
+class DetailTitleTests(TestCase):
+    def test_title_skips_district_already_named(self):
+        from pages.seo import title_with_place
+
+        self.assertEqual(
+            title_with_place("Hospital receptionist in Madurai", "Madurai", "மதுரை"),
+            "Hospital receptionist in Madurai",
+        )
+        self.assertEqual(
+            title_with_place("Hospital receptionist", "Madurai"),
+            "Hospital receptionist in Madurai",
+        )
+        self.assertEqual(
+            title_with_place("மதுரை ரிசப்ஷனிஸ்ட்", "மதுரை", "Madurai"),
+            "மதுரை ரிசப்ஷனிஸ்ட்",
+        )
+
+    def test_detail_tab_does_not_repeat_district(self):
+        post = _make_post(_make_user("title@example.com"), title="Hospital receptionist in Madurai")
+        page = self.client.get(post.get_absolute_url())
+        self.assertContains(page, "<title>Hospital receptionist in Madurai — வேலைPechu</title>", html=False)
+        self.assertNotContains(page, "in Madurai in Madurai")
+        tamil = self.client.get(post.get_absolute_url(), {"lang": "ta"})
+        self.assertContains(tamil, "<title>Hospital receptionist in Madurai — வேலைPechu</title>", html=False)
+        self.assertContains(tamil, 'property="og:title" content="Hospital receptionist in Madurai"')
+        self.assertNotContains(tamil, "in Madurai in")
+
+    def test_detail_tab_adds_district_when_missing(self):
+        post = _make_post(_make_user("place@example.com"), title="Hospital receptionist")
+        page = self.client.get(post.get_absolute_url())
+        self.assertContains(page, "<title>Hospital receptionist in Madurai — வேலைPechu</title>", html=False)
+

@@ -28,6 +28,20 @@ def choice_label(label, lang):
     return tamil if lang == "ta" else english
 
 
+def title_with_place(title, place, *aliases):
+    """Append a district only when the title does not already name that place."""
+    base = (title or "").strip()
+    loc = (place or "").strip()
+    haystack = base.casefold()
+    for name in (loc, *aliases):
+        token = (name or "").strip()
+        if token and token.casefold() in haystack:
+            return base
+    if loc:
+        return f"{base} in {loc}"
+    return base
+
+
 def localize_path(path, lang):
     if not path:
         path = "/"

@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load static langlabel %}
 
-{% block title %}{{ post.title }} in {{ district_label }} — வேலைPechu{% endblock %}
-{% block og_title %}{{ post.title }} in {{ district_label }}{% endblock %}
-{% block description %}{{ post.title }} in {{ district_label }}, Tamil Nadu. {{ meta_summary }}{% endblock %}
-{% block og_description %}{{ post.title }} — public job request in {{ district_label }}, Tamil Nadu.{% endblock %}
+{% block title %}{{ page_title }} — வேலைPechu{% endblock %}
+{% block og_title %}{{ page_title }}{% endblock %}
+{% block description %}{{ page_title }}, Tamil Nadu. {{ meta_summary }}{% endblock %}
+{% block og_description %}{{ page_title }} — public job request in Tamil Nadu.{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block extra_head %}
 <meta property="article:published_time" content="{{ post.created_at|date:'c' }}">
