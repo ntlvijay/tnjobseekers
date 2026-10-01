@@ -109,6 +109,15 @@ def resume(request):
     return render(request, "pages/resume.html")
 
 
+def feed_page(request):
+    posts = list(
+        JobRequest.objects.select_related("author")
+        .annotate(comment_count=Count("comments"))
+        .order_by("-created_at", "-pk")[:40]
+    )
+    return render(request, "pages/feed.html", {"posts": posts})
+
+
 def health(request):
     return HttpResponse("ok", content_type="text/plain")
 

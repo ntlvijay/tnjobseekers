@@ -180,6 +180,7 @@ def sitemap_pairs(request):
         "pages:disclaimer",
         "pages:privacy",
         "seekers:list",
+        "feed-page",
     ]
     rows = []
     for name in static_names:

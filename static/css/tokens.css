@@ -747,6 +747,15 @@ textarea.control:focus {
   color: #94a3b8;
 }
 
+.feed-box {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.feed-box .btn-primary {
+  width: fit-content;
+}
+
 .header-post {
   display: none;
   flex: none;

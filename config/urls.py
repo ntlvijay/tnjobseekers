@@ -55,5 +55,6 @@ urlpatterns = [
     path("ads.txt", page_views.ads_txt, name="ads-txt"),
     path("robots.txt", page_views.robots_txt, name="robots"),
     path("sitemap.xml", page_views.sitemap_xml, name="sitemap"),
+    path("feed/", page_views.feed_page, name="feed-page"),
     path("feed.xml", JobRequestFeed(), name="feed"),
 ]

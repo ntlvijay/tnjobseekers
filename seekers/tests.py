@@ -245,6 +245,16 @@ class AccountAndListTests(TestCase):
         feed = self.client.get("/feed.xml")
         self.assertEqual(feed.status_code, 200)
         self.assertContains(feed, "Salem shop role")
+        self.assertContains(feed, "xml-stylesheet")
+        self.assertContains(feed, "/static/rss.xsl")
+        html_feed = self.client.get("/feed/?lang=en")
+        self.assertEqual(html_feed.status_code, 200)
+        self.assertContains(html_feed, "Salem shop role")
+        self.assertContains(html_feed, "Open XML feed")
+        self.assertNotContains(home, "No DMs")
+        self.assertNotContains(home, "private messages")
+        self.assertNotContains(detail, "No DMs")
+        self.assertNotContains(html_feed, "No DMs")
         robots = self.client.get("/robots.txt")
         self.assertContains(robots, "Sitemap:")
         self.assertContains(robots, "Disallow: /accounts/")
@@ -276,3 +286,30 @@ class AccountAndListTests(TestCase):
         ignored = self.client.get(reverse("seekers:list"), {"posted": "yesterday"})
         self.assertContains(ignored, "Today factory role")
         self.assertContains(ignored, "Older shop role")
+
+
+class PublicSurfaceTests(TestCase):
+    def test_public_routes_render(self):
+        routes = [
+            "/",
+            "/about/",
+            "/disclaimer/",
+            "/privacy/",
+            "/tools/ctc/",
+            "/tools/resume/",
+            "/requests/",
+            "/feed/",
+            "/feed.xml",
+            "/sitemap.xml",
+            "/robots.txt",
+            "/ads.txt",
+            "/health/",
+            "/accounts/login/",
+            "/accounts/register/",
+        ]
+        for path in routes:
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 200)
+
+    def test_listings_still_redirect(self):
+        self.assertEqual(self.client.get("/listings/").status_code, 301)

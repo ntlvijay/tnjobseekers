@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}RSS — வேலைப்பேச்சு{% else %}RSS — வேலைப்பேச்சு{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}வேலைப்பேச்சு RSS{% else %}Velaipechu RSS{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலைத் தேவைகளின் பொதுப் பதிவுகள். வாசகத்தில் சேர்க்க இந்த முகவரியைப் பயன்படுத்தவும்.{% else %}Public job requests in Tamil Nadu. Use the feed URL in a reader.{% endif %}{% endblock %}
+
+{% block content %}
+<header class="page-intro">
+  <h1>RSS</h1>
+  {% if ui_lang == "ta" %}
+  <p>புதிய வேலைத் தேவைகளை ஒரு RSS வாசகத்தில் பெற, கீழ்க்காணும் முகவரியை நகலெடுக்கவும்.</p>
+  {% else %}
+  <p>Paste this address into an RSS reader to follow new job requests.</p>
+  {% endif %}
+</header>
+<div class="info-card feed-box">
+  <p class="meta-line">{{ feed_url }}</p>
+  <p><a class="btn-primary" href="{{ feed_url }}">{% if ui_lang == "ta" %}XML ஊட்டம்{% else %}Open XML feed{% endif %}</a></p>
+</div>
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent job requests{% endif %}">
+  <header class="section-head">
+    <h2>{% if ui_lang == "ta" %}சமீபத்திய பதிவுகள்{% else %}Latest requests{% endif %}</h2>
+  </header>
+  <div class="post-grid">
+    {% for post in posts %}
+      {% include "partials/request_card.html" %}
+    {% empty %}
+    <div class="empty-state">
+      <p>{% if ui_lang == "ta" %}இதுவரை கோரிக்கைகள் எதுவும் பதிவாகவில்லை.{% else %}No requests yet.{% endif %}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

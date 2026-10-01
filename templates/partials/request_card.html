@@ -9,5 +9,5 @@
   </div>
   <h2><a href="{{ post.get_absolute_url|localized:ui_lang }}">{{ post.title }}</a></h2>
   <p class="meta-icon">{% icon "map-pin" %} {{ post.get_district_display|in_lang:ui_lang }}</p>
-  <p class="thread-note">{% icon "message-square" %} {% if ui_lang == "ta" %}பொதுப் பதில்கள்{% else %}Public discussion{% endif %} ({{ post.comment_count|default:0 }}) <span>{% if ui_lang == "ta" %}தனிச் செய்திகள் இல்லை{% else %}No DMs{% endif %}</span></p>
+  <p class="thread-note">{% icon "message-square" %} {% if ui_lang == "ta" %}பொதுப் பதில்கள்{% else %}Public discussion{% endif %} ({{ post.comment_count|default:0 }})</p>
 </article>

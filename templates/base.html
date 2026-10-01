@@ -114,7 +114,7 @@
         <a href="{% lang_url 'pages:about' %}">{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</a>
         <a href="{% lang_url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Disclaimer{% endif %}</a>
         <a href="{% lang_url 'pages:privacy' %}">{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை{% else %}Privacy{% endif %}</a>
-        <a href="{{ feed_url }}">RSS</a>
+        <a href="{{ "/feed/"|localized:ui_lang }}">RSS</a>
       </nav>
     </div>
     {% include "partials/disclaimer_strip.html" %}

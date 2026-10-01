@@ -12,7 +12,7 @@
     <p class="hero-title">{% if ui_lang == "ta" %}<span lang="ta">வேலை</span><span class="gradient-text" lang="ta">ப்பேச்சு</span> (Velaipechu) — TN jobs and job talk{% else %}Velai<span class="gradient-text">pechu</span> <span lang="ta">(வேலைப்பேச்சு)</span> — TN jobs and job talk{% endif %}</p>
     {% if ui_lang == "ta" %}
     <h1>நீங்கள் விரும்பும் பணியைப் பதிவிடுங்கள்.<br><span class="gradient-text">நேரடியாகப் பதில்களைப் பெறுங்கள்.</span></h1>
-    <p class="lede">வேலை நாடுவோர் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பகிரலாம். பிற பயனர்கள் பொதுவெளியில் பதிலளிக்கலாம். தனிப்பட்ட நேரடிச் செய்திகள் (DM) இல்லை.</p>
+    <p class="lede">வேலை நாடுவோர் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பகிரலாம். பிற பயனர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>
     {% else %}
     <h1>Looking for a job in Tamil Nadu?<br><span class="gradient-text">Post what you need.</span></h1>
     <p class="lede">A job discussion website for <strong class="gradient-text" lang="ta">நம்ம தமிழ் மக்கள்</strong>.</p>
@@ -25,7 +25,7 @@
   <a class="bento-tile bento-tile-accent" href="{% lang_url 'seekers:list' %}">
     {% icon "user-search" %}
     <strong>{% if ui_lang == "ta" %}பணி நாடுபவர்கள்{% else %}Job seekers{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}வேலைத் தேவைப் பதிவுகள் மற்றும் பொதுக் கலந்துரையாடல்கள்.{% else %}Public posts. Public comments. No private messages.{% endif %}</p>
+    <p>{% if ui_lang == "ta" %}வேலைத் தேவைப் பதிவுகள் மற்றும் பொதுக் கலந்துரையாடல்கள்.{% else %}Public posts and public comments.{% endif %}</p>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:ctc' %}">
     {% icon "calculator" %}
@@ -75,11 +75,11 @@
     {% if ui_lang == "ta" %}
     <li><span>01</span><p>கணக்கு தொடங்கி நீங்கள் தேடும் பணியைப் பதிவிடுங்கள்.</p></li>
     <li><span>02</span><p>மாவட்டம், பணித்துறை அல்லது பதிவிட்ட காலம் வாரியாகக் கோரிக்கைகளைத் தேடுங்கள்.</p></li>
-    <li><span>03</span><p>பொதுவில் பதிலளிக்கவும். தனிப்பட்ட செய்திகள் இல்லை.</p></li>
+    <li><span>03</span><p>பொதுவில் பதிலளிக்கவும்.</p></li>
     {% else %}
     <li><span>01</span><p>Create an account and post the job you need.</p></li>
     <li><span>02</span><p>Filter requests by district, category, or when they were posted.</p></li>
-    <li><span>03</span><p>Reply in public. There are no private messages.</p></li>
+    <li><span>03</span><p>Reply in public.</p></li>
     {% endif %}
   </ol>
 </section>
