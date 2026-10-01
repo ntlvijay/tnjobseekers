@@ -92,6 +92,8 @@ class PublicPageTests(TestCase):
     def test_about_and_privacy_describe_accounts(self):
         about = self.client.get("/about/")
         self.assertContains(about, "create an account")
+        self.assertContains(about, "Velaipechu is an independent")
+        self.assertNotContains(about, "Job Search in TN")
         self.assertNotContains(about, "no public registration")
         privacy = self.client.get("/privacy/")
         self.assertContains(privacy, "An account stores your name")

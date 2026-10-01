@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load langlabel %}
 
-{% block title %}{% if ui_lang == "ta" %}புதிய கணக்கு — TN வேலை{% else %}Create account — TN Job Search{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}புதிய கணக்கு — வேலைப்பேச்சு{% else %}Create account — வேலைப்பேச்சு{% endif %}{% endblock %}
 
 {% block content %}
 <section class="auth-shell">
-  <div class="hub-mark" aria-hidden="true"><i data-lucide="messages-square"></i></div>
+  <div class="hub-mark" aria-hidden="true">{% icon "messages-square" %}</div>
   {% if ui_lang == "ta" %}
   <h1>புதிய கணக்கு தொடங்குங்கள்</h1>
   <p class="lede">உங்கள் பெயரும் மின்னஞ்சல் முகவரியும் போதுமானது. தொலைபேசி எண்கள் தேவையில்லை.</p>

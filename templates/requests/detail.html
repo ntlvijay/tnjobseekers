@@ -51,7 +51,7 @@
   {{ thread|json_script:"thread-data" }}
   <header class="thread-head">
     <div>
-      <h2><i data-lucide="messages-square"></i> {% if ui_lang == "ta" %}பொதுக் கலந்துரையாடல்{% else %}Public discussion{% endif %}</h2>
+      <h2>{% icon "messages-square" %} {% if ui_lang == "ta" %}பொதுக் கலந்துரையாடல்{% else %}Public discussion{% endif %}</h2>
       <p class="section-note">{% if ui_lang == "ta" %}தனிப்பட்ட நேரடிச் செய்திகள் இல்லை. பதில்கள் பொதுவில் இருக்கும்.{% else %}No DMs. Replies stay public.{% endif %}</p>
     </div>
     <p class="thread-live"><span class="thread-live-dot" aria-hidden="true"></span> {% if ui_lang == "ta" %}நேரலை{% else %}Live{% endif %}</p>
@@ -78,7 +78,7 @@
     {{ form.body }}
     {{ form.body.errors }}
     <button class="btn-primary thread-send" type="submit">
-      <i data-lucide="send"></i>
+      {% icon "send" %}
       <span>{% if ui_lang == "ta" %}அனுப்புக{% else %}Send{% endif %}</span>
     </button>
   </form>

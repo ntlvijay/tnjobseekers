@@ -15,7 +15,7 @@
   </div>
   <span class="count-pill">{{ page_obj.paginator.count }} {% if ui_lang == "ta" %}பதிவுகள்{% else %}requests{% endif %}</span>
 </header>
-<p style="margin-bottom: 1rem;"><a class="btn-primary" href="{% lang_url 'seekers:create' %}"><i data-lucide="plus-circle"></i> {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a></p>
+<p style="margin-bottom: 1rem;"><a class="btn-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a></p>
 <div style="margin-bottom: 1.25rem;">
   {% include "partials/filter_bar.html" %}
 </div>

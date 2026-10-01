@@ -8,7 +8,7 @@
     </div>
   </div>
   <h2><a href="{{ listing.get_absolute_url }}">{{ listing.title }}</a></h2>
-  <p class="meta-icon"><i data-lucide="map-pin"></i> {{ listing.city_text }} · {{ listing.get_district_display|in_lang:ui_lang }}</p>
+  <p class="meta-icon">{% icon "map-pin" %} {{ listing.city_text }} · {{ listing.get_district_display|in_lang:ui_lang }}</p>
   {% if listing.listing_type == "walk_in" and listing.walk_in_date %}
   <p class="meta-line">{% if ui_lang == "ta" %}நேரடி நேர்காணல் நாள்{% else %}Walk-in date{% endif %}: <time datetime="{{ listing.walk_in_date|date:'Y-m-d' }}">{{ listing.walk_in_date|date:"d M Y" }}</time></p>
   {% endif %}

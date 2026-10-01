@@ -1,8 +1,12 @@
 """Settings for tnjobseekers — a small independent Tamil Nadu job guide."""
+import mimetypes
 from pathlib import Path
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
+
+mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("image/svg+xml", ".svg")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 

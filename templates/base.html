@@ -22,8 +22,9 @@
   <meta property="og:locale" content="{{ og_locale }}">
   <meta property="og:locale:alternate" content="{{ og_locale_alt }}">
   <meta property="og:image" content="{{ og_image_url }}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:alt" content="வேலைப்பேச்சு / Velaipechu — job talk for Tamil Nadu">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{% block twitter_title %}{% if ui_lang == 'ta' %}வேலைப்பேச்சு — தமிழ்நாடு வேலைத் தேவைகள்{% else %}Velaipechu — job talk in Tamil Nadu{% endif %}{% endblock %}">
@@ -34,10 +35,9 @@
   <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}">
   <link rel="manifest" href="{% static 'site.webmanifest' %}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="{% static 'fonts/plus-jakarta-sans-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/anek-tamil-tamil.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'css/tokens.css' %}" as="style">
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   {% if show_real_ads %}
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
@@ -50,12 +50,12 @@
   <header class="site-header">
     <div class="wrap header-bar">
       <a class="brand" href="{% lang_url 'home' %}">
-        <span class="brand-mark" aria-hidden="true"><i data-lucide="messages-square"></i></span>
+        <span class="brand-mark" aria-hidden="true">{% icon "messages-square" %}</span>
         <span class="brand-ta" lang="ta">வேலை<span class="gradient-text">ப்பேச்சு</span></span>
       </a>
       <div class="header-tools">
         <a class="btn-primary header-post" href="{% lang_url 'seekers:create' %}">
-          <i data-lucide="plus-circle"></i>
+          {% icon "plus-circle" %}
           <span>{% if ui_lang == "ta" %}பதிவிடுக{% else %}Post “I want a job”{% endif %}</span>
         </a>
         <nav class="lang-switch" aria-label="{% if ui_lang == 'ta' %}மொழி{% else %}Language{% endif %}">
@@ -76,7 +76,7 @@
         </div>
         <details class="nav-drawer">
           <summary class="nav-toggle" aria-expanded="false" aria-label="{% if ui_lang == 'ta' %}மெனு{% else %}Menu{% endif %}">
-            <i data-lucide="menu" aria-hidden="true"></i>
+            {% icon "menu" %}
           </summary>
           <div class="nav-panel">
             {% include "partials/site_nav.html" %}
@@ -119,8 +119,6 @@
     </div>
     {% include "partials/disclaimer_strip.html" %}
   </footer>
-  <script src="{% static 'js/lucide.min.js' %}" defer></script>
-  <script src="{% static 'js/icons.js' %}" defer></script>
   <script src="{% static 'js/header-nav.js' %}" defer></script>
   {% block extra_js %}{% endblock %}
 </body>

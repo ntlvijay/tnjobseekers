@@ -17,28 +17,28 @@
     <h1>Looking for a job in Tamil Nadu?<br><span class="gradient-text">Post what you need.</span></h1>
     <p class="lede">A job discussion website for <strong class="gradient-text" lang="ta">நம்ம தமிழ் மக்கள்</strong>.</p>
     {% endif %}
-    <a class="btn-primary" href="{% lang_url 'seekers:create' %}"><i data-lucide="plus-circle"></i> {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a>
+    <a class="btn-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a>
     <div id="find" class="hero-search">
       {% include "partials/filter_bar.html" %}
     </div>
   </div>
   <a class="bento-tile bento-tile-accent" href="{% lang_url 'seekers:list' %}">
-    <i data-lucide="user-search"></i>
+    {% icon "user-search" %}
     <strong>{% if ui_lang == "ta" %}பணி நாடுபவர்கள்{% else %}Job seekers{% endif %}</strong>
     <p>{% if ui_lang == "ta" %}வேலைத் தேவைப் பதிவுகள் மற்றும் பொதுக் கலந்துரையாடல்கள்.{% else %}Public posts. Public comments. No private messages.{% endif %}</p>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:ctc' %}">
-    <i data-lucide="calculator"></i>
+    {% icon "calculator" %}
     <strong>{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC estimate{% endif %}</strong>
     <p>{% if ui_lang == "ta" %}கையில் கிடைக்கும் நிகர ஊதியத்தின் தோராய மதிப்பீடு.{% else %}A rough in-hand figure. Not advice.{% endif %}</p>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:resume' %}">
-    <i data-lucide="file-text"></i>
+    {% icon "file-text" %}
     <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume{% endif %}</strong>
     <p>{% if ui_lang == "ta" %}விண்ணப்பக் குறிப்பு தயாரிக்கும் முன் கவனிக்க வேண்டியவை.{% else %}Check the list before you write.{% endif %}</p>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:about' %}">
-    <i data-lucide="info"></i>
+    {% icon "info" %}
     <strong>{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</strong>
     <p>{% if ui_lang == "ta" %}சுயாதீன வழிகாட்டி தளம்; வேலைவாய்ப்பு முகமை அல்ல.{% else %}Not an agency. Not a government site.{% endif %}</p>
   </a>
@@ -69,7 +69,6 @@
 
 <section class="panel">
   <header class="section-head">
-    <p class="section-kicker">02</p>
     <h2>{% if ui_lang == "ta" %}இத்தளத்தை எவ்வாறு பயன்படுத்துவது?{% else %}How to use this guide{% endif %}</h2>
   </header>
   <ol class="step-grid">

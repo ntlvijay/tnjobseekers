@@ -34,7 +34,7 @@ def site(request):
         "lang_en_url": langs["en"],
         "lang_ta_url": langs["ta"],
         "robots_content": robots_for_request(request),
-        "og_image_url": request.build_absolute_uri("/static/og-cover.png"),
+        "og_image_url": request.build_absolute_uri("/static/og-cover.jpg"),
         "og_locale": "ta_IN" if lang == "ta" else "en_IN",
         "og_locale_alt": "en_IN" if lang == "ta" else "ta_IN",
         "site_ld": dumps_ld(website_graph(request)),
