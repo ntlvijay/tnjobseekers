@@ -1,4 +1,4 @@
-from decimal import Decimal, InvalidOperation
+from decimal import InvalidOperation
 
 from django.conf import settings
 from django.db.models import Count
@@ -9,6 +9,7 @@ from django.urls import reverse
 from listings.choices import Category, District
 from seekers.models import JobRequest
 from seekers.views import POSTED_CHOICES
+from pages.ctc import estimate_annual_ctc, format_inr, parse_money
 from pages.language import LANG_COOKIE, current_lang, safe_next
 
 
@@ -48,37 +49,41 @@ def privacy(request):
 def ctc(request):
     context = {
         "ctc_input": request.GET.get("ctc", ""),
+        "fixed_input": request.GET.get("fixed", ""),
+        "variable_input": request.GET.get("variable", ""),
         "pf_input": request.GET.get("pf", "12"),
         "result": None,
         "error": "",
     }
     if "ctc" in request.GET:
         try:
-            monthly = Decimal(request.GET.get("ctc") or "")
+            annual = parse_money(request.GET.get("ctc"))
+            fixed = parse_money(request.GET.get("fixed"))
+            variable = parse_money(request.GET.get("variable"))
             pf_raw = request.GET.get("pf")
-            pf = Decimal(pf_raw if pf_raw not in (None, "") else "12")
-        except (InvalidOperation, ValueError):
-            context["error"] = _ctc_error(request, "number")
+            pf = parse_money(pf_raw if pf_raw not in (None, "") else "12")
+            if pf_raw not in (None, "") and pf is None:
+                raise InvalidOperation
+            breakdown = estimate_annual_ctc(annual, fixed, variable, pf)
+        except (InvalidOperation, ValueError) as exc:
+            kind = str(exc) if str(exc) in {"number", "amount", "pf", "split"} else "number"
+            context["error"] = _ctc_error(request, kind)
         else:
-            if monthly <= 0 or monthly > Decimal("10000000"):
-                context["error"] = _ctc_error(request, "amount")
-            elif pf < 0 or pf > Decimal("40"):
-                context["error"] = _ctc_error(request, "pf")
-            else:
-                # Rough only: treat 40% of monthly CTC as basic, capped at the ₹15,000 PF wage ceiling.
-                basic_guess = min(monthly * Decimal("0.40"), Decimal("15000"))
-                employee_pf = (basic_guess * pf / Decimal("100")).quantize(Decimal("1"))
-                in_hand = (monthly - employee_pf).quantize(Decimal("1"))
-                def rupees(amount):
-                    return f"{int(amount):,}"
-
-                context["result"] = {
-                    "monthly": rupees(monthly),
-                    "pf_percent": pf,
-                    "basic_guess": rupees(basic_guess),
-                    "employee_pf": rupees(employee_pf),
-                    "in_hand": rupees(in_hand),
-                }
+            context["result"] = {
+                "annual": format_inr(breakdown["annual"]),
+                "fixed": format_inr(breakdown["fixed"]),
+                "variable": format_inr(breakdown["variable"]),
+                "monthly_fixed": format_inr(breakdown["monthly_fixed"]),
+                "pf_percent": breakdown["pf_percent"],
+                "basic_guess": format_inr(breakdown["basic_guess"]),
+                "employee_pf": format_inr(breakdown["employee_pf"]),
+                "monthly_in_hand": format_inr(breakdown["monthly_in_hand"]),
+                "annual_in_hand": format_inr(breakdown["annual_in_hand"]),
+                "annual_in_hand_with_variable": format_inr(
+                    breakdown["annual_in_hand_with_variable"]
+                ),
+                "has_variable": breakdown["variable"] > 0,
+            }
     return render(request, "pages/ctc.html", context)
 
 
@@ -87,7 +92,17 @@ def _ctc_error(request, kind):
     if kind == "number":
         return "சரியான எண்ணை உள்ளிடவும்." if tamil else "Enter a number."
     if kind == "amount":
-        return "மாத CTC தொகையைச் சரியாக உள்ளிடவும்." if tamil else "Check the monthly CTC."
+        return (
+            "ஆண்டு CTC தொகையைச் சரியாக உள்ளிடவும்."
+            if tamil
+            else "Check the annual CTC."
+        )
+    if kind == "split":
+        return (
+            "நிலையான ஊதியம் + மாறும் ஊதியம் ஆண்டு CTC-க்குச் சமமாக இருக்க வேண்டும்."
+            if tamil
+            else "Fixed plus variable should equal annual CTC."
+        )
     return "PF சதவீதம் 0 முதல் 40 வரை மட்டுமே இருக்க வேண்டும்." if tamil else "PF percent must be from 0 to 40."
 
 

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
@@ -9,6 +10,7 @@ from django.utils import timezone
 from listings.choices import District
 from listings.models import WalkIn
 from moderation.models import BlockedPhrase
+from pages.ctc import estimate_annual_ctc
 
 
 def make_listing(**overrides):
@@ -228,10 +230,40 @@ class WalkInRuleTests(TestCase):
 
 class ToolTests(TestCase):
     def test_ctc_estimate(self):
-        response = self.client.get(reverse("pages:ctc"), {"ctc": "30000", "pf": "12"})
+        response = self.client.get(reverse("pages:ctc"), {"ctc": "360000", "pf": "12"})
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Annual CTC")
         self.assertContains(response, "Estimate only, not advice")
         self.assertContains(response, "28,560")
+        self.assertNotContains(response, "Monthly CTC (INR)")
+
+    def test_ctc_fixed_and_variable(self):
+        response = self.client.get(
+            reverse("pages:ctc"),
+            {"ctc": "6,00,000", "fixed": "480000", "variable": "120000", "pf": "12"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "38,200")
+        self.assertContains(response, "If variable is paid in full")
+        self.assertContains(response, "4,58,400")
+        self.assertContains(response, "5,78,400")
+
+    def test_ctc_split_mismatch(self):
+        response = self.client.get(
+            reverse("pages:ctc"),
+            {"ctc": "600000", "fixed": "400000", "variable": "300000"},
+        )
+        self.assertContains(response, "Fixed plus variable should equal annual CTC")
+
+    def test_ctc_math_helper(self):
+        result = estimate_annual_ctc(Decimal("360000"))
+        self.assertEqual(result["monthly_in_hand"], Decimal("28560"))
+        split = estimate_annual_ctc(
+            Decimal("600000"),
+            variable=Decimal("120000"),
+        )
+        self.assertEqual(split["fixed"], Decimal("480000"))
+        self.assertEqual(split["monthly_in_hand"], Decimal("38200"))
 
     def test_resume_checklist(self):
         response = self.client.get("/tools/resume/")
