@@ -46,7 +46,7 @@ If `ADSENSE_CLIENT` is empty, or `DEBUG=True`, pages show grey “Advertisement�
 google.com, pub-YOURID, DIRECT, f08c47fec0942fa0
 ```
 
-Ads sit in the feed after the 4th and 8th cards (only when more posts follow), once between a request and its thread, and once above the footer. There is no site-wide header ad. Login, register, password, report, disclaimer, and privacy pages have no ad slots.
+Ads sit below the disclaimer ticker (header), in the feed after the 4th and 8th cards when more posts follow, once between a request and its thread, and once above the footer. Login, register, password, report, disclaimer, and privacy pages have no ad slots.
 
 Approval is Google’s decision, not something this project can guarantee.
 

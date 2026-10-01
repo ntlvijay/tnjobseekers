@@ -307,8 +307,8 @@ class AccountAndListTests(TestCase):
         home = self.client.get("/")
         self.assertContains(home, 'class="ad-slot ad-slot--infeed"', html=False)
         home_ads = home.content.decode().count('class="ad-slot')
-        self.assertLessEqual(home_ads, 3)
-        self.assertNotContains(home, "ad-slot--header")
+        self.assertGreaterEqual(home_ads, 2)
+        self.assertLessEqual(home_ads, 4)
 
     def test_request_posted_date_filter(self):
         user = User.objects.create_user("f@example.com", "f@example.com", "F-strong-pass-99", first_name="Fathima")
