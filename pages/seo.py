@@ -90,7 +90,7 @@ def hreflang_links(request):
 
 def robots_for_request(request):
     path = request.path
-    if path.endswith("/thread/") or path.endswith("/typing/") or "/comments/" in path:
+    if path.endswith("/thread/") or path.endswith("/typing/") or path.endswith("/report/") or "/comments/" in path:
         return NOINDEX_DIRECTIVE
     if path.startswith("/accounts/") or path.startswith("/admin/") or path.startswith("/health/"):
         return NOINDEX_DIRECTIVE

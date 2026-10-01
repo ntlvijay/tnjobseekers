@@ -1,11 +1,16 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.core import mail
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from seekers.models import JobRequest
+from moderation.models import ContentReport
+from seekers.models import Comment, JobRequest
 
 
 class JobRequestFlowTests(TestCase):
@@ -303,7 +308,6 @@ class PublicSurfaceTests(TestCase):
             "/feed.xml",
             "/sitemap.xml",
             "/robots.txt",
-            "/ads.txt",
             "/health/",
             "/accounts/login/",
             "/accounts/register/",
@@ -314,3 +318,194 @@ class PublicSurfaceTests(TestCase):
 
     def test_listings_still_redirect(self):
         self.assertEqual(self.client.get("/listings/").status_code, 301)
+
+    def test_ads_txt_absent_without_client(self):
+        self.assertEqual(self.client.get("/ads.txt").status_code, 404)
+
+    @override_settings(ADSENSE_CLIENT="ca-pub-1234567890123456")
+    def test_ads_txt_uses_publisher_id(self):
+        response = self.client.get("/ads.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "google.com, pub-1234567890123456, DIRECT")
+        self.assertNotContains(response, "pub-XXX")
+
+
+def _make_user(email, name="Asha"):
+    return User.objects.create_user(email, email, "A-strong-pass-99", first_name=name)
+
+
+def _make_post(user, title="Hospital receptionist"):
+    return JobRequest.objects.create(
+        author=user,
+        title=title,
+        district="madurai",
+        category="hospital",
+        description="Two years at a clinic desk in Madurai.",
+    )
+
+
+class HostBlockTests(TestCase):
+    def test_whatsapp_and_telegram_hosts_blocked(self):
+        user = _make_user("host@example.com")
+        for url in (
+            "Call me on https://whatsapp.com/send?phone=1",
+            "Join https://telegram.me/jobs",
+            "Chat https://t.me/tnjobs",
+        ):
+            post = JobRequest(
+                author=user,
+                title="Desk role",
+                district="madurai",
+                category="hospital",
+                description=url,
+            )
+            with self.assertRaises(ValidationError):
+                post.full_clean()
+        ok = JobRequest(
+            author=user,
+            title="Desk role",
+            district="madurai",
+            category="hospital",
+            description="I can use WhatsApp at work if the clinic asks. See item.me for notes.",
+        )
+        ok.full_clean()
+
+
+class ReportQueueTests(TestCase):
+    def test_report_post_and_comment_reach_staff_queue(self):
+        asha = _make_user("asha-r@example.com", "Asha")
+        bala = _make_user("bala-r@example.com", "Bala")
+        post = _make_post(asha)
+        comment = Comment.objects.create(job_request=post, author=bala, body="Our clinic may have a desk role.")
+        self.client.force_login(bala)
+        page = self.client.get(reverse("seekers:report", args=[post.slug]))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Staff will see this")
+        sent = self.client.post(
+            reverse("seekers:report", args=[post.slug]),
+            {"reason": "scam", "detail": "Asks for a fee."},
+        )
+        self.assertRedirects(sent, post.get_absolute_url())
+        self.assertEqual(ContentReport.objects.filter(job_request=post, comment__isnull=True).count(), 1)
+        again = self.client.post(reverse("seekers:report", args=[post.slug]), {"reason": "spam"})
+        self.assertRedirects(again, post.get_absolute_url())
+        self.assertEqual(ContentReport.objects.filter(job_request=post, comment__isnull=True).count(), 1)
+        self.client.force_login(asha)
+        own = self.client.get(reverse("seekers:report", args=[post.slug]))
+        self.assertRedirects(own, post.get_absolute_url())
+        comment_report = self.client.post(
+            reverse("seekers:comment-report", args=[comment.pk]),
+            {"reason": "abuse"},
+        )
+        self.assertRedirects(comment_report, post.get_absolute_url())
+        self.assertEqual(ContentReport.objects.filter(comment=comment).count(), 1)
+        staff = User.objects.create_superuser("staff@example.com", "staff@example.com", "A-strong-pass-99")
+        self.client.force_login(staff)
+        queue = self.client.get("/admin/moderation/contentreport/")
+        self.assertEqual(queue.status_code, 200)
+        self.assertContains(queue, "Asks for a fee.")
+        self.assertContains(queue, "Open")
+
+
+class RateLimitTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    @patch.dict("moderation.ratelimit.LIMITS", {"register": (2, 3600)})
+    def test_register_is_limited(self):
+        extra = {"REMOTE_ADDR": "203.0.113.10"}
+        for i in range(2):
+            response = self.client.post(
+                reverse("register"),
+                {
+                    "name": f"User{i}",
+                    "email": f"rl{i}@example.com",
+                    "password1": "A-strong-pass-99",
+                    "password2": "A-strong-pass-99",
+                },
+                **extra,
+            )
+            self.assertEqual(response.status_code, 302)
+            self.client.logout()
+        blocked = self.client.post(
+            reverse("register"),
+            {
+                "name": "User2",
+                "email": "rl2@example.com",
+                "password1": "A-strong-pass-99",
+                "password2": "A-strong-pass-99",
+            },
+            **extra,
+        )
+        self.assertEqual(blocked.status_code, 200)
+        self.assertContains(blocked, "Too many attempts")
+        self.assertFalse(User.objects.filter(email="rl2@example.com").exists())
+
+    @patch.dict("moderation.ratelimit.LIMITS", {"post": (1, 3600)})
+    def test_posts_are_limited(self):
+        user = _make_user("poster@example.com")
+        self.client.force_login(user)
+        first = self.client.post(
+            reverse("seekers:create"),
+            {
+                "title": "First desk role",
+                "district": "madurai",
+                "category": "hospital",
+                "description": "Day shifts in Madurai.",
+            },
+        )
+        self.assertEqual(first.status_code, 302)
+        second = self.client.post(
+            reverse("seekers:create"),
+            {
+                "title": "Second desk role",
+                "district": "madurai",
+                "category": "hospital",
+                "description": "Night shifts in Madurai.",
+            },
+        )
+        self.assertEqual(second.status_code, 200)
+        self.assertContains(second, "Too many attempts")
+        self.assertEqual(JobRequest.objects.filter(author=user).count(), 1)
+
+    @patch.dict("moderation.ratelimit.LIMITS", {"comment": (1, 600)})
+    def test_comments_are_limited(self):
+        asha = _make_user("c1@example.com", "Asha")
+        bala = _make_user("c2@example.com", "Bala")
+        post = _make_post(asha)
+        self.client.force_login(bala)
+        ok = self.client.post(post.get_absolute_url(), {"body": "First public reply."})
+        self.assertEqual(ok.status_code, 302)
+        blocked = self.client.post(
+            post.get_absolute_url(),
+            {"body": "Second public reply."},
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(blocked.status_code, 429)
+        self.assertEqual(blocked.json()["error"], "rate")
+        self.assertEqual(Comment.objects.filter(job_request=post).count(), 1)
+
+    @patch.dict("moderation.ratelimit.LIMITS", {"poll": (2, 60)})
+    def test_thread_poll_is_limited(self):
+        user = _make_user("poll@example.com")
+        post = _make_post(user)
+        extra = {"REMOTE_ADDR": "203.0.113.20"}
+        url = reverse("seekers:thread", args=[post.slug])
+        self.assertEqual(self.client.get(url, **extra).status_code, 200)
+        self.assertEqual(self.client.get(url, **extra).status_code, 200)
+        limited = self.client.get(url, **extra)
+        self.assertEqual(limited.status_code, 429)
+
+
+class PasswordResetMailTests(TestCase):
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_reset_mail_uses_velaippechu(self):
+        User.objects.create_user("reset@example.com", "reset@example.com", "A-strong-pass-99")
+        response = self.client.post(reverse("password_reset"), {"email": "reset@example.com"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("வேலைPechu", mail.outbox[0].subject)
+        self.assertIn("வேலைPechu", mail.outbox[0].body)
+        self.assertNotIn("Job Search in TN", mail.outbox[0].subject)
+        self.assertNotIn("Job Search in TN", mail.outbox[0].body)
+

@@ -35,6 +35,10 @@
     <a class="btn-external" href="{% url 'seekers:edit' post.slug %}">{% if ui_lang == "ta" %}திருத்துக{% else %}Edit{% endif %}</a>
     <a class="link-button" href="{% url 'seekers:delete' post.slug %}">{% if ui_lang == "ta" %}நீக்குக{% else %}Delete{% endif %}</a>
   </p>
+  {% elif user.is_authenticated %}
+  <p style="margin-top: 1rem;">
+    <a class="link-button" href="{% url 'seekers:report' post.slug %}">{% if ui_lang == "ta" %}புகார்{% else %}Report{% endif %}</a>
+  </p>
   {% endif %}
 </article>
 
@@ -77,6 +81,7 @@
     <label class="visually-hidden" for="id_body">{% if ui_lang == "ta" %}உங்கள் பதில்{% else %}Your reply{% endif %}</label>
     {{ form.body }}
     {{ form.body.errors }}
+    {{ form.non_field_errors }}
     <button class="btn-primary thread-send" type="submit">
       {% icon "send" %}
       <span>{% if ui_lang == "ta" %}அனுப்புக{% else %}Send{% endif %}</span>

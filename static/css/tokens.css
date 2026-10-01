@@ -1886,6 +1886,7 @@ html body {
 .thread-react,
 .thread-reply-btn,
 .thread-delete,
+.thread-report,
 .thread-reply-cancel {
   display: inline-flex;
   align-items: center;
@@ -1915,6 +1916,7 @@ html body {
 
 .thread-reply-btn:hover,
 .thread-delete:hover,
+.thread-report:hover,
 .thread-reply-cancel:hover,
 .thread-react:not(:disabled):hover {
   color: var(--accent);

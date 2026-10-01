@@ -57,6 +57,7 @@ def serialize_comment(comment, user, lang, include_replies=True):
         "created_label": relative_time(comment.created_at, lang),
         "mine": user.is_authenticated and comment.author_id == user.id,
         "delete_url": reverse("seekers:comment-delete", args=[comment.pk]) if user.is_authenticated and comment.author_id == user.id else "",
+        "report_url": reverse("seekers:comment-report", args=[comment.pk]) if user.is_authenticated and comment.author_id != user.id else "",
         "reactions": _reaction_rows(comment, user),
     }
     if include_replies:

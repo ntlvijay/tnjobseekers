@@ -1,0 +1,38 @@
+"""Cache-backed request limits. LocMem is per-process; two Gunicorn workers share load, not counters."""
+
+from django.core.cache import cache
+
+# action: (max hits, window seconds)
+LIMITS = {
+    "register": (5, 3600),
+    "post": (8, 3600),
+    "comment": (20, 600),
+    "poll": (80, 60),
+}
+
+
+def client_ip(request):
+    forwarded = (request.META.get("HTTP_X_FORWARDED_FOR") or "").split(",")[0].strip()
+    if forwarded:
+        return forwarded[:64]
+    return (request.META.get("REMOTE_ADDR") or "0.0.0.0")[:64]
+
+
+def _identity(request, action):
+    if action in {"post", "comment"} and getattr(request.user, "is_authenticated", False):
+        return f"{action}:u{request.user.pk}"
+    return f"{action}:ip{client_ip(request)}"
+
+
+def allow_rate(request, action):
+    """Record one hit. Return False when the caller should stop."""
+    limit, window = LIMITS[action]
+    key = f"rl:{_identity(request, action)}"
+    if cache.add(key, 1, window):
+        return True
+    try:
+        count = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, window)
+        return True
+    return count <= limit

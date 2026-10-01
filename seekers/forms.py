@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 
+from moderation.models import ContentReport
 from pages.language import phrase
 from seekers.models import Comment, JobRequest
 
@@ -104,3 +105,14 @@ class CommentForm(forms.ModelForm):
 
     def clean_parent(self):
         return self.cleaned_data.get("parent") or None
+
+
+class ReportForm(forms.Form):
+    reason = forms.ChoiceField(choices=ContentReport.Reason.choices)
+    detail = forms.CharField(required=False, max_length=400, widget=forms.Textarea(attrs={"rows": 3}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.setdefault("class", "control")
+

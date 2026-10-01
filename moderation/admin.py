@@ -1,6 +1,9 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html
+from django.utils import timezone
 
-from moderation.models import BlockedPhrase, ModerationEvent
+from moderation.models import BlockedPhrase, ContentReport, ModerationEvent
 
 
 @admin.register(BlockedPhrase)
@@ -19,3 +22,34 @@ class ModerationEventAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+@admin.register(ContentReport)
+class ContentReportAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "status", "reason", "target_link", "reporter", "detail")
+    list_filter = ("status", "reason")
+    search_fields = ("detail", "reporter__email", "job_request__title", "comment__body")
+    readonly_fields = ("reporter", "job_request", "comment", "reason", "detail", "created_at")
+    actions = ("mark_reviewed", "mark_dismissed")
+    ordering = ("status", "-created_at")
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description="Target")
+    def target_link(self, obj):
+        if obj.comment_id and obj.job_request_id:
+            url = reverse("admin:seekers_comment_change", args=[obj.comment_id])
+            return format_html('<a href="{}">Comment #{}</a>', url, obj.comment_id)
+        if obj.job_request_id:
+            url = reverse("admin:seekers_jobrequest_change", args=[obj.job_request_id])
+            return format_html('<a href="{}">{}</a>', url, obj.job_request)
+        return "—"
+
+    @admin.action(description="Mark as reviewed")
+    def mark_reviewed(self, request, queryset):
+        queryset.update(status=ContentReport.Status.REVIEWED, reviewed_at=timezone.now())
+
+    @admin.action(description="Dismiss")
+    def mark_dismissed(self, request, queryset):
+        queryset.update(status=ContentReport.Status.DISMISSED, reviewed_at=timezone.now())

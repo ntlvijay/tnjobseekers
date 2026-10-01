@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 
 class BlockedPhrase(models.Model):
@@ -40,3 +42,74 @@ class ModerationEvent(models.Model):
 
     def __str__(self):
         return f"{self.phrase} ({self.field})"
+
+
+class ContentReport(models.Model):
+    class Reason(models.TextChoices):
+        SPAM = "spam", "Spam"
+        SCAM = "scam", "Scam or fee"
+        ABUSE = "abuse", "Abuse"
+        PERSONAL = "personal", "Personal details"
+        OTHER = "other", "Other"
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        REVIEWED = "reviewed", "Reviewed"
+        DISMISSED = "dismissed", "Dismissed"
+
+    reporter = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="content_reports",
+    )
+    job_request = models.ForeignKey(
+        "seekers.JobRequest",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reports",
+    )
+    comment = models.ForeignKey(
+        "seekers.Comment",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reports",
+    )
+    reason = models.CharField(max_length=16, choices=Reason.choices)
+    detail = models.CharField(max_length=400, blank=True)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.OPEN)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["status", "-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(job_request__isnull=False) | Q(comment__isnull=False),
+                name="report_has_target",
+            ),
+            models.UniqueConstraint(
+                fields=("reporter", "job_request"),
+                condition=Q(comment__isnull=True, job_request__isnull=False, reporter__isnull=False),
+                name="unique_open_post_report",
+            ),
+            models.UniqueConstraint(
+                fields=("reporter", "comment"),
+                condition=Q(comment__isnull=False, reporter__isnull=False),
+                name="unique_open_comment_report",
+            ),
+        ]
+
+    def __str__(self):
+        if self.comment_id:
+            return f"Comment {self.comment_id} ({self.reason})"
+        if self.job_request_id:
+            return f"Request {self.job_request_id} ({self.reason})"
+        return f"Report ({self.reason})"
+
+    def save(self, *args, **kwargs):
+        if self.comment_id and not self.job_request_id:
+            self.job_request_id = self.comment.job_request_id
+        super().save(*args, **kwargs)

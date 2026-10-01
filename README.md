@@ -40,15 +40,13 @@ ADSENSE_SLOT_FOOTER=
 DEBUG=False
 ```
 
-If `ADSENSE_CLIENT` is empty, or `DEBUG=True`, pages show grey “Advertisement” boxes and do not load `adsbygoogle.js`.
-
-`/ads.txt` is:
+If `ADSENSE_CLIENT` is empty, or `DEBUG=True`, pages show grey “Advertisement” boxes and do not load `adsbygoogle.js`. `/ads.txt` returns 404 until `ADSENSE_CLIENT` is a `ca-pub-…` or `pub-…` id. Then the file is:
 
 ```
-google.com, pub-XXX, DIRECT, f08c47fec0942fa0
+google.com, pub-YOURID, DIRECT, f08c47fec0942fa0
 ```
 
-Replace `pub-XXX` after Google approves the site (set `ADSENSE_CLIENT` and the file uses that publisher id). Approval is Google’s decision, not something this project can guarantee.
+Approval is Google’s decision, not something this project can guarantee.
 
 Do not click your own ads. Do not tell people to disable an ad blocker. Do not invent listings to fill ad space.
 

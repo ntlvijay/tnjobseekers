@@ -6,6 +6,7 @@ from django.contrib.auth import login
 from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView, PasswordResetConfirmView, PasswordResetView
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import IntegrityError
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.http import JsonResponse
@@ -15,9 +16,11 @@ from django.utils.http import http_date
 from django.views.decorators.http import require_GET, require_POST
 
 from listings.choices import Category, District
+from moderation.models import ContentReport
+from moderation.ratelimit import allow_rate
 from pages.language import current_lang
 from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld
-from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm
+from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm, ReportForm
 from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, JobRequest, ThreadTyping
 from seekers.thread import serialize_comment, serialize_thread
 
@@ -83,20 +86,23 @@ def register(request):
         return redirect("seekers:list")
     form = RegisterForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        user = form.save()
-        login(request, user)
-        messages.success(
-            request,
-            _say(
+        if not allow_rate(request, "register"):
+            form.add_error(None, _rate_message(request))
+        else:
+            user = form.save()
+            login(request, user)
+            messages.success(
                 request,
-                "Account created. You can post the job you want.",
-                "கணக்கு வெற்றிகரமாக உருவாக்கப்பட்டது. உங்கள் வேலைத் தேவையைப் பதிவிடலாம்.",
-            ),
-        )
-        nxt = request.GET.get("next") or request.POST.get("next")
-        if nxt and nxt.startswith("/") and not nxt.startswith("//"):
-            return redirect(nxt)
-        return redirect("seekers:create")
+                _say(
+                    request,
+                    "Account created. You can post the job you want.",
+                    "கணக்கு வெற்றிகரமாக உருவாக்கப்பட்டது. உங்கள் வேலைத் தேவையைப் பதிவிடலாம்.",
+                ),
+            )
+            nxt = request.GET.get("next") or request.POST.get("next")
+            if nxt and nxt.startswith("/") and not nxt.startswith("//"):
+                return redirect(nxt)
+            return redirect("seekers:create")
     return render(request, "accounts/register.html", {"form": form})
 
 
@@ -155,6 +161,20 @@ def request_list(request):
     )
 
 
+def _rate_message(request):
+    return _say(
+        request,
+        "Too many attempts. Wait a minute and try again.",
+        "பல முறை முயன்றீர்கள். ஒரு நிமிடம் கழித்து மீண்டும் முயல்க.",
+    )
+
+
+def _rate_json(request):
+    response = _json({"ok": False, "error": "rate"}, status=429)
+    response["Retry-After"] = "60"
+    return response
+
+
 def _wants_json(request):
     return "application/json" in request.headers.get("Accept", "")
 
@@ -201,27 +221,32 @@ def request_detail(request, slug):
             return redirect(f"/accounts/login/?next={post.get_absolute_url()}")
         form = _comment_form(request, request.POST)
         if form.is_valid():
-            comment = form.save(commit=False)
-            comment.job_request = post
-            comment.author = request.user
-            comment.parent = _resolve_parent(post, form.cleaned_data.get("parent"))
-            comment.save()
-            ThreadTyping.objects.filter(job_request=post, user=request.user).delete()
-            if _wants_json(request):
-                return _json(
-                    {
-                        "ok": True,
-                        "comment": serialize_comment(
-                            comment,
-                            request.user,
-                            current_lang(request),
-                            include_replies=not comment.parent_id,
-                        ),
-                        "thread": serialize_thread(request, post),
-                    }
-                )
-            messages.success(request, _say(request, "Comment posted.", "உங்கள் பதில் வெற்றிகரமாகப் பதிவானது."))
-            return redirect(post.get_absolute_url())
+            if not allow_rate(request, "comment"):
+                if _wants_json(request):
+                    return _rate_json(request)
+                form.add_error(None, _rate_message(request))
+            else:
+                comment = form.save(commit=False)
+                comment.job_request = post
+                comment.author = request.user
+                comment.parent = _resolve_parent(post, form.cleaned_data.get("parent"))
+                comment.save()
+                ThreadTyping.objects.filter(job_request=post, user=request.user).delete()
+                if _wants_json(request):
+                    return _json(
+                        {
+                            "ok": True,
+                            "comment": serialize_comment(
+                                comment,
+                                request.user,
+                                current_lang(request),
+                                include_replies=not comment.parent_id,
+                            ),
+                            "thread": serialize_thread(request, post),
+                        }
+                    )
+                messages.success(request, _say(request, "Comment posted.", "உங்கள் பதில் வெற்றிகரமாகப் பதிவானது."))
+                return redirect(post.get_absolute_url())
         if _wants_json(request):
             return _json({"ok": False, "errors": form.errors.get_json_data()}, status=400)
     comment_count = post.comments.count()
@@ -279,6 +304,8 @@ def request_detail(request, slug):
 
 @require_GET
 def thread_snapshot(request, slug):
+    if not allow_rate(request, "poll"):
+        return _rate_json(request)
     post = get_object_or_404(JobRequest, slug=slug)
     return _json(serialize_thread(request, post))
 
@@ -322,11 +349,14 @@ def comment_react(request, pk):
 def request_create(request):
     form = JobRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        post = form.save(commit=False)
-        post.author = request.user
-        post.save()
-        messages.success(request, _say(request, "Your request is public.", "உங்கள் வேலைத் தேவை வெற்றிகரமாகப் பொதுவில் பதிவிடப்பட்டது."))
-        return redirect(post.get_absolute_url())
+        if not allow_rate(request, "post"):
+            form.add_error(None, _rate_message(request))
+        else:
+            post = form.save(commit=False)
+            post.author = request.user
+            post.save()
+            messages.success(request, _say(request, "Your request is public.", "உங்கள் வேலைத் தேவை வெற்றிகரமாகப் பொதுவில் பதிவிடப்பட்டது."))
+            return redirect(post.get_absolute_url())
     return render(request, "requests/form.html", {"form": form, "editing": False})
 
 
@@ -383,3 +413,81 @@ def comment_delete(request, pk):
             "cancel": back,
         },
     )
+
+
+def _reason_choices(request):
+    labels = {
+        ContentReport.Reason.SPAM: ("Spam", "ஸ்பேம்"),
+        ContentReport.Reason.SCAM: ("Scam or fee", "ஏமாற்று / கட்டணம்"),
+        ContentReport.Reason.ABUSE: ("Abuse", "முறைகேடு"),
+        ContentReport.Reason.PERSONAL: ("Personal details", "தனிப்பட்ட விவரங்கள்"),
+        ContentReport.Reason.OTHER: ("Other", "மற்றவை"),
+    }
+    tamil = current_lang(request) == "ta"
+    return [(value, labels[value][1 if tamil else 0]) for value, _ in ContentReport.Reason.choices]
+
+
+def _save_report(request, job_request, comment):
+    form = ReportForm(request.POST or None)
+    form.fields["reason"].choices = _reason_choices(request)
+    own = comment.author_id == request.user.id if comment else job_request.author_id == request.user.id
+    back = job_request.get_absolute_url()
+    if own:
+        messages.error(
+            request,
+            _say(request, "You cannot report your own post.", "உங்கள் சொந்தப் பதிவைப் புகாரளிக்க முடியாது."),
+        )
+        return redirect(back)
+    existing = ContentReport.objects.filter(reporter=request.user)
+    if comment:
+        existing = existing.filter(comment=comment)
+    else:
+        existing = existing.filter(job_request=job_request, comment__isnull=True)
+    if existing.exists():
+        messages.info(
+            request,
+            _say(request, "You already reported this.", "இதை ஏற்கனவே புகாரளித்துள்ளீர்கள்."),
+        )
+        return redirect(back)
+    if request.method == "POST" and form.is_valid():
+        try:
+            ContentReport.objects.create(
+                reporter=request.user,
+                job_request=job_request,
+                comment=comment,
+                reason=form.cleaned_data["reason"],
+                detail=(form.cleaned_data.get("detail") or "").strip(),
+            )
+        except IntegrityError:
+            messages.info(
+                request,
+                _say(request, "You already reported this.", "இதை ஏற்கனவே புகாரளித்துள்ளீர்கள்."),
+            )
+            return redirect(back)
+        messages.success(
+            request,
+            _say(request, "Staff will review this report.", "பணியாளர்கள் இந்தப் புகாரைப் பார்ப்பார்கள்."),
+        )
+        return redirect(back)
+    return render(
+        request,
+        "requests/report.html",
+        {
+            "form": form,
+            "post": job_request,
+            "comment": comment,
+            "cancel": back,
+        },
+    )
+
+
+@login_required
+def request_report(request, slug):
+    post = get_object_or_404(JobRequest, slug=slug)
+    return _save_report(request, post, None)
+
+
+@login_required
+def comment_report(request, pk):
+    comment = get_object_or_404(Comment.objects.select_related("job_request"), pk=pk)
+    return _save_report(request, comment.job_request, comment)

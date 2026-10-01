@@ -1,4 +1,5 @@
 """Hosts that must never be stored as a company career link."""
+import re
 from urllib.parse import urlparse
 
 # Entire hosts. Subdomains are included.
@@ -54,3 +55,22 @@ def validate_company_url(url: str) -> str:
         )
     rest = raw.split("://", 1)[1]
     return "https://" + rest
+
+
+_HOST_IN_TEXT = tuple(
+    (
+        host,
+        re.compile(
+            rf"(?:^|[\s/\"'(\[<])(?:https?://)?(?:www\.)?{re.escape(host)}(?=[:/?#\s\"')\]>]|$)"
+        ),
+    )
+    for host in sorted(DENY_HOSTS, key=len, reverse=True)
+)
+
+
+def denied_hosts_in_text(text: str) -> list[str]:
+    """Return short-link hosts from DENY_HOSTS that appear as URL-like tokens."""
+    blob = (text or "").casefold()
+    if not blob:
+        return []
+    return [host for host, pattern in _HOST_IN_TEXT if pattern.search(blob)]

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{% if ui_lang == "ta" %}புகார் — வேலைPechu{% else %}Report — வேலைPechu{% endif %}{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+
+{% block content %}
+<article>
+  <header class="page-intro">
+    {% if ui_lang == "ta" %}
+    <h1>இதைப் புகாரளியுங்கள்</h1>
+    <p>பணியாளர்கள் மட்டும் இந்தப் புகாரைப் பார்ப்பார்கள். பொது உரையாடலில் இது தெரியாது.</p>
+    {% else %}
+    <h1>Report this</h1>
+    <p>Staff will see this. It does not appear in the public thread.</p>
+    {% endif %}
+  </header>
+  <p class="meta-line">{% if comment %}{{ comment.body|truncatechars:160 }}{% else %}{{ post.title }}{% endif %}</p>
+  <form method="post" class="info-card tool-form stack">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% endif %}
+    <div>
+      <label class="field-label" for="id_reason">{% if ui_lang == "ta" %}காரணம்{% else %}Reason{% endif %}</label>
+      {{ form.reason }}
+      {{ form.reason.errors }}
+    </div>
+    <div>
+      <label class="field-label" for="id_detail">{% if ui_lang == "ta" %}விவரம் (விருப்பம்){% else %}Details (optional){% endif %}</label>
+      {{ form.detail }}
+      {{ form.detail.errors }}
+    </div>
+    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}புகாரை அனுப்புக{% else %}Send report{% endif %}</button>
+    <p><a class="link-button" href="{{ cancel }}">{% if ui_lang == "ta" %}ரத்து{% else %}Cancel{% endif %}</a></p>
+  </form>
+</article>
+{% endblock %}

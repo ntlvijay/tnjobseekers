@@ -2,7 +2,7 @@ from decimal import InvalidOperation
 
 from django.conf import settings
 from django.db.models import Count
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseNotFound
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
@@ -140,11 +140,12 @@ def health(request):
 
 def ads_txt(request):
     client = (settings.ADSENSE_CLIENT or "").strip()
-    pub = "pub-XXX"
     if client.startswith("ca-pub-"):
         pub = "pub-" + client[len("ca-pub-") :]
     elif client.startswith("pub-"):
         pub = client
+    else:
+        return HttpResponseNotFound("Not found.\n")
     body = f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n"
     return HttpResponse(body, content_type="text/plain; charset=utf-8")
 
@@ -161,6 +162,7 @@ def robots_txt(request):
             "Disallow: /requests/comments/",
             "Disallow: /*/edit/",
             "Disallow: /*/delete/",
+            "Disallow: /*/report/",
             "Disallow: /*/thread/",
             "Disallow: /*/typing/",
             "Disallow: /health/",

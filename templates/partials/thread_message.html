@@ -20,6 +20,8 @@
       {% endif %}
       {% if node.delete_url %}
       <a class="thread-delete" href="{{ node.delete_url }}" data-delete="{{ node.id }}">{% if ui_lang == "ta" %}நீக்குக{% else %}Delete{% endif %}</a>
+      {% elif node.report_url %}
+      <a class="thread-report" href="{{ node.report_url }}">{% if ui_lang == "ta" %}புகார்{% else %}Report{% endif %}</a>
       {% endif %}
     </div>
     {% if not nested %}

@@ -156,3 +156,9 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@localhost")
+if not DEBUG and "console.EmailBackend" in EMAIL_BACKEND:
+    import logging
+
+    logging.getLogger(__name__).warning(
+        "DEBUG=False still uses the console email backend. Password reset will not reach inboxes until SMTP is set."
+    )

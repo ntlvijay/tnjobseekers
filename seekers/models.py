@@ -8,6 +8,7 @@ from django.utils.text import slugify
 
 from listings.choices import Category, District
 from listings.models import phrase_in_text
+from moderation.denylist import denied_hosts_in_text
 from pages.language import phrase
 
 
@@ -19,9 +20,7 @@ def _blocked_hits(text):
         if phrase_in_text(phrase.phrase, text):
             hits.append(phrase.phrase)
     lowered = " ".join((text or "").casefold().split())
-    for host in ("wa.me", "t.me", "bit.ly", "tinyurl.com"):
-        if host in lowered:
-            hits.append(host)
+    hits.extend(denied_hosts_in_text(lowered))
     return hits
 
 

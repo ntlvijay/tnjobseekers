@@ -22,6 +22,7 @@
         confirmDelete: "இந்தப் பதிலை நீக்கவா?",
         reply: "இதற்குப் பதில்",
         remove: "நீக்குக",
+        report: "புகார்",
         justNow: "இப்போது",
         minute: "1 நிமிடத்திற்கு முன்",
         minutes: (n) => `${n} நிமிடங்களுக்கு முன்`,
@@ -39,6 +40,7 @@
         confirmDelete: "Delete this reply?",
         reply: "Reply",
         remove: "Delete",
+        report: "Report",
         justNow: "Just now",
         minute: "1 minute ago",
         minutes: (n) => `${n} minutes ago`,
@@ -159,6 +161,12 @@
       del.dataset.delete = String(node.id);
       del.textContent = copy.remove;
       actions.append(del);
+    } else if (node.report_url) {
+      const report = document.createElement("a");
+      report.className = "thread-report";
+      report.href = node.report_url;
+      report.textContent = copy.report;
+      actions.append(report);
     }
 
     col.append(meta, bubble, actions);
