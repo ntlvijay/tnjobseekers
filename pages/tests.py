@@ -40,6 +40,7 @@ class GuideTests(TestCase):
         self.assertContains(sitemap, "/guides/how-this-site-works/")
         self.assertContains(sitemap, "/guides/tiruppur/")
         self.assertContains(sitemap, 'hreflang="ta-IN"')
+        self.assertNotContains(sitemap, "district=ariyalur")
 
     def test_home_and_nav_point_to_guides(self):
         home = self.client.get("/")

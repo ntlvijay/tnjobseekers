@@ -284,6 +284,13 @@ def robots_txt(request):
 def sitemap_xml(request):
     from pages.seo import sitemap_pairs
 
+    body = _sitemap_body(sitemap_pairs(request))
+    response = HttpResponse(body, content_type="application/xml; charset=utf-8")
+    response["Cache-Control"] = "public, max-age=300"
+    return response
+
+
+def _sitemap_body(entries):
     # Build XML here so HTML context processors cannot 500 the sitemap.
     parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -291,7 +298,7 @@ def sitemap_xml(request):
         'xmlns:xhtml="http://www.w3.org/1999/xhtml">',
     ]
     quote = {'"': "&quot;"}
-    for entry in sitemap_pairs(request):
+    for entry in entries:
         loc = escape(entry["loc"])
         parts.append("<url>")
         parts.append(f"<loc>{loc}</loc>")
@@ -305,4 +312,4 @@ def sitemap_xml(request):
             )
         parts.append("</url>")
     parts.append("</urlset>")
-    return HttpResponse("\n".join(parts) + "\n", content_type="application/xml")
+    return "\n".join(parts) + "\n"

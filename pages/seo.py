@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from urllib.parse import urlencode
 
 from listings.choices import Category, District
@@ -208,13 +209,24 @@ def sitemap_pairs(request):
         path = reverse("pages:guide-detail", kwargs={"slug": guide["slug"]})
         rows.append((request.build_absolute_uri(path), ""))
     list_path = reverse("seekers:list")
+    posts = []
+    try:
+        posts = list(JobRequest.objects.order_by("-updated_at"))
+    except Exception:
+        logging.getLogger(__name__).exception("sitemap skipped job requests")
+    used_districts = {post.district for post in posts}
+    used_categories = {post.category for post in posts}
     for value, _label in District.choices:
+        if value not in used_districts:
+            continue
         loc = request.build_absolute_uri(list_path) + "?" + urlencode({"district": value})
         rows.append((loc, ""))
     for value, _label in Category.choices:
+        if value not in used_categories:
+            continue
         loc = request.build_absolute_uri(list_path) + "?" + urlencode({"category": value})
         rows.append((loc, ""))
-    for post in JobRequest.objects.order_by("-updated_at"):
+    for post in posts:
         rows.append(
             (
                 request.build_absolute_uri(post.get_absolute_url()),
