@@ -61,6 +61,11 @@ class SearchConsoleTests(TestCase):
     def test_verification_meta_and_file(self):
         self.assertNotContains(self.client.get("/"), "google-site-verification")
         self.assertEqual(self.client.get("/googleabc123.html").status_code, 404)
+        live_file = self.client.get("/googlef8534865187a46b4.html")
+        self.assertEqual(live_file.status_code, 200)
+        self.assertContains(
+            live_file, "google-site-verification: googlef8534865187a46b4.html"
+        )
 
     @override_settings(
         GOOGLE_SITE_VERIFICATION="token-from-google",

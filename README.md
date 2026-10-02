@@ -38,7 +38,7 @@ ADSENSE_SLOT_DETAIL=
 ADSENSE_SLOT_SIDEBAR=
 ADSENSE_SLOT_FOOTER=
 GOOGLE_SITE_VERIFICATION=
-GOOGLE_SITE_VERIFICATION_FILE=
+GOOGLE_SITE_VERIFICATION_FILE=googlef8534865187a46b4.html
 DEBUG=False
 ```
 
@@ -88,7 +88,7 @@ EMAIL_HOST_PASSWORD=
 EMAIL_USE_TLS=True
 DEFAULT_FROM_EMAIL=noreply@velaipechu.com
 GOOGLE_SITE_VERIFICATION=
-GOOGLE_SITE_VERIFICATION_FILE=
+GOOGLE_SITE_VERIFICATION_FILE=googlef8534865187a46b4.html
 ```
 
 The app also hard-includes `velaipechu.com`, `www.velaipechu.com`, and `tnjobseekers.onrender.com` in `ALLOWED_HOSTS` / CSRF origins. `DEBUG=False` refuses the insecure example `SECRET_KEY`. Static files are hashed and served by WhiteNoise. Each start runs migrations, then Gunicorn with `gthread` workers (2 workers × 8 threads by default).
@@ -116,7 +116,7 @@ The domain is registered at BigRock. The app stays on Render. Do not buy BigRock
 
 1. Open [Google Search Console](https://search.google.com/search-console) and add the URL prefix `https://velaipechu.com`.
 2. Choose **HTML tag**. Copy the `content="…"` value into Render as `GOOGLE_SITE_VERIFICATION`.
-3. Or choose **HTML file**. Put the filename (example `google123abc.html`) in `GOOGLE_SITE_VERIFICATION_FILE`, then open `https://velaipechu.com/google123abc.html`.
+3. Or choose **HTML file**. The current file is already served at `https://velaipechu.com/googlef8534865187a46b4.html`. For a new file, set `GOOGLE_SITE_VERIFICATION_FILE` and open that URL.
 4. Click **Verify**. Then **Sitemaps** → submit `https://velaipechu.com/sitemap.xml`.
 
 Staff guides live at `/guides/` (English and `?lang=ta`). Home, About, and each guide have WhatsApp send plus copy for Instagram (Instagram has no web compose button).
