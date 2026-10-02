@@ -3,6 +3,7 @@
 from urllib.parse import quote
 
 SITE_URL = "https://velaipechu.com"
+YOUTUBE_SHORT = "https://www.youtube.com/shorts/5ZPl5d6krZQ"
 TEXT_EN = (
     "வேலைPechu — public job talk for Tamil Nadu. Post what you need. No fee. "
     + SITE_URL
@@ -30,4 +31,5 @@ def share_payload(lang="en"):
         "text": text,
         "instagram": instagram,
         "whatsapp": "https://api.whatsapp.com/send?text=" + quote(text),
+        "youtube": YOUTUBE_SHORT,
     }

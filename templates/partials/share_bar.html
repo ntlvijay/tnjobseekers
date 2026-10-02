@@ -3,14 +3,15 @@
   <div class="share-bar-copy">
     <h2>{% if ui_lang == "ta" %}பகிர{% else %}Share{% endif %}</h2>
     {% if ui_lang == "ta" %}
-    <p>WhatsApp-இல் அனுப்பவும். Instagram-க்கு நகலெடுக்கவும்.</p>
+    <p>WhatsApp, Instagram, அல்லது YouTube.</p>
     {% else %}
-    <p>WhatsApp send, or copy for Instagram.</p>
+    <p>WhatsApp, Instagram, or YouTube.</p>
     {% endif %}
   </div>
   <div class="share-actions">
     <a class="share-btn share-btn-primary" href="{{ share.whatsapp }}" rel="noopener noreferrer" target="_blank">{% if ui_lang == "ta" %}WhatsApp{% else %}Send on WhatsApp{% endif %}</a>
     <button type="button" class="share-btn" data-share-copy="{{ share.instagram }}" data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது{% else %}Copied{% endif %}">{% if ui_lang == "ta" %}Instagram{% else %}Copy Instagram{% endif %}</button>
+    <a class="share-btn" href="{{ share.youtube }}" rel="noopener noreferrer" target="_blank">YouTube</a>
   </div>
 </aside>
 {% endif %}

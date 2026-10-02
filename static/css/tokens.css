@@ -1363,11 +1363,11 @@ html body .hero .lede {
 
 .share-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   gap: 0.4rem;
   margin: 0;
-  flex: 1 1 16rem;
+  flex: 1 1 19rem;
   min-width: 0;
 }
 
@@ -1377,7 +1377,7 @@ html body .hero .lede {
   justify-content: center;
   width: 100%;
   min-height: 40px;
-  padding: 0.35rem 0.75rem;
+  padding: 0.35rem 0.5rem;
   border-radius: 999px;
   border: 1px solid var(--ink);
   background: var(--bg-elev);

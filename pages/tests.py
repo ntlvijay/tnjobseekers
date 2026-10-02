@@ -46,6 +46,7 @@ class GuideTests(TestCase):
         home = self.client.get("/")
         self.assertContains(home, "/guides/")
         self.assertContains(home, "Send on WhatsApp")
+        self.assertContains(home, "youtube.com/shorts/5ZPl5d6krZQ")
         self.assertContains(home, "static/js/share")
         self.assertContains(home, "Looking for a job in Tamil Nadu?")
 
