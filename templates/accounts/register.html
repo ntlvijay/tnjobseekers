@@ -5,7 +5,7 @@
 
 {% block content %}
 <section class="auth-shell">
-  {% include "partials/brand_mark.html" with mark_class="hub-mark" mark_size=68 %}
+  <div class="hub-mark" aria-hidden="true">{% icon "messages-square" %}</div>
   {% if ui_lang == "ta" %}
   <h1>புதிய கணக்கு தொடங்குங்கள்</h1>
   <p class="lede">உங்கள் பெயரும் மின்னஞ்சல் முகவரியும் போதுமானது. தொலைபேசி எண்கள் தேவையில்லை.</p>

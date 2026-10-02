@@ -229,8 +229,6 @@ class AccountAndListTests(TestCase):
         self.assertContains(home, "application/ld+json")
         self.assertContains(home, "og:image")
         self.assertContains(home, "og-cover.jpg")
-        self.assertContains(home, "logo.png")
-        self.assertContains(home, "favicon.png")
         self.assertContains(home, "max-image-preview:large")
         self.assertContains(home, "feed.xml")
         self.assertContains(home, "plus-jakarta-sans-latin")

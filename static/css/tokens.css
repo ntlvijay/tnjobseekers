@@ -233,20 +233,20 @@ a:hover {
   color: var(--ink);
 }
 
-.brand-mark,
-.footer-mark,
-.hub-mark {
-  display: block;
-  flex: none;
-  object-fit: contain;
-  background: none;
-  box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.45);
-}
-
 .brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 0.85rem;
+  background: linear-gradient(135deg, #4f46e5, #6366f1 55%, #7c3aed);
+  color: #fff;
+  font-family: var(--font-latin);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.45);
 }
 
 .brand:hover {
@@ -780,6 +780,7 @@ textarea.control:focus {
   white-space: nowrap;
 }
 
+.brand-mark .lucide,
 .nav-links .lucide,
 .btn-primary .lucide,
 .meta-icon .lucide,
@@ -792,6 +793,12 @@ textarea.control:focus {
   height: 1rem;
   flex: none;
   display: block;
+}
+
+.brand-mark .lucide {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: #fff;
 }
 
 .section-kicker {
@@ -888,18 +895,9 @@ textarea.control:focus {
 
 .footer-brand {
   margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-}
-
-.footer-mark {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.65rem;
 }
 
 .footer-note {
@@ -1247,6 +1245,19 @@ html body .hero .lede {
   height: 4.25rem;
   margin: 0 auto 0.85rem;
   border-radius: 1.25rem;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.45);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-family: var(--font-latin);
+}
+
+.hub-mark .lucide {
+  width: 2rem;
+  height: 2rem;
 }
 
 .seeker-banner {

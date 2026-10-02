@@ -5,7 +5,7 @@
 
 {% block content %}
 <section class="auth-shell">
-  {% include "partials/brand_mark.html" with mark_class="hub-mark" mark_size=68 %}
+  <div class="hub-mark" aria-hidden="true">{% icon "messages-square" %}</div>
   {% if ui_lang == "ta" %}
   <h1>கணக்கில் உள்நுழைக</h1>
   <p class="lede">உங்கள் வேலைத் தேவையைப் பதிவிடவும், பொதுப் பதில்களைப் பகிரவும் உள்நுழையவும்.</p>
