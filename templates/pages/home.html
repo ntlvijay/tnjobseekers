@@ -92,7 +92,9 @@
     {% endif %}
   </ol>
 </section>
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}பகிர்{% else %}Share{% endif %}">
 {% include "partials/share_bar.html" %}
+</section>
 {% endblock %}
 {% block extra_js %}
 <script src="{% static 'js/share.js' %}" defer></script>

@@ -1,16 +1,16 @@
 {% if share %}
-<aside class="share-bar info-card" aria-label="{% if ui_lang == 'ta' %}பகிர்{% else %}Share{% endif %}">
-  <h2>{% if ui_lang == "ta" %}WhatsApp / Instagram-இல் பகிர{% else %}Share on WhatsApp or Instagram{% endif %}</h2>
-  {% if ui_lang == "ta" %}
-  <p>WhatsApp நிலை அல்லது குழுவில் ஒட்டவும். Instagram கதையில் ஒட்ட, கீழே உள்ள உரையை நகலெடுங்கள். Instagram வலைத்தளத்தில் இருந்து நேரடி இடுகை இல்லை.</p>
-  {% else %}
-  <p>Send on WhatsApp. Instagram has no web post button — copy the caption into a Story or bio. Use the .com link: velaipechu.com</p>
-  {% endif %}
-  <p class="share-actions">
-    <a class="btn-primary" href="{{ share.whatsapp }}" rel="noopener noreferrer" target="_blank">{% if ui_lang == "ta" %}WhatsApp-இல் அனுப்பு{% else %}Send on WhatsApp{% endif %}</a>
-    <button type="button" class="link-pill" data-web-share data-share-title="வேலைPechu" data-share-text="{{ share.text }}" data-share-url="{{ share.url }}">{% if ui_lang == "ta" %}பிற செயலிகளில் பகிர்{% else %}Share from this phone{% endif %}</button>
-    <button type="button" class="link-pill" data-share-copy="{{ share.text }}" data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது{% else %}Copied{% endif %}">{% if ui_lang == "ta" %}WhatsApp உரையை நகலெடு{% else %}Copy WhatsApp text{% endif %}</button>
-    <button type="button" class="link-pill" data-share-copy="{{ share.instagram }}" data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது{% else %}Copied{% endif %}">{% if ui_lang == "ta" %}Instagram உரையை நகலெடு{% else %}Copy Instagram caption{% endif %}</button>
-  </p>
+<aside class="share-bar" aria-label="{% if ui_lang == 'ta' %}பகிர்{% else %}Share{% endif %}">
+  <div class="share-bar-copy">
+    <h2>{% if ui_lang == "ta" %}பகிர{% else %}Share{% endif %}</h2>
+    {% if ui_lang == "ta" %}
+    <p>WhatsApp-இல் அனுப்பவும். Instagram-க்கு நகலெடுக்கவும்.</p>
+    {% else %}
+    <p>WhatsApp send, or copy for Instagram.</p>
+    {% endif %}
+  </div>
+  <div class="share-actions">
+    <a class="share-btn share-btn-primary" href="{{ share.whatsapp }}" rel="noopener noreferrer" target="_blank">{% if ui_lang == "ta" %}WhatsApp{% else %}Send on WhatsApp{% endif %}</a>
+    <button type="button" class="share-btn" data-share-copy="{{ share.instagram }}" data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது{% else %}Copied{% endif %}">{% if ui_lang == "ta" %}Instagram{% else %}Copy Instagram{% endif %}</button>
+  </div>
 </aside>
 {% endif %}
