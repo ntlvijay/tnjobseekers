@@ -3,13 +3,16 @@ from decimal import InvalidOperation
 from django.conf import settings
 from django.contrib import messages
 from django.db.models import Count
-from django.http import HttpResponse, HttpResponseNotFound
+from django.http import Http404, HttpResponse, HttpResponseNotFound
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from xml.sax.saxutils import escape
 
 from listings.choices import Category, District
 from moderation.ratelimit import allow_rate
 from pages.forms import FeedbackForm
+from pages.guides import GUIDES, get_guide, guide_desc, guide_title
+from pages.share import share_payload
 from seekers.models import JobRequest
 from seekers.views import POSTED_CHOICES
 from pages.ctc import estimate_annual_ctc, format_inr, parse_money
@@ -34,6 +37,7 @@ def home(request):
             "selected_category": "",
             "selected_posted": "",
             "search_q": "",
+            "share": share_payload(current_lang(request)),
         },
     )
 
@@ -65,7 +69,11 @@ def about(request):
                 note.save()
                 messages.success(request, _feedback_thanks(request))
                 return redirect(_about_url(request))
-    return render(request, "pages/about.html", {"form": form})
+    return render(
+        request,
+        "pages/about.html",
+        {"form": form, "share": share_payload(current_lang(request))},
+    )
 
 
 def _about_url(request):
@@ -168,6 +176,62 @@ def resume(request):
     return render(request, "pages/resume.html")
 
 
+def guide_index(request):
+    lang = current_lang(request)
+    cards = [
+        {
+            "slug": guide["slug"],
+            "title": guide_title(guide, lang),
+            "desc": guide_desc(guide, lang),
+        }
+        for guide in GUIDES
+    ]
+    return render(
+        request,
+        "pages/guides/index.html",
+        {"guides": cards, "share": share_payload(lang)},
+    )
+
+
+def guide_detail(request, slug):
+    guide = get_guide(slug)
+    if not guide:
+        raise Http404()
+    lang = current_lang(request)
+    sections = [
+        {
+            "heading": row["h_ta"] if lang == "ta" else row["h_en"],
+            "body": row["p_ta"] if lang == "ta" else row["p_en"],
+        }
+        for row in guide["sections"]
+    ]
+    return render(
+        request,
+        "pages/guides/detail.html",
+        {
+            "guide": guide,
+            "guide_title": guide_title(guide, lang),
+            "guide_desc": guide_desc(guide, lang),
+            "sections": sections,
+            "district": guide.get("district") or "",
+            "share": share_payload(lang),
+        },
+    )
+
+
+def google_site_verify(request, token):
+    filename = (settings.GOOGLE_SITE_VERIFICATION_FILE or "").strip()
+    if not filename:
+        raise Http404()
+    expected = filename
+    if expected.startswith("google") and expected.endswith(".html"):
+        expected = expected[len("google") : -len(".html")]
+    if token != expected:
+        raise Http404()
+    body = f"google-site-verification: google{token}.html\n"
+    return HttpResponse(body, content_type="text/html; charset=utf-8")
+
+
 def feed_page(request):
     posts = list(
         JobRequest.objects.select_related("author")
@@ -220,9 +284,25 @@ def robots_txt(request):
 def sitemap_xml(request):
     from pages.seo import sitemap_pairs
 
-    return render(
-        request,
-        "sitemap.xml",
-        {"entries": sitemap_pairs(request)},
-        content_type="application/xml",
-    )
+    # Build XML here so HTML context processors cannot 500 the sitemap.
+    parts = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ]
+    quote = {'"': "&quot;"}
+    for entry in sitemap_pairs(request):
+        loc = escape(entry["loc"])
+        parts.append("<url>")
+        parts.append(f"<loc>{loc}</loc>")
+        if entry.get("lastmod"):
+            parts.append(f"<lastmod>{escape(entry['lastmod'])}</lastmod>")
+        for alt in entry.get("alternates") or []:
+            href = escape(alt["href"], quote)
+            lang = escape(alt["lang"])
+            parts.append(
+                f'<xhtml:link rel="alternate" hreflang="{lang}" href="{href}"/>'
+            )
+        parts.append("</url>")
+    parts.append("</urlset>")
+    return HttpResponse("\n".join(parts) + "\n", content_type="application/xml")

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load langlabel static %}
+
+{% block title %}{% if ui_lang == "ta" %}வழிகாட்டிகள் — வேலைPechu{% else %}Guides — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}பணியாளர் வழிகாட்டிகள்{% else %}Staff guides{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}வேலைPechu எப்படி வேலை செய்கிறது, பதிவிடுவது எப்படி, மோசடிகள், சமூக விதிகள், சென்னை கோவை மதுரை திருப்பூர்.{% else %}How வேலைPechu works, how to post, job scams, community rules, and notes for Chennai, Coimbatore, Madurai, and Tiruppur.{% endif %}{% endblock %}
+
+{% block content %}
+<article>
+  <header class="page-intro">
+    {% if ui_lang == "ta" %}
+    <h1>பணியாளர் வழிகாட்டிகள்</h1>
+    <p>பணியாளர்கள் எழுதிய குறிப்புகள். இவை காலிப் பணியிடப் பட்டியல் அல்ல. வேலைத்தேவைகளைப் பொதுவில் பதிவிடுங்கள்.</p>
+    {% else %}
+    <h1>Staff guides</h1>
+    <p>Written by this site, not by a job portal. These pages are not a vacancy list. Post a public job request if you are looking for work.</p>
+    {% endif %}
+  </header>
+  <div class="info-stack">
+    {% for guide in guides %}
+    <section class="info-card">
+      <h2><a href="{% lang_url 'pages:guide-detail' slug=guide.slug %}">{{ guide.title }}</a></h2>
+      <p>{{ guide.desc }}</p>
+    </section>
+    {% endfor %}
+  </div>
+</article>
+{% include "partials/share_bar.html" %}
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/share.js' %}" defer></script>
+{% endblock %}

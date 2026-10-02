@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static langlabel %}
 
 {% block title %}{% if ui_lang == "ta" %}எங்களைப் பற்றி — வேலைPechu{% else %}About — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}வேலைPechu பற்றி{% else %}About வேலைPechu{% endif %}{% endblock %}
@@ -45,6 +46,8 @@
   {% endif %}
 </article>
 
+{% include "partials/share_bar.html" %}
+
 <section class="panel" id="write-to-us" aria-labelledby="write-to-us-title">
   <header class="section-head">
     <div>
@@ -78,4 +81,7 @@
     <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}அனுப்புக{% else %}Send{% endif %}</button>
   </form>
 </section>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/share.js' %}" defer></script>
 {% endblock %}

@@ -82,5 +82,35 @@
     {% endif %}
   </div>
   {% endif %}
+
+  <div class="info-stack">
+    {% if ui_lang == "ta" %}
+    <section class="info-card">
+      <h2>மாத CTC vs ஆண்டு CTC</h2>
+      <p>இந்தப் பக்கம் ஆண்டுத் தொகையை எதிர்பார்க்கிறது. நேர்காணலில் சொல்லும் ₹30,000 பெரும்பாலும் மாத ஊதியம். ஆண்டு எண்ணுக்கு 12 ஆல் பெருக்குங்கள். சிறிய எண்ணை ஆண்டாக உள்ளிட்டால் மதிப்பீடு தவறாக இருக்கும்; பக்கம் அதை எச்சரிக்கும்.</p>
+    </section>
+    <section class="info-card">
+      <h2>ஊழியர் PF</h2>
+      <p>இயல்பு மதிப்பீடு 12%. அடிப்படை ஊதியத்தை மாத நிலையான ஊதியத்தின் 40% என யூகிக்கிறோம், மாத ₹15,000 வரை. உங்கள் ஆஃபர் கடிதத்தில் வேறு அடிப்படை இருந்தால் இங்குள்ள எண் மாறும். முதலாளர் PF உங்கள் கையில் வராது; அது CTC-இல் இருக்கலாம்.</p>
+    </section>
+    <section class="info-card">
+      <h2>ESI மற்றும் வரி</h2>
+      <p>ESI, வருமான வரி, தொழில் வரி, பணிக்கொடை இங்கு கழிக்கப்படவில்லை. அவை சேர்ந்தால் கையில் கிடைப்பது இன்னும் குறையும். இது நிதி ஆலோசனை அல்ல; ஆஃபர் கடிதத்தை அந்த நிறுவனத்துடன் சரிபார்க்கவும்.</p>
+    </section>
+    {% else %}
+    <section class="info-card">
+      <h2>Monthly vs annual CTC</h2>
+      <p>This page expects an annual amount. ₹30,000 in an interview is usually monthly pay. Multiply by 12 for the annual box. If you enter a small number as annual, the estimate is wrong; the page will warn when it looks monthly.</p>
+    </section>
+    <section class="info-card">
+      <h2>Employee PF</h2>
+      <p>Default estimate is 12%. We treat 40% of monthly fixed pay as the PF wage, capped at ₹15,000 a month. Your offer letter may use a different basic. Employer PF is not cash in your hand even when it sits inside CTC.</p>
+    </section>
+    <section class="info-card">
+      <h2>ESI and tax</h2>
+      <p>ESI, income tax, professional tax, and gratuity are not deducted here. If they apply, in-hand is lower. This is not tax advice. Check the offer with that company.</p>
+    </section>
+    {% endif %}
+  </div>
 </article>
 {% endblock %}

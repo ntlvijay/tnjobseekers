@@ -1323,6 +1323,33 @@ html body .hero .lede {
   color: #fff;
 }
 
+.share-bar {
+  margin-top: 1.5rem;
+  max-width: 40rem;
+}
+
+.share-bar h2 {
+  margin-bottom: 0.35rem;
+  font-size: 1.05rem;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.share-actions .btn-primary,
+.share-actions .link-pill {
+  min-height: 44px;
+}
+
+.share-actions button.link-pill {
+  font: inherit;
+  cursor: pointer;
+}
+
 .page-intro {
   max-width: 40rem;
   margin-bottom: 1.25rem;

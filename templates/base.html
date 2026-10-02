@@ -3,6 +3,9 @@
 <html lang="{{ ui_lang|default:'en' }}">
 <head>
   <meta charset="utf-8">
+  {% if google_site_verification %}
+  <meta name="google-site-verification" content="{{ google_site_verification }}">
+  {% endif %}
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{% if ui_lang == "ta" %}வேலைPechu — தமிழ்நாடு வேலைத் தேவைகள்{% else %}வேலைPechu — job talk in Tamil Nadu{% endif %}{% endblock %}</title>
   <meta name="description" content="{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. வேலைத் தேவைகளைப் பதிவிடுங்கள்; பதில்கள் பொதுவில் இருக்கும்.{% else %}Public job requests in Tamil Nadu. Post what you need. Others can reply in public.{% endif %}{% endblock %}">
@@ -115,6 +118,7 @@
       <p class="footer-brand"><span lang="ta">வேலை</span>Pechu</p>
       <p class="footer-note">{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலை தேடுபவர்களுக்கான ஒரு சுயாதீன வழிகாட்டி. அரசு இணையதளம் அல்ல.{% else %}Independent guide. Not a government portal.{% endif %}</p>
       <nav class="footer-links" aria-label="{% if ui_lang == 'ta' %}அடிக்குறிப்பு வழிசெலுத்தல்{% else %}Footer{% endif %}">
+        <a href="{% lang_url 'pages:guide-index' %}">{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</a>
         <a href="{% lang_url 'pages:about' %}">{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</a>
         <a href="{% lang_url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Disclaimer{% endif %}</a>
         <a href="{% lang_url 'pages:privacy' %}">{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை{% else %}Privacy{% endif %}</a>

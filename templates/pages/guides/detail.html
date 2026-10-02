@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load langlabel static %}
+
+{% block title %}{{ guide_title }} — வேலைPechu{% endblock %}
+{% block og_title %}{{ guide_title }}{% endblock %}
+{% block description %}{{ guide_desc }}{% endblock %}
+{% block og_description %}{{ guide_desc }}{% endblock %}
+
+{% block content %}
+<article>
+  <header class="page-intro">
+    <p class="section-note"><a href="{% lang_url 'pages:guide-index' %}">{% if ui_lang == "ta" %}அனைத்து வழிகாட்டிகள்{% else %}All guides{% endif %}</a></p>
+    <h1>{{ guide_title }}</h1>
+    <p>{{ guide_desc }}</p>
+  </header>
+  <div class="info-stack">
+    {% for section in sections %}
+    <section class="info-card">
+      <h2>{{ section.heading }}</h2>
+      <p>{{ section.body }}</p>
+    </section>
+    {% endfor %}
+    {% if district %}
+    <section class="info-card">
+      <p>
+        <a href="{{ "/requests/?district="|add:district|localized:ui_lang }}">
+          {% if ui_lang == "ta" %}இந்த மாவட்ட வேலைத் தேவைகளைப் பார்{% else %}See job requests in this district{% endif %}
+        </a>
+      </p>
+    </section>
+    {% endif %}
+  </div>
+</article>
+{% include "partials/share_bar.html" %}
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/share.js' %}" defer></script>
+{% endblock %}

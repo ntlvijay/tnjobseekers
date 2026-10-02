@@ -348,6 +348,8 @@ class PublicSurfaceTests(TestCase):
             "/privacy/",
             "/tools/ctc/",
             "/tools/resume/",
+            "/guides/",
+            "/guides/how-this-site-works/",
             "/requests/",
             "/feed/",
             "/feed.xml",

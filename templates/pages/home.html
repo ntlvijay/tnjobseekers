@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load langlabel %}
+{% load langlabel static %}
 
 {% block title %}வேலைPechu — TN jobs and job talk{% endblock %}
 {% block og_title %}வேலைPechu — TN jobs and job talk{% endblock %}
@@ -37,6 +37,11 @@
     {% icon "file-text" %}
     <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume{% endif %}</strong>
     <p>{% if ui_lang == "ta" %}விண்ணப்பக் குறிப்பு தயாரிக்கும் முன் கவனிக்க வேண்டியவை.{% else %}Check the list before you write.{% endif %}</p>
+  </a>
+  <a class="bento-tile" href="{% lang_url 'pages:guide-index' %}">
+    {% icon "book-open" %}
+    <strong>{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}பதிவிடுவது, மோசடிகள், மாவட்டக் குறிப்புகள்.{% else %}How to post, scams, district notes.{% endif %}</p>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:about' %}">
     {% icon "info" %}
@@ -87,4 +92,8 @@
     {% endif %}
   </ol>
 </section>
+{% include "partials/share_bar.html" %}
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/share.js' %}" defer></script>
 {% endblock %}

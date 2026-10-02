@@ -194,12 +194,18 @@ def sitemap_pairs(request):
         "pages:about",
         "pages:disclaimer",
         "pages:privacy",
+        "pages:guide-index",
         "seekers:list",
         "feed-page",
     ]
     rows = []
     for name in static_names:
         path = reverse(name)
+        rows.append((request.build_absolute_uri(path), ""))
+    from pages.guides import GUIDES
+
+    for guide in GUIDES:
+        path = reverse("pages:guide-detail", kwargs={"slug": guide["slug"]})
         rows.append((request.build_absolute_uri(path), ""))
     list_path = reverse("seekers:list")
     for value, _label in District.choices:

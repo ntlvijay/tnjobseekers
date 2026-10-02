@@ -44,6 +44,7 @@ def site(request):
         },
         "show_ad_slots": slots_ok,
         "show_real_ads": show_real_ads,
+        "google_site_verification": (settings.GOOGLE_SITE_VERIFICATION or "").strip(),
         "canonical_url": canonical_url(request),
         "site_origin": origin(request),
         "hreflang_links": hreflang_links(request),

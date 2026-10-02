@@ -36,5 +36,26 @@
     <li><span>08</span><p>Save a PDF named with your name.</p></li>
     {% endif %}
   </ol>
+  <div class="info-stack">
+    {% if ui_lang == "ta" %}
+    <section class="info-card">
+      <h2>நேரடி நேர்காணல் vs மின்னஞ்சல் ரெஸ்யூம்</h2>
+      <p>நேரடி நேர்காணலுக்கு அச்சிட்ட ஒரு பக்கம் போதும்; நிறுவனம் கேட்டால் மட்டுமே புகைப்படம். மின்னஞ்சல் விண்ணப்பத்திற்கு PDF, உங்கள் பெயர் கோப்புப் பெயரில், பொருள் வரியில் பதவி. இத்தளத்தில் ரெஸ்யூம் ஏற்ற வேண்டாம்.</p>
+    </section>
+    <section class="info-card">
+      <h2>புகைப்படம்</h2>
+      <p>முதலாளியர் வெளிப்படையாகக் கேட்காவிட்டால் புகைப்படம் வேண்டாம். வேலைPechu கணக்கில் புகைப்படம் இல்லை.</p>
+    </section>
+    {% else %}
+    <section class="info-card">
+      <h2>Walk-in vs email CV</h2>
+      <p>For a walk-in, one printed page is enough. Add a photo only if that company asked. For email, send a PDF named with your name and the role in the subject line. Do not upload a CV on this website.</p>
+    </section>
+    <section class="info-card">
+      <h2>Photo</h2>
+      <p>No photo unless the employer asks. வேலைPechu accounts have no photo upload.</p>
+    </section>
+    {% endif %}
+  </div>
 </article>
 {% endblock %}

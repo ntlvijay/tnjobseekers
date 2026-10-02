@@ -37,6 +37,8 @@ ADSENSE_SLOT_FEED=
 ADSENSE_SLOT_DETAIL=
 ADSENSE_SLOT_SIDEBAR=
 ADSENSE_SLOT_FOOTER=
+GOOGLE_SITE_VERIFICATION=
+GOOGLE_SITE_VERIFICATION_FILE=
 DEBUG=False
 ```
 
@@ -85,6 +87,8 @@ EMAIL_HOST_USER=
 EMAIL_HOST_PASSWORD=
 EMAIL_USE_TLS=True
 DEFAULT_FROM_EMAIL=noreply@velaipechu.com
+GOOGLE_SITE_VERIFICATION=
+GOOGLE_SITE_VERIFICATION_FILE=
 ```
 
 The app also hard-includes `velaipechu.com`, `www.velaipechu.com`, and `tnjobseekers.onrender.com` in `ALLOWED_HOSTS` / CSRF origins. `DEBUG=False` refuses the insecure example `SECRET_KEY`. Static files are hashed and served by WhiteNoise. Each start runs migrations, then Gunicorn with `gthread` workers (2 workers × 8 threads by default).
@@ -107,6 +111,15 @@ The domain is registered at BigRock. The app stays on Render. Do not buy BigRock
    - **CNAME** `www` → `tnjobseekers.onrender.com` (or the target Render shows)
 3. In Render, click **Verify** and wait for the TLS certificate.
 4. Keep the `onrender.com` URL enabled until `https://velaipechu.com` loads.
+
+## Search Console
+
+1. Open [Google Search Console](https://search.google.com/search-console) and add the URL prefix `https://velaipechu.com`.
+2. Choose **HTML tag**. Copy the `content="…"` value into Render as `GOOGLE_SITE_VERIFICATION`.
+3. Or choose **HTML file**. Put the filename (example `google123abc.html`) in `GOOGLE_SITE_VERIFICATION_FILE`, then open `https://velaipechu.com/google123abc.html`.
+4. Click **Verify**. Then **Sitemaps** → submit `https://velaipechu.com/sitemap.xml`.
+
+Staff guides live at `/guides/` (English and `?lang=ta`). Home, About, and each guide have WhatsApp send plus copy for Instagram (Instagram has no web compose button).
 
 A domain name does not add capacity. The current free Render web service sleeps and cannot hold 1,000 open tabs. For that load, use a **paid** Render web service (about 1 GB RAM or more, always on) and **Render Redis**. Set `REDIS_URL`, `WEB_CONCURRENCY=4`, and `GUNICORN_THREADS=8`. Use Neon’s pooled `DATABASE_URL` if the dashboard offers one, and then `CONN_MAX_AGE=0`. Put Cloudflare in front of the domain and cache `/static/` if you want; the app already emits hashed static URLs.
 
