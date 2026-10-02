@@ -42,7 +42,7 @@ GOOGLE_SITE_VERIFICATION_FILE=googlef8534865187a46b4.html
 DEBUG=False
 ```
 
-If `ADSENSE_CLIENT` is empty, or `DEBUG=True`, pages show grey “Advertisement” boxes and do not load `adsbygoogle.js`. `/ads.txt` returns 404 until `ADSENSE_CLIENT` is a `ca-pub-…` or `pub-…` id. Then the file is:
+If `ADSENSE_CLIENT` is empty, or `DEBUG=True`, pages do not show ad boxes and do not load `adsbygoogle.js`. `/ads.txt` returns 404 until `ADSENSE_CLIENT` is a `ca-pub-…` or `pub-…` id. Then the file is:
 
 ```
 google.com, pub-YOURID, DIRECT, f08c47fec0942fa0

@@ -162,7 +162,25 @@ class PublicPageTests(TestCase):
     def test_ads_script_absent_when_client_empty(self):
         response = self.client.get("/")
         self.assertNotContains(response, "adsbygoogle")
-        self.assertContains(response, "Advertisement")
+        self.assertNotContains(response, "Advertisement")
+        self.assertNotContains(response, "ad-placeholder")
+        self.assertNotContains(response, 'class="ad-slot"')
+
+    @override_settings(
+        DEBUG=False,
+        ADSENSE_CLIENT="ca-pub-1234567890123456",
+        ADSENSE_SLOT_HEADER="111",
+        ADSENSE_SLOT_FEED="222",
+        ADSENSE_SLOT_FOOTER="333",
+    )
+    def test_real_ads_render_when_configured(self):
+        home = self.client.get("/")
+        self.assertContains(home, "adsbygoogle")
+        self.assertContains(home, 'data-ad-slot="111"')
+        self.assertContains(home, 'data-ad-slot="333"')
+        self.assertNotContains(home, "ad-placeholder")
+        login = self.client.get(reverse("login"))
+        self.assertNotContains(login, 'class="ad-slot"')
 
     def test_example_seed_stays_unpublished(self):
         examples = WalkIn.objects.filter(title__startswith="EXAMPLE")

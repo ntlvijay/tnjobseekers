@@ -1,6 +1,6 @@
+{% if show_real_ads and slot_id %}
 <div class="ad-slot{% if placement == 'infeed' %} ad-slot--infeed{% endif %}" role="complementary" aria-label="Advertisement">
   <p class="ad-caption">{% if ui_lang == "ta" %}விளம்பரம்{% else %}Advertisement{% endif %}</p>
-  {% if show_real_ads and slot_id %}
   <ins class="adsbygoogle"
        style="display:block"
        data-ad-client="{{ adsense_client }}"
@@ -13,7 +13,5 @@
        data-full-width-responsive="true"
        {% endif %}></ins>
   <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-  {% else %}
-  <div class="ad-placeholder ad-placeholder--{{ size|default:'feed' }}">{% if ui_lang == "ta" %}விளம்பரம்{% else %}Advertisement{% endif %}</div>
-  {% endif %}
 </div>
+{% endif %}

@@ -90,7 +90,7 @@
   </header>
 
   {% include "partials/disclaimer_ticker.html" %}
-  {% if show_ad_slots %}
+  {% if show_real_ads and adsense_slots.header %}
   <div class="wrap">
     {% include "partials/ad_slot.html" with slot_id=adsense_slots.header size="header" %}
   </div>
@@ -107,7 +107,7 @@
     {% block content %}{% endblock %}
   </main>
 
-  {% if show_ad_slots %}
+  {% if show_real_ads and adsense_slots.footer %}
   <div class="wrap ad-above-footer">
     {% include "partials/ad_slot.html" with slot_id=adsense_slots.footer size="header" %}
   </div>

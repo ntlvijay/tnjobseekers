@@ -306,12 +306,10 @@ class AccountAndListTests(TestCase):
                 description="Packing work.",
             )
         listing = self.client.get(reverse("seekers:list"))
-        self.assertContains(listing, 'class="ad-slot ad-slot--infeed"', html=False)
+        self.assertNotContains(listing, 'class="ad-slot"')
         home = self.client.get("/")
-        self.assertContains(home, 'class="ad-slot ad-slot--infeed"', html=False)
-        home_ads = home.content.decode().count('class="ad-slot')
-        self.assertGreaterEqual(home_ads, 2)
-        self.assertLessEqual(home_ads, 4)
+        self.assertNotContains(home, 'class="ad-slot"')
+        self.assertNotContains(home, "ad-placeholder")
 
     def test_request_posted_date_filter(self):
         user = User.objects.create_user("f@example.com", "f@example.com", "F-strong-pass-99", first_name="Fathima")

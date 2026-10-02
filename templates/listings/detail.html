@@ -52,7 +52,7 @@
   {% endif %}
 </article>
 
-{% if show_ad_slots %}
+{% if show_real_ads and adsense_slots.detail %}
 {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
 {% endif %}
 
