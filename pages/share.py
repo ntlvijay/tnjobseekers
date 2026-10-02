@@ -3,7 +3,7 @@
 from urllib.parse import quote
 
 SITE_URL = "https://velaipechu.com"
-YOUTUBE_SHORT = "https://www.youtube.com/shorts/5ZPl5d6krZQ"
+YOUTUBE_SHORT = "https://www.youtube.com/shorts/0YkQVpjcPG4"
 TEXT_EN = (
     "வேலைPechu — public job talk for Tamil Nadu. Post what you need. No fee. "
     + SITE_URL
