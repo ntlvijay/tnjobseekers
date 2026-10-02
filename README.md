@@ -93,6 +93,8 @@ DEFAULT_FROM_EMAIL=noreply@yourdomain.example
 
 A push to `main` rebuilds the live site. Ask for a push after a change; it is not sent automatically.
 
+GitHub Actions pings `/health/` about every 10 minutes from 05:30 to 23:30 IST so the free Render box is less likely to sleep during the day. Overnight it may still spin down. Optional repo secret `KEEPALIVE_URL` overrides the default `https://tnjobseekers.onrender.com/health/` after you attach a custom domain. This uses most of the 750 free instance hours in a month; do not add a second always-on free service. Pay for Render Starter if you need the site awake at night or cannot rely on GitHub cron.
+
 Password reset needs the SMTP variables. Until those are set, keep the console email backend and the link only appears in the process log.
 
 ## Custom domain and about 1,000 people at once

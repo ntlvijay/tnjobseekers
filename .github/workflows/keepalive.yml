@@ -1,0 +1,27 @@
+# Keep the free Render web service awake during India daytime.
+# Window is 05:30–23:30 IST (00:00–18:00 UTC).
+# Interval is 10 minutes, not 14: GitHub cron often starts late, and a 14-minute
+# gap plus delay can exceed Render's 15-minute idle spin-down.
+# Overnight the site may sleep; the 05:30 IST ping wakes it.
+name: Keep Render awake
+
+on:
+  schedule:
+    - cron: "*/10 0-17 * * *"
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: GET /health/
+        env:
+          KEEPALIVE_URL: ${{ secrets.KEEPALIVE_URL }}
+        run: |
+          url="${KEEPALIVE_URL:-https://tnjobseekers.onrender.com/health/}"
+          curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 15 "$url"
