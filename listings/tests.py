@@ -1,6 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.test import TestCase, override_settings
@@ -354,3 +355,16 @@ class ToolTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "No photo unless the employer asks")
         self.assertNotContains(response, "போலி")
+
+
+class PublicHostTests(TestCase):
+    def test_velaipechu_hosts_are_allowed(self):
+        self.assertIn("velaipechu.com", settings.ALLOWED_HOSTS)
+        self.assertIn("www.velaipechu.com", settings.ALLOWED_HOSTS)
+        self.assertIn("tnjobseekers.onrender.com", settings.ALLOWED_HOSTS)
+        self.assertIn("https://velaipechu.com", settings.CSRF_TRUSTED_ORIGINS)
+        self.assertIn("https://www.velaipechu.com", settings.CSRF_TRUSTED_ORIGINS)
+
+    def test_home_accepts_custom_domain_host(self):
+        response = self.client.get("/", HTTP_HOST="velaipechu.com")
+        self.assertEqual(response.status_code, 200)

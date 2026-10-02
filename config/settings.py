@@ -24,8 +24,30 @@ SECRET_KEY = env(
     default="django-insecure-dev-only-change-me-before-any-public-host",
 )
 DEBUG = env("DEBUG")
-ALLOWED_HOSTS = env("ALLOWED_HOSTS")
-CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
+
+# Always accept the live hosts so a custom domain works even if Render env is stale.
+PUBLIC_HOSTS = (
+    "tnjobseekers.onrender.com",
+    "velaipechu.com",
+    "www.velaipechu.com",
+)
+
+
+def _unique_extend(current, extra):
+    seen = set(current)
+    out = list(current)
+    for item in extra:
+        if item and item not in seen:
+            seen.add(item)
+            out.append(item)
+    return out
+
+
+ALLOWED_HOSTS = _unique_extend(env("ALLOWED_HOSTS"), PUBLIC_HOSTS)
+CSRF_TRUSTED_ORIGINS = _unique_extend(
+    env("CSRF_TRUSTED_ORIGINS"),
+    [f"https://{host}" for host in PUBLIC_HOSTS],
+)
 
 if not DEBUG and (
     SECRET_KEY.startswith("django-insecure")
@@ -38,8 +60,7 @@ if not DEBUG and (
 
 # Production, behind HTTPS:
 #   DEBUG=False
-#   ALLOWED_HOSTS=yourdomain.example
-#   CSRF_TRUSTED_ORIGINS=https://yourdomain.example
+#   ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS already include velaipechu.com
 #   SECURE_SSL_REDIRECT=True
 SECURE_SSL_REDIRECT = env("SECURE_SSL_REDIRECT")
 SECURE_CONTENT_TYPE_NOSNIFF = True

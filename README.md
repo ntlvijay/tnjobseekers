@@ -60,7 +60,7 @@ python manage.py test
 
 ## Deploy
 
-Local development stays on SQLite. Production uses Neon Postgres on Render (`https://tnjobseekers.onrender.com`). The free web service sleeps after a period with no visits.
+Local development stays on SQLite. Production uses Neon Postgres on Render (`https://tnjobseekers.onrender.com`). The public domain is `https://velaipechu.com`. The free web service sleeps after a period with no visits.
 
 1. Create a free private GitHub repo and push this project. Do not commit `.env`.
 2. Create a free Neon database and copy its connection string.
@@ -70,8 +70,8 @@ Local development stays on SQLite. Production uses Neon Postgres on Render (`htt
 ```
 DEBUG=False
 SECRET_KEY=a-long-random-string-at-least-50-characters
-ALLOWED_HOSTS=tnjobseekers.onrender.com
-CSRF_TRUSTED_ORIGINS=https://tnjobseekers.onrender.com
+ALLOWED_HOSTS=tnjobseekers.onrender.com,velaipechu.com,www.velaipechu.com
+CSRF_TRUSTED_ORIGINS=https://tnjobseekers.onrender.com,https://velaipechu.com,https://www.velaipechu.com
 SECURE_SSL_REDIRECT=True
 DATABASE_URL=postgres://USER:PASSWORD@HOST/DBNAME
 REDIS_URL=
@@ -84,22 +84,31 @@ EMAIL_PORT=587
 EMAIL_HOST_USER=
 EMAIL_HOST_PASSWORD=
 EMAIL_USE_TLS=True
-DEFAULT_FROM_EMAIL=noreply@yourdomain.example
+DEFAULT_FROM_EMAIL=noreply@velaipechu.com
 ```
 
-`DEBUG=False` refuses the insecure example `SECRET_KEY`. Static files are hashed and served by WhiteNoise. Each start runs migrations, then Gunicorn with `gthread` workers (2 workers × 8 threads by default).
+The app also hard-includes `velaipechu.com`, `www.velaipechu.com`, and `tnjobseekers.onrender.com` in `ALLOWED_HOSTS` / CSRF origins. `DEBUG=False` refuses the insecure example `SECRET_KEY`. Static files are hashed and served by WhiteNoise. Each start runs migrations, then Gunicorn with `gthread` workers (2 workers × 8 threads by default).
 
 5. Open a shell on the host and run `python manage.py createsuperuser`.
 
 A push to `main` rebuilds the live site. Ask for a push after a change; it is not sent automatically.
 
-GitHub Actions pings `/health/` about every 10 minutes from 05:30 to 23:30 IST so the free Render box is less likely to sleep during the day. Overnight it may still spin down. Optional repo secret `KEEPALIVE_URL` overrides the default `https://tnjobseekers.onrender.com/health/` after you attach a custom domain. This uses most of the 750 free instance hours in a month; do not add a second always-on free service. Pay for Render Starter if you need the site awake at night or cannot rely on GitHub cron.
+GitHub Actions pings `/health/` about every 10 minutes from 05:30 to 23:30 IST so the free Render box is less likely to sleep during the day. It tries `https://velaipechu.com/health/` first and falls back to `https://tnjobseekers.onrender.com/health/` until DNS is live. Overnight it may still spin down. Optional repo secret `KEEPALIVE_URL` overrides both. This uses most of the 750 free instance hours in a month; do not add a second always-on free service. Pay for Render Starter if you need the site awake at night or cannot rely on GitHub cron.
 
 Password reset needs the SMTP variables. Until those are set, keep the console email backend and the link only appears in the process log.
 
-## Custom domain and about 1,000 people at once
+## Custom domain (`velaipechu.com`)
 
-A domain name does not add capacity. The current free Render web service sleeps and cannot hold 1,000 open tabs. After you buy a domain, point it at a **paid** Render web service (about 1 GB RAM or more, always on) and add **Render Redis**. Set `REDIS_URL`, `WEB_CONCURRENCY=4`, and `GUNICORN_THREADS=8`. Use Neon’s pooled `DATABASE_URL` if the dashboard offers one, and then `CONN_MAX_AGE=0`. Put Cloudflare in front of the domain and cache `/static/` if you want; the app already emits hashed static URLs.
+The domain is registered at BigRock. The app stays on Render. Do not buy BigRock hosting.
+
+1. In Render: the web service → **Settings** → **Custom Domains** → add `velaipechu.com` (Render also attaches `www`).
+2. In BigRock DNS, remove parking / URL-forward / `AAAA` records, then set:
+   - **A** `@` → `216.24.57.1`
+   - **CNAME** `www` → `tnjobseekers.onrender.com` (or the target Render shows)
+3. In Render, click **Verify** and wait for the TLS certificate.
+4. Keep the `onrender.com` URL enabled until `https://velaipechu.com` loads.
+
+A domain name does not add capacity. The current free Render web service sleeps and cannot hold 1,000 open tabs. For that load, use a **paid** Render web service (about 1 GB RAM or more, always on) and **Render Redis**. Set `REDIS_URL`, `WEB_CONCURRENCY=4`, and `GUNICORN_THREADS=8`. Use Neon’s pooled `DATABASE_URL` if the dashboard offers one, and then `CONN_MAX_AGE=0`. Put Cloudflare in front of the domain and cache `/static/` if you want; the app already emits hashed static URLs.
 
 That stack is built for about 1,000 people browsing at once, including many with a discussion tab open (polls every 8–15 seconds, `304` when nothing changed). It is still WSGI polling, not WebSockets. One very busy thread where everyone is typing at once will be heavier than mixed browsing.
 

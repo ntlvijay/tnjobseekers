@@ -23,5 +23,9 @@ jobs:
         env:
           KEEPALIVE_URL: ${{ secrets.KEEPALIVE_URL }}
         run: |
-          url="${KEEPALIVE_URL:-https://tnjobseekers.onrender.com/health/}"
-          curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 15 "$url"
+          hit() { curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 15 "$1"; }
+          if [ -n "$KEEPALIVE_URL" ]; then
+            hit "$KEEPALIVE_URL"
+          else
+            hit "https://velaipechu.com/health/" || hit "https://tnjobseekers.onrender.com/health/"
+          fi
