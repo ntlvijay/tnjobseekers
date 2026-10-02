@@ -9,13 +9,18 @@
   "lang": "en",
   "icons": [
     {
+      "src": "/static/favicon.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
       "src": "/static/apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
       "src": "/static/logo.png",
-      "sizes": "512x512",
+      "sizes": "1024x1024",
       "type": "image/png"
     }
   ]
