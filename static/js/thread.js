@@ -195,6 +195,10 @@
     if (existing) {
       const reacts = existing.querySelector(":scope > .thread-col > .thread-actions > .thread-reacts");
       if (reacts) renderReactions(reacts, node);
+      const bubble = existing.querySelector(":scope > .thread-col > .thread-bubble");
+      if (bubble && node.body != null) setBody(bubble, node.body);
+      const name = existing.querySelector(":scope > .thread-col > .thread-meta > strong");
+      if (name && node.author_name) name.textContent = node.author_name;
       const time = existing.querySelector("time[data-created]");
       if (time && node.created_iso) {
         time.dataset.created = node.created_iso;
@@ -217,8 +221,20 @@
     return el;
   }
 
+  function commentIds(nodes, into) {
+    (nodes || []).forEach((node) => {
+      into.add(String(node.id));
+      commentIds(node.replies, into);
+    });
+  }
+
   function syncThread(payload, stick) {
     const shouldStick = stick || nearBottom();
+    const keep = new Set();
+    commentIds(payload.comments, keep);
+    log.querySelectorAll("[data-comment-id]").forEach((el) => {
+      if (!keep.has(el.dataset.commentId)) el.remove();
+    });
     (payload.comments || []).forEach((node) => upsert(node, false));
     const names = payload.typing || [];
     if (!names.length) {
@@ -236,7 +252,13 @@
     const headers = Object.assign({ Accept: "application/json", "X-CSRFToken": csrfToken() }, options && options.headers);
     const response = await fetch(url, Object.assign({ credentials: "same-origin" }, options, { headers }));
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw Object.assign(new Error("request failed"), { data, status: response.status });
+    if (response.status === 401) {
+      window.location.href = "/accounts/login/?next=" + encodeURIComponent(location.pathname + location.search);
+      throw Object.assign(new Error("auth"), { data, status: 401 });
+    }
+    if (!response.ok || data.ok === false) {
+      throw Object.assign(new Error("request failed"), { data, status: response.status });
+    }
     return data;
   }
 
@@ -390,7 +412,8 @@
         syncThread(data, false);
         pollDelay = POLL_MIN;
       } else if (response.status === 429) {
-        pollDelay = POLL_MAX;
+        const retry = Number(response.headers.get("Retry-After"));
+        pollDelay = Number.isFinite(retry) && retry > 0 ? retry * 1000 : 60000;
       }
     } catch (err) {
       pollDelay = Math.min(POLL_MAX, pollDelay + 2000);

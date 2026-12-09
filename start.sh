@@ -5,6 +5,7 @@ python manage.py migrate --noinput
 WORKERS="${WEB_CONCURRENCY:-2}"
 THREADS="${GUNICORN_THREADS:-8}"
 exec gunicorn config.wsgi:application \
+  --config python:config.gunicorn \
   --bind "0.0.0.0:${PORT:-8000}" \
   --worker-class gthread \
   --workers "$WORKERS" \

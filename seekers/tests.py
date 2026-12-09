@@ -454,6 +454,54 @@ class ReportQueueTests(TestCase):
         self.assertContains(queue, "Asks for a fee.")
         self.assertContains(queue, "Open")
 
+    def test_reported_post_can_be_deleted(self):
+        asha = _make_user("asha-del@example.com", "Asha")
+        bala = _make_user("bala-del@example.com", "Bala")
+        post = _make_post(asha)
+        comment = Comment.objects.create(job_request=post, author=bala, body="Our clinic may have a desk role.")
+        ContentReport.objects.create(reporter=bala, job_request=post, reason="scam")
+        ContentReport.objects.create(reporter=asha, job_request=post, comment=comment, reason="abuse")
+        self.client.force_login(asha)
+        gone = self.client.post(reverse("seekers:delete", args=[post.slug]))
+        self.assertRedirects(gone, reverse("seekers:list"))
+        self.assertFalse(JobRequest.objects.filter(pk=post.pk).exists())
+        self.assertFalse(ContentReport.objects.exists())
+
+    def test_deleting_a_comment_keeps_other_people_replies(self):
+        asha = _make_user("asha-keep@example.com", "Asha")
+        bala = _make_user("bala-keep@example.com", "Bala")
+        post = _make_post(asha)
+        parent = Comment.objects.create(job_request=post, author=asha, body="Is a day shift possible?")
+        reply = Comment.objects.create(
+            job_request=post,
+            author=bala,
+            parent=parent,
+            body="Yes, the clinic desk is a day shift.",
+        )
+        self.client.force_login(asha)
+        deleted = self.client.post(
+            reverse("seekers:comment-delete", args=[parent.pk]),
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(deleted.status_code, 200)
+        self.assertTrue(deleted.json()["ok"])
+        reply.refresh_from_db()
+        self.assertIsNone(reply.parent_id)
+        self.assertTrue(Comment.objects.filter(pk=reply.pk).exists())
+        self.assertFalse(Comment.objects.filter(pk=parent.pk).exists())
+
+    def test_comment_delete_json_unauthenticated_is_401(self):
+        asha = _make_user("asha-401@example.com", "Asha")
+        post = _make_post(asha)
+        comment = Comment.objects.create(job_request=post, author=asha, body="Is a day shift possible?")
+        denied = self.client.post(
+            reverse("seekers:comment-delete", args=[comment.pk]),
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(denied.status_code, 401)
+        self.assertEqual(denied.json()["error"], "auth")
+        self.assertTrue(Comment.objects.filter(pk=comment.pk).exists())
+
 
 class RateLimitTests(TestCase):
     def setUp(self):
@@ -544,6 +592,39 @@ class RateLimitTests(TestCase):
         limited = self.client.get(url, **extra)
         self.assertEqual(limited.status_code, 429)
 
+    @patch.dict("moderation.ratelimit.LIMITS", {"login": (2, 900)})
+    def test_login_is_limited(self):
+        _make_user("login-rl@example.com", "Latha")
+        extra = {"REMOTE_ADDR": "203.0.113.30"}
+        for _ in range(2):
+            response = self.client.post(
+                reverse("login"),
+                {"username": "login-rl@example.com", "password": "wrong-pass"},
+                **extra,
+            )
+            self.assertEqual(response.status_code, 200)
+        blocked = self.client.post(
+            reverse("login"),
+            {"username": "login-rl@example.com", "password": "A-strong-pass-99"},
+            **extra,
+        )
+        self.assertEqual(blocked.status_code, 200)
+        self.assertContains(blocked, "Too many attempts")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_invalid_typing_json_is_400(self):
+        user = _make_user("json@example.com")
+        post = _make_post(user)
+        self.client.force_login(user)
+        bad = self.client.post(
+            reverse("seekers:typing", args=[post.slug]),
+            data="[1, 2]",
+            content_type="application/json",
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(bad.status_code, 400)
+        self.assertEqual(bad.json()["error"], "json")
+
 
 class ThreadPollCacheTests(TestCase):
     def setUp(self):
@@ -566,6 +647,15 @@ class ThreadPollCacheTests(TestCase):
         self.assertEqual(changed.status_code, 200)
         self.assertEqual(changed.json()["comments"][0]["body"], "A later public reply.")
         self.assertNotEqual(changed["ETag"], etag)
+
+
+class PublicNameTests(TestCase):
+    def test_blank_display_name_does_not_show_email(self):
+        user = User.objects.create_user("hidden@example.com", "hidden@example.com", "A-strong-pass-99", first_name="")
+        post = _make_post(user)
+        page = self.client.get(post.get_absolute_url())
+        self.assertNotContains(page, "hidden@example.com")
+        self.assertContains(page, "Member")
 
 
 class PasswordResetMailTests(TestCase):

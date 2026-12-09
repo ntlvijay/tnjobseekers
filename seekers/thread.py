@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from pages.language import current_lang
-from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, ThreadTyping
+from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, ThreadTyping, public_display_name
 
 TYPING_WINDOW = timedelta(seconds=8)
 
@@ -93,7 +93,9 @@ def _stamp(dt):
 def thread_version(post):
     """Cheap fingerprint so unchanged polls can return 304 without loading the thread."""
     typing_cutoff = timezone.now() - TYPING_WINDOW
-    comments = Comment.objects.filter(job_request=post).aggregate(n=Count("pk"), latest=Max("created_at"))
+    comments = Comment.objects.filter(job_request=post).aggregate(
+        n=Count("pk"), latest=Max("created_at"), edited=Max("updated_at")
+    )
     reacts = CommentReaction.objects.filter(comment__job_request=post).aggregate(
         n=Count("pk"), latest=Max("created_at")
     )
@@ -101,7 +103,7 @@ def thread_version(post):
         n=Count("pk"), latest=Max("updated_at")
     )
     return (
-        f"{comments['n']}:{_stamp(comments['latest'])}:"
+        f"{comments['n']}:{_stamp(comments['latest'])}:{_stamp(comments['edited'])}:"
         f"{reacts['n']}:{_stamp(reacts['latest'])}:"
         f"{typing['n']}:{_stamp(typing['latest'])}"
     )
@@ -126,7 +128,7 @@ def serialize_thread(request, post):
     if request.user.is_authenticated:
         typing_qs = typing_qs.exclude(user_id=request.user.id)
     for row in typing_qs:
-        name = (row.user.first_name or row.user.username).strip()
+        name = public_display_name(row.user)
         if name:
             typers.append(name)
     return {

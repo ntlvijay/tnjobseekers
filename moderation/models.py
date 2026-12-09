@@ -67,14 +67,14 @@ class ContentReport(models.Model):
         "seekers.JobRequest",
         null=True,
         blank=True,
-        on_delete=models.SET_NULL,
+        on_delete=models.CASCADE,
         related_name="reports",
     )
     comment = models.ForeignKey(
         "seekers.Comment",
         null=True,
         blank=True,
-        on_delete=models.SET_NULL,
+        on_delete=models.CASCADE,
         related_name="reports",
     )
     reason = models.CharField(max_length=16, choices=Reason.choices)

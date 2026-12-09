@@ -25,8 +25,8 @@ class RegisterForm(UserCreationForm):
         if User.objects.filter(username__iexact=email).exists():
             raise forms.ValidationError(
                 phrase(
-                    "An account with this email already exists. Log in instead.",
-                    "இந்த மின்னஞ்சல் முகவரியில் ஏற்கனவே ஒரு கணக்கு உள்ளது. உள்நுழையவும்.",
+                    "Could not create this account. Try logging in or use another email.",
+                    "கணக்கை உருவாக்க முடியவில்லை. உள்நுழையவும் அல்லது வேறு மின்னஞ்சல் பயன்படுத்தவும்.",
                 )
             )
         if len(email) > 150:
@@ -74,7 +74,7 @@ class JobRequestForm(forms.ModelForm):
             "title": forms.TextInput(attrs={"class": "control"}),
             "district": forms.Select(attrs={"class": "control"}),
             "category": forms.Select(attrs={"class": "control"}),
-            "description": forms.Textarea(attrs={"class": "control", "rows": 6}),
+            "description": forms.Textarea(attrs={"class": "control", "rows": 6, "maxlength": 5000}),
         }
 
 

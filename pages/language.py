@@ -1,4 +1,5 @@
 from django.utils import translation
+from django.utils.http import url_has_allowed_host_and_scheme
 
 LANG_COOKIE = "tn_lang"
 LANGS = ("en", "ta")
@@ -21,10 +22,15 @@ def phrase(en, ta):
     return ta if translation.get_language() == "ta" else en
 
 
-def safe_next(raw):
-    if raw and raw.startswith("/") and not raw.startswith("//"):
-        return raw
-    return "/"
+def safe_next(raw, request=None):
+    """Allow only a local path. Reject protocol-relative and backslash tricks."""
+    url = (raw or "").strip()
+    if not url.startswith("/") or url.startswith("//") or "\\" in url or url.startswith("/\\"):
+        return "/"
+    allowed_hosts = {request.get_host()} if request is not None else None
+    if not url_has_allowed_host_and_scheme(url, allowed_hosts=allowed_hosts, require_https=False):
+        return "/"
+    return url
 
 
 class UiLanguageMiddleware:

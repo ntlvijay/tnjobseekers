@@ -24,6 +24,14 @@ def _blocked_hits(text):
     return hits
 
 
+def public_display_name(user):
+    """Public byline. Never fall back to the login email stored as username."""
+    name = (getattr(user, "first_name", None) or "").strip()
+    if name:
+        return name
+    return phrase("Member", "உறுப்பினர்")
+
+
 class JobRequest(models.Model):
     """A job seeker saying what work they want. This is not a company vacancy."""
 
@@ -32,7 +40,7 @@ class JobRequest(models.Model):
     slug = models.SlugField(max_length=180, unique=True, blank=True)
     district = models.CharField(max_length=32, choices=District.choices)
     category = models.CharField(max_length=20, choices=Category.choices)
-    description = models.TextField()
+    description = models.TextField(max_length=5000)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -47,7 +55,7 @@ class JobRequest(models.Model):
 
     @property
     def author_name(self):
-        return (self.author.first_name or self.author.username).strip()
+        return public_display_name(self.author)
 
     def clean(self):
         super().clean()
@@ -100,11 +108,12 @@ class Comment(models.Model):
         "self",
         null=True,
         blank=True,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         related_name="replies",
     )
     body = models.TextField(max_length=2000)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["created_at"]
@@ -114,7 +123,7 @@ class Comment(models.Model):
 
     @property
     def author_name(self):
-        return (self.author.first_name or self.author.username).strip()
+        return public_display_name(self.author)
 
     @property
     def initials(self):

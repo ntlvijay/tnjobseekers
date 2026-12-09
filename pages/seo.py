@@ -211,7 +211,9 @@ def sitemap_pairs(request):
     list_path = reverse("seekers:list")
     posts = []
     try:
-        posts = list(JobRequest.objects.order_by("-updated_at"))
+        posts = list(
+            JobRequest.objects.order_by("-updated_at").only("slug", "updated_at", "district", "category")
+        )
     except Exception:
         logging.getLogger(__name__).exception("sitemap skipped job requests")
     used_districts = {post.district for post in posts}

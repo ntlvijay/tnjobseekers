@@ -10,7 +10,7 @@ from django.db import IntegrityError
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.http import HttpResponseNotModified, JsonResponse
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.http import http_date
 from django.views.decorators.http import require_GET, require_POST
@@ -18,7 +18,7 @@ from django.views.decorators.http import require_GET, require_POST
 from listings.choices import Category, District
 from moderation.models import ContentReport
 from moderation.ratelimit import allow_rate
-from pages.language import current_lang
+from pages.language import current_lang, safe_next
 from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld, title_with_place
 from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm, ReportForm
 from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, JobRequest, ThreadTyping
@@ -49,6 +49,13 @@ class SeekerLoginView(LoginView):
     authentication_form = LoginForm
     redirect_authenticated_user = True
 
+    def post(self, request, *args, **kwargs):
+        if not allow_rate(request, "login"):
+            form = self.get_form()
+            form.add_error(None, _rate_message(request))
+            return self.render_to_response(self.get_context_data(form=form))
+        return super().post(request, *args, **kwargs)
+
 
 class SeekerLogoutView(LogoutView):
     next_page = reverse_lazy("home")
@@ -59,6 +66,13 @@ class SeekerPasswordResetView(PasswordResetView):
     email_template_name = "accounts/password_reset_email.txt"
     subject_template_name = "accounts/password_reset_subject.txt"
     success_url = reverse_lazy("password_reset_done")
+
+    def post(self, request, *args, **kwargs):
+        if not allow_rate(request, "reset"):
+            form = self.get_form()
+            form.add_error(None, _rate_message(request))
+            return self.render_to_response(self.get_context_data(form=form))
+        return super().post(request, *args, **kwargs)
 
 
 class SeekerPasswordResetConfirmView(PasswordResetConfirmView):
@@ -87,10 +101,10 @@ def register(request):
     if request.user.is_authenticated:
         return redirect("seekers:list")
     form = RegisterForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST":
         if not allow_rate(request, "register"):
             form.add_error(None, _rate_message(request))
-        else:
+        elif form.is_valid():
             user = form.save()
             login(request, user)
             messages.success(
@@ -101,8 +115,8 @@ def register(request):
                     "கணக்கு வெற்றிகரமாக உருவாக்கப்பட்டது. உங்கள் வேலைத் தேவையைப் பதிவிடலாம்.",
                 ),
             )
-            nxt = request.GET.get("next") or request.POST.get("next")
-            if nxt and nxt.startswith("/") and not nxt.startswith("//"):
+            nxt = safe_next(request.GET.get("next") or request.POST.get("next"), request)
+            if nxt != "/":
                 return redirect(nxt)
             return redirect("seekers:create")
     return render(request, "accounts/register.html", {"form": form})
@@ -141,7 +155,7 @@ def request_list(request):
     if posted:
         posts = posts.filter(created_at__gte=timezone.now() - POSTED_WINDOWS[posted])
     posts = apply_keyword_search(posts, tokens)
-    posts = posts.order_by("-created_at")
+    posts = posts.order_by("-created_at", "-pk")
     page_obj = Paginator(posts, 10).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
@@ -227,9 +241,12 @@ def _resolve_parent(post, parent_id):
 
 def _read_json_body(request):
     try:
-        return json.loads(request.body.decode() or "{}")
-    except json.JSONDecodeError:
-        return {}
+        payload = json.loads(request.body.decode() or "{}")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    return payload
 
 
 def request_detail(request, slug):
@@ -353,8 +370,15 @@ def thread_snapshot(request, slug):
 def thread_typing(request, slug):
     if not request.user.is_authenticated:
         return _json({"ok": False, "error": "auth"}, status=401)
+    if not allow_rate(request, "typing"):
+        return _rate_json(request)
     post = get_object_or_404(JobRequest, slug=slug)
-    payload = _read_json_body(request) if "application/json" in (request.content_type or "") else request.POST
+    if "application/json" in (request.content_type or ""):
+        payload = _read_json_body(request)
+        if payload is None:
+            return _json({"ok": False, "error": "json"}, status=400)
+    else:
+        payload = request.POST
     flag = payload.get("typing", True)
     active = str(flag).lower() not in {"0", "false", "off", ""}
     if active:
@@ -368,18 +392,26 @@ def thread_typing(request, slug):
 def comment_react(request, pk):
     if not request.user.is_authenticated:
         return _json({"ok": False, "error": "auth"}, status=401)
+    if not allow_rate(request, "react"):
+        return _rate_json(request)
     comment = get_object_or_404(Comment.objects.select_related("author"), pk=pk)
-    payload = _read_json_body(request) if "application/json" in (request.content_type or "") else request.POST
+    if "application/json" in (request.content_type or ""):
+        payload = _read_json_body(request)
+        if payload is None:
+            return _json({"ok": False, "error": "json"}, status=400)
+    else:
+        payload = request.POST
     emoji = payload.get("emoji") or ""
     if emoji in {"❤", "♥️"}:
         emoji = "❤️"
     if emoji not in REACTION_EMOJIS:
         return _json({"ok": False, "error": "emoji"}, status=400)
-    existing = CommentReaction.objects.filter(comment=comment, user=request.user, emoji=emoji)
-    if existing.exists():
-        existing.delete()
-    else:
-        CommentReaction.objects.create(comment=comment, user=request.user, emoji=emoji)
+    deleted, _unused = CommentReaction.objects.filter(comment=comment, user=request.user, emoji=emoji).delete()
+    if not deleted:
+        try:
+            CommentReaction.objects.create(comment=comment, user=request.user, emoji=emoji)
+        except IntegrityError:
+            pass
     packed = serialize_comment(comment, request.user, current_lang(request), include_replies=False)
     return _json({"ok": True, "id": comment.pk, "reactions": packed["reactions"]})
 
@@ -430,8 +462,11 @@ def request_delete(request, slug):
     )
 
 
-@login_required
 def comment_delete(request, pk):
+    if not request.user.is_authenticated:
+        if _wants_json(request):
+            return _json({"ok": False, "error": "auth"}, status=401)
+        return redirect(f"{reverse('login')}?next={request.path}")
     comment = get_object_or_404(Comment, pk=pk, author=request.user)
     back = comment.job_request.get_absolute_url()
     if request.method == "POST":
@@ -476,6 +511,9 @@ def _save_report(request, job_request, comment):
             request,
             _say(request, "You cannot report your own post.", "உங்கள் சொந்தப் பதிவைப் புகாரளிக்க முடியாது."),
         )
+        return redirect(back)
+    if request.method == "POST" and not allow_rate(request, "report"):
+        messages.error(request, _rate_message(request))
         return redirect(back)
     existing = ContentReport.objects.filter(reporter=request.user)
     if comment:

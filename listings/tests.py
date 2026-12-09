@@ -44,6 +44,9 @@ class PublicPageTests(TestCase):
         self.assertEqual(index.status_code, 301)
         self.assertEqual(index["Location"], "/requests/")
         self.assertContains(home, "Recent job requests")
+        health = self.client.get("/health/")
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.content, b"ok")
         self.assertNotContains(home, "Company openings")
 
     def test_listing_detail_redirects_to_requests(self):
@@ -95,6 +98,11 @@ class PublicPageTests(TestCase):
         about = self.client.get("/about/")
         self.assertContains(about, "What this site is")
         self.assertContains(about, 'lang="en"')
+        blocked = self.client.get("/lang/ta/?next=https://evil.example/")
+        self.assertEqual(blocked.status_code, 302)
+        self.assertEqual(blocked["Location"], "/")
+        proto = self.client.get("/lang/ta/?next=//evil.example/")
+        self.assertEqual(proto["Location"], "/")
 
     def test_about_and_privacy_describe_accounts(self):
         about = self.client.get("/about/")

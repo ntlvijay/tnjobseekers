@@ -9,6 +9,12 @@ LIMITS = {
     "comment": (20, 600),
     "poll": (30, 60),
     "feedback": (5, 3600),
+    "login": (20, 900),
+    "reset": (8, 3600),
+    "admin_login": (10, 900),
+    "react": (40, 60),
+    "report": (12, 3600),
+    "typing": (30, 60),
 }
 
 
@@ -37,3 +43,19 @@ def allow_rate(request, action):
         cache.set(key, 1, window)
         return True
     return count <= limit
+
+
+class AdminLoginRateMiddleware:
+    """Throttle POST /admin/login/ so staff guessing is not unlimited."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        path = request.path.rstrip("/") or "/"
+        if request.method == "POST" and path == "/admin/login":
+            if not allow_rate(request, "admin_login"):
+                from django.http import HttpResponse
+
+                return HttpResponse("Too many attempts. Wait a minute and try again.\n", status=429)
+        return self.get_response(request)

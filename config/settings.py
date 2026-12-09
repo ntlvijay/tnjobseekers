@@ -97,6 +97,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "moderation.ratelimit.AdminLoginRateMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -211,5 +212,6 @@ EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@localhost")
 if not DEBUG and "console.EmailBackend" in EMAIL_BACKEND:
     logging.getLogger(__name__).warning(
-        "DEBUG=False still uses the console email backend. Password reset will not reach inboxes until SMTP is set."
+        "DEBUG=False still has no SMTP. Password reset will not email anyone until SMTP is set."
     )
+    EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"

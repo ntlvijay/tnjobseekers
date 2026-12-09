@@ -161,7 +161,7 @@ def _ctc_error(request, kind):
 def set_lang(request, code):
     if code not in ("en", "ta"):
         code = "en"
-    response = redirect(safe_next(request.GET.get("next")))
+    response = redirect(safe_next(request.GET.get("next"), request))
     response.set_cookie(
         LANG_COOKIE,
         code,
@@ -242,6 +242,14 @@ def feed_page(request):
 
 
 def health(request):
+    from django.db import connection
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+    except Exception:
+        return HttpResponse("db", status=503, content_type="text/plain")
     return HttpResponse("ok", content_type="text/plain")
 
 
