@@ -395,27 +395,6 @@ a.brand:hover .brand-ta {
   to { transform: translateX(-50%); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ticker-viewport {
-    mask-image: none;
-  }
-
-  .ticker-track {
-    animation: none;
-    width: auto;
-    flex-wrap: wrap;
-  }
-
-  .ticker-seq[aria-hidden="true"] {
-    display: none;
-  }
-
-  .ticker-seq {
-    white-space: normal;
-    flex-wrap: wrap;
-  }
-}
-
 .disclaimer-strip ul,
 .disclaimer-list {
   margin: 0;
