@@ -97,7 +97,9 @@ The app also hard-includes `velaipechu.com`, `www.velaipechu.com`, and `tnjobsee
 
 A push to `main` rebuilds the live site. Ask for a push after a change; it is not sent automatically.
 
-GitHub Actions pings `/health/` about every 10 minutes from 05:30 to 23:30 IST so the free Render box is less likely to sleep during the day. It tries `https://velaipechu.com/health/` first and falls back to `https://tnjobseekers.onrender.com/health/` until DNS is live. Overnight it may still spin down. Optional repo secret `KEEPALIVE_URL` overrides both. This uses most of the 750 free instance hours in a month; do not add a second always-on free service. Pay for Render Starter if you need the site awake at night or cannot rely on GitHub cron.
+GitHub Actions pings `/health/` about every 10 minutes, all day, so the free Render box is less likely to sleep. It tries `https://velaipechu.com/health/` first and falls back to `https://tnjobseekers.onrender.com/health/`. Optional repo secret `KEEPALIVE_URL` overrides both. GitHub can delay cron, so a visit can still hit the Render loading page. A free 5-minute monitor (UptimeRobot or similar) pointed at `https://velaipechu.com/health/` is more reliable. Do not ping `/robots.txt`; Render answers that while the app is asleep, so it will not wake the service.
+
+A running Free service uses most of the 750 free instance hours in a month; a sleeping one does not. Do not add a second always-on free service. If GitHub shows the keepalive workflow as disabled, turn it back on under Actions. Pay for Render Starter if you need the site awake with no spinner.
 
 Password reset needs the SMTP variables. Until those are set, keep the console email backend and the link only appears in the process log.
 

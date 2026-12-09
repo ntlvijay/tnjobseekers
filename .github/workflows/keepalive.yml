@@ -1,18 +1,19 @@
-# Keep the free Render web service awake during India daytime.
-# Window is 05:30–23:30 IST (00:00–18:00 UTC).
-# Interval is 10 minutes, not 14: GitHub cron often starts late, and a 14-minute
-# gap plus delay can exceed Render's 15-minute idle spin-down.
-# Overnight the site may sleep; the 05:30 IST ping wakes it.
+# Keep the free Render web service awake.
+# Render Free spins down after 15 minutes with no inbound HTTP.
+# GitHub cron often starts late, so ping every 10 minutes, not 14.
+# Public-repo scheduled workflows are disabled after 60 days with no
+# repo activity (scheduled runs do not count). Re-enable this workflow
+# on each run so the pings do not silently stop.
 name: Keep Render awake
 
 on:
   schedule:
-    - cron: "*/10 0-17 * * *"
-    - cron: "0 18 * * *"
+    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   ping:
@@ -29,3 +30,15 @@ jobs:
           else
             hit "https://velaipechu.com/health/" || hit "https://tnjobseekers.onrender.com/health/"
           fi
+
+  keep-schedule-enabled:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Reset GitHub inactivity timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keepalive.yml/enable"
