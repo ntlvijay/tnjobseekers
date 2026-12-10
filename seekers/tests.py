@@ -39,7 +39,7 @@ class JobRequestFlowTests(TestCase):
                 "description": "Two years at a clinic desk. I can work day shifts in Madurai.",
             },
         )
-        post = JobRequest.objects.get()
+        post = JobRequest.objects.get(title="Hospital receptionist")
         self.assertRedirects(created, post.get_absolute_url())
         self.assertContains(self.client.get(reverse("seekers:list")), "Hospital receptionist")
         self.assertEqual(self.client.get(post.get_absolute_url()).status_code, 200)
@@ -152,7 +152,7 @@ class JobRequestFlowTests(TestCase):
             },
         )
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(JobRequest.objects.exists())
+        self.assertFalse(JobRequest.objects.filter(title="Any work").exists())
         self.assertContains(response, "processing fee")
         self.assertContains(response, "Remove blocked wording")
         self.client.get("/lang/ta/?next=/requests/new/")
@@ -702,4 +702,31 @@ class DetailTitleTests(TestCase):
         post = _make_post(_make_user("place@example.com"), title="Hospital receptionist")
         page = self.client.get(post.get_absolute_url())
         self.assertContains(page, "<title>Hospital receptionist in Madurai — வேலைPechu</title>", html=False)
+
+
+class SampleDiscussionTests(TestCase):
+    def test_anbu_thiyagu_coimbatore_thread_is_public(self):
+        post = JobRequest.objects.get(title="Looking for part-time job in Coimbatore")
+        self.assertEqual(post.district, "coimbatore")
+        self.assertEqual(post.author_name, "Anbu")
+        self.assertIn("B.Tech", post.description)
+        self.assertIn("part-time", post.description)
+        board = self.client.get(reverse("seekers:list"))
+        self.assertContains(board, "Looking for part-time job in Coimbatore")
+        self.assertContains(board, "Anbu")
+        self.assertNotContains(board, "anbu.sample@velaipechu.invalid")
+        page = self.client.get(post.get_absolute_url())
+        self.assertContains(page, "Anbu")
+        self.assertContains(page, "Thiyagu")
+        self.assertContains(page, "Hi")
+        self.assertNotContains(page, "anbu.sample@velaipechu.invalid")
+        self.assertNotContains(page, "thiyagu.sample@velaipechu.invalid")
+        comments = list(post.comments.order_by("created_at", "pk"))
+        self.assertEqual(len(comments), 2)
+        self.assertEqual(comments[0].author.first_name, "Thiyagu")
+        self.assertEqual(comments[0].body, "Hi")
+        self.assertIsNone(comments[0].parent_id)
+        self.assertEqual(comments[1].author.first_name, "Anbu")
+        self.assertEqual(comments[1].body, "Hi")
+        self.assertEqual(comments[1].parent_id, comments[0].pk)
 
