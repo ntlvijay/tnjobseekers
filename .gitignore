@@ -12,3 +12,5 @@ staticfiles/
 *.egg-info/
 .idea/
 .vscode/
+*.mp4
+brand/
