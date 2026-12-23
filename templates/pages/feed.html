@@ -8,18 +8,24 @@
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் புதிய வேலைத் தேவைகளை RSS வாசகத்தில் உடனுக்குடன் பெறுங்கள்.{% else %}Follow the latest public job requests across Tamil Nadu via RSS.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் புதிய வேலைத் தேவைகளை RSS வாசகத்தில் உடனுக்குடன் பெறுங்கள்.{% else %}Follow the latest public job requests across Tamil Nadu via RSS.{% endif %}{% endblock %}
 
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    <p class="section-kicker">RSS FEED</p>
+    <h1>RSS</h1>
+    {% if ui_lang == "ta" %}
+    <p class="page-lead">புதிய வேலைத் தேவைகளை ஒரு RSS வாசகத்தில் பெற, கீழ்க்காணும் முகவரியை நகலெடுக்கவும்.</p>
+    {% else %}
+    <p class="page-lead">Paste this address into an RSS reader to follow new Tamil Nadu job requests automatically.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
 {% block content %}
-<header class="page-intro">
-  <h1>RSS</h1>
-  {% if ui_lang == "ta" %}
-  <p>புதிய வேலைத் தேவைகளை ஒரு RSS வாசகத்தில் பெற, கீழ்க்காணும் முகவரியை நகலெடுக்கவும்.</p>
-  {% else %}
-  <p>Paste this address into an RSS reader to follow new job requests.</p>
-  {% endif %}
-</header>
 <div class="info-card feed-box">
-  <p class="meta-line">{{ feed_url }}</p>
-  <p><a class="btn-primary" href="{{ feed_url }}">{% if ui_lang == "ta" %}XML ஊட்டம்{% else %}Open XML feed{% endif %}</a></p>
+  <code class="feed-url-code">{{ feed_url }}</code>
+  <p style="margin: 0;"><a class="btn-primary" href="{{ feed_url }}">{% if ui_lang == "ta" %}XML ஊட்டம்{% else %}Open XML feed{% endif %}</a></p>
 </div>
 <section class="panel" aria-label="{% if ui_lang == 'ta' %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent job requests{% endif %}">
   <header class="section-head">

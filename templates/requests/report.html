@@ -3,19 +3,28 @@
 {% block title %}{% if ui_lang == "ta" %}புகார் — வேலைPechu{% else %}Report — வேலைPechu{% endif %}{% endblock %}
 {% block robots %}noindex, follow{% endblock %}
 
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    <div class="reading-shell">
+      {% if ui_lang == "ta" %}
+      <p class="section-kicker">பாதுகாப்புப் புகார்</p>
+      <h1>இதைப் புகாரளியுங்கள்</h1>
+      <p class="page-lead">பணியாளர்கள் மட்டும் இந்தப் புகாரைப் பார்ப்பார்கள். பொது உரையாடலில் இது தெரியாது.</p>
+      {% else %}
+      <p class="section-kicker">SAFETY REPORT</p>
+      <h1>Report this</h1>
+      <p class="page-lead">Staff will see this. It does not appear in the public thread.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
 {% block content %}
-<article>
-  <header class="page-intro">
-    {% if ui_lang == "ta" %}
-    <h1>இதைப் புகாரளியுங்கள்</h1>
-    <p>பணியாளர்கள் மட்டும் இந்தப் புகாரைப் பார்ப்பார்கள். பொது உரையாடலில் இது தெரியாது.</p>
-    {% else %}
-    <h1>Report this</h1>
-    <p>Staff will see this. It does not appear in the public thread.</p>
-    {% endif %}
-  </header>
-  <p class="meta-line">{% if comment %}{{ comment.body|truncatechars:160 }}{% else %}{{ post.title }}{% endif %}</p>
-  <form method="post" class="info-card tool-form stack">
+<article class="reading-shell">
+  <p class="info-card" style="margin: 0 0 1rem;"><strong>{% if comment %}{{ comment.body|truncatechars:160 }}{% else %}{{ post.title }}{% endif %}</strong></p>
+  <form method="post" class="info-card tool-form stack" style="max-width: none; margin-top: 0;">
     {% csrf_token %}
     {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% endif %}
     <div>
@@ -28,8 +37,10 @@
       {{ form.detail }}
       {{ form.detail.errors }}
     </div>
-    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}புகாரை அனுப்புக{% else %}Send report{% endif %}</button>
-    <p><a class="link-button" href="{{ cancel }}">{% if ui_lang == "ta" %}ரத்து{% else %}Cancel{% endif %}</a></p>
+    <div class="detail-actions" style="margin-top: 0;">
+      <button class="btn-primary" style="width: auto;" type="submit">{% if ui_lang == "ta" %}புகாரை அனுப்புக{% else %}Send report{% endif %}</button>
+      <a class="link-button" href="{{ cancel }}">{% if ui_lang == "ta" %}ரத்து{% else %}Cancel{% endif %}</a>
+    </div>
   </form>
 </article>
 {% endblock %}

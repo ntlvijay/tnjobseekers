@@ -13,7 +13,7 @@
   <div class="wrap">
     <div class="vp-hero-grid">
       <div>
-        <p class="hero-title"><span lang="ta">வேலை</span>Pechu · {% if ui_lang == "ta" %}தமிழ்நாடு பொது வேலைப் பலகை{% else %}Tamil Nadu Open Job Board{% endif %}</p>
+        <p class="hero-title">{% if ui_lang == "ta" %}தமிழ்நாடு வேலைத் தேடல் சமூகம் · இலவசம்{% else %}Tamil Nadu Job Community · Free &amp; Public{% endif %}</p>
         {% if ui_lang == "ta" %}
         <h1>நீங்கள் விரும்பும் பணியைப் பதிவிடுங்கள்.<br><span class="hero-em">பொதுவில் பதில்களைப் பெறுங்கள்.</span></h1>
         <p class="lede">வேலை தேடுவோர் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பகிரலாம். நிறுவன விவரம் தெரிந்தவர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>
@@ -23,7 +23,7 @@
         {% endif %}
         <div class="hero-actions">
           <a class="btn-hero-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</span></a>
-          <a class="btn-hero-ghost" href="{% lang_url 'pages:layoff-hub' %}">{% icon "life-buoy" %} <span>{% if ui_lang == "ta" %}பணிநீக்க உதவி &amp; செட்டில்மென்ட்{% else %}Layoff Help &amp; Settlement{% endif %}</span></a>
+          <a class="btn-hero-ghost" href="{% lang_url 'pages:layoff-hub' %}">{% icon "life-buoy" %} <span>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Help &amp; Tools{% endif %}</span></a>
         </div>
       </div>
 

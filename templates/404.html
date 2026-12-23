@@ -1,16 +1,18 @@
 {% extends "base.html" %}
+{% load langlabel %}
 
 {% block title %}{% if ui_lang == "ta" %}பக்கம் கிடைக்கவில்லை — வேலைPechu{% else %}Page not found — வேலைPechu{% endif %}{% endblock %}
 {% block robots %}noindex, follow{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}நீங்கள் தேடிய பக்கம் இல்லை. வேலைப்பேச்சு முகப்பு அல்லது வேலைத் தேவைகளுக்குச் செல்லவும்.{% else %}That address is not a page on Velaipechu. Open home or the job request list.{% endif %}{% endblock %}
 
 {% block content %}
-<section class="page-intro">
+<section class="empty-hero">
+  <div class="hub-mark" aria-hidden="true">{% icon "search" %}</div>
   <h1>{% if ui_lang == "ta" %}மன்னிக்கவும்! இந்தப் பக்கம் கிடைக்கவில்லை{% else %}That page is not here{% endif %}</h1>
   <p>{% if ui_lang == "ta" %}நீங்கள் தேடும் இணையப் பக்கம் அகற்றப்பட்டிருக்கலாம் அல்லது இதன் முகவரி மாற்றப்பட்டிருக்கலாம்.{% else %}This address is not a page on this site.{% endif %}</p>
+  <div class="empty-actions">
+    <a class="btn-primary" href="{% lang_url 'home' %}">{% if ui_lang == "ta" %}முகப்புப் பக்கம்{% else %}Home{% endif %}</a>
+    <a class="btn-external" href="{% lang_url 'seekers:list' %}">{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job requests{% endif %}</a>
+  </div>
 </section>
-<div class="empty-actions">
-  <a class="link-pill" href="{% url 'home' %}">{% if ui_lang == "ta" %}முகப்புப் பக்கம்{% else %}Home{% endif %}</a>
-  <a class="link-pill" href="{% url 'seekers:list' %}">{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job requests{% endif %}</a>
-</div>
 {% endblock %}

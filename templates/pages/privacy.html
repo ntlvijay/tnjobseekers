@@ -7,14 +7,26 @@
 {% block og_description %}{% if ui_lang == "ta" %}கணக்கில் பெயரும் மின்னஞ்சலும் மட்டுமே சேமிக்கப்படும். ரெஸ்யூம் கோப்புகள் சேமிக்கப்படுவதில்லை.{% else %}How வேலைPechu handles accounts, cookies, and privacy — we never collect or store CV files.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}கணக்கில் பெயரும் மின்னஞ்சலும் மட்டுமே சேமிக்கப்படும். ரெஸ்யூம் கோப்புகள் சேமிக்கப்படுவதில்லை.{% else %}How வேலைPechu handles accounts, cookies, and privacy — we never collect or store CV files.{% endif %}{% endblock %}
 
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    <div class="reading-shell">
+      <p class="section-kicker">{% if ui_lang == "ta" %}தனியுரிமை{% else %}PRIVACY POLICY{% endif %}</p>
+      <h1>{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை (Privacy Policy){% else %}Privacy{% endif %}</h1>
+      <p class="page-lead">{% if ui_lang == "ta" %}கணக்கு விவரங்கள், பொதுப் பதிவுகள் மற்றும் குக்கீகள் எவ்வாறு பயன்படுத்தப்படுகின்றன என்ற தெளிவான விளக்கம்.{% else %}How வேலைPechu handles accounts, public posts, and cookies — we never collect or store CV files.{% endif %}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
 {% block content %}
-<article>
-  <header class="page-intro">
-    <h1>{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை (Privacy Policy){% else %}Privacy{% endif %}</h1>
-  </header>
+<article class="reading-shell">
   <div class="info-stack">
     {% if ui_lang == "ta" %}
-    <section class="info-card"><p>பயனர்களின் கணக்கில் பெயர், மின்னஞ்சல் முகவரி மற்றும் பாதுகாப்பான கடவுச்சொல் மட்டுமே சேமிக்கப்படுகிறது. இதன் மூலம் வேலைக் கோரிக்கைகளைப் பதிவிடவும், கருத்துகளைப் பகிரவும் முடியும். ரெஸ்யூம் (CV) கோப்புகள் எதுவும் சேமிக்கப்படுவதில்லை. தகவல்களை வாசிப்பதற்கு கணக்கு தேவையில்லை.</p></section>
+    <section class="info-card">
+      <h2>கணக்கில் சேமிக்கப்படும் விவரங்கள்</h2>
+      <p>பயனர்களின் கணக்கில் பெயர், மின்னஞ்சல் முகவரி மற்றும் பாதுகாப்பான கடவுச்சொல் மட்டுமே சேமிக்கப்படுகிறது. இதன் மூலம் வேலைக் கோரிக்கைகளைப் பதிவிடவும், கருத்துகளைப் பகிரவும் முடியும். ரெஸ்யூம் (CV) கோப்புகள் எதுவும் சேமிக்கப்படுவதில்லை. தகவல்களை வாசிப்பதற்கு கணக்கு தேவையில்லை.</p>
+    </section>
     <section class="info-card">
       <h2>பொதுவெளியில் பகிரப்படும் தகவல்கள்</h2>
       <p>நீங்கள் பதிவிடும் விவரங்கள் (பெயர், பணி எதிர்பார்ப்பு, மற்றும் கருத்துகள்) அனைவரும் பார்க்கும் வகையில் பொதுவெளியில் இடம்பெறும். தொலைபேசி எண், முழு வீட்டு முகவரி, ஆதார்/PAN போன்ற தனிப்பட்ட விவரங்களைப் பதிவிலோ கருத்திலோ பகிர வேண்டாம்.</p>
@@ -33,7 +45,10 @@
       <p>எங்களைப் பற்றி பக்கத்தில் உள்ள படிவம் உங்கள் பெயர், மின்னஞ்சல் மற்றும் செய்தியைப் பணியாளர்களுக்காகச் சேமிக்கும். இது பொதுவில் தெரியாது; பிற பயனர்களுக்கும் காட்டப்படாது.</p>
     </section>
     {% else %}
-    <section class="info-card"><p>An account stores your name, email address, and encrypted password so you can post a job request and reply in public discussions. We never collect or store CV or resume files, and you do not need an account to browse pages.</p></section>
+    <section class="info-card">
+      <h2>What your account stores</h2>
+      <p>An account stores your name, email address, and encrypted password so you can post a job request and reply in public discussions. We never collect or store CV or resume files, and you do not need an account to browse pages.</p>
+    </section>
     <section class="info-card">
       <h2>What is visible to everyone</h2>
       <p>Your display name, job requests, and comments are public. Please never share your phone number, full home address, or government ID numbers in a public post or comment.</p>

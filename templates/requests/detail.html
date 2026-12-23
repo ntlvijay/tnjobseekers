@@ -20,35 +20,44 @@
 <script src="{% static 'js/share.js' %}" defer></script>
 {% endblock %}
 
-{% block content %}
-<div class="detail-column">
-{% include "partials/breadcrumbs.html" %}
-<article class="card detail-sheet">
-  <div class="card-top">
-    <div class="post-author">
-      <span class="post-avatar" aria-hidden="true" style="background: {{ post.avatar_hex }}">{{ post.initials }}</span>
-      <div class="post-author-meta">
-        <p class="post-name">{{ post.author_name }}</p>
-        <p class="post-date">{{ post.created_at|date:"d M Y" }}</p>
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    <div class="detail-column">
+      {% include "partials/breadcrumbs.html" %}
+      <h1>{{ post.title }}</h1>
+      <div class="detail-banner-meta">
+        <div class="post-author">
+          <span class="post-avatar" aria-hidden="true" style="background: {{ post.avatar_hex }}">{{ post.initials }}</span>
+          <div class="post-author-meta">
+            <p class="post-name">{{ post.author_name }}</p>
+            <p class="post-date">{{ post.created_at|date:"d M Y" }}</p>
+          </div>
+        </div>
+        <div class="chips">
+          {% if post.situation and post.situation != "open" %}
+          <span class="chip chip--{{ post.situation }}">{{ post.get_situation_display|in_lang:ui_lang }}</span>
+          {% endif %}
+          <span class="chip">{{ post.get_category_display|in_lang:ui_lang }}</span>
+          <span class="chip">{{ post.get_district_display|in_lang:ui_lang }}</span>
+        </div>
       </div>
     </div>
-    <div class="chips">
-      {% if post.situation and post.situation != "open" %}
-      <span class="chip chip--{{ post.situation }}">{{ post.get_situation_display|in_lang:ui_lang }}</span>
-      {% endif %}
-      <span class="chip">{{ post.get_category_display|in_lang:ui_lang }}</span>
-      <span class="chip">{{ post.get_district_display|in_lang:ui_lang }}</span>
-    </div>
   </div>
-  <h1>{{ post.title }}</h1>
-  <div class="detail-body">{{ post.description|linebreaks }}</div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="detail-column">
+<article class="card detail-sheet">
+  <div class="detail-body" style="margin-top: 0;">{{ post.description|linebreaks }}</div>
   {% if user == post.author %}
-  <p style="margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+  <p class="detail-actions">
     <a class="btn-external" href="{% url 'seekers:edit' post.slug %}">{% if ui_lang == "ta" %}திருத்துக{% else %}Edit{% endif %}</a>
     <a class="link-button" href="{% url 'seekers:delete' post.slug %}">{% if ui_lang == "ta" %}நீக்குக{% else %}Delete{% endif %}</a>
   </p>
   {% elif user.is_authenticated %}
-  <p style="margin-top: 1rem;">
+  <p class="detail-actions">
     <a class="link-button" href="{% url 'seekers:report' post.slug %}">{% if ui_lang == "ta" %}புகார்{% else %}Report{% endif %}</a>
   </p>
   {% endif %}

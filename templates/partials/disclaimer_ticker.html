@@ -1,3 +1,4 @@
+{% load langlabel %}
 <aside class="ticker" aria-label="{% if ui_lang == 'ta' %}பொறுப்புத் துறப்பு அறிக்கை{% else %}Disclaimer{% endif %}">
   <div class="ticker-viewport">
     <div class="ticker-track">
@@ -8,5 +9,5 @@
       {% endfor %}
     </div>
   </div>
-  <a class="ticker-more" href="{% url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Full disclaimer{% endif %}</a>
+  <a class="ticker-more" href="{% lang_url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Full disclaimer{% endif %}</a>
 </aside>

@@ -7,12 +7,20 @@
 {% block og_description %}{% if ui_lang == "ta" %}வேலைப்பேச்சு என்பது வேலைவாய்ப்பு முகமை அல்ல. வேலைக்காக யாரிடமும் பணம் கொடுக்க வேண்டாம்.{% else %}Important safety disclaimer: Velaipechu is not a placement agency and never charges job seekers.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}வேலைப்பேச்சு என்பது வேலைவாய்ப்பு முகமை அல்ல. வேலைக்காக யாரிடமும் பணம் கொடுக்க வேண்டாம்.{% else %}Important safety disclaimer: Velaipechu is not a placement agency and never charges job seekers.{% endif %}{% endblock %}
 
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    <div class="reading-shell">
+      <p class="section-kicker">{% if ui_lang == "ta" %}பாதுகாப்பு &amp; விதிகள்{% else %}SAFETY &amp; RULES{% endif %}</p>
+      <h1>{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு அறிக்கை (Disclaimer){% else %}Disclaimer{% endif %}</h1>
+      <p class="page-lead">{% if ui_lang == "ta" %}இந்த இணையதளத்தைப் பயன்படுத்துவதற்கு முன் கீழ்க்காணும் விதிமுறைகளையும் வழிகாட்டுதல்களையும் முழுமையாக வாசிக்கவும்.{% else %}Please read these important points carefully before using வேலைPechu.{% endif %}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
 {% block content %}
-<article>
-  <header class="page-intro">
-    <h1>{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு அறிக்கை (Disclaimer){% else %}Disclaimer{% endif %}</h1>
-    <p>{% if ui_lang == "ta" %}இந்த இணையதளத்தைப் பயன்படுத்துவதற்கு முன் கீழ்க்காணும் விதிமுறைகளையும் வழிகாட்டுதல்களையும் முழுமையாக வாசிக்கவும்.{% else %}Please read these important points carefully before using வேலைPechu.{% endif %}</p>
-  </header>
+<article class="reading-shell">
   <div class="info-stack">
     {% if ui_lang == "ta" %}
     <section class="info-card">
