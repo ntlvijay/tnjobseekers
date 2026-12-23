@@ -231,6 +231,7 @@ def sitemap_pairs(request):
         "home",
         "pages:ctc",
         "pages:resume",
+        "pages:district-index",
         "pages:layoff-hub",
         "pages:layoff-settlement",
         "pages:layoff-scam-check",
@@ -246,9 +247,13 @@ def sitemap_pairs(request):
     for name in static_names:
         path = reverse(name)
         rows.append((request.build_absolute_uri(path), ""))
+    from pages.districts_data import DISTRICT_LASTMOD
     from pages.guides import GUIDES
     from pages.layoff_data import LAYOFF_GUIDES, LAYOFF_LASTMOD
 
+    for value, _label in District.choices:
+        path = reverse("pages:district-detail", kwargs={"district": value})
+        rows.append((request.build_absolute_uri(path), DISTRICT_LASTMOD))
     for guide in GUIDES:
         path = reverse("pages:guide-detail", kwargs={"slug": guide["slug"]})
         rows.append((request.build_absolute_uri(path), LAYOFF_LASTMOD))

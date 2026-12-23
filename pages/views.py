@@ -10,6 +10,12 @@ from xml.sax.saxutils import escape
 
 from listings.choices import Category, District
 from moderation.ratelimit import allow_rate
+from pages.districts_data import (
+    FEATURED_DISTRICT_SLUGS,
+    all_districts,
+    district_label,
+    get_district_info,
+)
 from pages.forms import FeedbackForm
 from pages.guides import GUIDES, get_guide, guide_desc, guide_title
 from pages.layoff_data import (
@@ -30,11 +36,16 @@ from pages.language import LANG_COOKIE, current_lang, safe_next
 
 
 def home(request):
+    lang = current_lang(request)
     posts = list(
         JobRequest.objects.select_related("author")
         .annotate(comment_count=Count("comments"))
         .order_by("-created_at", "-pk")[:10]
     )
+    featured_districts = [
+        {"slug": slug, "label": district_label(slug, lang)}
+        for slug in FEATURED_DISTRICT_SLUGS
+    ]
     return render(
         request,
         "pages/home.html",
@@ -47,7 +58,8 @@ def home(request):
             "selected_category": "",
             "selected_posted": "",
             "search_q": "",
-            "share": share_payload(current_lang(request)),
+            "featured_districts": featured_districts,
+            "share": share_payload(lang),
         },
     )
 
@@ -194,6 +206,122 @@ def set_lang(request, code):
 
 def resume(request):
     return render(request, "pages/resume.html")
+
+
+def district_index(request):
+    lang = current_lang(request)
+    counts = dict(
+        JobRequest.objects.values_list("district").annotate(c=Count("pk"))
+    )
+    rows = []
+    for info in all_districts(lang):
+        info["count"] = counts.get(info["slug"], 0)
+        rows.append(info)
+    crumbs = [
+        {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
+        {
+            "name": "38 மாவட்டங்கள்" if lang == "ta" else "Tamil Nadu Districts",
+            "url": request.build_absolute_uri(reverse("pages:district-index")),
+        },
+    ]
+    return render(
+        request,
+        "pages/districts/index.html",
+        {
+            "districts": rows,
+            "crumbs": crumbs,
+            "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
+        },
+    )
+
+
+def district_detail(request, district):
+    lang = current_lang(request)
+    info = get_district_info(district, lang)
+    if not info:
+        raise Http404()
+    district_posts = list(
+        JobRequest.objects.select_related("author")
+        .annotate(comment_count=Count("comments"))
+        .filter(district=district)
+        .order_by("-created_at", "-pk")[:12]
+    )
+    post_count = JobRequest.objects.filter(district=district).count()
+    display_posts = district_posts
+    if not display_posts:
+        display_posts = list(
+            JobRequest.objects.select_related("author")
+            .annotate(comment_count=Count("comments"))
+            .order_by("-created_at", "-pk")[:6]
+        )
+    crumbs = [
+        {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
+        {
+            "name": "38 மாவட்டங்கள்" if lang == "ta" else "Tamil Nadu Districts",
+            "url": request.build_absolute_uri(reverse("pages:district-index")),
+        },
+        {
+            "name": info["name"],
+            "url": request.build_absolute_uri(request.path),
+        },
+    ]
+    if lang == "ta":
+        faq_pairs = [
+            (
+                f"{info['name']} மாவட்டத்தில் எங்கு அதிக வேலை வாய்ப்புகள் உள்ளன?",
+                f"{info['name']} மாவட்டத்தின் முக்கிய வேலைப் பகுதிகள்: {info['hubs']}. முக்கிய துறைகள்: {info['sectors']}.",
+            ),
+            (
+                f"{info['name']} வேலைக்கு வேலைPechu-இல் கட்டணம் உள்ளதா?",
+                "இல்லை. வேலைPechu முற்றிலும் இலவசம்; வேலைக்காக யாரிடமும் பணம் செலுத்த வேண்டாம்.",
+            ),
+        ]
+    else:
+        faq_pairs = [
+            (
+                f"Where are the main hiring hubs in {info['name_en']} district?",
+                f"Key towns and work hubs in {info['name_en']} include {info['hubs_en']}. Major sectors include {info['sectors_en']}.",
+            ),
+            (
+                f"Is it free to post a job request for {info['name_en']} on வேலைPechu?",
+                "Yes. Posting a job request and receiving public replies is completely free. Never pay anyone for a job or interview.",
+            ),
+        ]
+    collection_ld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": f"Jobs & Job Requests in {info['name_en']}, Tamil Nadu",
+        "url": request.build_absolute_uri(request.path),
+        "inLanguage": ["en", "ta"],
+        "about": {
+            "@type": "AdministrativeArea",
+            "name": f"{info['name_en']}, Tamil Nadu, India",
+        },
+    }
+    page_ld = dumps_ld(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                collection_ld,
+                breadcrumb_ld(request, crumbs),
+                faq_ld(faq_pairs),
+            ],
+        }
+    )
+    return render(
+        request,
+        "pages/districts/detail.html",
+        {
+            "district": info,
+            "posts": district_posts,
+            "display_posts": display_posts,
+            "post_count": post_count,
+            "categories": Category.choices,
+            "crumbs": crumbs,
+            "page_ld": page_ld,
+            "share": share_payload(lang),
+        },
+    )
 
 
 def _layoff_crumbs(request, lang, current_name=None):

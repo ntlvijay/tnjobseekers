@@ -10,8 +10,8 @@
 {% include "partials/breadcrumbs.html" %}
 <header class="section-head">
   <div>
-    <h1>{% if facet_place and not facet_work %}{% if ui_lang == "ta" %}{{ facet_place }} — வேலை நாடுவோரின் கோரிக்கைகள்{% else %}Job seeker requests in {{ facet_place }}{% endif %}{% elif facet_work and not facet_place %}{% if ui_lang == "ta" %}{{ facet_work }} — வேலை நாடுவோரின் கோரிக்கைகள்{% else %}{{ facet_work }} job seeker requests{% endif %}{% elif ui_lang == "ta" %}வேலை நாடுவோரின் கோரிக்கைகள்{% else %}Job seeker requests{% endif %}</h1>
-    <p class="section-note">{% if ui_lang == "ta" %}பணி எதிர்பார்ப்புகளின் பொதுப் பதிவுகள். கலந்துரையாடல்கள் பொதுப்பார்வைக்கு உரியவை.{% else %}Public job requests with open discussion.{% endif %}</p>
+    <h1>{% if facet_place and not facet_work %}{% if ui_lang == "ta" %}{{ facet_place }} — வேலைத் தேவைகள்{% else %}Job Requests in {{ facet_place }}{% endif %}{% elif facet_work and not facet_place %}{% if ui_lang == "ta" %}{{ facet_work }} — வேலைத் தேவைகள்{% else %}{{ facet_work }} Job Requests in Tamil Nadu{% endif %}{% elif ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job Requests in Tamil Nadu{% endif %}</h1>
+    <p class="section-note">{% if ui_lang == "ta" %}வேலை தேடுபவர்களின் பொதுப் பதிவுகள். தெரிந்த வாய்ப்புகளைப் பொதுவில் பகிரலாம்.{% else %}Public job requests from across Tamil Nadu — reply openly if you know an opening.{% endif %}</p>
   </div>
   <span class="count-pill">{{ page_obj.paginator.count }} {% if ui_lang == "ta" %}பதிவுகள்{% else %}requests{% endif %}</span>
 </header>

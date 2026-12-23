@@ -197,3 +197,54 @@ class LayoffHubTests(TestCase):
         self.assertContains(decoder, '"@type":"FAQPage"')
         self.assertContains(self.client.get(reverse("pages:layoff-settlement")), '"@type":"WebApplication"')
         self.assertContains(self.client.get(reverse("pages:ctc")), '"@type":"WebApplication"')
+
+
+class DistrictSeoTests(TestCase):
+    def test_all_38_districts_have_unique_bilingual_seo_pages_and_sitemap_entries(self):
+        from listings.choices import District
+
+        index = self.client.get(reverse("pages:district-index"))
+        self.assertEqual(index.status_code, 200)
+        self.assertContains(index, "All 38 Districts")
+        self.assertContains(index, "Krishnagiri")
+        self.assertContains(index, "Tiruchirappalli")
+        self.assertContains(index, "Virudhunagar")
+
+        sitemap = self.client.get("/sitemap.xml")
+        self.assertContains(sitemap, "/districts/")
+        for slug, _label in District.choices:
+            self.assertContains(sitemap, f"/districts/{slug}/")
+
+        # Spot-check multiple districts across TN in English + Tamil
+        for slug, expected_hub in (
+            ("krishnagiri", "Hosur SIPCOT"),
+            ("tiruchirappalli", "Thuvakudi"),
+            ("virudhunagar", "Sivakasi"),
+            ("salem", "Hasthampatti"),
+            ("kanniyakumari", "Nagercoil"),
+            ("kanchipuram", "Sriperumbudur"),
+        ):
+            en = self.client.get(reverse("pages:district-detail", kwargs={"district": slug}) + "?lang=en")
+            self.assertEqual(en.status_code, 200, slug)
+            self.assertContains(en, expected_hub)
+            self.assertContains(en, '"@type":"CollectionPage"')
+            self.assertContains(en, '"@type":"FAQPage"')
+            ta = self.client.get(reverse("pages:district-detail", kwargs={"district": slug}) + "?lang=ta")
+            self.assertEqual(ta.status_code, 200, slug)
+            self.assertContains(ta, "மாவட்டத்தில் வேலை தேடுகிறீர்களா?")
+
+        self.assertEqual(self.client.get("/districts/not-a-district/").status_code, 404)
+
+    def test_district_preset_prefills_request_form_and_home_links_districts(self):
+        from django.contrib.auth.models import User
+
+        home = self.client.get("/")
+        self.assertContains(home, "/districts/")
+        self.assertContains(home, "/districts/salem/")
+        self.assertContains(home, "/districts/krishnagiri/")
+
+        user = User.objects.create_user("dist@example.com", "dist@example.com", "A-strong-pass-99", first_name="Siva")
+        self.client.force_login(user)
+        form = self.client.get(reverse("seekers:create") + "?district=salem")
+        self.assertEqual(form.status_code, 200)
+        self.assertContains(form, 'value="salem" selected')

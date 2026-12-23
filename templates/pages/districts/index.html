@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்ட வேலைத் தேவைகள் — வேலைPechu{% else %}Jobs &amp; Job Requests Across All 38 Tamil Nadu Districts — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்ட வேலை வாய்ப்புத் தேடல்{% else %}Browse Jobs Across All 38 Districts of Tamil Nadu{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்ட வேலைத் தேவைகள்{% else %}All 38 Tamil Nadu Districts — வேலைPechu{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}சென்னை, கோவை, மதுரை, திருச்சி, சேலம், திருப்பூர், ஓசூர் உட்பட தமிழ்நாட்டின் 38 மாவட்டங்களிலும் உள்ள முக்கிய தொழில் பகுதிகள் மற்றும் பொது வேலைத் தேவைகளைப் பாருங்கள்.{% else %}Explore job requests, local hiring hubs, and career tips across all 38 districts of Tamil Nadu — from Chennai, Coimbatore, Madurai, and Trichy to Hosur, Salem, Tiruppur, and Kanniyakumari.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்டங்களிலும் உள்ள முக்கிய தொழில் பகுதிகள் மற்றும் பொது வேலைத் தேவைகள்.{% else %}Explore local hiring hubs and free public job requests across all 38 districts of Tamil Nadu.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்ட வேலைப் பகுதிகள் மற்றும் பொது வேலைத் தேவைகள்.{% else %}Explore local hiring hubs and free public job requests across all 38 districts of Tamil Nadu.{% endif %}{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+
+{% block content %}
+{% include "partials/breadcrumbs.html" %}
+
+<header class="page-intro">
+  <p class="section-kicker">{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் · 38 மாவட்டங்கள்{% else %}ALL 38 DISTRICTS OF TAMIL NADU{% endif %}</p>
+  <h1>{% if ui_lang == "ta" %}மாவட்டம் வாரியாக வேலைத் தேடல்{% else %}Jobs &amp; Job Requests by Tamil Nadu District{% endif %}</h1>
+  <p>
+    {% if ui_lang == "ta" %}
+    உங்கள் மாவட்டத்தைத் தேர்ந்தெடுத்து, அங்குள்ள முக்கிய தொழில் பகுதிகள், பணி வாய்ப்புள்ள துறைகள் மற்றும் பொது வேலைத் தேவைகளைப் பாருங்கள். இது அரசு இணையதளமோ வேலைவாய்ப்பு முகமையோ அல்ல.
+    {% else %}
+    Choose any of Tamil Nadu's 38 districts to see local work hubs, top sectors, safe job-search tips, and live public job requests. Independent community guide — not a government site or agency.
+    {% endif %}
+  </p>
+</header>
+
+<div class="district-grid">
+  {% for d in districts %}
+  <a class="card district-card" href="{% lang_url 'pages:district-detail' district=d.slug %}">
+    <div class="district-card-top">
+      <h2>{{ d.name }}</h2>
+      {% if d.count %}
+      <span class="count-pill">{{ d.count }}</span>
+      {% endif %}
+    </div>
+    <p class="district-hubs">{% icon "map-pin" %} <span>{{ d.hubs }}</span></p>
+    <p class="district-sectors">{{ d.sectors }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

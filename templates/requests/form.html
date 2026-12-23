@@ -4,8 +4,8 @@
 
 {% block content %}
 <header class="page-intro">
-  <h1>{% if editing %}{% if ui_lang == "ta" %}உங்கள் கோரிக்கையைத் திருத்துக{% else %}Edit your request{% endif %}{% else %}{% if ui_lang == "ta" %}உங்கள் வேலைத் தேவையைப் பதிவிடுங்கள்{% else %}Post that you need a job{% endif %}{% endif %}</h1>
-  <p>{% if ui_lang == "ta" %}நீங்கள் எதிர்பார்க்கும் பணி, மாவட்டம் மற்றும் உங்களால் செய்ய முடிந்தவற்றை விவரிக்கவும். பதிவில் தனிப்பட்ட விவரங்களைப் பகிர வேண்டாம்.{% else %}Say the department, district, and what you can do. Do not share personal details in a post.{% endif %}</p>
+  <h1>{% if editing %}{% if ui_lang == "ta" %}உங்கள் கோரிக்கையைத் திருத்துக{% else %}Edit Your Job Request{% endif %}{% else %}{% if ui_lang == "ta" %}உங்கள் வேலைத் தேவையைப் பதிவிடுங்கள்{% else %}Post Your Job Request{% endif %}{% endif %}</h1>
+  <p>{% if ui_lang == "ta" %}நீங்கள் தேடும் பணி, மாவட்டம் மற்றும் உங்களால் செய்ய முடிந்தவற்றைத் தெளிவாக எழுதுங்கள். தொலைபேசி எண், ஆதார் போன்ற தனிப்பட்ட விவரங்களைப் பகிர வேண்டாம்.{% else %}Mention your preferred district, department, and the skills you have. Please do not share your phone number, Aadhaar, or bank details.{% endif %}</p>
 </header>
 <form method="post" class="info-card tool-form stack">
   {% csrf_token %}

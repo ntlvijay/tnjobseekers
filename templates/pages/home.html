@@ -1,22 +1,23 @@
 {% extends "base.html" %}
 {% load langlabel static %}
 
-{% block title %}வேலைPechu — TN jobs and job talk{% endblock %}
-{% block og_title %}வேலைPechu — TN jobs and job talk{% endblock %}
-{% block twitter_title %}வேலைPechu — TN jobs and job talk{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணியைப் பதிவிடலாம். பதில்கள் பொதுவில் இருக்கும்.{% else %}Looking for a job in Tamil Nadu? Post what you need. Others can reply in public.{% endif %}{% endblock %}
-{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களின் பொது வேலைத் தேவைகள் மற்றும் பதில்கள்.{% else %}Public job requests and discussion in Tamil Nadu.{% endif %}{% endblock %}
+{% block title %}வேலைPechu — Tamil Nadu Jobs &amp; Job Requests (All 38 Districts){% endblock %}
+{% block og_title %}வேலைPechu — Tamil Nadu Jobs &amp; Career Discussion{% endblock %}
+{% block twitter_title %}வேலைPechu — Tamil Nadu Jobs &amp; Career Discussion{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}சென்னை, கோவை, மதுரை, திருச்சி, சேலம் உட்பட தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணியைப் பதிவிடலாம். பதில்கள் பொதுவில் இருக்கும்.{% else %}Looking for a job in Chennai, Coimbatore, Madurai, Trichy, Salem, or any of Tamil Nadu's 38 districts? Post what you need and get public replies for free.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்களின் பொது வேலைத் தேவைகள் மற்றும் பதில்கள்.{% else %}Free public job requests, salary tools, and career help across all 38 districts of Tamil Nadu.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்களுக்கான பொதுப் பலகை &amp; வழிகாட்டி.{% else %}Free public job requests, salary tools, and layoff help across all 38 districts of Tamil Nadu.{% endif %}{% endblock %}
 
 {% block content %}
 <section class="bento">
   <div class="bento-hero">
-    <p class="hero-title"><span lang="ta">வேலை</span><span class="gradient-text">Pechu</span> — TN jobs and job talk</p>
+    <p class="hero-title"><span lang="ta">வேலை</span><span class="gradient-text">Pechu</span> — Tamil Nadu Jobs &amp; Career Discussion</p>
     {% if ui_lang == "ta" %}
-    <h1>நீங்கள் விரும்பும் பணியைப் பதிவிடுங்கள்.<br><span class="gradient-text">நேரடியாகப் பதில்களைப் பெறுங்கள்.</span></h1>
-    <p class="lede">வேலை நாடுவோர் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பகிரலாம். பிற பயனர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>
+    <h1>நீங்கள் விரும்பும் பணியைப் பதிவிடுங்கள்.<br><span class="gradient-text">தமிழ்நாடு முழுவதும் பொதுவில் பதில்களைப் பெறுங்கள்.</span></h1>
+    <p class="lede">வேலை தேடுவோர் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பகிரலாம். நிறுவன விவரம் தெரிந்தவர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>
     {% else %}
     <h1>Looking for a job in Tamil Nadu?<br><span class="gradient-text">Post what you need.</span></h1>
-    <p class="lede">A job discussion website for <strong class="gradient-text" lang="ta">நம்ம தமிழ் மக்கள்</strong>.</p>
+    <p class="lede">A free, open job board and career guide for <strong class="gradient-text" lang="ta">நம்ம தமிழ் மக்கள்</strong> across all 38 districts.</p>
     {% endif %}
     <a class="btn-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a>
     <div id="find" class="hero-search">
@@ -26,43 +27,43 @@
   <a class="bento-tile bento-tile-accent" href="{% lang_url 'seekers:list' %}">
     <span class="bento-icon">{% icon "user-search" %}</span>
     <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}பணி நாடுபவர்கள்{% else %}Job seekers{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}வேலைத் தேவைப் பதிவுகள் மற்றும் பொதுக் கலந்துரையாடல்கள்.{% else %}Public posts and public comments.{% endif %}</p>
+      <strong>{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job Requests{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் உள்ள வேலைத் தேவைப் பதிவுகளைப் பார்த்துப் பொதுவில் பதிலளிக்கலாம்.{% else %}Browse job requests across Tamil Nadu and share helpful replies openly.{% endif %}</p>
     </div>
   </a>
   <a class="bento-tile bento-tile-layoff" href="{% lang_url 'pages:layoff-hub' %}">
     <span class="bento-icon">{% icon "life-buoy" %}</span>
     <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff help{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு, போலி HR சோதனை, HR மின்னஞ்சல் மாதிரிகள்.{% else %}Final settlement &amp; gratuity calculator, fake job check, HR words explained &amp; 48-hour checklist.{% endif %}</p>
+      <strong>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Help{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு, போலி HR சோதனை, HR மின்னஞ்சல் மாதிரிகள்.{% else %}Settlement &amp; gratuity calculator, fake job check, HR email templates &amp; 48-hour checklist.{% endif %}</p>
     </div>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:ctc' %}">
     <span class="bento-icon">{% icon "calculator" %}</span>
     <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC estimate{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}ஆண்டு CTC, நிலையான மற்றும் மாறும் ஊதியம். தோராயம் மட்டுமே.{% else %}Annual CTC, fixed and variable. Not advice.{% endif %}</p>
+      <strong>{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC Salary Calculator{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}ஆண்டு CTC-இலிருந்து மாதத்தில் கையில் கிடைக்கும் தோராய சம்பளத்தைக் கணக்கிடுங்கள்.{% else %}Check roughly how much monthly in-hand salary you get from your annual CTC.{% endif %}</p>
     </div>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:resume' %}">
     <span class="bento-icon">{% icon "file-text" %}</span>
     <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}விண்ணப்பக் குறிப்பு தயாரிக்கும் முன் கவனிக்க வேண்டியவை.{% else %}Check the list before you write.{% endif %}</p>
+      <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume Checklist{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}விண்ணப்பிக்கும் முன் உங்கள் ரெஸ்யூமில் சரிபார்க்க வேண்டிய முக்கியக் குறிப்புகள்.{% else %}Simple checklist to prepare a clean, honest resume before you apply.{% endif %}</p>
     </div>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:guide-index' %}">
     <span class="bento-icon">{% icon "book-open" %}</span>
     <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}பதிவிடுவது, மோசடிகள், மாவட்டக் குறிப்புகள்.{% else %}How to post, scams, district notes.{% endif %}</p>
+      <strong>{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Career Guides{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}பதிவிடுவது எப்படி, மோசடித் தவிர்ப்பு, மற்றும் மாவட்ட வாரியான குறிப்புகள்.{% else %}Practical Tamil &amp; English guides on posting clearly, avoiding scams, and local hiring.{% endif %}</p>
     </div>
   </a>
-  <a class="bento-tile" href="{% lang_url 'pages:about' %}">
-    <span class="bento-icon">{% icon "info" %}</span>
+  <a class="bento-tile" href="{% lang_url 'pages:district-index' %}">
+    <span class="bento-icon">{% icon "map-pin" %}</span>
     <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}சுயாதீன வழிகாட்டி தளம்; வேலைவாய்ப்பு முகமை அல்ல.{% else %}Not an agency. Not a government site.{% endif %}</p>
+      <strong>{% if ui_lang == "ta" %}38 மாவட்டங்கள்{% else %}All 38 TN Districts{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}சென்னை முதல் கன்னியாகுமரி வரை உங்கள் மாவட்ட வேலைத் தேவைகளையும் குறிப்புகளையும் பாருங்கள்.{% else %}Explore local hiring hubs and job requests from Chennai to Kanniyakumari.{% endif %}</p>
     </div>
   </a>
 </section>
@@ -93,19 +94,34 @@
   </div>
 </section>
 
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}மாவட்டம் வாரியாகத் தேடுங்கள்{% else %}Browse jobs by Tamil Nadu district{% endif %}">
+  <header class="section-head">
+    <div>
+      <h2>{% icon "map-pin" %} {% if ui_lang == "ta" %}மாவட்டம் வாரியாக வேலைத் தேடல்{% else %}Browse by Tamil Nadu District{% endif %}</h2>
+      <p class="section-note">{% if ui_lang == "ta" %}உங்கள் மாவட்டத்தின் தொழில் பகுதிகள் மற்றும் வேலைத் தேவைகளைப் பாருங்கள்.{% else %}Pick your district to see local hiring hubs, tips, and live job requests.{% endif %}</p>
+    </div>
+    <a class="link-pill" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}38 மாவட்டங்கள்{% else %}All 38 districts{% endif %}</a>
+  </header>
+  <div class="district-pills">
+    {% for d in featured_districts %}
+    <a class="district-pill" href="{% lang_url 'pages:district-detail' district=d.slug %}">{{ d.label }}</a>
+    {% endfor %}
+  </div>
+</section>
+
 <section class="panel">
   <header class="section-head">
     <h2>{% if ui_lang == "ta" %}இத்தளத்தை எவ்வாறு பயன்படுத்துவது?{% else %}How to use this guide{% endif %}</h2>
   </header>
   <ol class="step-grid">
     {% if ui_lang == "ta" %}
-    <li><span>01</span><p>கணக்கு தொடங்கி நீங்கள் தேடும் பணியைப் பதிவிடுங்கள்.</p></li>
-    <li><span>02</span><p>மாவட்டம், பணித்துறை, சொற்கள் அல்லது பதிவிட்ட காலம் வாரியாகக் கோரிக்கைகளைத் தேடுங்கள்.</p></li>
-    <li><span>03</span><p>பொதுவில் பதிலளிக்கவும்.</p></li>
+    <li><span>01</span><p>பெயர் மற்றும் மின்னஞ்சலுடன் இலவச கணக்கு தொடங்கி, நீங்கள் தேடும் பணியைப் பதிவிடுங்கள்.</p></li>
+    <li><span>02</span><p>தமிழ்நாட்டின் 38 மாவட்டங்கள், பணித்துறை, சொற்கள் அல்லது பதிவிட்ட காலம் வாரியாகத் தேடுங்கள்.</p></li>
+    <li><span>03</span><p>பணி வாய்ப்புகள் அல்லது அதிகாரப்பூர்வ நிறுவன இணைப்புகளைப் பொதுவில் பகிருங்கள்.</p></li>
     {% else %}
-    <li><span>01</span><p>Create an account and post the job you need.</p></li>
-    <li><span>02</span><p>Search requests by keyword, district, category, or when they were posted.</p></li>
-    <li><span>03</span><p>Reply in public.</p></li>
+    <li><span>01</span><p>Create a free account with just your name and email, then post the work you are looking for.</p></li>
+    <li><span>02</span><p>Search and filter job requests by district, department, keywords, or posting date across Tamil Nadu.</p></li>
+    <li><span>03</span><p>Share genuine job leads, official company career links, or helpful advice openly in the comments.</p></li>
     {% endif %}
   </ol>
 </section>

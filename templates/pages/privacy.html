@@ -2,7 +2,10 @@
 
 {% block title %}{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை — வேலைPechu{% else %}Privacy — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை{% else %}Privacy{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை — வேலைPechu{% else %}Privacy — வேலைPechu{% endif %}{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}கணக்கில் பெயரும் மின்னஞ்சலும் சேமிக்கப்படும். சுயவிவரக் கோப்பு இல்லை. மொழி குக்கீ மற்றும் விளம்பர குக்கீகள் பற்றிய விவரம்.{% else %}Accounts store a name and email. No CV files. How language cookies and advertising cookies are used.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}கணக்கில் பெயரும் மின்னஞ்சலும் மட்டுமே சேமிக்கப்படும். ரெஸ்யூம் கோப்புகள் சேமிக்கப்படுவதில்லை.{% else %}How வேலைPechu handles accounts, cookies, and privacy — we never collect or store CV files.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}கணக்கில் பெயரும் மின்னஞ்சலும் மட்டுமே சேமிக்கப்படும். ரெஸ்யூம் கோப்புகள் சேமிக்கப்படுவதில்லை.{% else %}How வேலைPechu handles accounts, cookies, and privacy — we never collect or store CV files.{% endif %}{% endblock %}
 
 {% block content %}
 <article>
@@ -30,14 +33,14 @@
       <p>எங்களைப் பற்றி பக்கத்தில் உள்ள படிவம் உங்கள் பெயர், மின்னஞ்சல் மற்றும் செய்தியைப் பணியாளர்களுக்காகச் சேமிக்கும். இது பொதுவில் தெரியாது; பிற பயனர்களுக்கும் காட்டப்படாது.</p>
     </section>
     {% else %}
-    <section class="info-card"><p>An account stores your name, email, and password so you can post a job request and comment. We do not store CV or resume files. You do not need an account to read pages.</p></section>
+    <section class="info-card"><p>An account stores your name, email address, and encrypted password so you can post a job request and reply in public discussions. We never collect or store CV or resume files, and you do not need an account to browse pages.</p></section>
     <section class="info-card">
-      <h2>What other people can see</h2>
-      <p>What you write is public: your name, the job you want, and your comments. Do not share personal details such as Aadhaar or bank information in a post or a comment.</p>
+      <h2>What is visible to everyone</h2>
+      <p>Your display name, job requests, and comments are public. Please never share personal details such as your phone number, Aadhaar, PAN, or bank details in a post or comment.</p>
     </section>
     <section class="info-card">
       <h2>Cookies</h2>
-      <p>Your language choice is stored in a cookie named tn_lang. English is the default. A session cookie keeps you signed in.</p>
+      <p>We use a cookie named <code>tn_lang</code> to remember your language preference (English or Tamil), and a standard session cookie to keep you signed in.</p>
     </section>
     <section class="info-card">
       <h2>Advertising</h2>

@@ -3,7 +3,10 @@
 
 {% block title %}{% if ui_lang == "ta" %}எங்களைப் பற்றி — வேலைPechu{% else %}About — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}வேலைPechu பற்றி{% else %}About வேலைPechu{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}வேலைPechu பற்றி{% else %}About வேலைPechu{% endif %}{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}வேலைப்பேச்சு என்பது தமிழ்நாட்டு வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. அரசு தளமோ வேலைவாய்ப்பு முகமையோ அல்ல.{% else %}Velaipechu is an independent guide for people looking for work in Tamil Nadu. Not a government site or a placement agency.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. அரசு தளமோ முகமையோ அல்ல.{% else %}Velaipechu is an independent job community and guide for all 38 districts of Tamil Nadu.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.{% else %}Velaipechu is an independent job community and guide for all 38 districts of Tamil Nadu.{% endif %}{% endblock %}
 
 {% block content %}
 <article>
@@ -31,16 +34,16 @@
   </header>
   <div class="info-stack">
     <section class="info-card">
-      <p>Velaipechu is an independent guide for people looking for work in Tamil Nadu. It is not a government website, not a commercial job board, and not a recruiting agency.</p>
+      <p>Velaipechu is an independent job community and guide for people looking for work across all 38 districts of Tamil Nadu. It is not a government website, not a commercial job portal, and not a placement or recruiting agency.</p>
     </section>
     <section class="info-card">
-      <h2>Job requests</h2>
-      <p>Job seekers can create an account, post the work they want, and comment in public.</p>
+      <h2>Public job requests</h2>
+      <p>Job seekers can create an account in a minute, post the kind of work they are looking for, and connect with helpful replies in public.</p>
     </section>
     <section class="info-card">
-      <h2>What you should do</h2>
-      <p>Filter by district and category. Reply in public. Do not share personal details in a post. This site does not take applications or CV files.</p>
-      <p><a href="{% url 'pages:disclaimer' %}">Disclaimer</a></p>
+      <h2>How to stay safe here</h2>
+      <p>Filter requests by district and department, and keep all conversations public. Never share personal details such as your phone number, Aadhaar, PAN, or bank details in a post. This site never collects applications or resume files.</p>
+      <p><a href="{% url 'pages:disclaimer' %}">Read the full disclaimer</a></p>
     </section>
   </div>
   {% endif %}

@@ -439,6 +439,9 @@ def request_create(request):
     preset = request.GET.get("situation", "")
     if preset in {value for value, _label in JobRequest.Situation.choices}:
         initial["situation"] = preset
+    preset_district = request.GET.get("district", "")
+    if preset_district in {value for value, _label in District.choices}:
+        initial["district"] = preset_district
     form = JobRequestForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
         if not allow_rate(request, "post"):

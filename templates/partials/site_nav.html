@@ -5,6 +5,7 @@
   <a href="{% lang_url 'pages:guide-index' %}" {% if request.resolver_match and request.resolver_match.url_name == "guide-index" or request.resolver_match and request.resolver_match.url_name == "guide-detail" %}aria-current="page"{% endif %}>{% icon "book-open" %}<span>{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</span></a>
   <a href="{% lang_url 'pages:ctc' %}" {% if request.resolver_match and request.resolver_match.url_name == "ctc" %}aria-current="page"{% endif %}>{% icon "calculator" %}<span>CTC</span></a>
   <a href="{% lang_url 'pages:resume' %}" {% if request.resolver_match and request.resolver_match.url_name == "resume" %}aria-current="page"{% endif %}>{% icon "file-text" %}<span>{% if ui_lang == "ta" %}ரெஸ்யூம்{% else %}Resume{% endif %}</span></a>
+  <a class="nav-drawer-only" href="{% lang_url 'pages:district-index' %}" {% if request.resolver_match and request.resolver_match.url_name and "district" in request.resolver_match.url_name %}aria-current="page"{% endif %}>{% icon "map-pin" %}<span>{% if ui_lang == "ta" %}38 மாவட்டங்கள்{% else %}TN Districts{% endif %}</span></a>
   <a class="nav-drawer-only" href="{% lang_url 'pages:about' %}" {% if request.resolver_match and request.resolver_match.url_name == "about" %}aria-current="page"{% endif %}>{% icon "info" %}<span>{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</span></a>
 </nav>
 <nav class="nav-links nav-account" aria-label="{% if ui_lang == 'ta' %}கணக்கு நிர்வாகம்{% else %}Account{% endif %}">

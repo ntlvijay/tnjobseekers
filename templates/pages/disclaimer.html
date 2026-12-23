@@ -2,13 +2,16 @@
 
 {% block title %}{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு — வேலைPechu{% else %}Disclaimer — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு அறிக்கை{% else %}Disclaimer{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு — வேலைPechu{% else %}Disclaimer — வேலைPechu{% endif %}{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}வேலைப்பேச்சு என்பது வேலைவாய்ப்பு முகமை அல்ல. வேலைக்காக யாரிடமும் பணம் கொடுக்க வேண்டாம். பதிவுகள் பொதுவில் இருக்கும்.{% else %}Velaipechu is not a placement agency. Never pay for a job. Posts and comments are public.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}வேலைப்பேச்சு என்பது வேலைவாய்ப்பு முகமை அல்ல. வேலைக்காக யாரிடமும் பணம் கொடுக்க வேண்டாம்.{% else %}Important safety disclaimer: Velaipechu is not a placement agency and never charges job seekers.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}வேலைப்பேச்சு என்பது வேலைவாய்ப்பு முகமை அல்ல. வேலைக்காக யாரிடமும் பணம் கொடுக்க வேண்டாம்.{% else %}Important safety disclaimer: Velaipechu is not a placement agency and never charges job seekers.{% endif %}{% endblock %}
 
 {% block content %}
 <article>
   <header class="page-intro">
     <h1>{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு அறிக்கை (Disclaimer){% else %}Disclaimer{% endif %}</h1>
-    <p>{% if ui_lang == "ta" %}இந்த இணையதளத்தைப் பயன்படுத்துவதற்கு முன் கீழ்க்காணும் விதிமுறைகளையும் வழிகாட்டுதல்களையும் முழுமையாக வாசிக்கவும்.{% else %}The following terms apply before you use this website.{% endif %}</p>
+    <p>{% if ui_lang == "ta" %}இந்த இணையதளத்தைப் பயன்படுத்துவதற்கு முன் கீழ்க்காணும் விதிமுறைகளையும் வழிகாட்டுதல்களையும் முழுமையாக வாசிக்கவும்.{% else %}Please read these important points carefully before using வேலைPechu.{% endif %}</p>
   </header>
   <div class="info-stack">
     {% if ui_lang == "ta" %}
@@ -34,24 +37,24 @@
     </section>
     {% else %}
     <section class="info-card">
-      <h2>1. Status</h2>
-      <p>This website is not a placement or recruiting agency. We do not get you a job. There are no visa promises and no overseas placement offers.</p>
+      <h2>1. Independent Platform</h2>
+      <p>This website is not a placement or recruiting agency. We do not arrange jobs on your behalf, and we never offer job guarantees, visa promises, or overseas placement packages.</p>
     </section>
     <section class="info-card">
-      <h2>2. Fees</h2>
-      <p>Never pay anyone for a job, including this website. Treat a registration fee, an interview fee, or a processing fee as a warning. This website does not accept job applications and does not charge job seekers.</p>
+      <h2>2. Zero Fees — Never Pay for a Job</h2>
+      <p>Never pay anyone for a job, including this website. Treat any request for a registration fee, interview fee, or processing fee as a warning sign. வேலைPechu does not accept job applications and never charges job seekers.</p>
     </section>
     <section class="info-card">
-      <h2>3. Public posts</h2>
-      <p>Job requests and comments are public. A comment is not a job offer.</p>
+      <h2>3. Public Posts &amp; Comments</h2>
+      <p>All job requests and comments on this site are visible to the public. A comment from another member is not a confirmed job offer.</p>
     </section>
     <section class="info-card">
-      <h2>4. Personal details</h2>
-      <p>Do not share personal details such as Aadhaar or bank information in a post or a comment. This site does not take applications or CV files.</p>
+      <h2>4. Protect Your Personal Details</h2>
+      <p>Do not share personal information such as your phone number, Aadhaar, PAN, OTP, or bank details in any post or comment. This website does not accept job applications or CV files.</p>
     </section>
     <section class="info-card">
-      <h2>5. Accuracy</h2>
-      <p>What people write is their own. It is not a statement by an employer.</p>
+      <h2>5. User-Written Information</h2>
+      <p>Posts and comments reflect the words of individual users and are not official statements from any employer.</p>
     </section>
     {% endif %}
   </div>

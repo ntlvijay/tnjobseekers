@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}{{ district.name }} வேலை வாய்ப்பு &amp; வேலைத் தேவைகள் — வேலைPechu{% else %}Jobs &amp; Job Requests in {{ district.name_en }}, Tamil Nadu — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}{{ district.name }} வேலைத் தேவைகள் &amp; தொழில் பகுதிகள்{% else %}Jobs &amp; Job Requests in {{ district.name_en }}, Tamil Nadu{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}{{ district.name }} வேலைத் தேவைகள் — வேலைPechu{% else %}Jobs in {{ district.name_en }}, Tamil Nadu — வேலைPechu{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தில் ({{ district.hubs }}) வேலை தேடுகிறீர்களா? {{ district.sectors }} ஆகிய துறைகளில் உங்கள் வேலைத் தேவையைப் பதிவிட்டு பொதுவில் பதில்களைப் பெறுங்கள்.{% else %}Looking for a job in {{ district.name_en }} ({{ district.hubs_en }})? Post what work you need in {{ district.sectors_en|lower }} and get public replies for free on வேலைPechu.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தில் ({{ district.hubs }}) பொது வேலைத் தேவைகள் &amp; முக்கிய தொழில் பகுதிகள்.{% else %}Local hiring hubs ({{ district.hubs_en }}) and free public job requests in {{ district.name_en }}, Tamil Nadu.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தின் முக்கிய வேலைப் பகுதிகள் மற்றும் பொது வேலைத் தேவைகள்.{% else %}Local hiring hubs, tips, and free public job requests in {{ district.name_en }}, Tamil Nadu.{% endif %}{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/share.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+{% include "partials/breadcrumbs.html" %}
+
+<section class="district-hero card">
+  <p class="section-kicker">{% if ui_lang == "ta" %}தமிழ்நாடு · {{ district.name }} மாவட்டம்{% else %}TAMIL NADU · {{ district.name_en|upper }} DISTRICT{% endif %}</p>
+  <h1>{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தில் வேலை தேடுகிறீர்களா?{% else %}Looking for a Job in {{ district.name_en }}, Tamil Nadu?{% endif %}</h1>
+  <p class="page-lead">
+    {% if ui_lang == "ta" %}
+    உங்கள் திறன்களையும் நீங்கள் தேடும் பணியையும் பொதுவில் பதிவிடுங்கள். {{ district.name }} பகுதியில் உள்ள நிறுவனங்கள் அல்லது தெரிந்தவர்கள் பொதுவில் பதிலளிக்கலாம் — கட்டணம் இல்லை, ரெஸ்யூம் ஏற்றம் இல்லை.
+    {% else %}
+    Post the work you are looking for in {{ district.name_en }} and connect through public replies — completely free, with no CV upload and no placement agency fees.
+    {% endif %}
+  </p>
+  <div class="district-hero-actions">
+    <a class="btn-primary" href="{{ '/requests/new/?district='|add:district.slug|localized:ui_lang }}">
+      {% icon "plus-circle" %}
+      <span>{% if ui_lang == "ta" %}{{ district.name }}-இல் வேலைத் தேவையைப் பதிவிடு{% else %}Post a job request in {{ district.name_en }}{% endif %}</span>
+    </a>
+    <a class="btn-external" href="{{ '/requests/?district='|add:district.slug|localized:ui_lang }}">
+      {% icon "user-search" %}
+      <span>{% if ui_lang == "ta" %}அனைத்து {{ district.name }} பதிவுகள் ({{ post_count }}){% else %}Filter all {{ district.name_en }} requests ({{ post_count }}){% endif %}</span>
+    </a>
+  </div>
+</section>
+
+<section class="district-facts panel" aria-label="{% if ui_lang == 'ta' %}மாவட்டத் தகவல்கள்{% else %}Local work overview{% endif %}">
+  <div class="info-card">
+    <h2>{% icon "map-pin" %} {% if ui_lang == "ta" %}முக்கிய ஊர்கள் &amp; தொழிற்பகுதிகள்{% else %}Key Towns &amp; Work Hubs in {{ district.name_en }}{% endif %}</h2>
+    <p>{{ district.hubs }}</p>
+  </div>
+  <div class="info-card">
+    <h2>{% icon "book-open" %} {% if ui_lang == "ta" %}அதிகம் பணி வாய்ப்புள்ள துறைகள்{% else %}Major Hiring Sectors{% endif %}</h2>
+    <p>{{ district.sectors }}</p>
+  </div>
+  <div class="info-card">
+    <h2>{% icon "info" %} {% if ui_lang == "ta" %}உங்கள் பதிவில் என்ன எழுதலாம்?{% else %}Tip for Posting in {{ district.name_en }}{% endif %}</h2>
+    <p>{{ district.tip }}</p>
+  </div>
+</section>
+
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}துறை வாரியாக வடிகட்டுக{% else %}Browse by department{% endif %}">
+  <header class="section-head">
+    <h2>{% if ui_lang == "ta" %}{{ district.name }} — துறை வாரியாகத் தேடுங்கள்{% else %}Browse {{ district.name_en }} Requests by Department{% endif %}</h2>
+  </header>
+  <div class="district-pills">
+    {% for value, label in categories %}
+    <a class="district-pill" href="{{ '/requests/?district='|add:district.slug|add:'&category='|add:value|localized:ui_lang }}">{{ label|in_lang:ui_lang }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="district-posts-heading">
+  <header class="section-head">
+    <div>
+      <h2 id="district-posts-heading">
+        {% if posts %}
+          {% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தின் சமீபத்திய வேலைத் தேவைகள்{% else %}Latest Job Requests in {{ district.name_en }}{% endif %}
+        {% else %}
+          {% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தில் இன்னும் பதிவுகள் இல்லை{% else %}Be the First to Post in {{ district.name_en }}{% endif %}
+        {% endif %}
+      </h2>
+      <p class="section-note">
+        {% if posts %}
+          {% if ui_lang == "ta" %}பொதுப் பதிவுகள் — உங்களுக்குத் தெரிந்த பணி வாய்ப்பைப் பொதுவில் பதிலளிக்கலாம்.{% else %}Public posts — reply openly if you know a genuine opening or official company link.{% endif %}
+        {% else %}
+          {% if ui_lang == "ta" %}நீங்கள் தேடும் பணியை முதன்முதலில் பதிவிடுங்கள்; கீழே தமிழ்நாட்டின் பிற சமீபத்திய பதிவுகளும் உள்ளன.{% else %}Post what you need in {{ district.name_en }} — here are recent Tamil Nadu requests in the meantime.{% endif %}
+        {% endif %}
+      </p>
+    </div>
+  </header>
+  <div class="post-grid">
+    {% for post in display_posts %}
+      {% include "partials/request_card.html" %}
+    {% empty %}
+    <div class="empty-state">
+      <p>{% if ui_lang == "ta" %}உங்கள் வேலைத் தேவையைப் பதிவிட்டுத் தொடங்குங்கள்.{% else %}Post your job request to start the conversation in {{ district.name_en }}.{% endif %}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}அருகிலுள்ள மாவட்டங்கள்{% else %}Nearby Tamil Nadu districts{% endif %}">
+  <header class="section-head">
+    <h2>{% if ui_lang == "ta" %}அருகிலுள்ள மாவட்டங்கள்{% else %}Nearby Districts in Tamil Nadu{% endif %}</h2>
+    <a class="link-pill" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}38 மாவட்டங்கள்{% else %}All 38 districts{% endif %}</a>
+  </header>
+  <div class="district-pills">
+    {% for nb in district.nearby %}
+    <a class="district-pill" href="{% lang_url 'pages:district-detail' district=nb.slug %}">{{ nb.name }}</a>
+    {% endfor %}
+    <a class="district-pill" href="{% lang_url 'pages:ctc' %}">{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC Calculator{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Help{% endif %}</a>
+  </div>
+</section>
+
+<section class="panel">
+  {% include "partials/share_bar.html" %}
+</section>
+{% endblock %}

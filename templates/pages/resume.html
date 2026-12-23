@@ -2,7 +2,10 @@
 
 {% block title %}{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி — வேலைPechu{% else %}Resume checklist — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}ரெஸ்யூம் சரிபார்ப்பு வழிகாட்டி{% else %}Resume checklist{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}ரெஸ்யூம் சரிபார்ப்பு வழிகாட்டி{% else %}Resume checklist — வேலைPechu{% endif %}{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலைவாய்ப்புகளுக்கு ரெஸ்யூம் (Resume) தயாரிக்கும் முன் கவனிக்க வேண்டிய முக்கியக் குறிப்புகள்.{% else %}What to check before you write a resume for work in Tamil Nadu. This page does not generate a resume.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலைவாய்ப்புகளுக்கு ரெஸ்யூம் தயாரிக்கும் முன் சரிபார்க்க வேண்டிய 8 முக்கியக் குறிப்புகள்.{% else %}A practical 8-point checklist to review before sending your resume for jobs in Tamil Nadu.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}ரெஸ்யூம் தயாரிக்கும் முன் சரிபார்க்க வேண்டிய 8 முக்கியக் குறிப்புகள்.{% else %}A practical 8-point checklist to review before sending your resume for jobs in Tamil Nadu.{% endif %}{% endblock %}
 
 {% block content %}
 <article>
@@ -12,7 +15,7 @@
     <p>பணி விண்ணப்பக் குறிப்பு தயாரிப்பதற்கான சரிபார்ப்புப் பட்டியல். இந்தப் பக்கம் தானியங்கி முறையில் ரெஸ்யூம் உருவாக்காது; உங்கள் உண்மையான தகுதிகளைச் சரியாக வெளிப்படுத்த உதவும் வழிகாட்டுதல் மட்டுமே.</p>
     {% else %}
     <h1>Resume checklist</h1>
-    <p>A checklist. This page does not write a resume for you and does not invent employment.</p>
+    <p>A practical checklist to review before sending your resume. This page does not generate a resume or store your CV.</p>
     {% endif %}
   </header>
   <ol class="step-grid">
@@ -26,14 +29,14 @@
     <li><span>07</span><p>மின்னஞ்சல் முகவரியும் தொடர்பு எண்ணும் போதுமானது; ஆதார் எண், வங்கி விவரங்களை இணைக்க வேண்டாம்.</p></li>
     <li><span>08</span><p>ஆவணத்தை உங்கள் பெயரிட்டு (எ.கா: Ramesh_Resume.pdf) PDF வடிவத்தில் சேமித்துப் பகிரவும்.</p></li>
     {% else %}
-    <li><span>01</span><p>One page, or two if you have a long real history. Keep it short.</p></li>
-    <li><span>02</span><p>Use the language the employer will read.</p></li>
-    <li><span>03</span><p>List work you did and skills you can show.</p></li>
-    <li><span>04</span><p>No photo unless the employer asks.</p></li>
-    <li><span>05</span><p>No fake experience, titles, or dates.</p></li>
-    <li><span>06</span><p>Keep education, city, and years accurate.</p></li>
-    <li><span>07</span><p>An email is enough. Do not put Aadhaar, OTP, or bank details.</p></li>
-    <li><span>08</span><p>Save a PDF named with your name.</p></li>
+    <li><span>01</span><p>Keep it short — one page for freshers, or up to two pages if you have several years of real experience.</p></li>
+    <li><span>02</span><p>Write clearly in the language the employer expects (usually simple, clean English).</p></li>
+    <li><span>03</span><p>Highlight real work you have done, tools you know, and skills you can show in an interview.</p></li>
+    <li><span>04</span><p>No photo unless the employer asks for one.</p></li>
+    <li><span>05</span><p>Never include fake experience, inflated titles, or wrong dates — background checks catch them.</p></li>
+    <li><span>06</span><p>Keep your college, degree, city, and passing years completely accurate.</p></li>
+    <li><span>07</span><p>An email address and city are enough at first. Never add Aadhaar, PAN, OTP, or bank details.</p></li>
+    <li><span>08</span><p>Save your final resume as a clean PDF named after you (for example, Karthik_Resume.pdf).</p></li>
     {% endif %}
   </ol>
   <div class="info-stack">
