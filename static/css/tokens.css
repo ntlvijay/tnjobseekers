@@ -1368,20 +1368,32 @@ html body .hero .lede {
 }
 
 .share-actions--post {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.45rem;
   flex: 1 1 20rem;
 }
 
 .share-actions--post .share-btn {
-  width: auto;
-  flex: 1 1 auto;
-  padding: 0.35rem 0.85rem;
+  width: 100%;
+  padding: 0.35rem 0.65rem;
 }
 
 .share-actions--post .share-btn[hidden] {
   display: none;
+}
+
+@media (min-width: 640px) {
+  .share-actions--post {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .share-actions--post .share-btn {
+    width: auto;
+    flex: 1 1 auto;
+    padding: 0.35rem 0.85rem;
+  }
 }
 
 .panel > .share-bar {

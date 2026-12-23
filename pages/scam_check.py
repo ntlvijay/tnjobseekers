@@ -8,8 +8,8 @@ from moderation.denylist import denied_hosts_in_text
 SAMPLE_SCAMS = (
     {
         "id": "ats-fee",
-        "label_en": "Try sample: Fake ₹999 ATS resume fee",
-        "label_ta": "மாதிரி: போலி ₹999 ATS ரெஸ்யூம் கட்டணம்",
+        "label_en": "Sample: ₹999 resume/ATS fee",
+        "label_ta": "மாதிரி: ₹999 ரெஸ்யூம் கட்டணம்",
         "text": (
             "Hi, your profile is shortlisted for Chennai OMR MNC immediate joining. "
             "Your CV did not pass ATS. Pay ₹999 refundable fee via GPay/UPI within 2 hours to confirm slot. "
@@ -18,8 +18,8 @@ SAMPLE_SCAMS = (
     },
     {
         "id": "backdoor",
-        "label_en": "Try sample: Backdoor IT / laptop deposit",
-        "label_ta": "மாதிரி: பின்வாசல் IT வேலை / லேப்டாப் டெபாசிட்",
+        "label_en": "Sample: Paid backdoor job",
+        "label_ta": "மாதிரி: பணம் கொடுத்து வேலை",
         "text": (
             "100% job guarantee — direct backdoor entry in Coimbatore IT park without interview. "
             "Send Aadhaar photo, PAN card and ₹3500 laptop courier deposit. Join t.me/tn_direct_jobs"
@@ -27,8 +27,8 @@ SAMPLE_SCAMS = (
     },
     {
         "id": "clean",
-        "label_en": "Try sample: Normal company invite",
-        "label_ta": "மாதிரி: சாதாரண நிறுவன அழைப்பு",
+        "label_en": "Sample: Normal interview mail",
+        "label_ta": "மாதிரி: சாதாரண நேர்காணல்",
         "text": (
             "Hello, thank you for applying on careers.examplecompany.com for the Support Analyst role in Chennai. "
             "We would like to schedule a 30-minute technical discussion on Tuesday at 11 AM. "

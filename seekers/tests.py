@@ -792,7 +792,7 @@ class SituationAndPostShareTests(TestCase):
 
         filtered = self.client.get(reverse("seekers:list"), {"situation": "layoff"})
         self.assertContains(filtered, "QA Engineer affected by restructuring")
-        self.assertContains(filtered, "Affected by layoff")
+        self.assertContains(filtered, "Lost job (Layoff)")
         self.assertNotContains(filtered, "Looking for part-time job in Coimbatore")
 
         detail = self.client.get(post.get_absolute_url())

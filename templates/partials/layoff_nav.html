@@ -1,19 +1,19 @@
 {% load langlabel %}
-<nav class="lo-subnav no-print" aria-label="{% if ui_lang == 'ta' %}பணிநீக்க உதவி பிரிவுகள்{% else %}Layoff Hub sections{% endif %}">
+<nav class="lo-subnav no-print" aria-label="{% if ui_lang == 'ta' %}பணிநீக்க உதவி பிரிவுகள்{% else %}Layoff help sections{% endif %}">
   <a class="lo-tab{% if layoff_tab == 'hub' %} is-active{% endif %}" href="{% lang_url 'pages:layoff-hub' %}" {% if layoff_tab == 'hub' %}aria-current="page"{% endif %}>
     {% icon "life-buoy" %}
-    <span>{% if ui_lang == "ta" %}48 மணி நேரப் பட்டியல்{% else %}Hub & Checklist{% endif %}</span>
+    <span>{% if ui_lang == "ta" %}48 மணி நேரப் பட்டியல்{% else %}48-Hr Checklist{% endif %}</span>
   </a>
   <a class="lo-tab{% if layoff_tab == 'settlement' %} is-active{% endif %}" href="{% lang_url 'pages:layoff-settlement' %}" {% if layoff_tab == 'settlement' %}aria-current="page"{% endif %}>
     {% icon "calculator" %}
-    <span>{% if ui_lang == "ta" %}F&F & சேமிப்பு{% else %}F&F & Runway{% endif %}</span>
+    <span>{% if ui_lang == "ta" %}செட்டில்மென்ட் &amp; சேமிப்பு{% else %}Settlement &amp; Savings{% endif %}</span>
   </a>
   <a class="lo-tab{% if layoff_tab == 'scam' %} is-active{% endif %}" href="{% lang_url 'pages:layoff-scam-check' %}" {% if layoff_tab == 'scam' %}aria-current="page"{% endif %}>
     {% icon "shield-alert" %}
-    <span>{% if ui_lang == "ta" %}மோசடி சரிபார்ப்பி{% else %}Scam Checker{% endif %}</span>
+    <span>{% if ui_lang == "ta" %}போலி HR சோதனை{% else %}Fake Job Check{% endif %}</span>
   </a>
   <a class="lo-tab{% if layoff_tab == 'decoder' %} is-active{% endif %}" href="{% lang_url 'pages:layoff-decoder' %}" {% if layoff_tab == 'decoder' %}aria-current="page"{% endif %}>
     {% icon "messages-square" %}
-    <span>{% if ui_lang == "ta" %}HR விளக்கம் & மின்னஞ்சல்{% else %}HR Decoder & Scripts{% endif %}</span>
+    <span>{% if ui_lang == "ta" %}HR வார்த்தை &amp; மெயில்{% else %}HR Words &amp; Emails{% endif %}</span>
   </a>
 </nav>

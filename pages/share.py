@@ -50,7 +50,7 @@ def post_share_payload(request, post, lang="en"):
         )
         social = (
             f"{post.title} — {place}{tag}\n"
-            f"தமிழ்நாட்டில் பணி தேடுகிறேன். பொருத்தமான வாய்ப்பு தெரிந்தால் பொதுவில் பதிலளிக்கவும்:\n{url}\n"
+            f"தமிழ்நாட்டில் வேலை தேடுகிறேன். பொருத்தமான வாய்ப்பு தெரிந்தால் பொதுவில் பதிலளிக்கவும்:\n{url}\n"
             f"#TamilNaduJobs #Velaipechu"
         )
     else:
@@ -60,8 +60,8 @@ def post_share_payload(request, post, lang="en"):
         )
         social = (
             f"{post.title} — {place}{tag}\n"
-            f"Looking for my next role in Tamil Nadu. If you know of an opening or referral, please reply publicly here:\n{url}\n"
-            f"#TamilNaduJobs #HiringTN #Velaipechu"
+            f"Looking for work in Tamil Nadu. If your office has an opening, please reply publicly here:\n{url}\n"
+            f"#TamilNaduJobs #Velaipechu"
         )
     return {
         "url": url,

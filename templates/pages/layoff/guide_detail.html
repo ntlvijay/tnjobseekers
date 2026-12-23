@@ -21,7 +21,7 @@
 
 <article>
   <header class="page-intro">
-    <p class="section-note"><a href="{% lang_url 'pages:layoff-hub' %}">← {% if ui_lang == "ta" %}பணிநீக்க உதவி மையத்திற்குத் திரும்புக{% else %}Back to Layoff Hub{% endif %}</a></p>
+    <p class="section-note"><a href="{% lang_url 'pages:layoff-hub' %}">← {% if ui_lang == "ta" %}பணிநீக்க உதவிக்குத் திரும்புக{% else %}Back to Layoff Help{% endif %}</a></p>
     <h1>{{ guide_title }}</h1>
     <p>{{ guide_desc }}</p>
   </header>
@@ -36,22 +36,22 @@
 
     <section class="card lo-cta-strip">
       <div>
-        <h2>{% if ui_lang == "ta" %}அடுத்தகட்ட உதவி{% else %}Take your next step{% endif %}</h2>
-        <p>{% if ui_lang == "ta" %}உங்கள் F&F தொகையைக் கணக்கிடுங்கள், சந்தேகமான HR செய்தியைச் சோதியுங்கள், அல்லது உடனடி சேர்வு எனப் பதிவிடுங்கள்.{% else %}Check your F&F numbers, scan any suspicious HR message, or post an Immediate Joiner request publicly.{% endif %}</p>
+        <h2>{% if ui_lang == "ta" %}அடுத்து என்ன செய்யலாம்?{% else %}What you can do next{% endif %}</h2>
+        <p>{% if ui_lang == "ta" %}உங்கள் இறுதி செட்டில்மென்ட் தொகையைக் கணக்கிடுங்கள், சந்தேகமான HR செய்தியைச் சோதியுங்கள், அல்லது உடனே சேரத் தயார் எனப் பதிவிடுங்கள்.{% else %}Check your final settlement amount, verify any doubtful HR message, or post a public job request.{% endif %}</p>
       </div>
       <div class="lo-hero-actions">
-        <a class="btn-primary" href="{% lang_url 'pages:layoff-settlement' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}F&F கணக்கீடு{% else %}F&F Calculator{% endif %}</span></a>
-        <a class="btn-external" href="{% lang_url 'pages:layoff-scam-check' %}">{% icon "shield-alert" %} <span>{% if ui_lang == "ta" %}மோசடி சரிபார்ப்பி{% else %}Scam Checker{% endif %}</span></a>
-        <a class="btn-external" href="{{ '/requests/new/?situation=layoff'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}உடனடி சேர்வு பதிவு{% else %}Post Request{% endif %}</span></a>
+        <a class="btn-primary" href="{% lang_url 'pages:layoff-settlement' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}செட்டில்மென்ட் கணக்கீடு{% else %}Settlement Calculator{% endif %}</span></a>
+        <a class="btn-external" href="{% lang_url 'pages:layoff-scam-check' %}">{% icon "shield-alert" %} <span>{% if ui_lang == "ta" %}போலி HR சோதனை{% else %}Fake Job Check{% endif %}</span></a>
+        <a class="btn-external" href="{{ '/requests/new/?situation=layoff'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}வேலைத் தேவை பதிவு{% else %}Post Job Request{% endif %}</span></a>
       </div>
     </section>
   </div>
 </article>
 
 {% if other_guides %}
-<section class="panel" aria-label="{% if ui_lang == 'ta' %}பிற பணிநீக்க வழிகாட்டிகள்{% else %}More layoff guides{% endif %}">
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}பிற வழிகாட்டிகள்{% else %}More layoff guides{% endif %}">
   <header class="section-head">
-    <h2>{% if ui_lang == "ta" %}மேலும் பணிநீக்க வழிகாட்டிகள்{% else %}More layoff guides{% endif %}</h2>
+    <h2>{% if ui_lang == "ta" %}மேலும் வழிகாட்டிகள்{% else %}More layoff guides{% endif %}</h2>
   </header>
   <div class="lo-guide-grid">
     {% for other in other_guides %}

@@ -4,42 +4,54 @@
   display: none;
 }
 
-/* Segmented sub-navigation */
+/* Segmented sub-navigation: 2x2 grid on phones (all 4 visible), single pill row on tablets/desktop */
 .lo-subnav {
-  display: flex;
-  gap: 0.4rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
   padding: 0.35rem;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1rem;
   border: 1px solid rgba(226, 232, 240, 0.95);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(10px);
+  border-radius: 1.15rem;
+  background: rgba(255, 255, 255, 0.92);
   box-shadow: var(--shadow-glass);
-  overflow-x: auto;
-  scrollbar-width: none;
-  scroll-snap-type: x proximity;
-}
-
-.lo-subnav::-webkit-scrollbar {
-  display: none;
 }
 
 .lo-tab {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  flex: 1 0 auto;
-  min-height: 42px;
-  padding: 0.4rem 1rem;
-  border-radius: 999px;
+  gap: 0.38rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.85rem;
   color: var(--muted);
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
-  scroll-snap-align: start;
   transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.lo-tab span {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 720px) {
+  .lo-subnav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-radius: 999px;
+    margin-bottom: 1.25rem;
+  }
+
+  .lo-tab {
+    border-radius: 999px;
+    font-size: 0.86rem;
+    padding: 0.45rem 0.9rem;
+    white-space: nowrap;
+  }
 }
 
 .lo-tab .lucide {
@@ -62,9 +74,9 @@
 /* Hero surface */
 .lo-hero {
   position: relative;
-  padding: 2rem 1.4rem;
+  padding: 1.35rem 1.05rem;
   border: 1px solid rgba(226, 232, 240, 0.95);
-  border-radius: 1.75rem;
+  border-radius: 1.35rem;
   background:
     radial-gradient(60rem 24rem at 12% 0%, rgba(79, 70, 229, 0.09), transparent 60%),
     radial-gradient(40rem 20rem at 92% 10%, rgba(225, 29, 72, 0.07), transparent 55%),
@@ -74,7 +86,8 @@
 
 @media (min-width: 768px) {
   .lo-hero {
-    padding: 2.75rem 2.5rem;
+    padding: 2.5rem 2.25rem;
+    border-radius: 1.75rem;
   }
 }
 
@@ -82,47 +95,62 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin-bottom: 0.9rem;
-  padding: 0.35rem 0.85rem;
+  margin-bottom: 0.75rem;
+  padding: 0.3rem 0.75rem;
   border-radius: 999px;
   border: 1px solid #fecdd3;
   background: #fff1f2;
   color: #be123c;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .lo-hero-badge .lucide {
   width: 0.95rem;
   height: 0.95rem;
+  flex: none;
 }
 
 .lo-hero h1 {
   max-width: 44rem;
-  font-size: clamp(1.75rem, 3.4vw, 2.7rem);
-  line-height: 1.16;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.42rem, 3.3vw, 2.55rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 .lo-lede {
   max-width: 46rem;
-  margin: 0.75rem 0 1.35rem;
+  margin: 0.65rem 0 1.15rem;
   color: var(--muted);
-  font-size: 1.04rem;
+  font-size: 0.97rem;
   line-height: 1.6;
 }
 
 .lo-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
+  gap: 0.6rem;
   align-items: center;
 }
 
 .lo-hero-actions .lucide {
   width: 1rem;
   height: 1rem;
+  flex: none;
+}
+
+@media (max-width: 559px) {
+  .lo-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lo-hero-actions .btn-primary,
+  .lo-hero-actions .btn-external {
+    width: 100%;
+    text-align: center;
+  }
 }
 
 /* Tool bento grid */
@@ -505,13 +533,29 @@
 /* Calculator & Scam Checker two-column layout */
 .lo-calc-layout {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.15rem;
   align-items: start;
+}
+
+.lo-calc-layout > *,
+.lo-bento > *,
+.lo-phase-grid > *,
+.lo-guide-grid > *,
+.lo-decoder-grid > *,
+.lo-scripts-grid > * {
+  min-width: 0;
+}
+
+@media (max-width: 919px) {
+  .lo-calc-layout.has-result .lo-calc-output {
+    order: -1;
+  }
 }
 
 @media (min-width: 920px) {
   .lo-calc-layout {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 1.25rem;
   }
 }
 
@@ -628,9 +672,10 @@
 
 .lo-breakdown > div {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.75rem;
+  gap: 0.25rem 0.75rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px dashed var(--line);
 }
@@ -1100,6 +1145,86 @@
 .lo-cta-strip p {
   margin: 0.3rem 0 0;
   color: var(--muted);
+}
+
+/* Mobile-first spacing & narrow-screen comfort (360px–639px phones) */
+@media (max-width: 639px) {
+  .lo-tool-card {
+    padding: 1.05rem;
+    border-radius: 1.15rem;
+  }
+
+  .lo-sheet {
+    padding: 1rem 0.85rem;
+    border-radius: 1.15rem;
+  }
+
+  .lo-sheet-controls {
+    width: 100%;
+  }
+
+  .lo-sheet-controls .btn-primary {
+    flex: 1 1 auto;
+  }
+
+  .lo-phase-card {
+    padding: 0.85rem 0.75rem;
+    border-radius: 1rem;
+  }
+
+  .lo-check-row {
+    padding: 0.5rem 0.55rem;
+  }
+
+  .lo-calc-form,
+  .lo-result-hero,
+  .lo-runway-card,
+  .lo-verdict,
+  .lo-empty-preview {
+    padding: 1.05rem 0.95rem;
+    border-radius: 1.15rem;
+  }
+
+  .lo-calc-form .btn-primary {
+    width: 100%;
+  }
+
+  .lo-runway-until {
+    text-align: left;
+  }
+
+  .lo-score-ring {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .lo-score-ring strong {
+    font-size: 1.05rem;
+  }
+
+  .lo-flag {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .lo-script-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lo-script-head .btn-primary {
+    width: 100%;
+  }
+
+  .lo-script-pre {
+    padding: 0.8rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .lo-pill-btn {
+    font-size: 0.78rem;
+    padding: 0.25rem 0.65rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

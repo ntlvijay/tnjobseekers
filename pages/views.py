@@ -42,11 +42,9 @@ def home(request):
             "posts": posts,
             "districts": District.choices,
             "categories": Category.choices,
-            "situations": JobRequest.Situation.choices,
             "posted_choices": POSTED_CHOICES,
             "selected_district": "",
             "selected_category": "",
-            "selected_situation": "",
             "selected_posted": "",
             "search_q": "",
             "share": share_payload(current_lang(request)),
@@ -192,7 +190,7 @@ def _layoff_crumbs(request, lang, current_name=None):
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {
-            "name": "பணிநீக்க உதவி மையம்" if lang == "ta" else "Layoff Hub",
+            "name": "பணிநீக்க உதவி" if lang == "ta" else "Layoff Help",
             "url": request.build_absolute_uri(reverse("pages:layoff-hub")),
         },
     ]
@@ -285,7 +283,7 @@ def layoff_settlement(request):
     crumbs = _layoff_crumbs(
         request,
         lang,
-        "F&F, கிராஜுவிட்டி & சேமிப்பு" if lang == "ta" else "F&F, Gratuity & Runway",
+        "செட்டில்மென்ட் & சேமிப்பு" if lang == "ta" else "Final Settlement & Savings",
     )
     context = {
         "layoff_tab": "settlement",
@@ -332,7 +330,7 @@ def layoff_scam_check(request):
     crumbs = _layoff_crumbs(
         request,
         lang,
-        "மோசடி / போலி HR சரிபார்ப்பி" if lang == "ta" else "Scam / Fake-HR Checker",
+        "போலி வேலை / HR சோதனை" if lang == "ta" else "Fake Job / HR Check",
     )
     message_text = ""
     analysis = None
@@ -359,7 +357,7 @@ def layoff_decoder(request):
     crumbs = _layoff_crumbs(
         request,
         lang,
-        "HR வாசக விளக்கம் & மாதிரி மின்னஞ்சல்கள்" if lang == "ta" else "HR Decoder & Scripts",
+        "HR வார்த்தைகள் & மாதிரி மின்னஞ்சல்" if lang == "ta" else "HR Words & Sample Emails",
     )
     return render(
         request,

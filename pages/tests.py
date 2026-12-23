@@ -87,7 +87,10 @@ class LayoffHubTests(TestCase):
     def test_layoff_hub_renders_both_languages_and_print_sheet(self):
         en = self.client.get(reverse("pages:layoff-hub"))
         self.assertEqual(en.status_code, 200)
-        self.assertContains(en, "Your First 48 Hours")
+        self.assertContains(en, "First 48-Hour Layoff Checklist")
+        self.assertNotContains(en, "2027")
+        self.assertNotContains(en, "Runway")
+        self.assertNotContains(en, "F&amp;F")
         self.assertContains(en, "data-print-sheet")
         self.assertContains(en, "static/css/layoff")
         self.assertContains(en, "static/js/layoff")
@@ -96,7 +99,7 @@ class LayoffHubTests(TestCase):
         self.assertContains(en, "/layoff/decoder/")
         ta = self.client.get(reverse("pages:layoff-hub") + "?lang=ta")
         self.assertEqual(ta.status_code, 200)
-        self.assertContains(ta, "பணிநீக்கத்தின் முதல் 48 மணி நேரப் பட்டியல்")
+        self.assertContains(ta, "முதல் 48 மணி நேரப் பட்டியல்")
 
     def test_settlement_calculator_math_and_runway(self):
         from decimal import Decimal
@@ -135,6 +138,8 @@ class LayoffHubTests(TestCase):
         )
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, "1,48,000")
+        self.assertContains(res, "HOW LONG YOUR MONEY WILL LAST")
+        self.assertContains(res, "has-result")
         self.assertContains(res, "data-trim-slider")
 
         bad = self.client.get(reverse("pages:layoff-settlement"), {"gross": "-100"})
@@ -151,7 +156,8 @@ class LayoffHubTests(TestCase):
             },
         )
         self.assertEqual(scam_res.status_code, 200)
-        self.assertContains(scam_res, "High Risk")
+        self.assertContains(scam_res, "Looks like a fake job / scam")
+        self.assertContains(scam_res, "has-result")
         self.assertContains(scam_res, "wa.me")
 
         clean_res = self.client.post(
@@ -161,14 +167,14 @@ class LayoffHubTests(TestCase):
             },
         )
         self.assertEqual(clean_res.status_code, 200)
-        self.assertContains(clean_res, "No Obvious Red Flags")
+        self.assertContains(clean_res, "No obvious scam signs found")
 
     def test_hr_decoder_and_layoff_guides_and_sitemap(self):
         from pages.layoff_data import LAYOFF_GUIDES
 
         decoder = self.client.get(reverse("pages:layoff-decoder"))
         self.assertEqual(decoder.status_code, 200)
-        self.assertContains(decoder, "14-day Performance Improvement Plan")
+        self.assertContains(decoder, "14-day PIP (Performance Improvement Plan)")
         self.assertContains(decoder, "data-copy-script")
 
         for guide in LAYOFF_GUIDES:
@@ -184,3 +190,4 @@ class LayoffHubTests(TestCase):
         self.assertContains(sitemap, "/layoff/scam-check/")
         self.assertContains(sitemap, "/layoff/decoder/")
         self.assertContains(sitemap, "/layoff/guides/forced-resignation-and-pip/")
+        self.assertContains(sitemap, "/layoff/guides/where-tn-is-hiring/")

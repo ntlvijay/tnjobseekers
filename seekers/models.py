@@ -36,10 +36,10 @@ class JobRequest(models.Model):
     """A job seeker saying what work they want. This is not a company vacancy."""
 
     class Situation(models.TextChoices):
-        OPEN = "open", "Open to work / வேலை தேடுகிறேன்"
-        IMMEDIATE = "immediate", "Immediate joiner / உடனடி சேர்வு"
-        LAYOFF = "layoff", "Affected by layoff / பணிநீக்கம் பாதிக்கப்பட்டவர்"
-        NOTICE = "notice", "Serving notice / நோட்டீஸ் காலம்"
+        OPEN = "open", "Looking for work / வேலை தேடுகிறேன்"
+        IMMEDIATE = "immediate", "Can join immediately / உடனே சேரத் தயார்"
+        LAYOFF = "layoff", "Lost job (Layoff) / பணிநீக்கம் ஆனவர்"
+        NOTICE = "notice", "In notice period / நோட்டீஸ் காலத்தில்"
         FRESHER = "fresher", "Fresher / புதிய பட்டதாரி"
 
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="job_requests")
