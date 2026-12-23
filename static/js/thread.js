@@ -125,7 +125,7 @@
     const avatar = document.createElement("span");
     avatar.className = "thread-avatar";
     avatar.setAttribute("aria-hidden", "true");
-    avatar.style.background = node.avatar || "#4f46e5";
+    avatar.style.background = node.avatar || "#0f766e";
     avatar.textContent = node.initials || "?";
 
     const col = document.createElement("div");

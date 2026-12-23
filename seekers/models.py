@@ -70,6 +70,14 @@ class JobRequest(models.Model):
     def author_name(self):
         return public_display_name(self.author)
 
+    @property
+    def initials(self):
+        return author_initials(self.author_name)
+
+    @property
+    def avatar_hex(self):
+        return avatar_color(self.author_id)
+
     def clean(self):
         super().clean()
         errors = {}
@@ -98,7 +106,7 @@ class JobRequest(models.Model):
 
 
 REACTION_EMOJIS = ("👍", "❤️", "🙏")
-AVATAR_COLORS = ("#4f46e5", "#7c3aed", "#0f766e", "#b45309", "#be123c", "#0369a1", "#4338ca", "#c2410c")
+AVATAR_COLORS = ("#0f766e", "#1d4ed8", "#b45309", "#be123c", "#047857", "#475569", "#9a3412", "#0369a1")
 
 
 def author_initials(name):
@@ -137,6 +145,14 @@ class Comment(models.Model):
     @property
     def author_name(self):
         return public_display_name(self.author)
+
+    @property
+    def initials(self):
+        return author_initials(self.author_name)
+
+    @property
+    def avatar_hex(self):
+        return avatar_color(self.author_id)
 
     @property
     def initials(self):

@@ -1,18 +1,34 @@
 {% load langlabel %}
 <article class="card post-card">
   <div class="card-top">
-    <div>
-      <p class="post-name">{{ post.author_name }}</p>
-      <p class="meta-line">{{ post.created_at|date:"d M Y" }}</p>
+    <div class="post-author">
+      <span class="post-avatar" aria-hidden="true" style="background: {{ post.avatar_hex }}">{{ post.initials }}</span>
+      <div class="post-author-meta">
+        <p class="post-name">{{ post.author_name }}</p>
+        <p class="post-date">{{ post.created_at|date:"d M Y" }}</p>
+      </div>
     </div>
+    {% if post.situation and post.situation != "open" %}
     <div class="chips">
-      {% if post.situation and post.situation != "open" %}
       <span class="chip chip--{{ post.situation }}">{{ post.get_situation_display|in_lang:ui_lang }}</span>
-      {% endif %}
-      <span class="chip">{{ post.get_category_display|in_lang:ui_lang }}</span>
     </div>
+    {% endif %}
   </div>
   <h2><a href="{{ post.get_absolute_url|localized:ui_lang }}">{{ post.title }}</a></h2>
-  <p class="meta-icon">{% icon "map-pin" %} {{ post.get_district_display|in_lang:ui_lang }}</p>
-  <p class="thread-note">{% icon "message-square" %} {% if ui_lang == "ta" %}பொதுப் பதில்கள்{% else %}Public discussion{% endif %} ({{ post.comment_count|default:0 }})</p>
+  <p class="post-excerpt">{{ post.description|truncatechars:140 }}</p>
+  <footer class="post-foot">
+    <span class="post-loc">
+      {% icon "map-pin" %}
+      <span>{{ post.get_district_display|in_lang:ui_lang }}</span>
+      <span class="post-cat">{{ post.get_category_display|in_lang:ui_lang }}</span>
+    </span>
+    <a class="post-replies{% if post.comment_count %} has-replies{% endif %}" href="{{ post.get_absolute_url|localized:ui_lang }}#thread-board">
+      {% icon "message-square" %}
+      {% if post.comment_count %}
+        {% if ui_lang == "ta" %}{{ post.comment_count }} பதில்கள்{% else %}{{ post.comment_count }} {% if post.comment_count == 1 %}reply{% else %}replies{% endif %}{% endif %}
+      {% else %}
+        {% if ui_lang == "ta" %}பதிலளிக்கவும்{% else %}Join discussion{% endif %}
+      {% endif %}
+    </a>
+  </footer>
 </article>

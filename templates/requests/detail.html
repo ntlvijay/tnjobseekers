@@ -25,7 +25,13 @@
 {% include "partials/breadcrumbs.html" %}
 <article class="card detail-sheet">
   <div class="card-top">
-    <p class="kicker">{{ post.author_name }}</p>
+    <div class="post-author">
+      <span class="post-avatar" aria-hidden="true" style="background: {{ post.avatar_hex }}">{{ post.initials }}</span>
+      <div class="post-author-meta">
+        <p class="post-name">{{ post.author_name }}</p>
+        <p class="post-date">{{ post.created_at|date:"d M Y" }}</p>
+      </div>
+    </div>
     <div class="chips">
       {% if post.situation and post.situation != "open" %}
       <span class="chip chip--{{ post.situation }}">{{ post.get_situation_display|in_lang:ui_lang }}</span>
@@ -35,8 +41,7 @@
     </div>
   </div>
   <h1>{{ post.title }}</h1>
-  <p class="meta-line">{{ post.created_at|date:"d M Y" }}</p>
-  <div class="info-card" style="margin-top: 1rem;">{{ post.description|linebreaks }}</div>
+  <div class="detail-body">{{ post.description|linebreaks }}</div>
   {% if user == post.author %}
   <p style="margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
     <a class="btn-external" href="{% url 'seekers:edit' post.slug %}">{% if ui_lang == "ta" %}திருத்துக{% else %}Edit{% endif %}</a>

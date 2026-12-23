@@ -9,63 +9,29 @@
 {% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் வேலை தேடுபவர்களுக்கான பொதுப் பலகை &amp; வழிகாட்டி.{% else %}Free public job requests, salary tools, and layoff help across Tamil Nadu.{% endif %}{% endblock %}
 
 {% block content %}
-<section class="bento">
-  <div class="bento-hero">
-    <p class="hero-title"><span lang="ta">வேலை</span><span class="gradient-text">Pechu</span> — Tamil Nadu Jobs &amp; Career Discussion</p>
-    {% if ui_lang == "ta" %}
-    <h1>நீங்கள் விரும்பும் பணியைப் பதிவிடுங்கள்.<br><span class="gradient-text">தமிழ்நாடு முழுவதும் பொதுவில் பதில்களைப் பெறுங்கள்.</span></h1>
-    <p class="lede">வேலை தேடுவோர் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பகிரலாம். நிறுவன விவரம் தெரிந்தவர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>
-    {% else %}
-    <h1>Looking for a job in Tamil Nadu?<br><span class="gradient-text">Post what you need.</span></h1>
-    <p class="lede">A free, open job board and career guide for <strong class="gradient-text" lang="ta">நம்ம தமிழ் மக்கள்</strong> across Tamil Nadu.</p>
-    {% endif %}
-    <a class="btn-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a>
-    <div id="find" class="hero-search">
-      {% include "partials/filter_bar.html" %}
-    </div>
+<section class="home-hero">
+  <p class="hero-title"><span lang="ta">வேலை</span><span class="gradient-text">Pechu</span> — Tamil Nadu Jobs &amp; Career Discussion</p>
+  {% if ui_lang == "ta" %}
+  <h1>நீங்கள் விரும்பும் பணியைப் பதிவிடுங்கள்.<br><span class="gradient-text">தமிழ்நாடு முழுவதும் பொதுவில் பதில்களைப் பெறுங்கள்.</span></h1>
+  <p class="lede">வேலை தேடுவோர் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பகிரலாம். நிறுவன விவரம் தெரிந்தவர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>
+  {% else %}
+  <h1>Looking for a job in Tamil Nadu?<br><span class="gradient-text">Post what you need.</span></h1>
+  <p class="lede">A free, open job board and career guide for <strong lang="ta">நம்ம தமிழ் மக்கள்</strong> across Tamil Nadu.</p>
+  {% endif %}
+  <div class="hero-actions">
+    <a class="btn-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</span></a>
+    <a class="btn-external" href="{% lang_url 'pages:layoff-hub' %}">{% icon "life-buoy" %} <span>{% if ui_lang == "ta" %}பணிநீக்க உதவி &amp; செட்டில்மென்ட்{% else %}Layoff Help &amp; Settlement{% endif %}</span></a>
   </div>
-  <a class="bento-tile bento-tile-accent" href="{% lang_url 'seekers:list' %}">
-    <span class="bento-icon">{% icon "user-search" %}</span>
-    <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job Requests{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் உள்ள வேலைத் தேவைப் பதிவுகளைப் பார்த்துப் பொதுவில் பதிலளிக்கலாம்.{% else %}Browse job requests across Tamil Nadu and share helpful replies openly.{% endif %}</p>
-    </div>
-  </a>
-  <a class="bento-tile bento-tile-layoff" href="{% lang_url 'pages:layoff-hub' %}">
-    <span class="bento-icon">{% icon "life-buoy" %}</span>
-    <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Help{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு, போலி HR சோதனை, HR மின்னஞ்சல் மாதிரிகள்.{% else %}Settlement &amp; gratuity calculator, fake job check, HR email templates &amp; 48-hour checklist.{% endif %}</p>
-    </div>
-  </a>
-  <a class="bento-tile" href="{% lang_url 'pages:ctc' %}">
-    <span class="bento-icon">{% icon "calculator" %}</span>
-    <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC Salary Calculator{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}ஆண்டு CTC-இலிருந்து மாதத்தில் கையில் கிடைக்கும் தோராய சம்பளத்தைக் கணக்கிடுங்கள்.{% else %}Check roughly how much monthly in-hand salary you get from your annual CTC.{% endif %}</p>
-    </div>
-  </a>
-  <a class="bento-tile" href="{% lang_url 'pages:resume' %}">
-    <span class="bento-icon">{% icon "file-text" %}</span>
-    <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume Checklist{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}விண்ணப்பிக்கும் முன் உங்கள் ரெஸ்யூமில் சரிபார்க்க வேண்டிய முக்கியக் குறிப்புகள்.{% else %}Simple checklist to prepare a clean, honest resume before you apply.{% endif %}</p>
-    </div>
-  </a>
-  <a class="bento-tile" href="{% lang_url 'pages:guide-index' %}">
-    <span class="bento-icon">{% icon "book-open" %}</span>
-    <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Career Guides{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}பதிவிடுவது எப்படி, மோசடித் தவிர்ப்பு, மற்றும் மாவட்ட வாரியான குறிப்புகள்.{% else %}Practical Tamil &amp; English guides on posting clearly, avoiding scams, and local hiring.{% endif %}</p>
-    </div>
-  </a>
-  <a class="bento-tile" href="{% lang_url 'pages:district-index' %}">
-    <span class="bento-icon">{% icon "map-pin" %}</span>
-    <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}மாவட்டங்கள்{% else %}Browse by District{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}சென்னை முதல் கன்னியாகுமரி வரை உங்கள் மாவட்ட வேலைத் தேவைகளையும் குறிப்புகளையும் பாருங்கள்.{% else %}Explore local work hubs and job requests from Chennai to Kanniyakumari.{% endif %}</p>
-    </div>
-  </a>
+  <div id="find" class="hero-search">
+    {% include "partials/filter_bar.html" %}
+  </div>
+  <div class="hero-districts" aria-label="{% if ui_lang == 'ta' %}முக்கிய மாவட்டங்கள்{% else %}Popular districts{% endif %}">
+    <span class="hero-districts-label">{% if ui_lang == "ta" %}முக்கிய மாவட்டங்கள்:{% else %}Popular:{% endif %}</span>
+    {% for d in featured_districts|slice:":7" %}
+    <a href="{% lang_url 'pages:district-detail' district=d.slug %}">{{ d.label }}</a>
+    {% endfor %}
+    <a class="hero-districts-all" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}அனைத்து மாவட்டங்கள் →{% else %}All districts →{% endif %}</a>
+  </div>
 </section>
 
 <section class="panel" aria-label="{% if ui_lang == 'ta' %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent job requests{% endif %}">
@@ -91,6 +57,59 @@
     {% endif %}
   </div>
   {% endfor %}
+  </div>
+</section>
+
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}இலவச வேலைக் கருவிகள் &amp; வழிகாட்டிகள்{% else %}Free career tools and guides{% endif %}">
+  <header class="section-head">
+    <div>
+      <h2>{% if ui_lang == "ta" %}வேலை தேடுவோருக்கான இலவச கருவிகள்{% else %}Free Career Tools &amp; Guides{% endif %}</h2>
+      <p class="section-note">{% if ui_lang == "ta" %}லாகின் தேவையில்லை — சம்பளக் கணக்கீடு, பணிநீக்க உதவி, போலி HR சோதனை மற்றும் மாவட்ட வழிகாட்டிகள்.{% else %}No login needed — salary tools, layoff checklist, fake HR check, and local district guides.{% endif %}</p>
+    </div>
+  </header>
+  <div class="bento">
+    <a class="bento-tile bento-tile-layoff" href="{% lang_url 'pages:layoff-hub' %}">
+      <span class="bento-icon">{% icon "life-buoy" %}</span>
+      <div class="bento-copy">
+        <strong>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Help{% endif %}</strong>
+        <p>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு, போலி HR சோதனை, HR மின்னஞ்சல் மாதிரிகள்.{% else %}Settlement &amp; gratuity calculator, fake job check, HR email templates &amp; 48-hour checklist.{% endif %}</p>
+      </div>
+    </a>
+    <a class="bento-tile" href="{% lang_url 'pages:ctc' %}">
+      <span class="bento-icon">{% icon "calculator" %}</span>
+      <div class="bento-copy">
+        <strong>{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC Salary Calculator{% endif %}</strong>
+        <p>{% if ui_lang == "ta" %}ஆண்டு CTC-இலிருந்து மாதத்தில் கையில் கிடைக்கும் தோராய சம்பளத்தைக் கணக்கிடுங்கள்.{% else %}Check roughly how much monthly in-hand salary you get from your annual CTC.{% endif %}</p>
+      </div>
+    </a>
+    <a class="bento-tile" href="{% lang_url 'pages:resume' %}">
+      <span class="bento-icon">{% icon "file-text" %}</span>
+      <div class="bento-copy">
+        <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume Checklist{% endif %}</strong>
+        <p>{% if ui_lang == "ta" %}விண்ணப்பிக்கும் முன் உங்கள் ரெஸ்யூமில் சரிபார்க்க வேண்டிய முக்கியக் குறிப்புகள்.{% else %}Simple checklist to prepare a clean, honest resume before you apply.{% endif %}</p>
+      </div>
+    </a>
+    <a class="bento-tile" href="{% lang_url 'seekers:list' %}">
+      <span class="bento-icon">{% icon "user-search" %}</span>
+      <div class="bento-copy">
+        <strong>{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job Requests{% endif %}</strong>
+        <p>{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் உள்ள வேலைத் தேவைப் பதிவுகளைப் பார்த்துப் பொதுவில் பதிலளிக்கலாம்.{% else %}Browse job requests across Tamil Nadu and share helpful replies openly.{% endif %}</p>
+      </div>
+    </a>
+    <a class="bento-tile" href="{% lang_url 'pages:guide-index' %}">
+      <span class="bento-icon">{% icon "book-open" %}</span>
+      <div class="bento-copy">
+        <strong>{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Career Guides{% endif %}</strong>
+        <p>{% if ui_lang == "ta" %}பதிவிடுவது எப்படி, மோசடித் தவிர்ப்பு, மற்றும் மாவட்ட வாரியான குறிப்புகள்.{% else %}Practical Tamil &amp; English guides on posting clearly, avoiding scams, and local hiring.{% endif %}</p>
+      </div>
+    </a>
+    <a class="bento-tile" href="{% lang_url 'pages:district-index' %}">
+      <span class="bento-icon">{% icon "map-pin" %}</span>
+      <div class="bento-copy">
+        <strong>{% if ui_lang == "ta" %}மாவட்டங்கள்{% else %}Browse by District{% endif %}</strong>
+        <p>{% if ui_lang == "ta" %}சென்னை முதல் கன்னியாகுமரி வரை உங்கள் மாவட்ட வேலைத் தேவைகளையும் குறிப்புகளையும் பாருங்கள்.{% else %}Explore local work hubs and job requests from Chennai to Kanniyakumari.{% endif %}</p>
+      </div>
+    </a>
   </div>
 </section>
 
@@ -125,6 +144,7 @@
     {% endif %}
   </ol>
 </section>
+
 <section class="panel" aria-label="{% if ui_lang == 'ta' %}பகிர்{% else %}Share{% endif %}">
 {% include "partials/share_bar.html" %}
 </section>
