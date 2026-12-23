@@ -191,3 +191,9 @@ class LayoffHubTests(TestCase):
         self.assertContains(sitemap, "/layoff/decoder/")
         self.assertContains(sitemap, "/layoff/guides/forced-resignation-and-pip/")
         self.assertContains(sitemap, "/layoff/guides/where-tn-is-hiring/")
+
+        home = self.client.get("/")
+        self.assertContains(home, '"@type":"SearchAction"')
+        self.assertContains(decoder, '"@type":"FAQPage"')
+        self.assertContains(self.client.get(reverse("pages:layoff-settlement")), '"@type":"WebApplication"')
+        self.assertContains(self.client.get(reverse("pages:ctc")), '"@type":"WebApplication"')

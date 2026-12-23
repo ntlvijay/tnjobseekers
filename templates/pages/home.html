@@ -24,34 +24,46 @@
     </div>
   </div>
   <a class="bento-tile bento-tile-accent" href="{% lang_url 'seekers:list' %}">
-    {% icon "user-search" %}
-    <strong>{% if ui_lang == "ta" %}பணி நாடுபவர்கள்{% else %}Job seekers{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}வேலைத் தேவைப் பதிவுகள் மற்றும் பொதுக் கலந்துரையாடல்கள்.{% else %}Public posts and public comments.{% endif %}</p>
+    <span class="bento-icon">{% icon "user-search" %}</span>
+    <div class="bento-copy">
+      <strong>{% if ui_lang == "ta" %}பணி நாடுபவர்கள்{% else %}Job seekers{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}வேலைத் தேவைப் பதிவுகள் மற்றும் பொதுக் கலந்துரையாடல்கள்.{% else %}Public posts and public comments.{% endif %}</p>
+    </div>
   </a>
   <a class="bento-tile bento-tile-layoff" href="{% lang_url 'pages:layoff-hub' %}">
-    {% icon "life-buoy" %}
-    <strong>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff help{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு, போலி HR சோதனை, HR மின்னஞ்சல் மாதிரிகள்.{% else %}Final settlement &amp; gratuity calculator, fake job check, HR words explained &amp; 48-hour checklist.{% endif %}</p>
+    <span class="bento-icon">{% icon "life-buoy" %}</span>
+    <div class="bento-copy">
+      <strong>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff help{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு, போலி HR சோதனை, HR மின்னஞ்சல் மாதிரிகள்.{% else %}Final settlement &amp; gratuity calculator, fake job check, HR words explained &amp; 48-hour checklist.{% endif %}</p>
+    </div>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:ctc' %}">
-    {% icon "calculator" %}
-    <strong>{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC estimate{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}ஆண்டு CTC, நிலையான மற்றும் மாறும் ஊதியம். தோராயம் மட்டுமே.{% else %}Annual CTC, fixed and variable. Not advice.{% endif %}</p>
+    <span class="bento-icon">{% icon "calculator" %}</span>
+    <div class="bento-copy">
+      <strong>{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC estimate{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}ஆண்டு CTC, நிலையான மற்றும் மாறும் ஊதியம். தோராயம் மட்டுமே.{% else %}Annual CTC, fixed and variable. Not advice.{% endif %}</p>
+    </div>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:resume' %}">
-    {% icon "file-text" %}
-    <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}விண்ணப்பக் குறிப்பு தயாரிக்கும் முன் கவனிக்க வேண்டியவை.{% else %}Check the list before you write.{% endif %}</p>
+    <span class="bento-icon">{% icon "file-text" %}</span>
+    <div class="bento-copy">
+      <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}விண்ணப்பக் குறிப்பு தயாரிக்கும் முன் கவனிக்க வேண்டியவை.{% else %}Check the list before you write.{% endif %}</p>
+    </div>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:guide-index' %}">
-    {% icon "book-open" %}
-    <strong>{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}பதிவிடுவது, மோசடிகள், மாவட்டக் குறிப்புகள்.{% else %}How to post, scams, district notes.{% endif %}</p>
+    <span class="bento-icon">{% icon "book-open" %}</span>
+    <div class="bento-copy">
+      <strong>{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}பதிவிடுவது, மோசடிகள், மாவட்டக் குறிப்புகள்.{% else %}How to post, scams, district notes.{% endif %}</p>
+    </div>
   </a>
   <a class="bento-tile" href="{% lang_url 'pages:about' %}">
-    {% icon "info" %}
-    <strong>{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</strong>
-    <p>{% if ui_lang == "ta" %}சுயாதீன வழிகாட்டி தளம்; வேலைவாய்ப்பு முகமை அல்ல.{% else %}Not an agency. Not a government site.{% endif %}</p>
+    <span class="bento-icon">{% icon "info" %}</span>
+    <div class="bento-copy">
+      <strong>{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}சுயாதீன வழிகாட்டி தளம்; வேலைவாய்ப்பு முகமை அல்ல.{% else %}Not an agency. Not a government site.{% endif %}</p>
+    </div>
   </a>
 </section>
 

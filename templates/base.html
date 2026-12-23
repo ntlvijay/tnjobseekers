@@ -40,7 +40,6 @@
   <link rel="manifest" href="{% static 'site.webmanifest' %}">
   <link rel="preload" href="{% static 'fonts/plus-jakarta-sans-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'fonts/anek-tamil-tamil.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{% static 'css/tokens.css' %}" as="style">
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   {% if show_real_ads %}
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
@@ -59,7 +58,8 @@
       <div class="header-tools">
         <a class="btn-primary header-post" href="{% lang_url 'seekers:create' %}">
           {% icon "plus-circle" %}
-          <span>{% if ui_lang == "ta" %}பதிவிடுக{% else %}Post “I want a job”{% endif %}</span>
+          <span class="header-post-full">{% if ui_lang == "ta" %}பதிவிடுக{% else %}Post “I want a job”{% endif %}</span>
+          <span class="header-post-short" aria-hidden="true">{% if ui_lang == "ta" %}பதிவிடு{% else %}Post{% endif %}</span>
         </a>
         <nav class="lang-switch" aria-label="{% if ui_lang == 'ta' %}மொழி{% else %}Language{% endif %}">
           {% if ui_lang == "en" %}

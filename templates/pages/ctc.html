@@ -2,7 +2,12 @@
 
 {% block title %}{% if ui_lang == "ta" %}ஆண்டு CTC கணக்கீடு — வேலைPechu{% else %}Annual CTC estimate — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}ஆண்டு சம்பள (CTC) கணக்கீடு{% else %}Annual CTC estimate{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}ஆண்டு சம்பள (CTC) கணக்கீடு{% else %}Annual CTC estimate{% endif %}{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}ஆண்டு CTC, நிலையான ஊதியம் மற்றும் மாறும் ஊதியத்திலிருந்து கையில் கிடைக்கும் தொகை. தோராய மதிப்பீடு மட்டுமே.{% else %}Rough in-hand from annual CTC, with fixed and variable pay. Estimate only, not advice.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}ஆண்டு CTC, நிலையான ஊதியம் மற்றும் மாறும் ஊதியத்திலிருந்து கையில் கிடைக்கும் தொகை.{% else %}Rough in-hand from annual CTC, with fixed and variable pay.{% endif %}{% endblock %}
+{% block structured_data %}
+{% if page_ld %}<script type="application/ld+json">{{ page_ld|safe }}</script>{% endif %}
+{% endblock %}
 
 {% block content %}
 <article>
@@ -16,7 +21,8 @@
     {% endif %}
   </header>
 
-  <form method="get" action="{% url 'pages:ctc' %}" class="stack tool-form info-card">
+  <div class="tool-split{% if result or error %} has-result{% endif %}">
+  <form method="get" action="{% url 'pages:ctc' %}#result" class="stack tool-form info-card">
     {% if ui_lang == "ta" %}
     <input type="hidden" name="lang" value="ta">
     {% endif %}
@@ -42,6 +48,7 @@
     <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}கணக்கிடுக{% else %}Estimate{% endif %}</button>
   </form>
 
+  <div class="tool-split-output" id="result">
   {% if error %}
   <p class="info-card result-card" role="alert">{{ error }}</p>
   {% endif %}
@@ -82,6 +89,8 @@
     {% endif %}
   </div>
   {% endif %}
+  </div>
+  </div>
 
   <div class="info-stack">
     {% if ui_lang == "ta" %}

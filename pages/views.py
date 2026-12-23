@@ -20,7 +20,7 @@ from pages.layoff_data import (
     get_layoff_guide,
 )
 from pages.scam_check import SAMPLE_SCAMS, analyze_message
-from pages.seo import breadcrumb_ld, dumps_ld
+from pages.seo import breadcrumb_ld, dumps_ld, faq_ld, tool_ld
 from pages.settlement import estimate_settlement, parse_decimal_field
 from pages.share import share_payload
 from seekers.models import JobRequest
@@ -146,6 +146,16 @@ def ctc(request):
                 "has_variable": breakdown["variable"] > 0,
                 "looks_monthly": breakdown["looks_monthly"],
             }
+    lang = current_lang(request)
+    ctc_ld = dumps_ld(
+        tool_ld(
+            request,
+            "Annual CTC Calculator" if lang == "en" else "ஆண்டு CTC கணக்கீடு",
+            "Rough India annual CTC to monthly in-hand salary estimator with fixed, variable, and PF breakdown.",
+            category="FinanceApplication",
+        )
+    )
+    context["page_ld"] = ctc_ld
     return render(request, "pages/ctc.html", context)
 
 
@@ -285,10 +295,24 @@ def layoff_settlement(request):
         lang,
         "செட்டில்மென்ட் & சேமிப்பு" if lang == "ta" else "Final Settlement & Savings",
     )
+    settlement_ld = dumps_ld(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                breadcrumb_ld(request, crumbs),
+                tool_ld(
+                    request,
+                    "Final Settlement, Gratuity & Savings Calculator",
+                    "Estimate India notice period pay, unused leave cash, gratuity, and monthly savings duration after a layoff.",
+                    category="FinanceApplication",
+                ),
+            ],
+        }
+    )
     context = {
         "layoff_tab": "settlement",
         "crumbs": crumbs,
-        "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
+        "page_ld": settlement_ld,
         "gross_input": request.GET.get("gross", ""),
         "basic_input": request.GET.get("basic", ""),
         "years_input": request.GET.get("years", "3"),
@@ -338,13 +362,27 @@ def layoff_scam_check(request):
         message_text = (request.POST.get("message") or "").strip()[:4000]
         if message_text:
             analysis = analyze_message(message_text)
+    scam_ld = dumps_ld(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                breadcrumb_ld(request, crumbs),
+                tool_ld(
+                    request,
+                    "Fake Job / HR Message Check",
+                    "Free private checker to spot fake job fees, WhatsApp HR scams, and Aadhaar/OTP traps in Tamil Nadu.",
+                    category="UtilitiesApplication",
+                ),
+            ],
+        }
+    )
     return render(
         request,
         "pages/layoff/scam_check.html",
         {
             "layoff_tab": "scam",
             "crumbs": crumbs,
-            "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
+            "page_ld": scam_ld,
             "message_text": message_text,
             "analysis": analysis,
             "samples": SAMPLE_SCAMS,
@@ -359,13 +397,29 @@ def layoff_decoder(request):
         lang,
         "HR வார்த்தைகள் & மாதிரி மின்னஞ்சல்" if lang == "ta" else "HR Words & Sample Emails",
     )
+    faq_pairs = [
+        (
+            item["phrase_ta"] if lang == "ta" else item["phrase_en"],
+            (item["meaning_ta"] + " " + item["ask_ta"]) if lang == "ta" else (item["meaning_en"] + " " + item["ask_en"]),
+        )
+        for item in HR_DECODER_ITEMS[:5]
+    ]
+    decoder_ld = dumps_ld(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                breadcrumb_ld(request, crumbs),
+                faq_ld(faq_pairs),
+            ],
+        }
+    )
     return render(
         request,
         "pages/layoff/decoder.html",
         {
             "layoff_tab": "decoder",
             "crumbs": crumbs,
-            "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
+            "page_ld": decoder_ld,
             "decoder_items": HR_DECODER_ITEMS,
             "scripts": COPY_SCRIPTS,
             "share": share_payload(lang),

@@ -137,6 +137,11 @@ def website_graph(request):
         "url": home,
         "inLanguage": ["en", "ta"],
         "description": "Public job requests and discussion for people looking for work in Tamil Nadu. Not a placement agency.",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": f"{origin(request)}/requests/?q={{search_term_string}}",
+            "query-input": "required name=search_term_string",
+        },
         "publisher": {
             "@type": "Organization",
             "name": SITE_NAME,
@@ -145,6 +150,38 @@ def website_graph(request):
             "logo": {"@type": "ImageObject", "url": logo},
             "areaServed": {"@type": "AdministrativeArea", "name": "Tamil Nadu, India"},
         },
+    }
+
+
+def faq_ld(pairs):
+    """Build FAQPage schema from (question, answer) pairs matching visible page copy."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": q,
+                "acceptedAnswer": {"@type": "Answer", "text": a},
+            }
+            for q, a in pairs
+        ],
+    }
+
+
+def tool_ld(request, name, description, category="UtilitiesApplication"):
+    """Build WebApplication schema for free calculators and checkers."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": name,
+        "description": description,
+        "url": request.build_absolute_uri(request.path),
+        "applicationCategory": category,
+        "operatingSystem": "Any",
+        "isAccessibleForFree": True,
+        "inLanguage": ["en", "ta"],
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
     }
 
 
@@ -210,11 +247,11 @@ def sitemap_pairs(request):
         path = reverse(name)
         rows.append((request.build_absolute_uri(path), ""))
     from pages.guides import GUIDES
-    from pages.layoff_data import LAYOFF_GUIDES
+    from pages.layoff_data import LAYOFF_GUIDES, LAYOFF_LASTMOD
 
     for guide in GUIDES:
         path = reverse("pages:guide-detail", kwargs={"slug": guide["slug"]})
-        rows.append((request.build_absolute_uri(path), ""))
+        rows.append((request.build_absolute_uri(path), LAYOFF_LASTMOD))
     for guide in LAYOFF_GUIDES:
         path = reverse("pages:layoff-guide-detail", kwargs={"slug": guide["slug"]})
         rows.append((request.build_absolute_uri(path), guide.get("lastmod", "")))

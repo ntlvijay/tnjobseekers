@@ -3,7 +3,9 @@
 
 {% block title %}{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட், கிராஜுவிட்டி &amp; சேமிப்பு கணக்கீடு — வேலைPechu{% else %}Final Settlement, Gratuity &amp; Savings Calculator — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு{% else %}India Final Settlement, Gratuity &amp; Monthly Savings Calculator{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு{% else %}Final Settlement, Gratuity &amp; Savings Calculator{% endif %}{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}வேலை போன பிறகு வரும் இறுதி செட்டில்மென்ட் (நோட்டீஸ் சம்பளம், விடுப்புப் பணம், கிராஜுவிட்டி) மற்றும் உங்கள் சேமிப்பு எத்தனை மாதம் EMI/செலவைத் தாங்கும் என இலவசமாகக் கணக்கிடுங்கள்.{% else %}Rough calculator for India final settlement (notice period salary, unused leave cash, gratuity) and how many months your savings will cover rent, EMIs, and family expenses.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}நோட்டீஸ் சம்பளம், விடுப்புப் பணம், கிராஜுவிட்டி &amp; சேமிப்பு தாங்கும் காலம் கணக்கீடு.{% else %}Rough calculator for notice pay, unused leave cash, gratuity &amp; how long your savings will last.{% endif %}{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/layoff.css' %}">
 {% endblock %}
