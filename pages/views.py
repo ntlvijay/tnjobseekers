@@ -220,7 +220,7 @@ def district_index(request):
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {
-            "name": "38 மாவட்டங்கள்" if lang == "ta" else "Tamil Nadu Districts",
+            "name": "மாவட்டங்கள்" if lang == "ta" else "Tamil Nadu Districts",
             "url": request.build_absolute_uri(reverse("pages:district-index")),
         },
     ]
@@ -257,7 +257,7 @@ def district_detail(request, district):
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {
-            "name": "38 மாவட்டங்கள்" if lang == "ta" else "Tamil Nadu Districts",
+            "name": "மாவட்டங்கள்" if lang == "ta" else "Tamil Nadu Districts",
             "url": request.build_absolute_uri(reverse("pages:district-index")),
         },
         {

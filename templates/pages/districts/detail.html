@@ -98,7 +98,7 @@
 <section class="panel" aria-label="{% if ui_lang == 'ta' %}அருகிலுள்ள மாவட்டங்கள்{% else %}Nearby Tamil Nadu districts{% endif %}">
   <header class="section-head">
     <h2>{% if ui_lang == "ta" %}அருகிலுள்ள மாவட்டங்கள்{% else %}Nearby Districts in Tamil Nadu{% endif %}</h2>
-    <a class="link-pill" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}38 மாவட்டங்கள்{% else %}All 38 districts{% endif %}</a>
+    <a class="link-pill" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}அனைத்து மாவட்டங்கள்{% else %}All districts{% endif %}</a>
   </header>
   <div class="district-pills">
     {% for nb in district.nearby %}

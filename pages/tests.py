@@ -205,7 +205,8 @@ class DistrictSeoTests(TestCase):
 
         index = self.client.get(reverse("pages:district-index"))
         self.assertEqual(index.status_code, 200)
-        self.assertContains(index, "All 38 Districts")
+        self.assertContains(index, "Tamil Nadu District")
+        self.assertNotContains(index, "38")
         self.assertContains(index, "Krishnagiri")
         self.assertContains(index, "Tiruchirappalli")
         self.assertContains(index, "Virudhunagar")

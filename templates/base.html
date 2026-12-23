@@ -8,7 +8,7 @@
   {% endif %}
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{% if ui_lang == "ta" %}வேலைPechu — தமிழ்நாடு வேலைத் தேவைகள் &amp; வழிகாட்டி{% else %}வேலைPechu — Tamil Nadu Job Requests &amp; Career Help{% endif %}{% endblock %}</title>
-  <meta name="description" content="{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. உங்கள் வேலைத் தேவையைப் பதிவிடுங்கள்; பதில்கள் பொதுவில் இருக்கும்.{% else %}Looking for a job in Tamil Nadu? Post the work you need, connect through public replies, and use free salary and layoff tools across all 38 districts.{% endif %}{% endblock %}">
+  <meta name="description" content="{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. உங்கள் வேலைத் தேவையைப் பதிவிடுங்கள்; பதில்கள் பொதுவில் இருக்கும்.{% else %}Looking for a job in Tamil Nadu? Post the work you need, connect through public replies, and use free salary and layoff tools.{% endif %}{% endblock %}">
   <link rel="canonical" href="{{ canonical_url }}">
   {% for link in hreflang_links %}
   <link rel="alternate" hreflang="{{ link.lang }}" href="{{ link.href }}">
@@ -19,7 +19,7 @@
   <meta name="color-scheme" content="light">
   <meta property="og:site_name" content="வேலைPechu">
   <meta property="og:title" content="{% block og_title %}{% if ui_lang == 'ta' %}வேலைPechu — தமிழ்நாடு வேலைத் தேவைகள் &amp; வழிகாட்டி{% else %}வேலைPechu — Tamil Nadu Job Requests &amp; Career Help{% endif %}{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. உங்கள் வேலைத் தேவையைப் பதிவிடுங்கள்; பதில்கள் பொதுவில் இருக்கும்.{% else %}Looking for a job in Tamil Nadu? Post what you need and get public replies across all 38 districts — completely free.{% endif %}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. உங்கள் வேலைத் தேவையைப் பதிவிடுங்கள்; பதில்கள் பொதுவில் இருக்கும்.{% else %}Looking for a job in Tamil Nadu? Post what you need and get public replies — completely free.{% endif %}{% endblock %}">
   <meta property="og:url" content="{{ canonical_url }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:locale" content="{{ og_locale }}">
@@ -31,7 +31,7 @@
   <meta property="og:image:alt" content="வேலைPechu — Tamil Nadu Job Requests & Career Help">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{% block twitter_title %}{% if ui_lang == 'ta' %}வேலைPechu — தமிழ்நாடு வேலைத் தேவைகள் &amp; வழிகாட்டி{% else %}வேலைPechu — Tamil Nadu Job Requests &amp; Career Help{% endif %}{% endblock %}">
-  <meta name="twitter:description" content="{% block twitter_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.{% else %}Free public job requests, salary tools, and career help across all 38 districts of Tamil Nadu.{% endif %}{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.{% else %}Free public job requests, salary tools, and career help for Tamil Nadu.{% endif %}{% endblock %}">
   <meta name="twitter:image" content="{{ og_image_url }}">
   <script type="application/ld+json">{{ site_ld|safe }}</script>
   {% block structured_data %}{% endblock %}
@@ -116,9 +116,9 @@
   <footer class="site-footer">
     <div class="wrap footer-top">
       <p class="footer-brand"><span lang="ta">வேலை</span>Pechu</p>
-      <p class="footer-note">{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. அரசு இணையதளம் அல்லது வேலைவாய்ப்பு முகமை அல்ல.{% else %}An independent job community and guide for all 38 districts of Tamil Nadu. Not a government portal or placement agency.{% endif %}</p>
+      <p class="footer-note">{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. அரசு இணையதளம் அல்லது வேலைவாய்ப்பு முகமை அல்ல.{% else %}An independent job community and guide for Tamil Nadu. Not a government portal or placement agency.{% endif %}</p>
       <nav class="footer-links" aria-label="{% if ui_lang == 'ta' %}அடிக்குறிப்பு வழிசெலுத்தல்{% else %}Footer{% endif %}">
-        <a href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}38 மாவட்டங்கள்{% else %}TN Districts{% endif %}</a>
+        <a href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்டங்கள்{% else %}Districts{% endif %}</a>
         <a href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff help{% endif %}</a>
         <a href="{% lang_url 'pages:guide-index' %}">{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</a>
         <a href="{% lang_url 'pages:about' %}">{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</a>

@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% load langlabel static %}
 
-{% block title %}வேலைPechu — Tamil Nadu Jobs &amp; Job Requests (All 38 Districts){% endblock %}
+{% block title %}வேலைPechu — Tamil Nadu Jobs &amp; Job Requests{% endblock %}
 {% block og_title %}வேலைPechu — Tamil Nadu Jobs &amp; Career Discussion{% endblock %}
 {% block twitter_title %}வேலைPechu — Tamil Nadu Jobs &amp; Career Discussion{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}சென்னை, கோவை, மதுரை, திருச்சி, சேலம் உட்பட தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணியைப் பதிவிடலாம். பதில்கள் பொதுவில் இருக்கும்.{% else %}Looking for a job in Chennai, Coimbatore, Madurai, Trichy, Salem, or any of Tamil Nadu's 38 districts? Post what you need and get public replies for free.{% endif %}{% endblock %}
-{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்களின் பொது வேலைத் தேவைகள் மற்றும் பதில்கள்.{% else %}Free public job requests, salary tools, and career help across all 38 districts of Tamil Nadu.{% endif %}{% endblock %}
-{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டின் 38 மாவட்டங்களிலும் வேலை தேடுபவர்களுக்கான பொதுப் பலகை &amp; வழிகாட்டி.{% else %}Free public job requests, salary tools, and layoff help across all 38 districts of Tamil Nadu.{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}சென்னை, கோவை, மதுரை, திருச்சி, சேலம் உட்பட தமிழ்நாடு முழுவதும் வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணியைப் பதிவிடலாம். பதில்கள் பொதுவில் இருக்கும்.{% else %}Looking for a job in Chennai, Coimbatore, Madurai, Trichy, Salem, or anywhere in Tamil Nadu? Post what you need and get public replies for free.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் வேலை தேடுபவர்களின் பொது வேலைத் தேவைகள் மற்றும் பதில்கள்.{% else %}Free public job requests, salary tools, and career help across Tamil Nadu.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் வேலை தேடுபவர்களுக்கான பொதுப் பலகை &amp; வழிகாட்டி.{% else %}Free public job requests, salary tools, and layoff help across Tamil Nadu.{% endif %}{% endblock %}
 
 {% block content %}
 <section class="bento">
@@ -17,7 +17,7 @@
     <p class="lede">வேலை தேடுவோர் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பகிரலாம். நிறுவன விவரம் தெரிந்தவர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>
     {% else %}
     <h1>Looking for a job in Tamil Nadu?<br><span class="gradient-text">Post what you need.</span></h1>
-    <p class="lede">A free, open job board and career guide for <strong class="gradient-text" lang="ta">நம்ம தமிழ் மக்கள்</strong> across all 38 districts.</p>
+    <p class="lede">A free, open job board and career guide for <strong class="gradient-text" lang="ta">நம்ம தமிழ் மக்கள்</strong> across Tamil Nadu.</p>
     {% endif %}
     <a class="btn-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} {% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</a>
     <div id="find" class="hero-search">
@@ -62,8 +62,8 @@
   <a class="bento-tile" href="{% lang_url 'pages:district-index' %}">
     <span class="bento-icon">{% icon "map-pin" %}</span>
     <div class="bento-copy">
-      <strong>{% if ui_lang == "ta" %}38 மாவட்டங்கள்{% else %}All 38 TN Districts{% endif %}</strong>
-      <p>{% if ui_lang == "ta" %}சென்னை முதல் கன்னியாகுமரி வரை உங்கள் மாவட்ட வேலைத் தேவைகளையும் குறிப்புகளையும் பாருங்கள்.{% else %}Explore local hiring hubs and job requests from Chennai to Kanniyakumari.{% endif %}</p>
+      <strong>{% if ui_lang == "ta" %}மாவட்டங்கள்{% else %}Browse by District{% endif %}</strong>
+      <p>{% if ui_lang == "ta" %}சென்னை முதல் கன்னியாகுமரி வரை உங்கள் மாவட்ட வேலைத் தேவைகளையும் குறிப்புகளையும் பாருங்கள்.{% else %}Explore local work hubs and job requests from Chennai to Kanniyakumari.{% endif %}</p>
     </div>
   </a>
 </section>
@@ -100,7 +100,7 @@
       <h2>{% icon "map-pin" %} {% if ui_lang == "ta" %}மாவட்டம் வாரியாக வேலைத் தேடல்{% else %}Browse by Tamil Nadu District{% endif %}</h2>
       <p class="section-note">{% if ui_lang == "ta" %}உங்கள் மாவட்டத்தின் தொழில் பகுதிகள் மற்றும் வேலைத் தேவைகளைப் பாருங்கள்.{% else %}Pick your district to see local hiring hubs, tips, and live job requests.{% endif %}</p>
     </div>
-    <a class="link-pill" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}38 மாவட்டங்கள்{% else %}All 38 districts{% endif %}</a>
+    <a class="link-pill" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}அனைத்து மாவட்டங்கள்{% else %}All districts{% endif %}</a>
   </header>
   <div class="district-pills">
     {% for d in featured_districts %}
@@ -116,7 +116,7 @@
   <ol class="step-grid">
     {% if ui_lang == "ta" %}
     <li><span>01</span><p>பெயர் மற்றும் மின்னஞ்சலுடன் இலவச கணக்கு தொடங்கி, நீங்கள் தேடும் பணியைப் பதிவிடுங்கள்.</p></li>
-    <li><span>02</span><p>தமிழ்நாட்டின் 38 மாவட்டங்கள், பணித்துறை, சொற்கள் அல்லது பதிவிட்ட காலம் வாரியாகத் தேடுங்கள்.</p></li>
+    <li><span>02</span><p>மாவட்டம், பணித்துறை, சொற்கள் அல்லது பதிவிட்ட காலம் வாரியாகத் தேடுங்கள்.</p></li>
     <li><span>03</span><p>பணி வாய்ப்புகள் அல்லது அதிகாரப்பூர்வ நிறுவன இணைப்புகளைப் பொதுவில் பகிருங்கள்.</p></li>
     {% else %}
     <li><span>01</span><p>Create a free account with just your name and email, then post the work you are looking for.</p></li>

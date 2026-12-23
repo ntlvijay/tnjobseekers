@@ -83,8 +83,8 @@ CHECKLIST_PHASES = (
             },
             {
                 "id": "c-post",
-                "en": "Post on வேலைPechu as 'Can join immediately' (write your district and skills — no phone number or Aadhaar) and share your link in WhatsApp groups.",
-                "ta": "வேலைPechu-இல் 'உடனே சேரத் தயார்' எனப் பதிவிட்டு (மாவட்டம் + திறன் மட்டும்; எண்/ஆதார் வேண்டாம்) உங்கள் இணைப்பை நண்பர்கள் குழுவில் பகிருங்கள்.",
+                "en": "Post on வேலைPechu as 'Can join immediately' (write your district and skills — skip your phone number and home address) and share your link in WhatsApp groups.",
+                "ta": "வேலைPechu-இல் 'உடனே சேரத் தயார்' எனப் பதிவிட்டு (மாவட்டம் + திறன் மட்டும்; எண்/முகவரி வேண்டாம்) உங்கள் இணைப்பை நண்பர்கள் குழுவில் பகிருங்கள்.",
             },
         ),
     },

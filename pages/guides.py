@@ -38,8 +38,8 @@ GUIDES = (
         "slug": "how-to-post",
         "title_en": "How to post a job request",
         "title_ta": "வேலைத் தேவையை எப்படிப் பதிவிடுவது",
-        "desc_en": "Create an account, write the work you want, pick a district. Do not put Aadhaar, OTP, or a phone number in the post.",
-        "desc_ta": "கணக்கு தொடங்குங்கள், தேடும் பணியை எழுதுங்கள், மாவட்டத்தைத் தேர்ந்தெடுக்கவும். பதிவில் ஆதார், OTP, தொலைபேசி எண் போட வேண்டாம்.",
+        "desc_en": "Create an account, write the work you want, and pick your district. Keep your phone number and home address off public posts.",
+        "desc_ta": "கணக்கு தொடங்குங்கள், தேடும் பணியை எழுதுங்கள், மாவட்டத்தைத் தேர்ந்தெடுக்கவும். பொதுப் பதிவில் தொலைபேசி எண், வீட்டு முகவரி போட வேண்டாம்.",
         "sections": (
             {
                 "h_en": "Before you write",
@@ -56,8 +56,8 @@ GUIDES = (
             {
                 "h_en": "What never to include",
                 "h_ta": "ஒருபோதும் போட வேண்டாம்",
-                "p_en": "Do not share Aadhaar, bank details, OTP, passwords, or a personal phone number in the post or in a comment. Replies are public. If someone asks you to move to WhatsApp and pay a fee, stop.",
-                "p_ta": "பதிவிலோ கருத்திலோ ஆதார், வங்கி விவரம், OTP, கடவுச்சொல், தனிப்பட்ட தொலைபேசி எண் போட வேண்டாம். பதில்கள் பொதுவில் இருக்கும். WhatsApp-க்கு வந்து கட்டணம் கேட்டால் நிறுத்துங்கள்.",
+                "p_en": "Do not share your personal phone number, WhatsApp number, full home address, or government ID numbers (Aadhaar/PAN) in a public post or comment. Replies are visible to everyone. If someone asks you to move to WhatsApp and pay a fee, stop immediately.",
+                "p_ta": "பொதுப் பதிவிலோ கருத்திலோ உங்கள் தொலைபேசி எண், WhatsApp எண், முழு வீட்டு முகவரி, ஆதார்/PAN எண்களைப் போட வேண்டாம். பதில்கள் அனைவருக்கும் தெரியும். WhatsApp-க்கு வந்து கட்டணம் கேட்டால் உடனே நிறுத்துங்கள்.",
             },
             {
                 "h_en": "After you post",
@@ -116,8 +116,8 @@ GUIDES = (
             {
                 "h_en": "We remove",
                 "h_ta": "நாங்கள் நீக்குவது",
-                "p_en": "Fee demands, fake jobs, abuse, adult sexual content, and posts that share Aadhaar, bank, or OTP details. We also remove anything that looks like it exploits a child. Repeat abuse can lose the account.",
-                "p_ta": "கட்டணக் கோரிக்கை, போலி வேலை, திட்டு, பாலியல் உள்ளடக்கம், ஆதார்/வங்கி/OTP பகிரும் பதிவுகள். குழந்தையைப் பயன்படுத்தும் உள்ளடக்கத்தையும் நீக்குவோம். மீண்டும் மீறினால் கணக்கு போகலாம்.",
+                "p_en": "Fee demands, fake job offers, harassment, spam, adult or exploitative content, and posts exposing personal phone numbers or ID documents. Repeat violations can lead to account removal.",
+                "p_ta": "கட்டணக் கோரிக்கை, போலி வேலை, திட்டு, ஸ்பேம், பாலியல் அல்லது தீங்கிழைக்கும் உள்ளடக்கம், தனிப்பட்ட தொலைபேசி எண்/அடையாள ஆவணங்கள் பகிரும் பதிவுகள். மீண்டும் மீறினால் கணக்கு நீக்கப்படும்.",
             },
             {
                 "h_en": "How to report",
