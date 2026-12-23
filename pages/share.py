@@ -33,3 +33,41 @@ def share_payload(lang="en"):
         "whatsapp": "https://api.whatsapp.com/send?text=" + quote(text),
         "youtube": YOUTUBE_SHORT,
     }
+
+
+def post_share_payload(request, post, lang="en"):
+    """Build WhatsApp / LinkedIn / Copy-link share payload for an individual JobRequest."""
+    from pages.seo import choice_label, localize_path
+
+    url = request.build_absolute_uri(localize_path(post.get_absolute_url(), lang))
+    place = choice_label(post.get_district_display(), lang)
+    status = choice_label(post.get_situation_display(), lang) if post.situation != "open" else ""
+    tag = f" ({status})" if status else ""
+    if lang == "ta":
+        text = (
+            f"{post.title} — {place}{tag}\n"
+            f"வேலைPechu பொது உரையாடலில் பதிலளிக்கவும் (கட்டணம் இல்லை): {url}"
+        )
+        social = (
+            f"{post.title} — {place}{tag}\n"
+            f"தமிழ்நாட்டில் பணி தேடுகிறேன். பொருத்தமான வாய்ப்பு தெரிந்தால் பொதுவில் பதிலளிக்கவும்:\n{url}\n"
+            f"#TamilNaduJobs #Velaipechu"
+        )
+    else:
+        text = (
+            f"{post.title} — {place}{tag}\n"
+            f"Reply publicly on வேலைPechu (no fee): {url}"
+        )
+        social = (
+            f"{post.title} — {place}{tag}\n"
+            f"Looking for my next role in Tamil Nadu. If you know of an opening or referral, please reply publicly here:\n{url}\n"
+            f"#TamilNaduJobs #HiringTN #Velaipechu"
+        )
+    return {
+        "url": url,
+        "title": post.title,
+        "text": text,
+        "social": social,
+        "whatsapp": "https://api.whatsapp.com/send?text=" + quote(text),
+        "linkedin": "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(url, safe=""),
+    }

@@ -625,6 +625,22 @@ class RateLimitTests(TestCase):
         self.assertEqual(bad.status_code, 400)
         self.assertEqual(bad.json()["error"], "json")
 
+    @patch.dict("moderation.ratelimit.LIMITS", {"poll": (2, 60)})
+    def test_forwarded_for_uses_rightmost_ip(self):
+        user = _make_user("xff@example.com")
+        post = _make_post(user)
+        url = reverse("seekers:thread", args=[post.slug])
+        self.assertEqual(
+            self.client.get(url, HTTP_X_FORWARDED_FOR="198.51.100.1, 203.0.113.40").status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.get(url, HTTP_X_FORWARDED_FOR="198.51.100.2, 203.0.113.40").status_code,
+            200,
+        )
+        limited = self.client.get(url, HTTP_X_FORWARDED_FOR="198.51.100.3, 203.0.113.40")
+        self.assertEqual(limited.status_code, 429)
+
 
 class ThreadPollCacheTests(TestCase):
     def setUp(self):
@@ -647,6 +663,27 @@ class ThreadPollCacheTests(TestCase):
         self.assertEqual(changed.status_code, 200)
         self.assertEqual(changed.json()["comments"][0]["body"], "A later public reply.")
         self.assertNotEqual(changed["ETag"], etag)
+
+    def test_detail_page_is_private_no_cache(self):
+        user = _make_user("cachehdr@example.com")
+        post = _make_post(user)
+        self.client.force_login(user)
+        response = self.client.get(post.get_absolute_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Cache-Control"], "private, no-cache")
+        self.assertIn("Cookie", response.get("Vary", ""))
+
+    def test_subsecond_delete_and_recreate_changes_etag(self):
+        user = _make_user("subsec@example.com")
+        post = _make_post(user)
+        first_comment = Comment.objects.create(job_request=post, author=user, body="First reply.")
+        url = reverse("seekers:thread", args=[post.slug])
+        etag_before = self.client.get(url)["ETag"]
+        first_comment.delete()
+        Comment.objects.create(job_request=post, author=user, body="Replacement reply.")
+        res = self.client.get(url, HTTP_IF_NONE_MATCH=etag_before)
+        self.assertEqual(res.status_code, 200)
+        self.assertNotEqual(res["ETag"], etag_before)
 
 
 class PublicNameTests(TestCase):
@@ -729,4 +766,38 @@ class SampleDiscussionTests(TestCase):
         self.assertEqual(comments[1].author.first_name, "Anbu")
         self.assertEqual(comments[1].body, "Hi")
         self.assertEqual(comments[1].parent_id, comments[0].pk)
+
+
+class SituationAndPostShareTests(TestCase):
+    def test_layoff_situation_tag_filter_and_per_post_share_bar(self):
+        user = _make_user("layoff-seeker@example.com", "Karthik")
+        self.client.force_login(user)
+        preset_form = self.client.get(reverse("seekers:create") + "?situation=layoff")
+        self.assertEqual(preset_form.status_code, 200)
+        self.assertContains(preset_form, 'value="layoff" selected')
+
+        created = self.client.post(
+            reverse("seekers:create"),
+            {
+                "title": "QA Engineer affected by restructuring",
+                "district": "chennai",
+                "category": "it",
+                "situation": "layoff",
+                "description": "4 years in API and manual testing in Chennai OMR. Ready to join immediately.",
+            },
+        )
+        post = JobRequest.objects.get(title="QA Engineer affected by restructuring")
+        self.assertEqual(post.situation, JobRequest.Situation.LAYOFF)
+        self.assertRedirects(created, post.get_absolute_url())
+
+        filtered = self.client.get(reverse("seekers:list"), {"situation": "layoff"})
+        self.assertContains(filtered, "QA Engineer affected by restructuring")
+        self.assertContains(filtered, "Affected by layoff")
+        self.assertNotContains(filtered, "Looking for part-time job in Coimbatore")
+
+        detail = self.client.get(post.get_absolute_url())
+        self.assertContains(detail, "Share this request")
+        self.assertContains(detail, "api.whatsapp.com/send")
+        self.assertContains(detail, "linkedin.com/sharing/share-offsite")
+        self.assertContains(detail, "static/js/share")
 

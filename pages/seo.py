@@ -14,7 +14,7 @@ SITE_NAME = "வேலைPechu"
 SITE_NAME_EN = "Velaipechu"
 INDEX_DIRECTIVE = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
 NOINDEX_DIRECTIVE = "noindex, follow"
-CANONICAL_KEYS = ("district", "category", "page", "q")
+CANONICAL_KEYS = ("district", "category", "situation", "page", "q")
 
 
 def origin(request):
@@ -114,8 +114,10 @@ def robots_for_request(request):
     posted = request.GET.get("posted")
     district = request.GET.get("district")
     category = request.GET.get("category")
+    situation = request.GET.get("situation")
     query = (request.GET.get("q") or "").strip()
-    if posted or query or (district and category):
+    active_facets = sum(1 for val in (district, category, situation) if val)
+    if posted or query or active_facets > 1:
         return NOINDEX_DIRECTIVE
     return INDEX_DIRECTIVE
 
@@ -192,6 +194,10 @@ def sitemap_pairs(request):
         "home",
         "pages:ctc",
         "pages:resume",
+        "pages:layoff-hub",
+        "pages:layoff-settlement",
+        "pages:layoff-scam-check",
+        "pages:layoff-decoder",
         "pages:about",
         "pages:disclaimer",
         "pages:privacy",
@@ -204,10 +210,14 @@ def sitemap_pairs(request):
         path = reverse(name)
         rows.append((request.build_absolute_uri(path), ""))
     from pages.guides import GUIDES
+    from pages.layoff_data import LAYOFF_GUIDES
 
     for guide in GUIDES:
         path = reverse("pages:guide-detail", kwargs={"slug": guide["slug"]})
         rows.append((request.build_absolute_uri(path), ""))
+    for guide in LAYOFF_GUIDES:
+        path = reverse("pages:layoff-guide-detail", kwargs={"slug": guide["slug"]})
+        rows.append((request.build_absolute_uri(path), guide.get("lastmod", "")))
     list_path = reverse("seekers:list")
     posts = []
     try:

@@ -15,6 +15,7 @@
 {% endblock %}
 {% block extra_js %}
 <script src="{% static 'js/thread.js' %}" defer></script>
+<script src="{% static 'js/share.js' %}" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -23,6 +24,9 @@
   <div class="card-top">
     <p class="kicker">{{ post.author_name }}</p>
     <div class="chips">
+      {% if post.situation and post.situation != "open" %}
+      <span class="chip chip--{{ post.situation }}">{{ post.get_situation_display|in_lang:ui_lang }}</span>
+      {% endif %}
       <span class="chip">{{ post.get_category_display|in_lang:ui_lang }}</span>
       <span class="chip">{{ post.get_district_display|in_lang:ui_lang }}</span>
     </div>
@@ -39,6 +43,21 @@
   <p style="margin-top: 1rem;">
     <a class="link-button" href="{% url 'seekers:report' post.slug %}">{% if ui_lang == "ta" %}புகார்{% else %}Report{% endif %}</a>
   </p>
+  {% endif %}
+  {% if post_share %}
+  <aside class="share-bar share-bar--post" aria-label="{% if ui_lang == 'ta' %}இந்தக் கோரிக்கையைப் பகிர்{% else %}Share this request{% endif %}">
+    <div class="share-bar-copy">
+      <h2>{% icon "share-2" %} {% if ui_lang == "ta" %}இந்தப் பதிவைப் பகிருங்கள்{% else %}Share this request{% endif %}</h2>
+      <p>{% if ui_lang == "ta" %}WhatsApp குழுக்கள் அல்லது LinkedIn-இல் பகிரலாம். தொலைபேசி எண் வெளியே தெரியாது.{% else %}Share in WhatsApp groups or LinkedIn. Replies stay public — no phone number exposed.{% endif %}</p>
+    </div>
+    <div class="share-actions share-actions--post">
+      <a class="share-btn share-btn-primary" href="{{ post_share.whatsapp }}" rel="noopener noreferrer" target="_blank">WhatsApp</a>
+      <a class="share-btn" href="{{ post_share.linkedin }}" rel="noopener noreferrer" target="_blank">LinkedIn</a>
+      <button type="button" class="share-btn" data-share-copy="{{ post_share.social }}" data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது{% else %}Copied{% endif %}">{% if ui_lang == "ta" %}பதிவு உரை நகல்{% else %}Copy post text{% endif %}</button>
+      <button type="button" class="share-btn" data-share-copy="{{ post_share.url }}" data-copied="{% if ui_lang == 'ta' %}இணைப்பு நகலெடுக்கப்பட்டது{% else %}Link copied{% endif %}">{% if ui_lang == "ta" %}இணைப்பு நகல்{% else %}Copy link{% endif %}</button>
+      <button type="button" class="share-btn" data-web-share data-share-title="{{ post_share.title }}" data-share-text="{{ post_share.text }}" data-share-url="{{ post_share.url }}">{% if ui_lang == "ta" %}பகிர்{% else %}Share{% endif %}</button>
+    </div>
+  </aside>
   {% endif %}
 </article>
 

@@ -1,4 +1,4 @@
-from decimal import InvalidOperation
+from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.contrib import messages
@@ -12,6 +12,16 @@ from listings.choices import Category, District
 from moderation.ratelimit import allow_rate
 from pages.forms import FeedbackForm
 from pages.guides import GUIDES, get_guide, guide_desc, guide_title
+from pages.layoff_data import (
+    CHECKLIST_PHASES,
+    COPY_SCRIPTS,
+    HR_DECODER_ITEMS,
+    LAYOFF_GUIDES,
+    get_layoff_guide,
+)
+from pages.scam_check import SAMPLE_SCAMS, analyze_message
+from pages.seo import breadcrumb_ld, dumps_ld
+from pages.settlement import estimate_settlement, parse_decimal_field
 from pages.share import share_payload
 from seekers.models import JobRequest
 from seekers.views import POSTED_CHOICES
@@ -32,9 +42,11 @@ def home(request):
             "posts": posts,
             "districts": District.choices,
             "categories": Category.choices,
+            "situations": JobRequest.Situation.choices,
             "posted_choices": POSTED_CHOICES,
             "selected_district": "",
             "selected_category": "",
+            "selected_situation": "",
             "selected_posted": "",
             "search_q": "",
             "share": share_payload(current_lang(request)),
@@ -174,6 +186,233 @@ def set_lang(request, code):
 
 def resume(request):
     return render(request, "pages/resume.html")
+
+
+def _layoff_crumbs(request, lang, current_name=None):
+    crumbs = [
+        {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
+        {
+            "name": "பணிநீக்க உதவி மையம்" if lang == "ta" else "Layoff Hub",
+            "url": request.build_absolute_uri(reverse("pages:layoff-hub")),
+        },
+    ]
+    if current_name:
+        crumbs.append({"name": current_name, "url": request.build_absolute_uri(request.path)})
+    return crumbs
+
+
+def layoff_hub(request):
+    lang = current_lang(request)
+    guides = [
+        {
+            "slug": guide["slug"],
+            "title": guide["title_ta"] if lang == "ta" else guide["title_en"],
+            "desc": guide["desc_ta"] if lang == "ta" else guide["desc_en"],
+        }
+        for guide in LAYOFF_GUIDES
+    ]
+    urgent_posts = list(
+        JobRequest.objects.select_related("author")
+        .annotate(comment_count=Count("comments"))
+        .filter(situation__in=(JobRequest.Situation.LAYOFF, JobRequest.Situation.IMMEDIATE))
+        .order_by("-created_at", "-pk")[:6]
+    )
+    if not urgent_posts:
+        urgent_posts = list(
+            JobRequest.objects.select_related("author")
+            .annotate(comment_count=Count("comments"))
+            .order_by("-created_at", "-pk")[:3]
+        )
+    crumbs = _layoff_crumbs(request, lang)
+    total_items = sum(len(phase["items"]) for phase in CHECKLIST_PHASES)
+    return render(
+        request,
+        "pages/layoff/hub.html",
+        {
+            "layoff_tab": "hub",
+            "phases": CHECKLIST_PHASES,
+            "total_items": total_items,
+            "guides": guides,
+            "urgent_posts": urgent_posts,
+            "crumbs": crumbs,
+            "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
+            "share": share_payload(lang),
+        },
+    )
+
+
+def _settlement_error(request, kind):
+    ta = current_lang(request) == "ta"
+    messages_map = {
+        "gross": (
+            "சரியான மாத மொத்த சம்பளத்தை (Gross salary) உள்ளிடவும்.",
+            "Enter a valid monthly gross salary.",
+        ),
+        "basic": (
+            "மாத அடிப்படை சம்பளம் (Basic) 0-க்கு மேல் மற்றும் மொத்த சம்பளத்திற்குள் இருக்க வேண்டும்.",
+            "Monthly basic salary must be positive and not exceed monthly gross.",
+        ),
+        "years": (
+            "பணி ஆண்டுகள் 0 முதல் 50 வரை இருக்க வேண்டும்.",
+            "Years of service must be between 0 and 50.",
+        ),
+        "notice": (
+            "நோட்டீஸ் நாட்கள் 0 முதல் 180 வரை இருக்க வேண்டும்.",
+            "Notice period days must be between 0 and 180.",
+        ),
+        "leave": (
+            "மீதமுள்ள விடுப்பு நாட்கள் 0 முதல் 300 வரை இருக்க வேண்டும்.",
+            "Unused leave days must be between 0 and 300.",
+        ),
+        "expenses": (
+            "சரியான மாத செலவுத் தொகையை உள்ளிடவும்.",
+            "Enter a valid monthly expense amount.",
+        ),
+        "savings": (
+            "சரியான சேமிப்புத் தொகையை உள்ளிடவும்.",
+            "Enter a valid savings amount.",
+        ),
+    }
+    ta_msg, en_msg = messages_map.get(
+        kind,
+        ("சரியான எண்களை உள்ளிடவும்.", "Check the numbers and try again."),
+    )
+    return ta_msg if ta else en_msg
+
+
+def layoff_settlement(request):
+    lang = current_lang(request)
+    crumbs = _layoff_crumbs(
+        request,
+        lang,
+        "F&F, கிராஜுவிட்டி & சேமிப்பு" if lang == "ta" else "F&F, Gratuity & Runway",
+    )
+    context = {
+        "layoff_tab": "settlement",
+        "crumbs": crumbs,
+        "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
+        "gross_input": request.GET.get("gross", ""),
+        "basic_input": request.GET.get("basic", ""),
+        "years_input": request.GET.get("years", "3"),
+        "notice_input": request.GET.get("notice", "30"),
+        "leave_input": request.GET.get("leave", "10"),
+        "expenses_input": request.GET.get("expenses", ""),
+        "savings_input": request.GET.get("savings", ""),
+        "fixed_term": request.GET.get("fixed_term") in {"1", "on", "true"},
+        "result": None,
+        "error": "",
+    }
+    if "gross" in request.GET:
+        try:
+            gross = parse_decimal_field(request.GET.get("gross"))
+            basic = parse_decimal_field(request.GET.get("basic"))
+            years = parse_decimal_field(request.GET.get("years"), default=Decimal("0"))
+            notice_days = parse_decimal_field(request.GET.get("notice"), default=Decimal("0"))
+            leave_days = parse_decimal_field(request.GET.get("leave"), default=Decimal("0"))
+            expenses = parse_decimal_field(request.GET.get("expenses"))
+            savings = parse_decimal_field(request.GET.get("savings"))
+            context["result"] = estimate_settlement(
+                monthly_gross=gross,
+                monthly_basic=basic,
+                years=years,
+                notice_days=notice_days,
+                leave_days=leave_days,
+                monthly_expenses=expenses,
+                savings=savings,
+                fixed_term=context["fixed_term"],
+                lang=lang,
+            )
+        except (InvalidOperation, ValueError) as exc:
+            context["error"] = _settlement_error(request, str(exc))
+    return render(request, "pages/layoff/settlement.html", context)
+
+
+def layoff_scam_check(request):
+    lang = current_lang(request)
+    crumbs = _layoff_crumbs(
+        request,
+        lang,
+        "மோசடி / போலி HR சரிபார்ப்பி" if lang == "ta" else "Scam / Fake-HR Checker",
+    )
+    message_text = ""
+    analysis = None
+    if request.method == "POST":
+        message_text = (request.POST.get("message") or "").strip()[:4000]
+        if message_text:
+            analysis = analyze_message(message_text)
+    return render(
+        request,
+        "pages/layoff/scam_check.html",
+        {
+            "layoff_tab": "scam",
+            "crumbs": crumbs,
+            "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
+            "message_text": message_text,
+            "analysis": analysis,
+            "samples": SAMPLE_SCAMS,
+        },
+    )
+
+
+def layoff_decoder(request):
+    lang = current_lang(request)
+    crumbs = _layoff_crumbs(
+        request,
+        lang,
+        "HR வாசக விளக்கம் & மாதிரி மின்னஞ்சல்கள்" if lang == "ta" else "HR Decoder & Scripts",
+    )
+    return render(
+        request,
+        "pages/layoff/decoder.html",
+        {
+            "layoff_tab": "decoder",
+            "crumbs": crumbs,
+            "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
+            "decoder_items": HR_DECODER_ITEMS,
+            "scripts": COPY_SCRIPTS,
+            "share": share_payload(lang),
+        },
+    )
+
+
+def layoff_guide_detail(request, slug):
+    guide = get_layoff_guide(slug)
+    if not guide:
+        raise Http404()
+    lang = current_lang(request)
+    title = guide["title_ta"] if lang == "ta" else guide["title_en"]
+    desc = guide["desc_ta"] if lang == "ta" else guide["desc_en"]
+    sections = [
+        {
+            "heading": row["h_ta"] if lang == "ta" else row["h_en"],
+            "body": row["p_ta"] if lang == "ta" else row["p_en"],
+        }
+        for row in guide["sections"]
+    ]
+    other_guides = [
+        {
+            "slug": row["slug"],
+            "title": row["title_ta"] if lang == "ta" else row["title_en"],
+        }
+        for row in LAYOFF_GUIDES
+        if row["slug"] != slug
+    ]
+    crumbs = _layoff_crumbs(request, lang, title)
+    return render(
+        request,
+        "pages/layoff/guide_detail.html",
+        {
+            "layoff_tab": "guides",
+            "guide": guide,
+            "guide_title": title,
+            "guide_desc": desc,
+            "sections": sections,
+            "other_guides": other_guides,
+            "crumbs": crumbs,
+            "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
+            "share": share_payload(lang),
+        },
+    )
 
 
 def guide_index(request):

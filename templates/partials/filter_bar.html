@@ -33,6 +33,17 @@
         {% endfor %}
       </select>
     </div>
+    {% if situations %}
+    <div>
+      <label class="field-label" for="situation">{% if ui_lang == "ta" %}நிலை / உடனடி சேர்வு{% else %}Availability{% endif %}</label>
+      <select class="control" id="situation" name="situation">
+        <option value="">{% if ui_lang == "ta" %}அனைத்தும்{% else %}Any status{% endif %}</option>
+        {% for value, label in situations %}
+        <option value="{{ value }}" {% if value == selected_situation %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
     <div>
       <label class="field-label" for="posted">{% if ui_lang == "ta" %}பதிவிட்ட காலம்{% else %}Posted{% endif %}</label>
       <select class="control" id="posted" name="posted">

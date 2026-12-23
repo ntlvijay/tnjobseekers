@@ -28,6 +28,11 @@
     <strong>{% if ui_lang == "ta" %}பணி நாடுபவர்கள்{% else %}Job seekers{% endif %}</strong>
     <p>{% if ui_lang == "ta" %}வேலைத் தேவைப் பதிவுகள் மற்றும் பொதுக் கலந்துரையாடல்கள்.{% else %}Public posts and public comments.{% endif %}</p>
   </a>
+  <a class="bento-tile bento-tile-layoff" href="{% lang_url 'pages:layoff-hub' %}">
+    {% icon "life-buoy" %}
+    <strong>{% if ui_lang == "ta" %}பணிநீக்க உதவி மையம்{% else %}Layoff Hub (2027){% endif %}</strong>
+    <p>{% if ui_lang == "ta" %}F&F கணக்கீடு, மோசடி சரிபார்ப்பி, HR வாசக விளக்கம், 48 மணி நேர பட்டியல்.{% else %}F&F & runway calculator, scam checker, HR decoder & printable 48-hr sheet.{% endif %}</p>
+  </a>
   <a class="bento-tile" href="{% lang_url 'pages:ctc' %}">
     {% icon "calculator" %}
     <strong>{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC estimate{% endif %}</strong>

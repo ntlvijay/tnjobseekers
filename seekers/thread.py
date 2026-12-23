@@ -87,7 +87,7 @@ def thread_comments(post):
 
 
 def _stamp(dt):
-    return int(dt.timestamp()) if dt else 0
+    return int(dt.timestamp() * 1_000_000) if dt else 0
 
 
 def thread_version(post):

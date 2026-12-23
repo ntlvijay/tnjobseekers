@@ -35,11 +35,24 @@ def public_display_name(user):
 class JobRequest(models.Model):
     """A job seeker saying what work they want. This is not a company vacancy."""
 
+    class Situation(models.TextChoices):
+        OPEN = "open", "Open to work / வேலை தேடுகிறேன்"
+        IMMEDIATE = "immediate", "Immediate joiner / உடனடி சேர்வு"
+        LAYOFF = "layoff", "Affected by layoff / பணிநீக்கம் பாதிக்கப்பட்டவர்"
+        NOTICE = "notice", "Serving notice / நோட்டீஸ் காலம்"
+        FRESHER = "fresher", "Fresher / புதிய பட்டதாரி"
+
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="job_requests")
     title = models.CharField(max_length=160)
     slug = models.SlugField(max_length=180, unique=True, blank=True)
     district = models.CharField(max_length=32, choices=District.choices)
     category = models.CharField(max_length=20, choices=Category.choices)
+    situation = models.CharField(
+        max_length=16,
+        choices=Situation.choices,
+        default=Situation.OPEN,
+        db_index=True,
+    )
     description = models.TextField(max_length=5000)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}வேலை மோசடி / போலி HR சரிபார்ப்பி — வேலைPechu{% else %}Scam / Fake-HR Message Checker — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}போலி HR / வேலை மோசடி சரிபார்ப்பி{% else %}Free Job Scam & Fake-HR Checker (Tamil Nadu){% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}WhatsApp, Telegram அல்லது மின்னஞ்சலில் வந்த வேலை செய்தியை ஒட்டுங்கள் — பதிவுக் கட்டணம், போலி ATS கட்டணம், ஆதார் திருட்டை உடனே கண்டறியும். சேமிக்கப்படாது.{% else %}Paste any WhatsApp, Telegram, or email job offer to scan for registration fees, ₹999 ATS resume traps, fake Gmail HR addresses, and Aadhaar/OTP scams. Stateless and private.{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/layoff.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+{% include "partials/breadcrumbs.html" %}
+{% include "partials/layoff_nav.html" %}
+
+<header class="page-intro">
+  <p class="section-kicker">{% if ui_lang == "ta" %}பூஜ்ஜிய சேமிப்பு · உங்கள் செய்தி சேமிக்கப்படாது{% else %}PRIVACY FIRST · NEVER STORED IN DATABASE{% endif %}</p>
+  <h1>{% if ui_lang == "ta" %}வேலை மோசடி / போலி HR சரிபார்ப்பி{% else %}Scam / Fake-HR Message Checker{% endif %}</h1>
+  <p>
+    {% if ui_lang == "ta" %}
+    பணிநீக்கம் ஆனவர்களைக் குறிவைத்து வரும் போலி HR WhatsApp செய்தி, மின்னஞ்சல் அல்லது இணைப்பைக் கீழே ஒட்டுங்கள். கட்டணப் பொறி, சுருக்கப்பட்ட இணைப்பு, ஆதார்/OTP கோரிக்கை ஆகியவற்றை உடனே சோதிக்கும்.
+    {% else %}
+    Got a sudden HR WhatsApp message, job email, or career link? Paste it below to check for payment traps, shortened chat links, free-email HR spoofing, and Aadhaar/OTP red flags.
+    {% endif %}
+  </p>
+</header>
+
+<div class="lo-calc-layout">
+  <form method="post" action="{% url 'pages:layoff-scam-check' %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}" class="card lo-calc-form stack">
+    {% csrf_token %}
+    <div>
+      <label class="field-label" for="scam-input">{% if ui_lang == "ta" %}சந்தேகமான செய்தி அல்லது இணைப்பை ஒட்டுங்கள்{% else %}Paste the suspicious job message or link{% endif %}</label>
+      <textarea
+        class="control"
+        id="scam-input"
+        name="message"
+        rows="7"
+        maxlength="4000"
+        required
+        placeholder="{% if ui_lang == 'ta' %}எ.கா. WhatsApp HR செய்தி, மின்னஞ்சல் முகவரி, அல்லது வேலை இணைப்பை இங்கே ஒட்டுங்கள்...{% else %}e.g. Paste the WhatsApp HR text, email address, or job link here...{% endif %}"
+      >{{ message_text }}</textarea>
+    </div>
+
+    <div class="lo-sample-row">
+      {% for sample in samples %}
+      <button type="button" class="lo-pill-btn" data-fill-sample="{{ sample.text }}">
+        {% if ui_lang == "ta" %}{{ sample.label_ta }}{% else %}{{ sample.label_en }}{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="lo-hero-actions">
+      <button class="btn-primary" type="submit">{% icon "shield-alert" %} <span>{% if ui_lang == "ta" %}மோசடி அறிகுறிகளைச் சோதி{% else %}Scan for Red Flags{% endif %}</span></button>
+    </div>
+  </form>
+
+  <div class="lo-calc-output">
+    {% if analysis %}
+    <div class="card lo-verdict lo-verdict--{{ analysis.level }}">
+      <div class="lo-verdict-top">
+        <div>
+          <p class="kicker">{% if ui_lang == "ta" %}சோதனை முடிவு{% else %}SCAN RESULT{% endif %}</p>
+          <h2>
+            {% if analysis.level == "high" %}
+              {% if ui_lang == "ta" %}அதிக ஆபத்து — மோசடி அறிகுறிகள் உள்ளன{% else %}High Risk — Strong Scam Signals{% endif %}
+            {% elif analysis.level == "medium" %}
+              {% if ui_lang == "ta" %}கவனம் தேவை — சரிபார்த்து தொடரவும்{% else %}Caution — Verify Independently First{% endif %}
+            {% else %}
+              {% if ui_lang == "ta" %}வெளிப்படையான மோசடிச் சொற்கள் இல்லை{% else %}No Obvious Red Flags Detected{% endif %}
+            {% endif %}
+          </h2>
+        </div>
+        <div class="lo-score-ring">
+          <strong>{{ analysis.score }}</strong>
+          <span>/ 100</span>
+        </div>
+      </div>
+
+      {% if analysis.flags %}
+      <ul class="lo-flag-list">
+        {% for flag in analysis.flags %}
+        <li class="lo-flag lo-flag--{{ flag.severity }}">
+          <span class="lo-flag-badge">{% if flag.severity == "high" %}{% if ui_lang == "ta" %}எச்சரிக்கை{% else %}HIGH{% endif %}{% else %}{% if ui_lang == "ta" %}கவனம்{% else %}CHECK{% endif %}{% endif %}</span>
+          <div>
+            <strong>{% if ui_lang == "ta" %}{{ flag.title_ta }}{% else %}{{ flag.title_en }}{% endif %}</strong>
+            <p>{% if ui_lang == "ta" %}{{ flag.detail_ta }}{% else %}{{ flag.detail_en }}{% endif %}</p>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="lo-callout lo-callout--ok">
+        {% if ui_lang == "ta" %}
+        பொதுவான மோசடிச் சொற்கள் காணப்படவில்லை. இருந்தாலும்: அந்த நிறுவனத்தின் அதிகாரப்பூர்வ இணையதளத்தில் வேலை உள்ளதா எனச் சரிபார்க்கவும்; ஒருபோதும் பணம் அல்லது OTP கொடுக்க வேண்டாம்.
+        {% else %}
+        No common scam patterns matched this text. Still, always verify the opening on the employer's official https:// website and never pay any fee or share OTP/Aadhaar.
+        {% endif %}
+      </p>
+      {% endif %}
+
+      <p class="meta-line">
+        {% if ui_lang == "ta" %}
+        குறிப்பு: இது தானியங்கி அறிகுறிச் சோதனை மட்டுமே; 100% உத்தரவாதம் அல்ல. பணம் கேட்டால் உடனே நிறுத்துங்கள்.
+        {% else %}
+        Note: Automated red-flag scan only, not a guarantee of legitimacy. If anyone asks for money, stop immediately.
+        {% endif %}
+      </p>
+    </div>
+    {% else %}
+    <div class="card lo-empty-preview">
+      <div class="lo-tool-icon lo-tool-icon--rose">{% icon "shield-alert" %}</div>
+      <h2>{% if ui_lang == "ta" %}எதைச் சோதிக்கும்?{% else %}What this scanner checks{% endif %}</h2>
+      <ul class="lo-plain-list">
+        {% if ui_lang == "ta" %}
+        <li>பதிவுக் கட்டணம், நேர்காணல் கட்டணம், ₹999 ATS ரெஸ்யூம் கட்டணம், UPI/GPay கோரிக்கைகள்</li>
+        <li>WhatsApp (`wa.me`), Telegram (`t.me`), `bit.ly` போன்ற சுருக்கப்பட்ட இணைப்புகள்</li>
+        <li>Gmail / Yahoo முகவரிகளில் இருந்து வரும் போலி கார்ப்பரேட் HR அழைப்புகள்</li>
+        <li>ஆதார், PAN, வங்கி விவரம், OTP மற்றும் 'பின்வாசல் வேலை' பொறிகள்</li>
+        {% else %}
+        <li>Registration fees, ₹999 ATS rewrite traps, laptop deposits, and UPI/GPay requests</li>
+        <li>Chat-only shortcuts (`wa.me`, `t.me`), URL shorteners, and Google Forms links</li>
+        <li>Free Gmail / Yahoo / Outlook accounts pretending to be MNC HR</li>
+        <li>Aadhaar, PAN, OTP demands, and 'backdoor / 100% guaranteed job' hooks</li>
+        {% endif %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -5,7 +5,12 @@
       <p class="post-name">{{ post.author_name }}</p>
       <p class="meta-line">{{ post.created_at|date:"d M Y" }}</p>
     </div>
-    <span class="chip">{{ post.get_category_display|in_lang:ui_lang }}</span>
+    <div class="chips">
+      {% if post.situation and post.situation != "open" %}
+      <span class="chip chip--{{ post.situation }}">{{ post.get_situation_display|in_lang:ui_lang }}</span>
+      {% endif %}
+      <span class="chip">{{ post.get_category_display|in_lang:ui_lang }}</span>
+    </div>
   </div>
   <h2><a href="{{ post.get_absolute_url|localized:ui_lang }}">{{ post.title }}</a></h2>
   <p class="meta-icon">{% icon "map-pin" %} {{ post.get_district_display|in_lang:ui_lang }}</p>

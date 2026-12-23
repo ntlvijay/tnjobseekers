@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}F&F, கிராஜுவிட்டி & EMI சேமிப்பு கணக்கீடு — வேலைPechu{% else %}F&F, Gratuity & EMI Runway Calculator — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}F&F, கிராஜுவிட்டி & சேமிப்பு கணக்கீடு{% else %}India Layoff F&F, Gratuity & EMI Runway Calculator{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}பணிநீக்கத்திற்குப் பின் நோட்டீஸ் தொகை, விடுப்புப் பணம், 5 ஆண்டு கிராஜுவிட்டி மற்றும் EMI/குடும்ப செலவுகளை உங்கள் சேமிப்பு எத்தனை மாதம் தாங்கும் என இலவசமாகக் கணக்கிடுங்கள்.{% else %}Estimate India Full & Final settlement, notice pay, leave encashment, gratuity, and EMI survival runway after a layoff. Free, private, bilingual.{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/layoff.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+{% include "partials/breadcrumbs.html" %}
+{% include "partials/layoff_nav.html" %}
+
+<header class="page-intro">
+  <p class="section-kicker">{% if ui_lang == "ta" %}தனியுரிமை பாதுகாப்பு · சேமிக்கப்படுவதில்லை{% else %}STATELESS CALCULATOR · NOTHING SAVED{% endif %}</p>
+  <h1>{% if ui_lang == "ta" %}F&amp;F, கிராஜுவிட்டி &amp; EMI சேமிப்பு கணக்கீடு{% else %}F&amp;F, Gratuity &amp; EMI Runway Calculator{% endif %}</h1>
+  <p>
+    {% if ui_lang == "ta" %}
+    தோராய மதிப்பீடு மட்டுமே; சட்ட அல்லது வரி ஆலோசனை அல்ல. நோட்டீஸ் தொகை, மீதி விடுப்புப் பணம், கிராஜுவிட்டி (15/26 விதி) மற்றும் உங்கள் சேமிப்பு எத்தனை மாதம் EMI/குடும்ப செலவுகளைத் தாங்கும் என்பதை உடனே காணலாம்.
+    {% else %}
+    Rough estimate only — not legal, tax, or payroll advice. Check estimated notice pay, leave encashment, gratuity (15/26 formula), and how many months your savings + F&amp;F will cover rent, EMIs, and family expenses.
+    {% endif %}
+  </p>
+</header>
+
+<div class="lo-calc-layout">
+  <form method="get" action="{% url 'pages:layoff-settlement' %}" class="card lo-calc-form stack">
+    {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
+
+    <div class="lo-form-section-title">{% if ui_lang == "ta" %}1. சம்பளம் &amp; பணி காலம்{% else %}1. Salary &amp; Service{% endif %}</div>
+    <div class="tool-form-pair">
+      <div>
+        <label class="field-label" for="gross">{% if ui_lang == "ta" %}மாத மொத்த சம்பளம் / Gross (₹){% else %}Monthly Gross Salary (₹){% endif %}</label>
+        <input class="control" id="gross" name="gross" inputmode="decimal" required placeholder="{% if ui_lang == 'ta' %}எ.கா. 45000{% else %}e.g. 45000{% endif %}" value="{{ gross_input }}">
+      </div>
+      <div>
+        <label class="field-label" for="basic">{% if ui_lang == "ta" %}மாத Basic + DA (₹, விருப்பம்){% else %}Monthly Basic + DA (₹, optional){% endif %}</label>
+        <input class="control" id="basic" name="basic" inputmode="decimal" placeholder="{% if ui_lang == 'ta' %}காலியானால் 40%{% else %}Blank = 40% of gross{% endif %}" value="{{ basic_input }}">
+      </div>
+    </div>
+
+    <div class="lo-form-triple">
+      <div>
+        <label class="field-label" for="years">{% if ui_lang == "ta" %}பணி ஆண்டுகள்{% else %}Years of service{% endif %}</label>
+        <input class="control" id="years" name="years" inputmode="decimal" placeholder="e.g. 5" value="{{ years_input }}">
+      </div>
+      <div>
+        <label class="field-label" for="notice">{% if ui_lang == "ta" %}நோட்டீஸ் நாட்கள்{% else %}Notice days paid{% endif %}</label>
+        <input class="control" id="notice" name="notice" inputmode="numeric" placeholder="30 / 60 / 90" value="{{ notice_input }}">
+      </div>
+      <div>
+        <label class="field-label" for="leave">{% if ui_lang == "ta" %}மீதி விடுப்பு நாட்கள்{% else %}Unused leave days{% endif %}</label>
+        <input class="control" id="leave" name="leave" inputmode="numeric" placeholder="e.g. 12" value="{{ leave_input }}">
+      </div>
+    </div>
+
+    <label class="lo-checkbox-inline">
+      <input type="checkbox" name="fixed_term" value="1" {% if fixed_term %}checked{% endif %}>
+      <span>{% if ui_lang == "ta" %}நிலையான கால ஒப்பந்தப் பணி (Fixed-term contract — 1 ஆண்டு கிராஜுவிட்டி விதி){% else %}Fixed-term contract (1-year gratuity eligibility under Labour Codes){% endif %}</span>
+    </label>
+
+    <div class="lo-form-section-title">{% if ui_lang == "ta" %}2. EMI &amp; குடும்ப செலவு தாங்கும் காலம் (விருப்பம்){% else %}2. EMI &amp; Monthly Runway (Optional){% endif %}</div>
+    <div class="tool-form-pair">
+      <div>
+        <label class="field-label" for="expenses">{% if ui_lang == "ta" %}மாத அடிப்படை செலவு + EMI (₹){% else %}Monthly Rent + EMI + Family Costs (₹){% endif %}</label>
+        <input class="control" id="expenses" name="expenses" inputmode="decimal" placeholder="{% if ui_lang == 'ta' %}எ.கா. 28000{% else %}e.g. 28000{% endif %}" value="{{ expenses_input }}">
+      </div>
+      <div>
+        <label class="field-label" for="savings">{% if ui_lang == "ta" %}கையில் உள்ள அவசர சேமிப்பு (₹){% else %}Current Emergency Savings (₹){% endif %}</label>
+        <input class="control" id="savings" name="savings" inputmode="decimal" placeholder="{% if ui_lang == 'ta' %}எ.கா. 100000{% else %}e.g. 100000{% endif %}" value="{{ savings_input }}">
+      </div>
+    </div>
+
+    <button class="btn-primary" type="submit">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}மதிப்பீடு செய்க{% else %}Calculate Estimate{% endif %}</span></button>
+  </form>
+
+  <div class="lo-calc-output">
+    {% if error %}
+    <div class="card lo-alert-card" role="alert">
+      <p>{{ error }}</p>
+    </div>
+    {% endif %}
+
+    {% if result %}
+    <div class="card lo-result-hero">
+      <p class="kicker">{% if ui_lang == "ta" %}தோராய F&amp;F தொகை (வரிக்கு முன்){% else %}ESTIMATED F&amp;F PAYOUT (PRE-TAX){% endif %}</p>
+      <div class="lo-big-number">₹{{ result.total_fnf }}</div>
+      <p class="meta-line">
+        {% if ui_lang == "ta" %}
+        மாத Gross: ₹{{ result.monthly_gross }} · Basic: ₹{{ result.monthly_basic }}{% if result.used_basic_guess %} (40% யூகம்){% endif %}
+        {% else %}
+        Monthly Gross: ₹{{ result.monthly_gross }} · Basic: ₹{{ result.monthly_basic }}{% if result.used_basic_guess %} (40% estimate){% endif %}
+        {% endif %}
+      </p>
+
+      {% if result.total_fnf_raw > 0 %}
+      <div class="lo-stacked-bar" role="img" aria-label="Payout split">
+        {% if result.pct_notice %}<span class="lo-seg lo-seg--notice" style="width: {{ result.pct_notice }}%"></span>{% endif %}
+        {% if result.pct_leave %}<span class="lo-seg lo-seg--leave" style="width: {{ result.pct_leave }}%"></span>{% endif %}
+        {% if result.pct_gratuity %}<span class="lo-seg lo-seg--gratuity" style="width: {{ result.pct_gratuity }}%"></span>{% endif %}
+      </div>
+      {% endif %}
+
+      <dl class="lo-breakdown">
+        <div>
+          <dt><i class="lo-dot lo-dot--notice"></i> {% if ui_lang == "ta" %}நோட்டீஸ் தொகை ({{ result.notice_days }} நாட்கள்){% else %}Notice pay in lieu ({{ result.notice_days }} days){% endif %}</dt>
+          <dd>₹{{ result.notice_pay }}</dd>
+        </div>
+        <div>
+          <dt><i class="lo-dot lo-dot--leave"></i> {% if ui_lang == "ta" %}விடுப்புப் பணம் ({{ result.leave_days }} நாட்கள், Basic அடிப்படை){% else %}Leave encashment ({{ result.leave_days }} days on Basic){% endif %}</dt>
+          <dd>₹{{ result.leave_pay }}</dd>
+        </div>
+        <div>
+          <dt><i class="lo-dot lo-dot--gratuity"></i> {% if ui_lang == "ta" %}கிராஜுவிட்டி (15/26 விதி){% else %}Gratuity (15/26 formula){% endif %}</dt>
+          <dd>{% if result.gratuity_eligible %}₹{{ result.gratuity }}{% else %}{% if ui_lang == "ta" %}தகுதி இல்லை (&lt; 4.6 ஆண்டு){% else %}Not eligible yet{% endif %}{% endif %}</dd>
+        </div>
+      </dl>
+
+      {% if result.near_gratuity_cliff %}
+      <p class="lo-callout lo-callout--warn" role="status">
+        {% if ui_lang == "ta" %}
+        கவனம்: நீங்கள் 5 ஆண்டு கிராஜுவிட்டி எல்லைக்கு மிக அருகில் (4–4.6 ஆண்டுகள்) உள்ளீர்கள். உங்கள் கடைசி வேலை நாளைச் சரியாகச் சரிபார்க்கவும் — சில நீதிமன்றத் தீர்ப்புகள் 4 ஆண்டு 240 நாட்களை 5 ஆண்டுகளாகக் கருதுகின்றன.
+        {% else %}
+        Heads up: You are close to the 5-year gratuity cliff (4–4.6 yrs). Verify your exact joining date to last working day (including notice) — Indian rulings often treat 4 years 240 days as 5 continuous years.
+        {% endif %}
+      </p>
+      {% endif %}
+
+      {% if result.retrenchment_eligible %}
+      <div class="lo-benchmark-box">
+        <strong>{% if ui_lang == "ta" %}சட்டப்பூர்வ பணிநீக்க இழப்பீடு அளவுகோல் (Worker பிரிவுக்கு மட்டும்):{% else %}Statutory Retrenchment Benchmark (qualifying 'workers' only):{% endif %} ₹{{ result.retrenchment_benchmark }}</strong>
+        <p>
+          {% if ui_lang == "ta" %}
+          மேலாளர் அல்லாத 'Worker' பிரிவினருக்கு ஆண்டுக்கு 15 நாள் சராசரி ஊதியம் (குறைந்தது 1 ஆண்டு பணி). கார்ப்பரேட் மேலாளர் பதவிகளுக்கு இது ஆஃபர் ஒப்பந்தத்தைப் பொறுத்தது.
+          {% else %}
+          15 days of average pay per completed year for non-managerial 'workers' with 1+ year of service. For managerial/supervisory roles, severance depends on your contract and negotiation.
+          {% endif %}
+        </p>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if result.runway %}
+    <div
+      class="card lo-runway-card lo-runway--{{ result.runway.level }}"
+      data-runway-card
+      data-pool="{{ result.runway.total_pool_raw }}"
+      data-expenses="{{ result.runway.monthly_expenses_raw }}"
+      data-lang="{{ ui_lang }}"
+    >
+      <div class="lo-runway-top">
+        <div>
+          <p class="kicker">{% if ui_lang == "ta" %}EMI &amp; குடும்ப செலவு தாங்கும் காலம்{% else %}EMI &amp; FAMILY RUNWAY{% endif %}</p>
+          <div class="lo-runway-months"><span data-runway-months>{{ result.runway.months }}</span> {% if ui_lang == "ta" %}மாதங்கள்{% else %}months{% endif %}</div>
+        </div>
+        <div class="lo-runway-until">
+          <span>{% if ui_lang == "ta" %}வரை தாங்கும்{% else %}Covers until{% endif %}</span>
+          <strong data-runway-end>{{ result.runway.end_label }}</strong>
+        </div>
+      </div>
+
+      <div class="lo-runway-meter" aria-hidden="true">
+        <div class="lo-runway-fill" data-runway-bar style="width: {{ result.runway.months_pct }}%"></div>
+      </div>
+
+      <p class="meta-line">
+        {% if ui_lang == "ta" %}
+        மொத்த நிதி (சேமிப்பு ₹{{ result.runway.savings }} + F&amp;F ₹{{ result.total_fnf }}) = <strong>₹{{ result.runway.total_pool }}</strong> · மாத செலவு: <strong data-runway-exp>₹{{ result.runway.monthly_expenses }}</strong>
+        {% else %}
+        Total buffer (Savings ₹{{ result.runway.savings }} + F&amp;F ₹{{ result.total_fnf }}) = <strong>₹{{ result.runway.total_pool }}</strong> · Monthly spend: <strong data-runway-exp>₹{{ result.runway.monthly_expenses }}</strong>
+        {% endif %}
+      </p>
+
+      <div class="lo-slider-box">
+        <label class="field-label" for="trim-slider">
+          {% if ui_lang == "ta" %}அவசர செலவுக் குறைப்பு சோதனை:{% else %}Emergency Expense Trim Simulator:{% endif %}
+          <strong data-trim-pct>0%</strong>
+        </label>
+        <input type="range" id="trim-slider" min="0" max="40" step="5" value="0" data-trim-slider>
+        <p class="help-text">
+          {% if ui_lang == "ta" %}தேவையற்ற செலவுகளைக் குறைத்தால் எத்தனை கூடுதல் மாதங்கள் கிடைக்கும் என்பதை உடனே பாருங்கள்.{% else %}Slide to see how cutting non-essential monthly spending stretches your runway immediately.{% endif %}
+        </p>
+      </div>
+
+      <p class="lo-callout lo-callout--info">
+        {% if ui_lang == "ta" %}
+        மருத்துவக் காப்பீடு எச்சரிக்கை: நிறுவனக் காப்பீடு கடைசி வேலை நாளில் முடியும். அதற்கு முன்பே தனிப்பட்ட காப்பீடாக மாற்ற (Portability) HR-இடம் கேளுங்கள்.
+        {% else %}
+        Health Insurance Alarm: Corporate group cover usually ends on your last working day. Ask HR/insurer about retail portability before exit so one hospital bill doesn't erase your runway.
+        {% endif %}
+      </p>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="card lo-empty-preview">
+      <div class="lo-tool-icon">{% icon "calculator" %}</div>
+      <h2>{% if ui_lang == "ta" %}இடதுபுறம் உங்கள் விவரங்களை உள்ளிடவும்{% else %}Enter your numbers on the left{% endif %}</h2>
+      <p>
+        {% if ui_lang == "ta" %}
+        உங்கள் மாத சம்பளம், பணி ஆண்டுகள் மற்றும் நோட்டீஸ் நாட்களை உள்ளிட்டு உடனடியாக F&amp;F, கிராஜுவிட்டி மற்றும் EMI தாங்கும் காலத்தைக் கணக்கிடலாம். எந்தத் தகவலும் எங்கள் சர்வரில் சேமிக்கப்படுவதில்லை.
+        {% else %}
+        Plug in monthly salary, tenure, and notice days to check your rough F&amp;F, gratuity eligibility, retrenchment benchmark, and EMI runway. Nothing you enter is stored on our server.
+        {% endif %}
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="panel info-stack">
+  <div class="info-card">
+    <h2>{% if ui_lang == "ta" %}சட்ட காலக்கெடு &amp; EPF குறிப்பு{% else %}Timelines &amp; EPF Notes (India){% endif %}</h2>
+    {% if ui_lang == "ta" %}
+    <p>இந்திய ஊதியச் சட்டப்படி (Code on Wages) இறுதி ஊதியம் கடைசி வேலை நாளிலிருந்து 2 வேலை நாட்களுக்குள் வழங்கப்பட வேண்டும்; கிராஜுவிட்டி 30 நாட்களுக்குள் வழங்கப்பட வேண்டும். உங்கள் EPF கணக்கு முழுமையாக உங்களுடையது — தொடர்ந்து 2 மாதங்கள் வேலையின்றி இருந்தால் முழு EPF-ஐயும் எடுக்கலாம் அல்லது புதிய நிறுவனத்திற்கு மாற்றலாம். இது பொதுத் தகவல் மட்டுமே; ஆலோசனை அல்ல.</p>
+    {% else %}
+    <p>Under India's Code on Wages, earned final wages are due within 2 working days of the last working day, and statutory gratuity within 30 days. Your EPF balance stays yours: check that HR marks the exact Date of Exit on EPFO so you can transfer it to your next employer or withdraw after 2 continuous months of unemployment. General estimate only — verify with HR, CA, or a labour advocate.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

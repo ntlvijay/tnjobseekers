@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}பணிநீக்க உதவி மையம் (Layoff Hub) — வேலைPechu{% else %}Layoff Support Hub (Tamil Nadu) — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}பணிநீக்க உதவி மையம் — F&F கணக்கீடு, மோசடி சரிபார்ப்பி & HR வழிகாட்டி{% else %}Layoff Support Hub — F&F Calculator, Scam Checker & 48-Hr Sheet{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் பணிநீக்கம் அல்லது திடீர் PIP சந்திப்பவர்களுக்கான இலவச F&F கணக்கீடு, மோசடி சரிபார்ப்பி, HR வாசக விளக்கம் மற்றும் அச்சிடக்கூடிய 48 மணி நேரப் பட்டியல்.{% else %}Free Tamil Nadu layoff toolkit: F&F, gratuity & EMI runway calculator, fake-HR scam checker, corporate-speak decoder, copy-paste scripts, and 1-page printable 48-hour checklist.{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/layoff.js' %}" defer></script>
+<script src="{% static 'js/share.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="no-print">
+  {% include "partials/breadcrumbs.html" %}
+  {% include "partials/layoff_nav.html" %}
+</div>
+
+<section class="lo-hero no-print">
+  <div class="lo-hero-badge">{% icon "life-buoy" %} <span>{% if ui_lang == "ta" %}தமிழ்நாடு பணிநீக்க உதவி மையம் · இலவசம்{% else %}Tamil Nadu Layoff Toolkit · Free & Private{% endif %}</span></div>
+  {% if ui_lang == "ta" %}
+  <h1>திடீர் பணிநீக்கம் அல்லது PIP?<br><span class="gradient-text">பதட்டப்பட வேண்டாம். முதல் 48 மணி நேரத்தைத் தெளிவாகக் கையாளுங்கள்.</span></h1>
+  <p class="lo-lede">F&amp;F மற்றும் கிராஜுவிட்டி கணக்கீடு, போலி HR மோசடி சரிபார்ப்பி, HR வாசக விளக்கம், மற்றும் 1 பக்க PDF சரிபார்ப்புப் பட்டியல் — உள்நுழைவு தேவையில்லை.</p>
+  {% else %}
+  <h1>Hit by a layoff or sudden PIP?<br><span class="gradient-text">Pause. Check your numbers. Protect your next step.</span></h1>
+  <p class="lo-lede">Zero-login F&amp;F &amp; EMI runway calculator, fake-HR scam checker, corporate-speak decoder, copy-paste reply scripts, and a 1-page printable survival sheet for Tamil Nadu workers.</p>
+  {% endif %}
+  <div class="lo-hero-actions">
+    <a class="btn-primary" href="{% lang_url 'pages:layoff-settlement' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}F&F & சேமிப்பு கணக்கிடுக{% else %}Calculate F&F & Runway{% endif %}</span></a>
+    <a class="btn-external" href="{{ '/requests/new/?situation=layoff'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}உடனடி சேர்வு எனப் பதிவிடுக{% else %}Post as Immediate Joiner{% endif %}</span></a>
+    <button type="button" class="btn-external" data-print-sheet>{% icon "printer" %} <span>{% if ui_lang == "ta" %}1 பக்க PDF / அச்சு{% else %}Save 1-Page PDF{% endif %}</span></button>
+  </div>
+</section>
+
+<section class="lo-bento no-print" aria-label="{% if ui_lang == 'ta' %}பணிநீக்கக் கருவிகள்{% else %}Layoff tools{% endif %}">
+  <a class="lo-tool-card lo-tool-card--indigo" href="{% lang_url 'pages:layoff-settlement' %}">
+    <div class="lo-tool-icon">{% icon "calculator" %}</div>
+    <div class="lo-tool-body">
+      <span class="lo-kicker">01 · {% if ui_lang == "ta" %}கணக்கீடு{% else %}CALCULATOR{% endif %}</span>
+      <h2>{% if ui_lang == "ta" %}F&F, கிராஜுவிட்டி & EMI தாங்கும் காலம்{% else %}F&F, Gratuity & EMI Runway{% endif %}</h2>
+      <p>{% if ui_lang == "ta" %}நோட்டீஸ் தொகை, விடுப்புப் பணம், 5 ஆண்டு கிராஜுவிட்டி மற்றும் உங்கள் சேமிப்பு எத்தனை மாதம் தாங்கும் எனக் கணக்கிடுங்கள்.{% else %}Estimate notice pay, leave encashment, gratuity eligibility, and how many months your savings + F&F cover EMIs.{% endif %}</p>
+    </div>
+    <span class="lo-tool-go">{% icon "arrow-right" %}</span>
+  </a>
+
+  <a class="lo-tool-card lo-tool-card--rose" href="{% lang_url 'pages:layoff-scam-check' %}">
+    <div class="lo-tool-icon">{% icon "shield-alert" %}</div>
+    <div class="lo-tool-body">
+      <span class="lo-kicker">02 · {% if ui_lang == "ta" %}பாதுகாப்பு{% else %}ANTI-SCAM{% endif %}</span>
+      <h2>{% if ui_lang == "ta" %}போலி HR / வேலை மோசடி சரிபார்ப்பி{% else %}Scam / Fake-HR Checker{% endif %}</h2>
+      <p>{% if ui_lang == "ta" %}WhatsApp/Telegram வேலை செய்தி அல்லது இணைப்பை ஒட்டுங்கள் — கட்டணப் பொறி, போலி Gmail HR, ஆதார் திருட்டை உடனே கண்டறியும்.{% else %}Paste any suspicious WhatsApp/email offer or URL to spot registration fees, ₹999 ATS traps, and fake HR domains. Never stored.{% endif %}</p>
+    </div>
+    <span class="lo-tool-go">{% icon "arrow-right" %}</span>
+  </a>
+
+  <a class="lo-tool-card lo-tool-card--emerald" href="{% lang_url 'pages:layoff-decoder' %}">
+    <div class="lo-tool-icon">{% icon "messages-square" %}</div>
+    <div class="lo-tool-body">
+      <span class="lo-kicker">03 · {% if ui_lang == "ta" %}மாதிரி பதில்கள்{% else %}DECODER & SCRIPTS{% endif %}</span>
+      <h2>{% if ui_lang == "ta" %}HR வாசக விளக்கம் & மாதிரி மின்னஞ்சல்கள்{% else %}HR Decoder & Copy-Paste Scripts{% endif %}</h2>
+      <p>{% if ui_lang == "ta" %}'Voluntary resignation', '14-day PIP', 'Garden leave' ஆகியவற்றின் உண்மையான அர்த்தமும், அமைதியாக அனுப்பக்கூடிய மின்னஞ்சல் மாதிரிகளும்.{% else %}Plain Tamil & English translations of corporate layoff terms plus calm, copy-paste emails for HR, EPF delays, and interviews.{% endif %}</p>
+    </div>
+    <span class="lo-tool-go">{% icon "arrow-right" %}</span>
+  </a>
+</section>
+
+<!-- Interactive 48-Hour Checklist & 1-Page Printable PDF Survival Sheet -->
+<section class="lo-sheet panel" id="survival-sheet" aria-labelledby="sheet-title">
+  <header class="print-only lo-print-head">
+    <div>
+      <strong>வேலைPechu — {% if ui_lang == "ta" %}பணிநீக்க 48 மணி நேரப் பாதுகாப்புப் பட்டியல்{% else %}1-Page Layoff Survival Sheet (Tamil Nadu){% endif %}</strong>
+      <p>https://velaipechu.com/layoff/ · {% if ui_lang == "ta" %}பொது வழிகாட்டி மட்டுமே; சட்ட ஆலோசனை அல்ல.{% else %}General guide only — not legal or tax advice.{% endif %}</p>
+    </div>
+  </header>
+
+  <div class="lo-sheet-head">
+    <div>
+      <p class="section-kicker">{% if ui_lang == "ta" %}1 பக்க PDF / சரிபார்ப்புப் பட்டியல்{% else %}INTERACTIVE + 1-PAGE PRINTABLE SHEET{% endif %}</p>
+      <h2 id="sheet-title">{% if ui_lang == "ta" %}பணிநீக்கத்தின் முதல் 48 மணி நேரப் பட்டியல்{% else %}Your First 48 Hours — Layoff Survival Sheet{% endif %}</h2>
+      <p class="section-note">{% if ui_lang == "ta" %}உங்கள் உலாவியில் மட்டும் சேமிக்கப்படும் (தரவுத்தளத்தில் அல்ல). WhatsApp-இல் பகிர 1 பக்க PDF ஆகச் சேமிக்கலாம்.{% else %}Progress stays privately in your browser only. Print or save as a clean 1-page PDF to forward on WhatsApp.{% endif %}</p>
+    </div>
+    <div class="lo-sheet-controls no-print">
+      <div class="lo-progress-pill" aria-live="polite">
+        <span data-checklist-count>0</span> / {{ total_items }} {% if ui_lang == "ta" %}முடிந்தது{% else %}done{% endif %}
+      </div>
+      <button type="button" class="btn-primary lo-btn-sm" data-print-sheet>{% icon "printer" %} <span>{% if ui_lang == "ta" %}PDF சேமி / அச்சு{% else %}Print / Save PDF{% endif %}</span></button>
+      <button type="button" class="link-button lo-reset-btn" data-checklist-reset>{% if ui_lang == "ta" %}மீட்டமை{% else %}Reset{% endif %}</button>
+    </div>
+  </div>
+
+  <div class="lo-progress-track no-print" aria-hidden="true">
+    <div class="lo-progress-fill" data-checklist-bar style="width: 0%;"></div>
+  </div>
+
+  <div class="lo-phase-grid">
+    {% for phase in phases %}
+    <div class="lo-phase-card">
+      <div class="lo-phase-head">
+        <span class="lo-phase-num">{{ phase.step }}</span>
+        <h3>{% if ui_lang == "ta" %}{{ phase.title_ta }}{% else %}{{ phase.title_en }}{% endif %}</h3>
+      </div>
+      <ul class="lo-checklist">
+        {% for item in phase.items %}
+        <li>
+          <label class="lo-check-row">
+            <input type="checkbox" class="lo-check-input" data-check-id="{{ item.id }}">
+            <span class="lo-check-box" aria-hidden="true"></span>
+            <span class="lo-check-text">{% if ui_lang == "ta" %}{{ item.ta }}{% else %}{{ item.en }}{% endif %}</span>
+          </label>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="lo-sheet-quickref">
+    <div>
+      <strong>{% if ui_lang == "ta" %}சட்ட காலக்கெடு நினைவூட்டல்:{% else %}Key India Timelines:{% endif %}</strong>
+      {% if ui_lang == "ta" %}
+      இறுதி ஊதியம்: 2 வேலை நாட்கள் (Code on Wages) · கிராஜுவிட்டி: 30 நாட்கள் (5 ஆண்டுகள் / நிலையான ஒப்பந்தம் 1 ஆண்டு) · முழு EPF திரும்பப் பெற: 2 மாத வேலையின்மை · மருத்துவக் காப்பீடு: கடைசி நாளுக்கு முன் Portability கேட்கவும்.
+      {% else %}
+      Final wages: 2 working days (Code on Wages) · Gratuity: within 30 days (5 yrs regular / 1 yr fixed-term) · Full EPF withdrawal: after 2 months unemployed · Health insurance: request portability before last working day.
+      {% endif %}
+    </div>
+    <p class="print-only lo-print-foot">velaipechu.com/layoff/ · F&amp;F Calculator: velaipechu.com/layoff/settlement/ · Scam Checker: velaipechu.com/layoff/scam-check/</p>
+  </div>
+</section>
+
+<!-- Option A: Bilingual Layoff Guides -->
+<section class="panel no-print" id="layoff-guides" aria-labelledby="lo-guides-heading">
+  <header class="section-head">
+    <div>
+      <p class="section-kicker">{% if ui_lang == "ta" %}தமிழ் & ஆங்கில வழிகாட்டிகள்{% else %}BILINGUAL GUIDES{% endif %}</p>
+      <h2 id="lo-guides-heading">{% icon "book-open" %} {% if ui_lang == "ta" %}பணிநீக்கம் குறித்த ஆழமான வழிகாட்டிகள்{% else %}Essential Layoff & Career Reset Guides{% endif %}</h2>
+    </div>
+  </header>
+  <div class="lo-guide-grid">
+    {% for g in guides %}
+    <a class="lo-guide-card" href="{% lang_url 'pages:layoff-guide-detail' slug=g.slug %}">
+      <h3>{{ g.title }}</h3>
+      <p>{{ g.desc }}</p>
+      <span class="lo-guide-more">{% if ui_lang == "ta" %}வாசிக்க{% else %}Read guide{% endif %} {% icon "arrow-right" %}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Live Immediate Joiner / Layoff Posts -->
+<section class="panel no-print" aria-labelledby="lo-urgent-heading">
+  <header class="section-head">
+    <div>
+      <h2 id="lo-urgent-heading">{% icon "user-search" %} {% if ui_lang == "ta" %}உடனடி சேர்வு & பணிநீக்கம் பாதிக்கப்பட்டோர் பதிவுகள்{% else %}Immediate Joiner & Layoff Job Requests{% endif %}</h2>
+      <p class="section-note">{% if ui_lang == "ta" %}பொதுப் பதிவுகள் — உங்களுக்குத் தெரிந்த பணி வாய்ப்புகளைப் பொதுவில் பதிலளிக்கலாம்.{% else %}Public posts from Tamil Nadu seekers ready to start. Reply publicly if you know an opening.{% endif %}</p>
+    </div>
+    <a class="link-pill" href="{{ '/requests/?situation=layoff'|localized:ui_lang }}">{% if ui_lang == "ta" %}அனைத்தும்{% else %}View all{% endif %}</a>
+  </header>
+  <div class="post-grid">
+    {% for post in urgent_posts %}
+      {% include "partials/request_card.html" %}
+    {% empty %}
+    <div class="empty-state">
+      <p>{% if ui_lang == "ta" %}இன்னும் பதிவுகள் இல்லை. முதன்முதலில் உங்கள் வேலைத் தேவையைப் பதிவிடுங்கள்.{% else %}No immediate-joiner posts yet. Be the first to post what you can do.{% endif %}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel no-print">
+  {% include "partials/share_bar.html" %}
+</section>
+{% endblock %}

@@ -19,9 +19,10 @@ LIMITS = {
 
 
 def client_ip(request):
-    forwarded = (request.META.get("HTTP_X_FORWARDED_FOR") or "").split(",")[0].strip()
-    if forwarded:
-        return forwarded[:64]
+    parts = [part.strip() for part in (request.META.get("HTTP_X_FORWARDED_FOR") or "").split(",") if part.strip()]
+    if parts:
+        # Rightmost entry is appended by the edge proxy; leftmost entries are client-spoofable.
+        return parts[-1][:64]
     return (request.META.get("REMOTE_ADDR") or "0.0.0.0")[:64]
 
 

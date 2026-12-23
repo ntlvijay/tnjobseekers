@@ -11,8 +11,8 @@ class CommentInline(admin.TabularInline):
 
 @admin.register(JobRequest)
 class JobRequestAdmin(admin.ModelAdmin):
-    list_display = ("title", "author", "district", "category", "created_at")
-    list_filter = ("district", "category")
+    list_display = ("title", "author", "district", "category", "situation", "created_at")
+    list_filter = ("district", "category", "situation")
     search_fields = ("title", "description", "author__email")
     readonly_fields = ("slug", "created_at", "updated_at")
     inlines = [CommentInline]

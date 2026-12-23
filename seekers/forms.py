@@ -61,13 +61,22 @@ class LoginForm(AuthenticationForm):
 
 
 class JobRequestForm(forms.ModelForm):
+    situation = forms.ChoiceField(
+        choices=JobRequest.Situation.choices,
+        required=False,
+        initial=JobRequest.Situation.OPEN,
+        label="Availability / Situation",
+        widget=forms.Select(attrs={"class": "control"}),
+    )
+
     class Meta:
         model = JobRequest
-        fields = ("title", "district", "category", "description")
+        fields = ("title", "district", "category", "situation", "description")
         labels = {
             "title": "What work do you want?",
             "district": "District",
             "category": "Department",
+            "situation": "Availability / Situation",
             "description": "Description",
         }
         widgets = {
@@ -76,6 +85,9 @@ class JobRequestForm(forms.ModelForm):
             "category": forms.Select(attrs={"class": "control"}),
             "description": forms.Textarea(attrs={"class": "control", "rows": 6, "maxlength": 5000}),
         }
+
+    def clean_situation(self):
+        return self.cleaned_data.get("situation") or JobRequest.Situation.OPEN
 
 
 class CommentForm(forms.ModelForm):

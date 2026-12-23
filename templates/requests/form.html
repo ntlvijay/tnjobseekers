@@ -26,6 +26,11 @@
     {{ form.category.errors }}
   </div>
   <div>
+    <label class="field-label" for="id_situation">{% if ui_lang == "ta" %}உங்கள் நிலை / சேரக் கூடிய காலம்{% else %}Availability / Situation{% endif %}</label>
+    {{ form.situation }}
+    {{ form.situation.errors }}
+  </div>
+  <div>
     <label class="field-label" for="id_description">{% if ui_lang == "ta" %}பணி விவரம் & தகுதிகள்{% else %}Description{% endif %}</label>
     {{ form.description }}
     {{ form.description.errors }}

@@ -24,6 +24,7 @@
         typingMany: (names) => `${names} எழுதிக்கொண்டிருக்கிறார்கள்…`,
         sendFail: "பதிலை அனுப்ப முடியவில்லை.",
         deleteFail: "பதிலை நீக்க முடியவில்லை.",
+        rateLimit: "பல முறை முயன்றீர்கள். ஒரு நிமிடம் கழித்து மீண்டும் முயல்க.",
         confirmDelete: "இந்தப் பதிலை நீக்கவா?",
         reply: "இதற்குப் பதில்",
         remove: "நீக்குக",
@@ -42,6 +43,7 @@
         typingMany: (names) => `${names} are typing…`,
         sendFail: "Could not send that reply.",
         deleteFail: "Could not delete that reply.",
+        rateLimit: "Too many attempts. Wait a minute and try again.",
         confirmDelete: "Delete this reply?",
         reply: "Reply",
         remove: "Delete",
@@ -248,6 +250,19 @@
     refreshTimes();
   }
 
+  function errorMessage(err, fallback) {
+    if (err && err.status === 429) return copy.rateLimit;
+    const errors = err && err.data && err.data.errors;
+    if (errors && typeof errors === "object") {
+      for (const list of Object.values(errors)) {
+        if (Array.isArray(list) && list.length && list[0].message) {
+          return list[0].message;
+        }
+      }
+    }
+    return fallback;
+  }
+
   async function fetchJSON(url, options) {
     const headers = Object.assign({ Accept: "application/json", "X-CSRFToken": csrfToken() }, options && options.headers);
     const response = await fetch(url, Object.assign({ credentials: "same-origin" }, options, { headers }));
@@ -320,7 +335,7 @@
           log.append(p);
         }
       } catch (err) {
-        window.alert(copy.deleteFail);
+        window.alert(errorMessage(err, copy.deleteFail));
       }
     }
   });
@@ -385,7 +400,7 @@
         clearReply();
         pingTyping(false);
       } catch (err) {
-        window.alert(copy.sendFail);
+        window.alert(errorMessage(err, copy.sendFail));
       } finally {
         sending = false;
         if (sendBtn) sendBtn.disabled = false;

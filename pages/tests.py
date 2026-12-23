@@ -81,3 +81,106 @@ class SearchConsoleTests(TestCase):
         self.assertEqual(file_ok.status_code, 200)
         self.assertContains(file_ok, "google-site-verification: googleabc123.html")
         self.assertEqual(self.client.get("/googleother.html").status_code, 404)
+
+
+class LayoffHubTests(TestCase):
+    def test_layoff_hub_renders_both_languages_and_print_sheet(self):
+        en = self.client.get(reverse("pages:layoff-hub"))
+        self.assertEqual(en.status_code, 200)
+        self.assertContains(en, "Your First 48 Hours")
+        self.assertContains(en, "data-print-sheet")
+        self.assertContains(en, "static/css/layoff")
+        self.assertContains(en, "static/js/layoff")
+        self.assertContains(en, "/layoff/settlement/")
+        self.assertContains(en, "/layoff/scam-check/")
+        self.assertContains(en, "/layoff/decoder/")
+        ta = self.client.get(reverse("pages:layoff-hub") + "?lang=ta")
+        self.assertEqual(ta.status_code, 200)
+        self.assertContains(ta, "பணிநீக்கத்தின் முதல் 48 மணி நேரப் பட்டியல்")
+
+    def test_settlement_calculator_math_and_runway(self):
+        from decimal import Decimal
+        from pages.settlement import estimate_settlement
+
+        out = estimate_settlement(
+            monthly_gross=Decimal("60000"),
+            monthly_basic=Decimal("26000"),
+            years=Decimal("5"),
+            notice_days=Decimal("30"),
+            leave_days=Decimal("15"),
+            monthly_expenses=Decimal("30000"),
+            savings=Decimal("100000"),
+        )
+        # Notice = 60,000; Leave = 26,000/30*15 = 13,000; Gratuity = 15/26*26,000*5 = 75,000 -> total 1,48,000
+        self.assertEqual(out["notice_pay"], "60,000")
+        self.assertEqual(out["leave_pay"], "13,000")
+        self.assertEqual(out["gratuity"], "75,000")
+        self.assertEqual(out["total_fnf"], "1,48,000")
+        self.assertTrue(out["gratuity_eligible"])
+        self.assertEqual(out["runway"]["total_pool"], "2,48,000")
+        self.assertEqual(out["runway"]["months"], "8.3")
+        self.assertEqual(out["runway"]["level"], "steady")
+
+        res = self.client.get(
+            reverse("pages:layoff-settlement"),
+            {
+                "gross": "60000",
+                "basic": "26000",
+                "years": "5",
+                "notice": "30",
+                "leave": "15",
+                "expenses": "30000",
+                "savings": "100000",
+            },
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "1,48,000")
+        self.assertContains(res, "data-trim-slider")
+
+        bad = self.client.get(reverse("pages:layoff-settlement"), {"gross": "-100"})
+        self.assertEqual(bad.status_code, 200)
+        self.assertContains(bad, "Enter a valid monthly gross salary")
+
+    def test_scam_checker_flags_scam_and_clears_clean_invite(self):
+        url = reverse("pages:layoff-scam-check")
+        self.assertEqual(self.client.get(url).status_code, 200)
+        scam_res = self.client.post(
+            url,
+            {
+                "message": "Pay ₹999 refundable ATS fee via UPI to hr.chennai@gmail.com or https://wa.me/919999999999",
+            },
+        )
+        self.assertEqual(scam_res.status_code, 200)
+        self.assertContains(scam_res, "High Risk")
+        self.assertContains(scam_res, "wa.me")
+
+        clean_res = self.client.post(
+            url,
+            {
+                "message": "Thank you for applying on careers.example.com. Your interview is scheduled on Monday at 10 AM.",
+            },
+        )
+        self.assertEqual(clean_res.status_code, 200)
+        self.assertContains(clean_res, "No Obvious Red Flags")
+
+    def test_hr_decoder_and_layoff_guides_and_sitemap(self):
+        from pages.layoff_data import LAYOFF_GUIDES
+
+        decoder = self.client.get(reverse("pages:layoff-decoder"))
+        self.assertEqual(decoder.status_code, 200)
+        self.assertContains(decoder, "14-day Performance Improvement Plan")
+        self.assertContains(decoder, "data-copy-script")
+
+        for guide in LAYOFF_GUIDES:
+            url = reverse("pages:layoff-guide-detail", kwargs={"slug": guide["slug"]})
+            self.assertEqual(self.client.get(url).status_code, 200, guide["slug"])
+            self.assertContains(self.client.get(url + "?lang=ta"), guide["title_ta"])
+
+        self.assertEqual(self.client.get("/layoff/guides/unknown/").status_code, 404)
+
+        sitemap = self.client.get("/sitemap.xml")
+        self.assertContains(sitemap, "/layoff/")
+        self.assertContains(sitemap, "/layoff/settlement/")
+        self.assertContains(sitemap, "/layoff/scam-check/")
+        self.assertContains(sitemap, "/layoff/decoder/")
+        self.assertContains(sitemap, "/layoff/guides/forced-resignation-and-pip/")

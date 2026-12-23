@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{{ guide_title }} — வேலைPechu{% endblock %}
+{% block og_title %}{{ guide_title }}{% endblock %}
+{% block description %}{{ guide_desc }}{% endblock %}
+{% block og_description %}{{ guide_desc }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/share.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+{% include "partials/breadcrumbs.html" %}
+{% include "partials/layoff_nav.html" %}
+
+<article>
+  <header class="page-intro">
+    <p class="section-note"><a href="{% lang_url 'pages:layoff-hub' %}">← {% if ui_lang == "ta" %}பணிநீக்க உதவி மையத்திற்குத் திரும்புக{% else %}Back to Layoff Hub{% endif %}</a></p>
+    <h1>{{ guide_title }}</h1>
+    <p>{{ guide_desc }}</p>
+  </header>
+
+  <div class="info-stack">
+    {% for section in sections %}
+    <section class="info-card">
+      <h2>{{ section.heading }}</h2>
+      <p>{{ section.body|linebreaksbr }}</p>
+    </section>
+    {% endfor %}
+
+    <section class="card lo-cta-strip">
+      <div>
+        <h2>{% if ui_lang == "ta" %}அடுத்தகட்ட உதவி{% else %}Take your next step{% endif %}</h2>
+        <p>{% if ui_lang == "ta" %}உங்கள் F&F தொகையைக் கணக்கிடுங்கள், சந்தேகமான HR செய்தியைச் சோதியுங்கள், அல்லது உடனடி சேர்வு எனப் பதிவிடுங்கள்.{% else %}Check your F&F numbers, scan any suspicious HR message, or post an Immediate Joiner request publicly.{% endif %}</p>
+      </div>
+      <div class="lo-hero-actions">
+        <a class="btn-primary" href="{% lang_url 'pages:layoff-settlement' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}F&F கணக்கீடு{% else %}F&F Calculator{% endif %}</span></a>
+        <a class="btn-external" href="{% lang_url 'pages:layoff-scam-check' %}">{% icon "shield-alert" %} <span>{% if ui_lang == "ta" %}மோசடி சரிபார்ப்பி{% else %}Scam Checker{% endif %}</span></a>
+        <a class="btn-external" href="{{ '/requests/new/?situation=layoff'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}உடனடி சேர்வு பதிவு{% else %}Post Request{% endif %}</span></a>
+      </div>
+    </section>
+  </div>
+</article>
+
+{% if other_guides %}
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}பிற பணிநீக்க வழிகாட்டிகள்{% else %}More layoff guides{% endif %}">
+  <header class="section-head">
+    <h2>{% if ui_lang == "ta" %}மேலும் பணிநீக்க வழிகாட்டிகள்{% else %}More layoff guides{% endif %}</h2>
+  </header>
+  <div class="lo-guide-grid">
+    {% for other in other_guides %}
+    <a class="lo-guide-card" href="{% lang_url 'pages:layoff-guide-detail' slug=other.slug %}">
+      <h3>{{ other.title }}</h3>
+      <span class="lo-guide-more">{% if ui_lang == "ta" %}வாசிக்க{% else %}Read guide{% endif %} {% icon "arrow-right" %}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="panel">
+  {% include "partials/share_bar.html" %}
+</section>
+{% endblock %}

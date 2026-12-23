@@ -1,6 +1,7 @@
 {% load langlabel %}
 <nav class="nav-links" aria-label="{% if ui_lang == 'ta' %}முதன்மை வழிசெலுத்தல்{% else %}Main{% endif %}">
   <a href="{% lang_url 'seekers:list' %}" {% if request.resolver_match and request.resolver_match.namespace == "seekers" and request.resolver_match.url_name == "list" %}aria-current="page"{% endif %}>{% icon "user-search" %}<span>{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job requests{% endif %}</span></a>
+  <a href="{% lang_url 'pages:layoff-hub' %}" {% if request.resolver_match and request.resolver_match.url_name and "layoff" in request.resolver_match.url_name %}aria-current="page"{% endif %}>{% icon "life-buoy" %}<span>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Hub{% endif %}</span></a>
   <a href="{% lang_url 'pages:guide-index' %}" {% if request.resolver_match and request.resolver_match.url_name == "guide-index" or request.resolver_match and request.resolver_match.url_name == "guide-detail" %}aria-current="page"{% endif %}>{% icon "book-open" %}<span>{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</span></a>
   <a href="{% lang_url 'pages:ctc' %}" {% if request.resolver_match and request.resolver_match.url_name == "ctc" %}aria-current="page"{% endif %}>{% icon "calculator" %}<span>CTC</span></a>
   <a href="{% lang_url 'pages:resume' %}" {% if request.resolver_match and request.resolver_match.url_name == "resume" %}aria-current="page"{% endif %}>{% icon "file-text" %}<span>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume{% endif %}</span></a>

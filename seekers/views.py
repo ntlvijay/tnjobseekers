@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.http import HttpResponseNotModified, JsonResponse
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.cache import patch_vary_headers
 from django.utils.http import http_date
 from django.views.decorators.http import require_GET, require_POST
 
@@ -20,6 +21,7 @@ from moderation.models import ContentReport
 from moderation.ratelimit import allow_rate
 from pages.language import current_lang, safe_next
 from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld, title_with_place
+from pages.share import post_share_payload
 from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm, ReportForm
 from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, JobRequest, ThreadTyping
 from seekers.thread import etag_matches, serialize_comment, serialize_thread, thread_etag, thread_version
@@ -137,14 +139,18 @@ def apply_keyword_search(posts, tokens):
 def request_list(request):
     district_values = {value for value, _label in District.choices}
     category_values = {value for value, _label in Category.choices}
+    situation_values = {value for value, _label in JobRequest.Situation.choices}
     district = request.GET.get("district", "")
     category = request.GET.get("category", "")
+    situation = request.GET.get("situation", "")
     posted = request.GET.get("posted", "")
     search_q, tokens = parse_search_query(request.GET.get("q", ""))
     if district not in district_values:
         district = ""
     if category not in category_values:
         category = ""
+    if situation not in situation_values:
+        situation = ""
     if posted not in POSTED_WINDOWS:
         posted = ""
     posts = JobRequest.objects.select_related("author").annotate(comment_count=Count("comments"))
@@ -152,6 +158,8 @@ def request_list(request):
         posts = posts.filter(district=district)
     if category:
         posts = posts.filter(category=category)
+    if situation:
+        posts = posts.filter(situation=situation)
     if posted:
         posts = posts.filter(created_at__gte=timezone.now() - POSTED_WINDOWS[posted])
     posts = apply_keyword_search(posts, tokens)
@@ -168,6 +176,7 @@ def request_list(request):
         params["lang"] = "ta"
     facet_place = choice_label(District(district).label, lang) if district else ""
     facet_work = choice_label(Category(category).label, lang) if category else ""
+    facet_situation = choice_label(JobRequest.Situation(situation).label, lang) if situation else ""
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {"name": "வேலைத் தேவைகள்" if lang == "ta" else "Job requests", "url": request.build_absolute_uri("/requests/")},
@@ -176,6 +185,8 @@ def request_list(request):
         crumbs.append({"name": facet_place, "url": request.build_absolute_uri(request.get_full_path())})
     elif facet_work:
         crumbs.append({"name": facet_work, "url": request.build_absolute_uri(request.get_full_path())})
+    elif facet_situation:
+        crumbs.append({"name": facet_situation, "url": request.build_absolute_uri(request.get_full_path())})
     return render(
         request,
         "requests/list.html",
@@ -183,14 +194,17 @@ def request_list(request):
             "page_obj": page_obj,
             "districts": District.choices,
             "categories": Category.choices,
+            "situations": JobRequest.Situation.choices,
             "posted_choices": POSTED_CHOICES,
             "selected_district": district,
             "selected_category": category,
+            "selected_situation": situation,
             "selected_posted": posted,
             "search_q": search_q,
             "query_no_page": params.urlencode(),
             "facet_place": facet_place,
             "facet_work": facet_work,
+            "facet_situation": facet_situation,
             "crumbs": crumbs,
         },
     )
@@ -342,9 +356,12 @@ def request_detail(request, slug):
             "district_label": district_label,
             "category_label": choice_label(post.get_category_display(), lang),
             "meta_summary": " ".join(post.description.split())[:150],
+            "post_share": post_share_payload(request, post, lang),
         },
     )
     response["Last-Modified"] = http_date(post.updated_at.timestamp())
+    response["Cache-Control"] = "private, no-cache"
+    patch_vary_headers(response, ("Cookie",))
     return response
 
 
@@ -418,7 +435,11 @@ def comment_react(request, pk):
 
 @login_required
 def request_create(request):
-    form = JobRequestForm(request.POST or None)
+    initial = {}
+    preset = request.GET.get("situation", "")
+    if preset in {value for value, _label in JobRequest.Situation.choices}:
+        initial["situation"] = preset
+    form = JobRequestForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
         if not allow_rate(request, "post"):
             form.add_error(None, _rate_message(request))

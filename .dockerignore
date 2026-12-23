@@ -5,6 +5,9 @@ db.sqlite3
 staticfiles
 __pycache__
 *.pyc
+*.mp4
+brand
+tools
 .git
 .pytest_cache
 .mypy_cache

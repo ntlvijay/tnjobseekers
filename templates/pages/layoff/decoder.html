@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}HR வாசக விளக்கம் & மாதிரி மின்னஞ்சல்கள் — வேலைPechu{% else %}HR Decoder & Copy-Paste Layoff Scripts — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}HR வாசக விளக்கம் & மாதிரி மின்னஞ்சல்கள்{% else %}HR Corporate-Speak Decoder & Calm Reply Scripts{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}'Voluntary resignation', '14-day PIP', 'Garden leave', 'F&F delay' ஆகியவற்றின் எளிய தமிழ் மற்றும் ஆங்கில விளக்கங்களும், ஒரு கிளிக்கில் நகலெடுக்கக்கூடிய மின்னஞ்சல் மாதிரிகளும்.{% else %}Plain Tamil and English translations of corporate layoff terms ('voluntary resignation', '14-day PIP', 'garden leave') plus one-click copy-paste HR email and interview scripts.{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/layoff.js' %}" defer></script>
+<script src="{% static 'js/share.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+{% include "partials/breadcrumbs.html" %}
+{% include "partials/layoff_nav.html" %}
+
+<header class="page-intro">
+  <p class="section-kicker">{% if ui_lang == "ta" %}கார்ப்பரேட் சொல் → எளிய தமிழ் & ஆங்கிலம்{% else %}CORPORATE-SPEAK → PLAIN LANGUAGE{% endif %}</p>
+  <h1>{% if ui_lang == "ta" %}HR வாசக விளக்கம் &amp; மாதிரி மின்னஞ்சல்கள்{% else %}HR Call Decoder &amp; Copy-Paste Scripts{% endif %}</h1>
+  <p>
+    {% if ui_lang == "ta" %}
+    பணிநீக்க அழைப்பில் HR சொல்லும் வார்த்தைகளின் உண்மையான அர்த்தம், மறைந்திருக்கும் சிக்கல், மற்றும் உடனே நகலெடுத்து அனுப்பக்கூடிய அமைதியான மின்னஞ்சல் மாதிரிகள். பொதுத் தகவல் மட்டுமே; சட்ட ஆலோசனை அல்ல.
+    {% else %}
+    Decode what HR phrases actually mean in an Indian layoff or PIP meeting, spot the hidden trap, and copy calm written replies in one click. General information only — not legal advice.
+    {% endif %}
+  </p>
+</header>
+
+<!-- Search & Filter Bar (instant client-side INP < 16ms) -->
+<div class="lo-decoder-controls">
+  <div class="lo-search-wrap">
+    {% icon "search" %}
+    <label class="visually-hidden" for="decoder-search">{% if ui_lang == "ta" %}வாசகம் தேடு{% else %}Filter HR phrases{% endif %}</label>
+    <input
+      type="search"
+      id="decoder-search"
+      class="control"
+      autocomplete="off"
+      placeholder="{% if ui_lang == 'ta' %}தேடுங்கள் (எ.கா. PIP, resign, garden leave, F&F)...{% else %}Search phrase (e.g. PIP, resign, garden leave, F&F)...{% endif %}"
+      data-decoder-search
+    >
+  </div>
+  <div class="lo-filter-pills" role="group" aria-label="{% if ui_lang == 'ta' %}பிரிவு{% else %}Category{% endif %}">
+    <button type="button" class="lo-pill-btn is-active" data-decoder-filter="all">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All{% endif %}</button>
+    <button type="button" class="lo-pill-btn" data-decoder-filter="meeting">{% if ui_lang == "ta" %}HR சந்திப்பு{% else %}HR Meeting{% endif %}</button>
+    <button type="button" class="lo-pill-btn" data-decoder-filter="pip">{% if ui_lang == "ta" %}PIP & பெஞ்ச்{% else %}PIP & Bench{% endif %}</button>
+    <button type="button" class="lo-pill-btn" data-decoder-filter="money">{% if ui_lang == "ta" %}பணம் & F&F{% else %}Money & F&F{% endif %}</button>
+    <button type="button" class="lo-pill-btn" data-decoder-filter="exit">{% if ui_lang == "ta" %}வெளியேற்ற ஆவணம்{% else %}Exit Papers{% endif %}</button>
+  </div>
+</div>
+
+<section class="lo-decoder-grid" data-decoder-list aria-label="{% if ui_lang == 'ta' %}HR வாசகங்கள்{% else %}Decoded HR phrases{% endif %}">
+  {% for item in decoder_items %}
+  <article class="card lo-decode-card" data-decoder-card data-tag="{{ item.tag }}" data-search="{{ item.phrase_en|lower }} {{ item.phrase_ta }} {{ item.meaning_en|lower }}">
+    <span class="chip">{% if ui_lang == "ta" %}{{ item.tag_ta }}{% else %}{{ item.tag_en }}{% endif %}</span>
+    <h2>{% if ui_lang == "ta" %}{{ item.phrase_ta }}{% else %}{{ item.phrase_en }}{% endif %}</h2>
+    {% if ui_lang == "ta" %}
+    <p class="en-quiet">{{ item.phrase_en }}</p>
+    {% endif %}
+    <dl class="lo-decode-rows">
+      <div>
+        <dt>{% if ui_lang == "ta" %}உண்மையான அர்த்தம்{% else %}What it actually means{% endif %}</dt>
+        <dd>{% if ui_lang == "ta" %}{{ item.meaning_ta }}{% else %}{{ item.meaning_en }}{% endif %}</dd>
+      </div>
+      <div class="lo-decode-trap">
+        <dt>{% if ui_lang == "ta" %}மறைந்திருக்கும் சிக்கல்{% else %}Watch out for{% endif %}</dt>
+        <dd>{% if ui_lang == "ta" %}{{ item.trap_ta }}{% else %}{{ item.trap_en }}{% endif %}</dd>
+      </div>
+      <div class="lo-decode-ask">
+        <dt>{% if ui_lang == "ta" %}என்ன கேட்க வேண்டும்{% else %}What to ask in writing{% endif %}</dt>
+        <dd>{% if ui_lang == "ta" %}{{ item.ask_ta }}{% else %}{{ item.ask_en }}{% endif %}</dd>
+      </div>
+    </dl>
+  </article>
+  {% endfor %}
+</section>
+<p class="empty-state" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் வாசகம் இல்லை.{% else %}No HR phrases match that filter.{% endif %}</p>
+
+<!-- Copy-Paste Calm Reply Scripts -->
+<section class="panel" id="scripts" aria-labelledby="scripts-heading">
+  <header class="section-head">
+    <div>
+      <p class="section-kicker">{% if ui_lang == "ta" %}ஒரு கிளிக்கில் நகலெடுக்கவும்{% else %}ONE-CLICK COPY TEMPLATES{% endif %}</p>
+      <h2 id="scripts-heading">{% icon "copy" %} {% if ui_lang == "ta" %}அமைதியான மாதிரி மின்னஞ்சல்கள் &amp; நேர்காணல் பதில்கள்{% else %}Calm Copy-Paste Email &amp; Interview Scripts{% endif %}</h2>
+    </div>
+  </header>
+
+  <div class="lo-scripts-grid">
+    {% for script in scripts %}
+    <article class="card lo-script-card">
+      <div class="lo-script-head">
+        <div>
+          <h3>{% if ui_lang == "ta" %}{{ script.title_ta }}{% else %}{{ script.title_en }}{% endif %}</h3>
+          <p class="section-note">{% if ui_lang == "ta" %}{{ script.when_ta }}{% else %}{{ script.when_en }}{% endif %}</p>
+        </div>
+        <button
+          type="button"
+          class="btn-primary lo-btn-sm"
+          data-copy-script="{{ script.body }}"
+          data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது ✓{% else %}Copied ✓{% endif %}"
+        >
+          {% icon "copy" %}
+          <span>{% if ui_lang == "ta" %}நகலெடு{% else %}Copy{% endif %}</span>
+        </button>
+      </div>
+      <pre class="lo-script-pre">{{ script.body }}</pre>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  {% include "partials/share_bar.html" %}
+</section>
+{% endblock %}
