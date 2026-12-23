@@ -14,32 +14,35 @@
 <script src="{% static 'js/share.js' %}" defer></script>
 {% endblock %}
 
-{% block content %}
-{% include "partials/breadcrumbs.html" %}
-
-<section class="district-hero card">
-  <p class="section-kicker">{% if ui_lang == "ta" %}தமிழ்நாடு · {{ district.name }} மாவட்டம்{% else %}TAMIL NADU · {{ district.name_en|upper }} DISTRICT{% endif %}</p>
-  <h1>{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தில் வேலை தேடுகிறீர்களா?{% else %}Looking for a Job in {{ district.name_en }}, Tamil Nadu?{% endif %}</h1>
-  <p class="page-lead">
-    {% if ui_lang == "ta" %}
-    உங்கள் திறன்களையும் நீங்கள் தேடும் பணியையும் பொதுவில் பதிவிடுங்கள். {{ district.name }} பகுதியில் உள்ள நிறுவனங்கள் அல்லது தெரிந்தவர்கள் பொதுவில் பதிலளிக்கலாம் — கட்டணம் இல்லை, ரெஸ்யூம் ஏற்றம் இல்லை.
-    {% else %}
-    Post the work you are looking for in {{ district.name_en }} and connect through public replies — completely free, with no CV upload and no placement agency fees.
-    {% endif %}
-  </p>
-  <div class="district-hero-actions">
-    <a class="btn-primary" href="{{ '/requests/new/?district='|add:district.slug|localized:ui_lang }}">
-      {% icon "plus-circle" %}
-      <span>{% if ui_lang == "ta" %}{{ district.name }}-இல் வேலைத் தேவையைப் பதிவிடு{% else %}Post a job request in {{ district.name_en }}{% endif %}</span>
-    </a>
-    <a class="btn-external" href="{{ '/requests/?district='|add:district.slug|localized:ui_lang }}">
-      {% icon "user-search" %}
-      <span>{% if ui_lang == "ta" %}அனைத்து {{ district.name }} பதிவுகள் ({{ post_count }}){% else %}Filter all {{ district.name_en }} requests ({{ post_count }}){% endif %}</span>
-    </a>
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    <p class="section-kicker">{% if ui_lang == "ta" %}தமிழ்நாடு · {{ district.name }} மாவட்டம்{% else %}TAMIL NADU · {{ district.name_en|upper }} DISTRICT{% endif %}</p>
+    <h1>{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தில் வேலை தேடுகிறீர்களா?{% else %}Looking for a Job in {{ district.name_en }}, Tamil Nadu?{% endif %}</h1>
+    <p class="page-lead">
+      {% if ui_lang == "ta" %}
+      உங்கள் திறன்களையும் நீங்கள் தேடும் பணியையும் பொதுவில் பதிவிடுங்கள். {{ district.name }} பகுதியில் உள்ள நிறுவனங்கள் அல்லது தெரிந்தவர்கள் பொதுவில் பதிலளிக்கலாம் — கட்டணம் இல்லை, ரெஸ்யூம் ஏற்றம் இல்லை.
+      {% else %}
+      Post the work you are looking for in {{ district.name_en }} and connect through public replies — completely free, with no CV upload and no placement agency fees.
+      {% endif %}
+    </p>
+    <div class="district-hero-actions">
+      <a class="btn-hero-primary" href="{{ '/requests/new/?district='|add:district.slug|localized:ui_lang }}">
+        {% icon "plus-circle" %}
+        <span>{% if ui_lang == "ta" %}{{ district.name }}-இல் வேலைத் தேவையைப் பதிவிடு{% else %}Post a job request in {{ district.name_en }}{% endif %}</span>
+      </a>
+      <a class="btn-hero-ghost" href="{{ '/requests/?district='|add:district.slug|localized:ui_lang }}">
+        {% icon "user-search" %}
+        <span>{% if ui_lang == "ta" %}அனைத்து {{ district.name }} பதிவுகள் ({{ post_count }}){% else %}Filter all {{ district.name_en }} requests ({{ post_count }}){% endif %}</span>
+      </a>
+    </div>
   </div>
 </section>
+{% endblock %}
 
-<section class="district-facts panel" aria-label="{% if ui_lang == 'ta' %}மாவட்டத் தகவல்கள்{% else %}Local work overview{% endif %}">
+{% block content %}
+<section class="district-facts" aria-label="{% if ui_lang == 'ta' %}மாவட்டத் தகவல்கள்{% else %}Local work overview{% endif %}">
   <div class="info-card">
     <h2>{% icon "map-pin" %} {% if ui_lang == "ta" %}முக்கிய ஊர்கள் &amp; தொழிற்பகுதிகள்{% else %}Key Towns &amp; Work Hubs in {{ district.name_en }}{% endif %}</h2>
     <p>{{ district.hubs }}</p>

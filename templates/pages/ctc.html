@@ -10,18 +10,24 @@
 {% if page_ld %}<script type="application/ld+json">{{ page_ld|safe }}</script>{% endif %}
 {% endblock %}
 
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% if ui_lang == "ta" %}
+    <p class="section-kicker">இலவச சம்பளக் கருவி</p>
+    <h1>ஆண்டு சம்பள (CTC) கணக்கீடு</h1>
+    <p class="page-lead">இது தோராய மதிப்பீடு மட்டுமே; நிதி ஆலோசனையல்ல. வருமான வரி, தொழில் வரி, முதலாளர் PF மற்றும் பணிக்கொடை இதில் கழிக்கப்படவில்லை. மாதத்தில் கையில் கிடைக்கும் தொகை நிலையான ஊதியத்திலிருந்து ஊழியர் PF மட்டுமே கழித்துக் கணக்கிடப்படும். மாறும் ஊதியம் (போனஸ்/ஊக்கத்தொகை) வருடாந்திர மதிப்பீட்டில் தனியாகக் காட்டப்படும். ஊழியர் PF மாத நிலையான ஊதியத்தின் 40%-ஐ அடிப்படையாகக் கொண்டு கணக்கிடப்படும் (அதிகபட்ச வரம்பு ₹15,000).</p>
+    {% else %}
+    <p class="section-kicker">FREE SALARY ESTIMATOR</p>
+    <h1>Annual CTC estimate</h1>
+    <p class="page-lead">Estimate only, not advice. Income tax, professional tax, employer PF, and gratuity are not deducted. Monthly in-hand is fixed pay minus employee PF only. Variable (bonus or incentive) is shown on the annual figure when you include it. Employee PF is estimated on 40% of monthly fixed pay, capped at ₹15,000.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
 {% block content %}
 <article>
-  <header class="page-intro">
-    {% if ui_lang == "ta" %}
-    <h1>ஆண்டு சம்பள (CTC) கணக்கீடு</h1>
-    <p>இது தோராய மதிப்பீடு மட்டுமே; நிதி ஆலோசனையல்ல. வருமான வரி, தொழில் வரி, முதலாளர் PF மற்றும் பணிக்கொடை இதில் கழிக்கப்படவில்லை. மாதத்தில் கையில் கிடைக்கும் தொகை நிலையான ஊதியத்திலிருந்து ஊழியர் PF மட்டுமே கழித்துக் கணக்கிடப்படும். மாறும் ஊதியம் (போனஸ்/ஊக்கத்தொகை) வருடாந்திர மதிப்பீட்டில் தனியாகக் காட்டப்படும். ஊழியர் PF மாத நிலையான ஊதியத்தின் 40%-ஐ அடிப்படையாகக் கொண்டு கணக்கிடப்படும் (அதிகபட்ச வரம்பு ₹15,000).</p>
-    {% else %}
-    <h1>Annual CTC estimate</h1>
-    <p>Estimate only, not advice. Income tax, professional tax, employer PF, and gratuity are not deducted. Monthly in-hand is fixed pay minus employee PF only. Variable (bonus or incentive) is shown on the annual figure when you include it. Employee PF is estimated on 40% of monthly fixed pay, capped at ₹15,000.</p>
-    {% endif %}
-  </header>
-
   <div class="tool-split{% if result or error %} has-result{% endif %}">
   <form method="get" action="{% url 'pages:ctc' %}#result" class="stack tool-form info-card">
     {% if ui_lang == "ta" %}

@@ -15,7 +15,7 @@
   {% endfor %}
   <link rel="alternate" type="application/rss+xml" title="{% if ui_lang == 'ta' %}வேலைPechu வேலைத் தேவைகள்{% else %}வேலைPechu job requests{% endif %}" href="{{ feed_url }}">
   <meta name="robots" content="{% block robots %}{{ robots_content }}{% endblock %}">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#0b1715">
   <meta name="color-scheme" content="light">
   <meta property="og:site_name" content="வேலைPechu">
   <meta property="og:title" content="{% block og_title %}{% if ui_lang == 'ta' %}வேலைPechu — தமிழ்நாடு வேலைத் தேவைகள் &amp; வழிகாட்டி{% else %}வேலைPechu — Tamil Nadu Job Requests &amp; Career Help{% endif %}{% endblock %}">
@@ -53,14 +53,12 @@
     <div class="wrap header-bar">
       <a class="brand" href="{% lang_url 'home' %}">
         <span class="brand-mark" aria-hidden="true">{% icon "messages-square" %}</span>
-        <span class="brand-ta"><span lang="ta">வேலை</span><span class="gradient-text">Pechu</span></span>
+        <span class="brand-ta"><span lang="ta">வேலை</span><span class="brand-accent">Pechu</span></span>
       </a>
       <div class="header-tools">
-        <a class="btn-primary header-post" href="{% lang_url 'seekers:create' %}">
-          {% icon "plus-circle" %}
-          <span class="header-post-full">{% if ui_lang == "ta" %}பதிவிடுக{% else %}Post “I want a job”{% endif %}</span>
-          <span class="header-post-short" aria-hidden="true">{% if ui_lang == "ta" %}பதிவிடு{% else %}Post{% endif %}</span>
-        </a>
+        <div class="nav-desktop">
+          {% include "partials/site_nav.html" %}
+        </div>
         <nav class="lang-switch" aria-label="{% if ui_lang == 'ta' %}மொழி{% else %}Language{% endif %}">
           {% if ui_lang == "en" %}
           <span class="lang-current" aria-current="true">EN</span>
@@ -74,9 +72,11 @@
           <a href="{{ lang_ta_url }}" hreflang="ta-IN">த</a>
           {% endif %}
         </nav>
-        <div class="nav-desktop">
-          {% include "partials/site_nav.html" %}
-        </div>
+        <a class="btn-primary header-post" href="{% lang_url 'seekers:create' %}">
+          {% icon "plus-circle" %}
+          <span class="header-post-full">{% if ui_lang == "ta" %}பதிவிடுக{% else %}Post “I want a job”{% endif %}</span>
+          <span class="header-post-short" aria-hidden="true">{% if ui_lang == "ta" %}பதிவிடு{% else %}Post{% endif %}</span>
+        </a>
         <details class="nav-drawer">
           <summary class="nav-toggle" aria-expanded="false" aria-label="{% if ui_lang == 'ta' %}மெனு{% else %}Menu{% endif %}">
             {% icon "menu" %}
@@ -96,15 +96,16 @@
   </div>
   {% endif %}
 
-  {% if messages %}
-  <div class="wrap">
-    {% for message in messages %}
-    <p class="info-card" role="status" style="margin-top: 0.75rem;">{{ message }}</p>
-    {% endfor %}
-  </div>
-  {% endif %}
-  <main id="main" class="wrap main-wrap">
-    {% block content %}{% endblock %}
+  <main id="main">
+    {% block page_hero %}{% endblock %}
+    <div class="wrap main-wrap">
+      {% if messages %}
+      {% for message in messages %}
+      <p class="info-card flash-msg" role="status">{{ message }}</p>
+      {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
   </main>
 
   {% if show_real_ads and adsense_slots.footer %}
@@ -114,17 +115,33 @@
   {% endif %}
 
   <footer class="site-footer">
-    <div class="wrap footer-top">
-      <p class="footer-brand"><span lang="ta">வேலை</span>Pechu</p>
-      <p class="footer-note">{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. அரசு இணையதளம் அல்லது வேலைவாய்ப்பு முகமை அல்ல.{% else %}An independent job community and guide for Tamil Nadu. Not a government portal or placement agency.{% endif %}</p>
-      <nav class="footer-links" aria-label="{% if ui_lang == 'ta' %}அடிக்குறிப்பு வழிசெலுத்தல்{% else %}Footer{% endif %}">
-        <a href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்டங்கள்{% else %}Districts{% endif %}</a>
-        <a href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff help{% endif %}</a>
-        <a href="{% lang_url 'pages:guide-index' %}">{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</a>
-        <a href="{% lang_url 'pages:about' %}">{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</a>
-        <a href="{% lang_url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Disclaimer{% endif %}</a>
-        <a href="{% lang_url 'pages:privacy' %}">{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை{% else %}Privacy{% endif %}</a>
-        <a href="{{ "/feed/"|localized:ui_lang }}">RSS</a>
+    <div class="wrap footer-grid">
+      <div class="footer-col-brand">
+        <a class="brand footer-brand-link" href="{% lang_url 'home' %}">
+          <span class="brand-mark" aria-hidden="true">{% icon "messages-square" %}</span>
+          <span class="footer-brand"><span lang="ta">வேலை</span><span class="brand-accent">Pechu</span></span>
+        </a>
+        <p class="footer-note">{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. அரசு இணையதளம் அல்லது வேலைவாய்ப்பு முகமை அல்ல.{% else %}An independent job community and career guide for Tamil Nadu. Not a government portal or placement agency.{% endif %}</p>
+      </div>
+      <nav class="footer-col" aria-label="{% if ui_lang == 'ta' %}பிரிவுகள்{% else %}Explore{% endif %}">
+        <p class="footer-heading">{% if ui_lang == "ta" %}பிரிவுகள்{% else %}Explore{% endif %}</p>
+        <div class="footer-links">
+          <a href="{% lang_url 'seekers:list' %}">{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job requests{% endif %}</a>
+          <a href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்டங்கள்{% else %}Districts{% endif %}</a>
+          <a href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff help{% endif %}</a>
+          <a href="{% lang_url 'pages:guide-index' %}">{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</a>
+        </div>
+      </nav>
+      <nav class="footer-col" aria-label="{% if ui_lang == 'ta' %}கருவிகள் &amp; விதிகள்{% else %}Tools and Info{% endif %}">
+        <p class="footer-heading">{% if ui_lang == "ta" %}கருவிகள் &amp; தகவல்{% else %}Tools &amp; Info{% endif %}</p>
+        <div class="footer-links">
+          <a href="{% lang_url 'pages:ctc' %}">{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC Calculator{% endif %}</a>
+          <a href="{% lang_url 'pages:resume' %}">{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume Checklist{% endif %}</a>
+          <a href="{% lang_url 'pages:about' %}">{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</a>
+          <a href="{% lang_url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Disclaimer{% endif %}</a>
+          <a href="{% lang_url 'pages:privacy' %}">{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை{% else %}Privacy{% endif %}</a>
+          <a href="{{ "/feed/"|localized:ui_lang }}">RSS</a>
+        </div>
       </nav>
     </div>
     {% include "partials/disclaimer_strip.html" %}

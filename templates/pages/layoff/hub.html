@@ -18,29 +18,30 @@
 <script src="{% static 'js/share.js' %}" defer></script>
 {% endblock %}
 
-{% block content %}
-<div class="no-print">
-  {% include "partials/breadcrumbs.html" %}
-  {% include "partials/layoff_nav.html" %}
-</div>
-
-<section class="lo-hero no-print">
-  <div class="lo-hero-badge">{% icon "life-buoy" %} <span>{% if ui_lang == "ta" %}தமிழ்நாடு பணிநீக்க உதவி · இலவசம்{% else %}Tamil Nadu Layoff Help · Free &amp; Private{% endif %}</span></div>
-  {% if ui_lang == "ta" %}
-  <h1>திடீர் பணிநீக்கம் அல்லது PIP?<br><span class="gradient-text">பதட்டப்பட வேண்டாம். முதல் 48 மணி நேரத்தில் என்ன செய்ய வேண்டும் எனப் பாருங்கள்.</span></h1>
-  <p class="lo-lede">இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு, போலி HR சோதனை, HR சொல்லும் வார்த்தைகளின் அர்த்தம், மற்றும் 1 பக்க PDF பட்டியல் — லாகின் தேவையில்லை.</p>
-  {% else %}
-  <h1>Lost your job or put on a sudden PIP?<br><span class="gradient-text">Do not panic. Check your dues and next steps calmly.</span></h1>
-  <p class="lo-lede">Free final settlement &amp; gratuity calculator, fake HR/job checker, plain meanings of HR words, ready-to-send emails, and a 1-page printable checklist — no login needed.</p>
-  {% endif %}
-  <div class="lo-hero-actions">
-    <a class="btn-primary" href="{% lang_url 'pages:layoff-settlement' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு{% else %}Settlement &amp; Savings Calculator{% endif %}</span></a>
-    <a class="btn-external" href="{{ '/requests/new/?situation=layoff'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}உடனே சேரத் தயார் எனப் பதிவிடு{% else %}Post “Can join immediately”{% endif %}</span></a>
-    <button type="button" class="btn-external" data-print-sheet>{% icon "printer" %} <span>{% if ui_lang == "ta" %}1 பக்க PDF சேமி{% else %}Save 1-Page PDF{% endif %}</span></button>
+{% block page_hero %}
+<section class="vp-hero vp-hero--layoff no-print">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    {% include "partials/layoff_nav.html" %}
+    <div class="lo-hero-badge">{% icon "life-buoy" %} <span>{% if ui_lang == "ta" %}தமிழ்நாடு பணிநீக்க உதவி · இலவசம்{% else %}Tamil Nadu Layoff Help · Free &amp; Private{% endif %}</span></div>
+    {% if ui_lang == "ta" %}
+    <h1>திடீர் பணிநீக்கம் அல்லது PIP?<br><span class="gradient-text">பதட்டப்பட வேண்டாம். முதல் 48 மணி நேரத்தில் என்ன செய்ய வேண்டும் எனப் பாருங்கள்.</span></h1>
+    <p class="lede">இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு, போலி HR சோதனை, HR சொல்லும் வார்த்தைகளின் அர்த்தம், மற்றும் 1 பக்க PDF பட்டியல் — லாகின் தேவையில்லை.</p>
+    {% else %}
+    <h1>Lost your job or put on a sudden PIP?<br><span class="gradient-text">Do not panic. Check your dues and next steps calmly.</span></h1>
+    <p class="lede">Free final settlement &amp; gratuity calculator, fake HR/job checker, plain meanings of HR words, ready-to-send emails, and a 1-page printable checklist — no login needed.</p>
+    {% endif %}
+    <div class="hero-actions">
+      <a class="btn-hero-primary" href="{% lang_url 'pages:layoff-settlement' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு{% else %}Settlement &amp; Savings Calculator{% endif %}</span></a>
+      <a class="btn-hero-ghost" href="{{ '/requests/new/?situation=layoff'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}உடனே சேரத் தயார் எனப் பதிவிடு{% else %}Post “Can join immediately”{% endif %}</span></a>
+      <button type="button" class="btn-hero-ghost" data-print-sheet>{% icon "printer" %} <span>{% if ui_lang == "ta" %}1 பக்க PDF சேமி{% else %}Save 1-Page PDF{% endif %}</span></button>
+    </div>
   </div>
 </section>
+{% endblock %}
 
-<section class="lo-bento no-print" aria-label="{% if ui_lang == 'ta' %}பணிநீக்கக் கருவிகள்{% else %}Layoff tools{% endif %}">
+{% block content %}
+<section class="lo-bento no-print" style="margin-top: 0;" aria-label="{% if ui_lang == 'ta' %}பணிநீக்கக் கருவிகள்{% else %}Layoff tools{% endif %}">
   <a class="lo-tool-card lo-tool-card--teal" href="{% lang_url 'pages:layoff-settlement' %}">
     <div class="lo-tool-icon">{% icon "calculator" %}</div>
     <div class="lo-tool-body">

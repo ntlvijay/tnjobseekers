@@ -10,11 +10,35 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.3rem;
   padding: 0.3rem;
-  margin: 0 0 1.15rem;
+  margin: 0 0 1.25rem;
   border: 1px solid var(--line);
   border-radius: 0.85rem;
   background: var(--bg-elev);
   box-shadow: var(--shadow-sm);
+}
+
+.vp-hero .lo-subnav,
+.vp-page-banner .lo-subnav {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--hero-line);
+  box-shadow: none;
+}
+
+.vp-hero .lo-tab,
+.vp-page-banner .lo-tab {
+  color: #cbd5e1;
+}
+
+.vp-hero .lo-tab:hover,
+.vp-page-banner .lo-tab:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.vp-hero .lo-tab.is-active,
+.vp-page-banner .lo-tab.is-active {
+  background: #ffffff;
+  color: var(--hero-bg);
 }
 
 .lo-tab {
@@ -64,37 +88,20 @@
 }
 
 .lo-tab.is-active {
-  background: var(--ink);
+  background: var(--hero-bg);
   color: #fff;
-}
-
-/* Editorial Hero surface */
-.lo-hero {
-  position: relative;
-  padding: 1.35rem 1.15rem;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--warm);
-  border-radius: var(--radius-card);
-  background: linear-gradient(180deg, #fffcf9 0%, #ffffff 65%);
-  box-shadow: var(--shadow-sm);
-}
-
-@media (min-width: 768px) {
-  .lo-hero {
-    padding: 2.15rem 2.25rem;
-  }
 }
 
 .lo-hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
-  margin-bottom: 0.75rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: 0.45rem;
-  border: 1px solid var(--warm-border);
-  background: var(--warm-soft);
-  color: var(--warm);
+  margin-bottom: 0.8rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 146, 60, 0.35);
+  background: rgba(251, 146, 60, 0.14);
+  color: #fdba74;
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -104,21 +111,6 @@
   width: 0.92rem;
   height: 0.92rem;
   flex: none;
-}
-
-.lo-hero h1 {
-  max-width: 44rem;
-  font-size: clamp(1.45rem, 3.2vw, 2.4rem);
-  line-height: 1.18;
-  letter-spacing: -0.03em;
-}
-
-.lo-lede {
-  max-width: 46rem;
-  margin: 0.6rem 0 1.2rem;
-  color: var(--ink-soft);
-  font-size: 0.97rem;
-  line-height: 1.6;
 }
 
 .lo-hero-actions {
@@ -1245,6 +1237,7 @@
   .site-footer,
   .ad-slot,
   .ad-above-footer,
+  .vp-hero,
   .no-print {
     display: none !important;
   }

@@ -11,21 +11,24 @@
 <script type="application/ld+json">{{ page_ld|safe }}</script>
 {% endblock %}
 
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    <p class="section-kicker">{% if ui_lang == "ta" %}தமிழ்நாடு மாவட்டங்கள்{% else %}TAMIL NADU DISTRICTS{% endif %}</p>
+    <h1>{% if ui_lang == "ta" %}மாவட்டம் வாரியாக வேலைத் தேடல்{% else %}Jobs &amp; Job Requests by Tamil Nadu District{% endif %}</h1>
+    <p class="page-lead">
+      {% if ui_lang == "ta" %}
+      உங்கள் மாவட்டத்தைத் தேர்ந்தெடுத்து, அங்குள்ள முக்கிய தொழில் பகுதிகள், பணி வாய்ப்புள்ள துறைகள் மற்றும் பொது வேலைத் தேவைகளைப் பாருங்கள். இது அரசு இணையதளமோ வேலைவாய்ப்பு முகமையோ அல்ல.
+      {% else %}
+      Pick your district in Tamil Nadu to see local work hubs, main hiring sectors, practical posting tips, and live public job requests. Independent community guide — not a government site or agency.
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}
+
 {% block content %}
-{% include "partials/breadcrumbs.html" %}
-
-<header class="page-intro">
-  <p class="section-kicker">{% if ui_lang == "ta" %}தமிழ்நாடு மாவட்டங்கள்{% else %}TAMIL NADU DISTRICTS{% endif %}</p>
-  <h1>{% if ui_lang == "ta" %}மாவட்டம் வாரியாக வேலைத் தேடல்{% else %}Jobs &amp; Job Requests by Tamil Nadu District{% endif %}</h1>
-  <p>
-    {% if ui_lang == "ta" %}
-    உங்கள் மாவட்டத்தைத் தேர்ந்தெடுத்து, அங்குள்ள முக்கிய தொழில் பகுதிகள், பணி வாய்ப்புள்ள துறைகள் மற்றும் பொது வேலைத் தேவைகளைப் பாருங்கள். இது அரசு இணையதளமோ வேலைவாய்ப்பு முகமையோ அல்ல.
-    {% else %}
-    Pick your district in Tamil Nadu to see local work hubs, main hiring sectors, practical posting tips, and live public job requests. Independent community guide — not a government site or agency.
-    {% endif %}
-  </p>
-</header>
-
 <div class="district-grid">
   {% for d in districts %}
   <a class="card district-card" href="{% lang_url 'pages:district-detail' district=d.slug %}">

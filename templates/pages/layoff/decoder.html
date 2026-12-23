@@ -18,22 +18,25 @@
 <script src="{% static 'js/share.js' %}" defer></script>
 {% endblock %}
 
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    {% include "partials/layoff_nav.html" %}
+    <p class="section-kicker">{% if ui_lang == "ta" %}HR சொல்லும் வார்த்தைகள் → எளிய விளக்கம்{% else %}WHAT HR SAYS → WHAT IT ACTUALLY MEANS{% endif %}</p>
+    <h1>{% if ui_lang == "ta" %}HR வார்த்தைகள் &amp; மாதிரி மின்னஞ்சல்கள்{% else %}HR Words Explained &amp; Sample Emails{% endif %}</h1>
+    <p class="page-lead">
+      {% if ui_lang == "ta" %}
+      பணிநீக்க அழைப்பில் HR சொல்லும் வார்த்தைகளின் உண்மையான அர்த்தம், கவனிக்க வேண்டிய சிக்கல், மற்றும் உடனே காப்பி செய்து அனுப்பக்கூடிய அமைதியான மின்னஞ்சல்கள். பொதுத் தகவல் மட்டுமே; சட்ட ஆலோசனை அல்ல.
+      {% else %}
+      Understand what HR words really mean in a layoff or PIP call, what trap to watch out for, and copy calm ready-to-send emails in one tap. General information only — not legal advice.
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}
+
 {% block content %}
-{% include "partials/breadcrumbs.html" %}
-{% include "partials/layoff_nav.html" %}
-
-<header class="page-intro">
-  <p class="section-kicker">{% if ui_lang == "ta" %}HR சொல்லும் வார்த்தைகள் → எளிய விளக்கம்{% else %}WHAT HR SAYS → WHAT IT ACTUALLY MEANS{% endif %}</p>
-  <h1>{% if ui_lang == "ta" %}HR வார்த்தைகள் &amp; மாதிரி மின்னஞ்சல்கள்{% else %}HR Words Explained &amp; Sample Emails{% endif %}</h1>
-  <p>
-    {% if ui_lang == "ta" %}
-    பணிநீக்க அழைப்பில் HR சொல்லும் வார்த்தைகளின் உண்மையான அர்த்தம், கவனிக்க வேண்டிய சிக்கல், மற்றும் உடனே காப்பி செய்து அனுப்பக்கூடிய அமைதியான மின்னஞ்சல்கள். பொதுத் தகவல் மட்டுமே; சட்ட ஆலோசனை அல்ல.
-    {% else %}
-    Understand what HR words really mean in a layoff or PIP call, what trap to watch out for, and copy calm ready-to-send emails in one tap. General information only — not legal advice.
-    {% endif %}
-  </p>
-</header>
-
 <div class="lo-decoder-controls">
   <div class="lo-search-wrap">
     {% icon "search" %}

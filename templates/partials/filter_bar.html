@@ -1,21 +1,24 @@
 {% load langlabel %}
-<form class="filter-bar" method="get" action="{% url 'seekers:list' %}">
+<form class="filter-bar spotlight-bar" method="get" action="{% url 'seekers:list' %}">
   {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
-  <div class="filter-search">
-    <label class="field-label" for="q">{% if ui_lang == "ta" %}சொற்கள்{% else %}Keywords{% endif %}</label>
-    <input
-      class="control"
-      type="search"
-      id="q"
-      name="q"
-      value="{{ search_q|default:'' }}"
-      maxlength="80"
-      autocomplete="off"
-      placeholder="{% if ui_lang == 'ta' %}தலைப்பு அல்லது விவரம்{% else %}Title or description{% endif %}"
-    >
-  </div>
-  <div class="filter-grid">
-    <div>
+  <div class="spotlight-row">
+    <div class="spotlight-field spotlight-field--q">
+      <label class="field-label" for="q">{% if ui_lang == "ta" %}தேடல் சொற்கள்{% else %}Keywords{% endif %}</label>
+      <div class="spotlight-input-wrap">
+        {% icon "search" %}
+        <input
+          class="control"
+          type="search"
+          id="q"
+          name="q"
+          value="{{ search_q|default:'' }}"
+          maxlength="80"
+          autocomplete="off"
+          placeholder="{% if ui_lang == 'ta' %}பணி, திறன் அல்லது ஊர் (எ.கா. Accounts, Java, Hosur)...{% else %}Role, skill, or town (e.g. Accounts, Java, Hosur)...{% endif %}"
+        >
+      </div>
+    </div>
+    <div class="spotlight-field">
       <label class="field-label" for="district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>
       <select class="control" id="district" name="district">
         <option value="">{% if ui_lang == "ta" %}அனைத்து மாவட்டங்களும்{% else %}All districts{% endif %}</option>
@@ -24,18 +27,18 @@
         {% endfor %}
       </select>
     </div>
-    <div>
-      <label class="field-label" for="category">{% if ui_lang == "ta" %}பணித்துறை{% else %}Category{% endif %}</label>
+    <div class="spotlight-field">
+      <label class="field-label" for="category">{% if ui_lang == "ta" %}பணித்துறை{% else %}Department{% endif %}</label>
       <select class="control" id="category" name="category">
-        <option value="">{% if ui_lang == "ta" %}அனைத்துத் துறைகளும்{% else %}All{% endif %}</option>
+        <option value="">{% if ui_lang == "ta" %}அனைத்துத் துறைகளும்{% else %}All departments{% endif %}</option>
         {% for value, label in categories %}
         <option value="{{ value }}" {% if value == selected_category %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
         {% endfor %}
       </select>
     </div>
     {% if situations %}
-    <div>
-      <label class="field-label" for="situation">{% if ui_lang == "ta" %}நிலை / உடனடி சேர்வு{% else %}Availability{% endif %}</label>
+    <div class="spotlight-field">
+      <label class="field-label" for="situation">{% if ui_lang == "ta" %}நிலை{% else %}Availability{% endif %}</label>
       <select class="control" id="situation" name="situation">
         <option value="">{% if ui_lang == "ta" %}அனைத்தும்{% else %}Any status{% endif %}</option>
         {% for value, label in situations %}
@@ -44,8 +47,8 @@
       </select>
     </div>
     {% endif %}
-    <div>
-      <label class="field-label" for="posted">{% if ui_lang == "ta" %}பதிவிட்ட காலம்{% else %}Posted{% endif %}</label>
+    <div class="spotlight-field">
+      <label class="field-label" for="posted">{% if ui_lang == "ta" %}காலம்{% else %}Posted{% endif %}</label>
       <select class="control" id="posted" name="posted">
         <option value="">{% if ui_lang == "ta" %}எல்லா காலமும்{% else %}Any time{% endif %}</option>
         {% for value, label in posted_choices %}
@@ -53,6 +56,8 @@
         {% endfor %}
       </select>
     </div>
-    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}தேடுக{% else %}Search{% endif %}</button>
+    <div class="spotlight-submit">
+      <button class="btn-primary" type="submit">{% icon "search" %} <span>{% if ui_lang == "ta" %}தேடுக{% else %}Search{% endif %}</span></button>
+    </div>
   </div>
 </form>

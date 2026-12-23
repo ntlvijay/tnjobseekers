@@ -8,18 +8,25 @@
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுவதற்கான நடைமுறை வழிகாட்டிகள் — மோசடித் தவிர்ப்பு, விதிகள் மற்றும் மாவட்டக் குறிப்புகள்.{% else %}Practical Tamil Nadu career guides on posting clearly, avoiding job scams, and local hiring.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுவதற்கான நடைமுறை வழிகாட்டிகள்.{% else %}Practical Tamil Nadu career guides on posting clearly, avoiding job scams, and local hiring.{% endif %}{% endblock %}
 
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% if ui_lang == "ta" %}
+    <p class="section-kicker">வேலைத் தேடல் வழிகாட்டிகள்</p>
+    <h1>பணியாளர் வழிகாட்டிகள்</h1>
+    <p class="page-lead">பணியாளர்கள் எழுதிய குறிப்புகள். இவை காலிப் பணியிடப் பட்டியல் அல்ல. வேலைத்தேவைகளைப் பொதுவில் பதிவிடுங்கள்.</p>
+    {% else %}
+    <p class="section-kicker">CAREER GUIDES</p>
+    <h1>Staff guides</h1>
+    <p class="page-lead">Written by this site, not by a job portal. These pages are not a vacancy list. Post a public job request if you are looking for work.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
 {% block content %}
 <article>
-  <header class="page-intro">
-    {% if ui_lang == "ta" %}
-    <h1>பணியாளர் வழிகாட்டிகள்</h1>
-    <p>பணியாளர்கள் எழுதிய குறிப்புகள். இவை காலிப் பணியிடப் பட்டியல் அல்ல. வேலைத்தேவைகளைப் பொதுவில் பதிவிடுங்கள்.</p>
-    {% else %}
-    <h1>Staff guides</h1>
-    <p>Written by this site, not by a job portal. These pages are not a vacancy list. Post a public job request if you are looking for work.</p>
-    {% endif %}
-  </header>
-  <div class="info-stack">
+  <div class="info-stack" style="margin-top: 0;">
     {% for guide in guides %}
     <section class="info-card">
       <h2><a href="{% lang_url 'pages:guide-detail' slug=guide.slug %}">{{ guide.title }}</a></h2>

@@ -17,22 +17,25 @@
 <script src="{% static 'js/layoff.js' %}" defer></script>
 {% endblock %}
 
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    {% include "partials/layoff_nav.html" %}
+    <p class="section-kicker">{% if ui_lang == "ta" %}இலவசம் · நீங்கள் உள்ளிடும் விவரம் சேமிக்கப்படாது{% else %}FREE &amp; PRIVATE · NOTHING YOU TYPE IS SAVED{% endif %}</p>
+    <h1>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட், கிராஜுவிட்டி &amp; சேமிப்பு கணக்கீடு{% else %}Final Settlement, Gratuity &amp; Savings Calculator{% endif %}</h1>
+    <p class="page-lead">
+      {% if ui_lang == "ta" %}
+      வேலையில் இருந்து வெளியேறும்போது நிறுவனம் தரும் இறுதிக் கணக்கு (Full &amp; Final settlement — நோட்டீஸ் சம்பளம், மீதி விடுப்புப் பணம், கிராஜுவிட்டி) மற்றும் உங்கள் சேமிப்பு எத்தனை மாதம் வீட்டுச் செலவு/EMI-ஐத் தாங்கும் என்பதற்கான தோராயக் கணக்கீடு. இது சட்ட அல்லது வரி ஆலோசனை அல்ல.
+      {% else %}
+      Check roughly how much final settlement money (Full &amp; Final — notice period salary, unused leave cash, and gratuity) you may get when leaving a job, plus how many months your money will cover rent, EMIs, and home expenses. Rough estimate only — not legal or tax advice.
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}
+
 {% block content %}
-{% include "partials/breadcrumbs.html" %}
-{% include "partials/layoff_nav.html" %}
-
-<header class="page-intro">
-  <p class="section-kicker">{% if ui_lang == "ta" %}இலவசம் · நீங்கள் உள்ளிடும் விவரம் சேமிக்கப்படாது{% else %}FREE &amp; PRIVATE · NOTHING YOU TYPE IS SAVED{% endif %}</p>
-  <h1>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட், கிராஜுவிட்டி &amp; சேமிப்பு கணக்கீடு{% else %}Final Settlement, Gratuity &amp; Savings Calculator{% endif %}</h1>
-  <p>
-    {% if ui_lang == "ta" %}
-    வேலையில் இருந்து வெளியேறும்போது நிறுவனம் தரும் இறுதிக் கணக்கு (Full &amp; Final settlement — நோட்டீஸ் சம்பளம், மீதி விடுப்புப் பணம், கிராஜுவிட்டி) மற்றும் உங்கள் சேமிப்பு எத்தனை மாதம் வீட்டுச் செலவு/EMI-ஐத் தாங்கும் என்பதற்கான தோராயக் கணக்கீடு. இது சட்ட அல்லது வரி ஆலோசனை அல்ல.
-    {% else %}
-    Check roughly how much final settlement money (Full &amp; Final — notice period salary, unused leave cash, and gratuity) you may get when leaving a job, plus how many months your money will cover rent, EMIs, and home expenses. Rough estimate only — not legal or tax advice.
-    {% endif %}
-  </p>
-</header>
-
 <div class="lo-calc-layout{% if result or error %} has-result{% endif %}">
   <form method="get" action="{% url 'pages:layoff-settlement' %}#result" class="card lo-calc-form stack">
     {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}

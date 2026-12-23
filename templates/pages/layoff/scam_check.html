@@ -17,22 +17,25 @@
 <script src="{% static 'js/layoff.js' %}" defer></script>
 {% endblock %}
 
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    {% include "partials/layoff_nav.html" %}
+    <p class="section-kicker">{% if ui_lang == "ta" %}இலவசம் · நீங்கள் ஒட்டும் செய்தி சேமிக்கப்படாது{% else %}FREE &amp; PRIVATE · YOUR MESSAGE IS NEVER SAVED{% endif %}</p>
+    <h1>{% if ui_lang == "ta" %}போலி வேலை / HR சோதனை{% else %}Fake Job / HR Message Check{% endif %}</h1>
+    <p class="page-lead">
+      {% if ui_lang == "ta" %}
+      WhatsApp, Telegram அல்லது மெயிலில் வந்த சந்தேகமான HR செய்தி அல்லது இணைப்பைக் கீழே ஒட்டுங்கள். பணம் கேட்கும் பொறி, போலி Gmail HR, ஆதார்/OTP திருட்டு அறிகுறிகளை உடனே காட்டும்.
+      {% else %}
+      Got a sudden HR WhatsApp message, job email, or link? Paste it below to check for fee traps, fake Gmail HR addresses, shortened chat links, and Aadhaar/OTP warning signs.
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}
+
 {% block content %}
-{% include "partials/breadcrumbs.html" %}
-{% include "partials/layoff_nav.html" %}
-
-<header class="page-intro">
-  <p class="section-kicker">{% if ui_lang == "ta" %}இலவசம் · நீங்கள் ஒட்டும் செய்தி சேமிக்கப்படாது{% else %}FREE &amp; PRIVATE · YOUR MESSAGE IS NEVER SAVED{% endif %}</p>
-  <h1>{% if ui_lang == "ta" %}போலி வேலை / HR சோதனை{% else %}Fake Job / HR Message Check{% endif %}</h1>
-  <p>
-    {% if ui_lang == "ta" %}
-    WhatsApp, Telegram அல்லது மெயிலில் வந்த சந்தேகமான HR செய்தி அல்லது இணைப்பைக் கீழே ஒட்டுங்கள். பணம் கேட்கும் பொறி, போலி Gmail HR, ஆதார்/OTP திருட்டு அறிகுறிகளை உடனே காட்டும்.
-    {% else %}
-    Got a sudden HR WhatsApp message, job email, or link? Paste it below to check for fee traps, fake Gmail HR addresses, shortened chat links, and Aadhaar/OTP warning signs.
-    {% endif %}
-  </p>
-</header>
-
 <div class="lo-calc-layout{% if analysis %} has-result{% endif %}">
   <form method="post" action="{% url 'pages:layoff-scam-check' %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}#result" class="card lo-calc-form stack">
     {% csrf_token %}

@@ -7,17 +7,24 @@
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலைவாய்ப்புகளுக்கு ரெஸ்யூம் தயாரிக்கும் முன் சரிபார்க்க வேண்டிய 8 முக்கியக் குறிப்புகள்.{% else %}A practical 8-point checklist to review before sending your resume for jobs in Tamil Nadu.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}ரெஸ்யூம் தயாரிக்கும் முன் சரிபார்க்க வேண்டிய 8 முக்கியக் குறிப்புகள்.{% else %}A practical 8-point checklist to review before sending your resume for jobs in Tamil Nadu.{% endif %}{% endblock %}
 
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% if ui_lang == "ta" %}
+    <p class="section-kicker">ரெஸ்யூம் சரிபார்ப்பு</p>
+    <h1>ரெஸ்யூம் (Resume) சரிபார்ப்பு வழிகாட்டி</h1>
+    <p class="page-lead">பணி விண்ணப்பக் குறிப்பு தயாரிப்பதற்கான சரிபார்ப்புப் பட்டியல். இந்தப் பக்கம் தானியங்கி முறையில் ரெஸ்யூம் உருவாக்காது; உங்கள் உண்மையான தகுதிகளைச் சரியாக வெளிப்படுத்த உதவும் வழிகாட்டுதல் மட்டுமே.</p>
+    {% else %}
+    <p class="section-kicker">RESUME CHECKLIST</p>
+    <h1>Resume checklist</h1>
+    <p class="page-lead">A practical checklist to review before sending your resume. This page does not generate a resume or store your CV.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
 {% block content %}
 <article>
-  <header class="page-intro">
-    {% if ui_lang == "ta" %}
-    <h1>ரெஸ்யூம் (Resume) சரிபார்ப்பு வழிகாட்டி</h1>
-    <p>பணி விண்ணப்பக் குறிப்பு தயாரிப்பதற்கான சரிபார்ப்புப் பட்டியல். இந்தப் பக்கம் தானியங்கி முறையில் ரெஸ்யூம் உருவாக்காது; உங்கள் உண்மையான தகுதிகளைச் சரியாக வெளிப்படுத்த உதவும் வழிகாட்டுதல் மட்டுமே.</p>
-    {% else %}
-    <h1>Resume checklist</h1>
-    <p>A practical checklist to review before sending your resume. This page does not generate a resume or store your CV.</p>
-    {% endif %}
-  </header>
   <ol class="step-grid">
     {% if ui_lang == "ta" %}
     <li><span>01</span><p>ஒன்று அல்லது இரண்டு பக்கங்களுக்குள் சுருக்கமாக அமையுங்கள்; தேவையற்ற விவரங்களைத் தவிர்க்கவும்.</p></li>
