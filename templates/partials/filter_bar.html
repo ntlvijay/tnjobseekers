@@ -21,7 +21,7 @@
     <div class="spotlight-field">
       <label class="field-label" for="district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>
       <select class="control" id="district" name="district">
-        <option value="">{% if ui_lang == "ta" %}அனைத்து மாவட்டங்களும்{% else %}All districts{% endif %}</option>
+        <option value="">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All districts{% endif %}</option>
         {% for value, label in districts %}
         <option value="{{ value }}" {% if value == selected_district %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
         {% endfor %}
@@ -30,7 +30,7 @@
     <div class="spotlight-field">
       <label class="field-label" for="category">{% if ui_lang == "ta" %}பணித்துறை{% else %}Department{% endif %}</label>
       <select class="control" id="category" name="category">
-        <option value="">{% if ui_lang == "ta" %}அனைத்துத் துறைகளும்{% else %}All departments{% endif %}</option>
+        <option value="">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All depts{% endif %}</option>
         {% for value, label in categories %}
         <option value="{{ value }}" {% if value == selected_category %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
         {% endfor %}

@@ -1023,7 +1023,12 @@
 .lo-decode-card {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 0.55rem;
+}
+
+.lo-decode-card > .chip {
+  align-self: flex-start;
 }
 
 .lo-decode-card[hidden] {

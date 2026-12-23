@@ -28,7 +28,7 @@
       <h1>{{ post.title }}</h1>
       <div class="detail-banner-meta">
         <div class="post-author">
-          <span class="post-avatar" aria-hidden="true" style="background: {{ post.avatar_hex }}">{{ post.initials }}</span>
+          <span class="post-avatar" aria-hidden="true" style="--av: {{ post.avatar_hex }}">{{ post.initials }}</span>
           <div class="post-author-meta">
             <p class="post-name">{{ post.author_name }}</p>
             <p class="post-date">{{ post.created_at|date:"d M Y" }}</p>
@@ -50,7 +50,7 @@
 {% block content %}
 <div class="detail-column">
 <article class="card detail-sheet">
-  <div class="detail-body" style="margin-top: 0;">{{ post.description|linebreaks }}</div>
+  <div class="detail-body">{{ post.description|linebreaks }}</div>
   {% if user == post.author %}
   <p class="detail-actions">
     <a class="btn-external" href="{% url 'seekers:edit' post.slug %}">{% if ui_lang == "ta" %}திருத்துக{% else %}Edit{% endif %}</a>

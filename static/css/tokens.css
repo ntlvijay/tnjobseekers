@@ -284,9 +284,8 @@ a:hover {
 .brand {
   display: inline-flex;
   align-items: center;
-  flex: 0 1 auto;
-  min-width: 0;
-  gap: 0.55rem;
+  flex: none;
+  gap: 0.5rem;
   text-decoration: none;
   color: var(--hero-ink);
 }
@@ -394,7 +393,7 @@ a.brand:hover .brand-ta {
   color: var(--hero-bg);
 }
 
-.header-post {
+.btn-primary.header-post {
   display: inline-flex;
   flex: none;
   min-height: 36px;
@@ -407,7 +406,7 @@ a.brand:hover .brand-ta {
   font-weight: 700;
 }
 
-.header-post:hover {
+.btn-primary.header-post:hover {
   background: var(--emerald-bright);
   border-color: var(--emerald-bright);
   color: var(--emerald-ink);
@@ -422,7 +421,7 @@ a.brand:hover .brand-ta {
 }
 
 @media (max-width: 519px) {
-  .header-post {
+  .btn-primary.header-post {
     display: none;
   }
 }
@@ -541,6 +540,19 @@ a.brand:hover .brand-ta {
   color: var(--accent);
 }
 
+.nav-drawer .nav-links a.nav-drawer-cta {
+  margin-top: 0.35rem;
+  justify-content: center;
+  background: var(--hero-bg);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.nav-drawer .nav-links a.nav-drawer-cta:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
 .nav-login {
   color: var(--accent);
   font-weight: 700;
@@ -548,7 +560,7 @@ a.brand:hover .brand-ta {
 
 /* Matches header-nav.js breakpoint (1200px) so Tamil labels fit without wrapping */
 @media (min-width: 1200px) {
-  .header-post {
+  .btn-primary.header-post {
     display: inline-flex;
     min-height: 36px;
     padding: 0.34rem 0.9rem;
@@ -725,10 +737,40 @@ a.brand:hover .brand-ta {
   }
 }
 
+.vp-hero-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
 .vp-hero-grid {
   display: grid;
-  gap: 1.75rem;
+  gap: 1.5rem;
   align-items: center;
+}
+
+@media (max-width: 979px) {
+  .vp-hero-grid {
+    display: contents;
+  }
+
+  .vp-hero-copy {
+    order: 1;
+  }
+
+  .hero-search {
+    order: 2;
+    margin-top: 1.25rem;
+  }
+
+  .hero-districts {
+    order: 3;
+    margin-top: 0.95rem;
+  }
+
+  .vp-hero-panel {
+    order: 4;
+    margin-top: 1.35rem;
+  }
 }
 
 .vp-hero-grid > *,
@@ -1160,6 +1202,12 @@ a.brand:hover .brand-ta {
 .spotlight-field--q,
 .spotlight-submit {
   grid-column: 1 / -1;
+}
+
+@media (max-width: 639px) {
+  .spotlight-row > .spotlight-field:nth-child(4):nth-last-child(2) {
+    grid-column: 1 / -1;
+  }
 }
 
 .spotlight-submit .btn-primary {
@@ -2846,10 +2894,9 @@ textarea.control:focus {
 .tips-card {
   background: var(--bg-elev);
   border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
   border-radius: var(--radius-card);
   padding: 1.25rem 1.3rem;
-  box-shadow: var(--shadow-sm);
+  box-shadow: inset 0 3px 0 0 var(--accent), var(--shadow-sm);
 }
 
 .tips-card h2 {
@@ -2892,9 +2939,8 @@ textarea.control:focus {
   text-align: center;
   background: var(--bg-elev);
   border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-md);
+  box-shadow: inset 0 3px 0 0 var(--accent), var(--shadow-md);
 }
 
 .empty-hero p {
@@ -3008,7 +3054,7 @@ textarea.control:focus {
 }
 
 .detail-sheet {
-  border-top: 3px solid var(--accent);
+  box-shadow: inset 0 3px 0 0 var(--accent), var(--shadow-sm);
 }
 
 .detail-sheet h1 {
@@ -3016,13 +3062,11 @@ textarea.control:focus {
 }
 
 .detail-body {
-  margin-top: 1rem;
-  padding: 1.15rem 1.2rem;
-  border-radius: 0.72rem;
-  background: var(--bg);
-  border: 1px solid var(--line);
+  margin-top: 0;
+  padding: 0;
   color: var(--ink);
-  line-height: 1.66;
+  font-size: 0.98rem;
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
@@ -3129,10 +3173,9 @@ textarea.control:focus {
   text-align: left;
   background: var(--bg-elev);
   border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
   border-radius: var(--radius-card);
   padding: 1.55rem 1.5rem 1.4rem;
-  box-shadow: var(--shadow-md);
+  box-shadow: inset 0 3px 0 0 var(--accent), var(--shadow-md);
 }
 
 .auth-card .field-label {
@@ -3703,11 +3746,33 @@ html[lang="ta"] .auth-card .field-label {
   }
 
   .vp-hero {
-    padding: 1.4rem 0 1.7rem;
+    padding: 1.25rem 0 1.6rem;
   }
 
   .vp-page-banner {
-    padding: 1.25rem 0 1.45rem;
+    padding: 1.15rem 0 1.4rem;
+  }
+
+  .vp-page-banner .page-lead,
+  .vp-hero .lede {
+    font-size: 0.92rem;
+    line-height: 1.52;
+  }
+
+  .hero-title {
+    font-size: 0.73rem;
+    padding: 0.24rem 0.62rem;
+  }
+
+  .btn-hero-primary,
+  .btn-hero-ghost {
+    min-height: 42px;
+    padding: 0.5rem 0.95rem;
+    font-size: 0.88rem;
+  }
+
+  select.control {
+    padding: 0.4rem 0.52rem;
   }
 
   .card,
