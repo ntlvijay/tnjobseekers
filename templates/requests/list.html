@@ -28,21 +28,23 @@
 {% endblock %}
 
 {% block content %}
-<div class="post-grid">
-  {% for post in page_obj %}
-    {% include "partials/request_card.html" %}
-    {% if forloop.counter == 4 and not forloop.last or forloop.counter == 8 and not forloop.last %}
-      {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
-    {% endif %}
-  {% empty %}
-  <div class="empty-state">
-    {% if selected_district or selected_category or selected_situation or selected_posted or search_q %}
-    <p>{% if ui_lang == "ta" %}இந்தத் தேடலுக்கு ஏற்ற கோரிக்கைகள் எதுவும் கிடைக்கவில்லை.{% else %}No requests match these filters.{% endif %}</p>
-    {% else %}
-    <p>{% if ui_lang == "ta" %}இதுவரை கோரிக்கைகள் எதுவும் பதிவாகவில்லை. உங்கள் வேலைத் தேவையை முதன்முதலில் பதிவிடுங்கள்.{% else %}No requests yet. You can add the first post.{% endif %}</p>
-    {% endif %}
+<div class="feed-surface">
+  <div class="feed-stream">
+    {% for post in page_obj %}
+      {% include "partials/request_card.html" %}
+      {% if forloop.counter == 4 and not forloop.last or forloop.counter == 8 and not forloop.last %}
+        {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+      {% endif %}
+    {% empty %}
+    <div class="empty-state" style="border: 0; border-radius: 0;">
+      {% if selected_district or selected_category or selected_situation or selected_posted or search_q %}
+      <p>{% if ui_lang == "ta" %}இந்தத் தேடலுக்கு ஏற்ற கோரிக்கைகள் எதுவும் கிடைக்கவில்லை.{% else %}No requests match these filters.{% endif %}</p>
+      {% else %}
+      <p>{% if ui_lang == "ta" %}இதுவரை கோரிக்கைகள் எதுவும் பதிவாகவில்லை. உங்கள் வேலைத் தேவையை முதன்முதலில் பதிவிடுங்கள்.{% else %}No requests yet. You can add the first post.{% endif %}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
   </div>
-  {% endfor %}
 </div>
 {% if page_obj.paginator.num_pages > 1 %}
 <nav class="pager" aria-label="{% if ui_lang == 'ta' %}பக்கங்கள்{% else %}Pages{% endif %}">

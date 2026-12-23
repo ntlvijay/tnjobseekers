@@ -1,34 +1,31 @@
 {% load langlabel %}
-<article class="card post-card">
-  <div class="card-top">
-    <div class="post-author">
-      <span class="post-avatar" aria-hidden="true" style="background: {{ post.avatar_hex }}">{{ post.initials }}</span>
-      <div class="post-author-meta">
-        <p class="post-name">{{ post.author_name }}</p>
-        <p class="post-date">{{ post.created_at|date:"d M Y" }}</p>
-      </div>
-    </div>
-    {% if post.situation and post.situation != "open" %}
-    <div class="chips">
+<article class="post-card">
+  <span class="post-avatar" aria-hidden="true" style="--av: {{ post.avatar_hex }}">{{ post.initials }}</span>
+  <div class="post-body">
+    <div class="post-title-row">
+      <h2><a href="{{ post.get_absolute_url|localized:ui_lang }}">{{ post.title }}</a></h2>
+      {% if post.situation and post.situation != "open" %}
       <span class="chip chip--{{ post.situation }}">{{ post.get_situation_display|in_lang:ui_lang }}</span>
-    </div>
-    {% endif %}
-  </div>
-  <h2><a href="{{ post.get_absolute_url|localized:ui_lang }}">{{ post.title }}</a></h2>
-  <p class="post-excerpt">{{ post.description|truncatechars:140 }}</p>
-  <footer class="post-foot">
-    <span class="post-loc">
-      {% icon "map-pin" %}
-      <span>{{ post.get_district_display|in_lang:ui_lang }}</span>
-      <span class="post-cat">{{ post.get_category_display|in_lang:ui_lang }}</span>
-    </span>
-    <a class="post-replies{% if post.comment_count %} has-replies{% endif %}" href="{{ post.get_absolute_url|localized:ui_lang }}#thread-board">
-      {% icon "message-square" %}
-      {% if post.comment_count %}
-        {% if ui_lang == "ta" %}{{ post.comment_count }} பதில்கள்{% else %}{{ post.comment_count }} {% if post.comment_count == 1 %}reply{% else %}replies{% endif %}{% endif %}
-      {% else %}
-        {% if ui_lang == "ta" %}பதிலளிக்கவும்{% else %}Join discussion{% endif %}
       {% endif %}
-    </a>
-  </footer>
+    </div>
+    <p class="post-excerpt">{{ post.description|truncatechars:145 }}</p>
+    <div class="post-meta-bar">
+      <span class="post-loc">{% icon "map-pin" %} <span>{{ post.get_district_display|in_lang:ui_lang }}</span></span>
+      <span class="post-tag">{{ post.get_category_display|in_lang:ui_lang }}</span>
+      <span class="post-byline">{{ post.author_name }} · {{ post.created_at|date:"d M Y" }}</span>
+    </div>
+  </div>
+  <a class="post-reply-box{% if post.comment_count %} has-replies{% endif %}" href="{{ post.get_absolute_url|localized:ui_lang }}#thread-board">
+    <span class="post-reply-top">
+      {% icon "message-square" %}
+      {% if post.comment_count %}<strong>{{ post.comment_count }}</strong>{% endif %}
+    </span>
+    <span class="post-reply-label">
+      {% if post.comment_count %}
+        {% if ui_lang == "ta" %}பதில்கள்{% else %}{% if post.comment_count == 1 %}reply{% else %}replies{% endif %}{% endif %}
+      {% else %}
+        {% if ui_lang == "ta" %}பதில்{% else %}Reply{% endif %}
+      {% endif %}
+    </span>
+  </a>
 </article>

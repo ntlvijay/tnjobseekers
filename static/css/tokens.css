@@ -1321,19 +1321,78 @@ a.brand:hover .brand-ta {
   }
 }
 
+.feed-surface {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
 .feed-stream {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
 }
 
-.feed-stream .post-card {
-  border-left: 3px solid transparent;
-  padding: 1.25rem 1.35rem 1.1rem;
+.feed-stream > .post-card + .post-card {
+  border-top: 1px solid var(--line);
 }
 
-.feed-stream .post-card:hover {
-  border-left-color: var(--accent);
+.feed-surface-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--line);
+  background: #faf9f6;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.feed-surface-foot:hover {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.feed-surface-foot .lucide {
+  width: 0.95rem;
+  height: 0.95rem;
+  transition: transform 140ms ease;
+}
+
+.feed-surface-foot:hover .lucide {
+  transform: translateX(3px);
+}
+
+.section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.25rem 0.15rem;
+}
+
+.section-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.section-link .lucide {
+  width: 0.92rem;
+  height: 0.92rem;
+  transition: transform 140ms ease;
+}
+
+.section-link:hover .lucide {
+  transform: translateX(2px);
 }
 
 .feed-rail {
@@ -1502,12 +1561,6 @@ a.brand:hover .brand-ta {
   margin-top: 0.08rem;
 }
 
-.feed-more-wrap {
-  margin-top: 1.15rem;
-  display: flex;
-  justify-content: flex-start;
-}
-
 /* ── Breadcrumbs ────────────────────────────────────────── */
 .crumbs {
   margin: 0 0 0.9rem;
@@ -1553,7 +1606,8 @@ a.brand:hover .brand-ta {
 .nav-toggle .lucide,
 .bento-tile .lucide,
 .thread-head .lucide,
-.post-foot .lucide,
+.post-loc .lucide,
+.post-reply-top .lucide,
 .vp-shortcut .lucide,
 .rail-tool .lucide,
 .rail-badge .lucide,
@@ -1884,37 +1938,60 @@ textarea.control:focus {
 /* Post Grid (used on Requests List, Districts, Layoff, RSS) */
 .post-grid {
   display: grid;
-  gap: 1rem;
+  gap: 0.9rem;
 }
 
 .post-grid .empty-state {
   grid-column: 1 / -1;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 820px) {
   .post-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1120px) {
-  .post-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
+/* Unified Modern Discussion Row / Card */
 .post-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 1.15rem 1.25rem 1rem;
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.95rem;
+  align-items: start;
+  padding: 1.15rem 1.3rem;
+  background: var(--bg-elev);
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
-.post-card:hover {
-  border-color: var(--line-strong);
+.feed-stream .post-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: transparent;
+  transition: background-color 140ms ease;
+}
+
+.feed-stream .post-card:hover {
+  background: #fbfaf7;
+}
+
+.feed-stream .post-card:hover::before {
+  background: var(--accent);
+}
+
+.post-grid .post-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+}
+
+.post-grid .post-card:hover {
+  border-color: var(--accent);
   box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
 }
 
 .post-author {
@@ -1925,19 +2002,30 @@ textarea.control:focus {
   min-width: 0;
 }
 
+/* Soft-tinted modern squircle monogram (instead of loud 2014 solid circles) */
 .post-avatar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.15rem;
-  height: 2.15rem;
-  border-radius: 999px;
-  color: #fff;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.7rem;
+  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--av, #0f766e) 11%, #ffffff);
+  color: var(--av, #0f766e);
+  border: 1px solid color-mix(in srgb, var(--av, #0f766e) 22%, transparent);
   font-family: var(--font-latin);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   flex: none;
+  margin-top: 0.1rem;
+}
+
+.vp-page-banner .post-avatar {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--emerald-bright);
+  border-color: rgba(52, 211, 153, 0.35);
 }
 
 .post-author-meta {
@@ -1962,93 +2050,171 @@ textarea.control:focus {
   line-height: 1.2;
 }
 
+.post-body {
+  min-width: 0;
+}
+
+.post-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+}
+
 .post-card h2 {
-  margin: 0.72rem 0 0;
-  font-size: 1.12rem;
+  margin: 0;
+  font-size: 1.08rem;
   font-weight: 800;
   line-height: 1.32;
   letter-spacing: -0.02em;
 }
 
+.post-card h2 a {
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.post-card h2 a:hover {
+  color: var(--accent);
+}
+
 .post-excerpt {
-  margin: 0.45rem 0 0.95rem;
+  margin: 0.35rem 0 0.65rem;
   color: var(--ink-soft);
   font-size: 0.89rem;
-  line-height: 1.54;
+  line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.post-foot {
+.post-meta-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 0.75rem;
-  margin-top: auto;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--line);
+  gap: 0.35rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 .post-loc {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.42rem;
-  color: var(--ink-soft);
-  font-size: 0.81rem;
+  gap: 0.26rem;
+  color: var(--ink);
   font-weight: 600;
 }
 
 .post-loc .lucide {
-  width: 0.9rem;
-  height: 0.9rem;
+  width: 0.86rem;
+  height: 0.86rem;
   color: var(--accent);
 }
 
-.post-cat {
+.post-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.5rem;
+  border-radius: 0.35rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.post-byline {
   color: var(--muted);
+  font-size: 0.78rem;
   font-weight: 500;
 }
 
-.post-cat::before {
-  content: "·";
-  margin-right: 0.4rem;
-  color: var(--line-strong);
-}
-
-.post-replies {
-  display: inline-flex;
+/* Right-hand compact Discussion Counter Box (Product Hunt / Peerlist / Linear style) */
+.post-reply-box {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.32rem;
-  padding: 0.24rem 0.62rem;
-  border-radius: 999px;
+  justify-content: center;
+  gap: 0.14rem;
+  min-width: 4.35rem;
+  min-height: 3.35rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.68rem;
   border: 1px solid var(--line);
-  background: var(--bg);
-  font-size: 0.77rem;
-  font-weight: 700;
+  background: #faf9f6;
   color: var(--ink-soft);
   text-decoration: none;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  flex: none;
+  align-self: center;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 120ms ease;
 }
 
-.post-replies:hover {
+.post-reply-box:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-hover);
+  transform: translateY(-1px);
 }
 
-.post-replies.has-replies {
+.post-reply-box.has-replies {
   border-color: var(--accent-border);
   background: var(--accent-soft);
   color: var(--accent-hover);
 }
 
-.post-replies .lucide {
-  width: 0.84rem;
-  height: 0.84rem;
+.post-reply-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-reply-top .lucide {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.post-reply-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+@media (max-width: 579px) {
+  .post-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.65rem 0.75rem;
+    padding: 1rem 1rem;
+  }
+
+  .post-avatar {
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 0.58rem;
+    font-size: 0.7rem;
+  }
+
+  .post-reply-box {
+    grid-column: 2;
+    flex-direction: row;
+    justify-self: start;
+    align-self: start;
+    min-width: 0;
+    min-height: 32px;
+    padding: 0.25rem 0.65rem;
+    gap: 0.35rem;
+    border-radius: 999px;
+  }
+
+  .post-reply-label {
+    font-size: 0.76rem;
+  }
 }
 
 .meta-icon,
@@ -3499,10 +3665,6 @@ html[lang="ta"] .auth-card .field-label {
   .rail-card,
   .tips-card {
     padding: 1rem 1.05rem;
-  }
-
-  .feed-stream .post-card {
-    padding: 1.05rem 1.05rem 0.95rem;
   }
 
   .auth-card {

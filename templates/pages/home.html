@@ -86,26 +86,29 @@
           <h2>{% if ui_lang == "ta" %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent job requests{% endif %}</h2>
           <p class="section-note">{% if ui_lang == "ta" %}பொதுப் பதிவுகள். பதில்களும் பொதுவில் இருக்கும்.{% else %}Public posts from Tamil Nadu job seekers. Replies stay public.{% endif %}</p>
         </div>
-        <a class="link-pill" href="{% lang_url 'seekers:list' %}">{% if ui_lang == "ta" %}அனைத்தும்{% else %}See all{% endif %}</a>
+        <a class="section-link" href="{% lang_url 'seekers:list' %}">{% if ui_lang == "ta" %}அனைத்தும்{% else %}See all{% endif %} {% icon "arrow-right" %}</a>
       </header>
-      <div class="feed-stream">
-      {% for post in posts %}
-        {% include "partials/request_card.html" %}
-        {% if forloop.counter == 4 and not forloop.last or forloop.counter == 8 and not forloop.last %}
-          {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
-        {% endif %}
-      {% empty %}
-      <div class="empty-state">
-        {% if ui_lang == "ta" %}
-        <p>இதுவரை கோரிக்கைகள் எதுவும் பதிவாகவில்லை. உங்கள் வேலைத் தேவையை முதன்முதலில் பதிவிடுங்கள்.</p>
-        {% else %}
-        <p>No requests yet. Post the job you need.</p>
-        {% endif %}
-      </div>
-      {% endfor %}
-      </div>
-      <div class="feed-more-wrap">
-        <a class="btn-external" href="{% lang_url 'seekers:list' %}">{% icon "user-search" %} <span>{% if ui_lang == "ta" %}அனைத்து வேலைத் தேவைகளையும் பாருங்கள்{% else %}Browse all job requests{% endif %}</span></a>
+      <div class="feed-surface">
+        <div class="feed-stream">
+        {% for post in posts %}
+          {% include "partials/request_card.html" %}
+          {% if forloop.counter == 4 and not forloop.last or forloop.counter == 8 and not forloop.last %}
+            {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+          {% endif %}
+        {% empty %}
+        <div class="empty-state" style="border: 0; border-radius: 0;">
+          {% if ui_lang == "ta" %}
+          <p>இதுவரை கோரிக்கைகள் எதுவும் பதிவாகவில்லை. உங்கள் வேலைத் தேவையை முதன்முதலில் பதிவிடுங்கள்.</p>
+          {% else %}
+          <p>No requests yet. Post the job you need.</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+        </div>
+        <a class="feed-surface-foot" href="{% lang_url 'seekers:list' %}">
+          <span>{% if ui_lang == "ta" %}அனைத்து வேலைத் தேவைகளையும் பாருங்கள்{% else %}Browse all job requests{% endif %}</span>
+          {% icon "arrow-right" %}
+        </a>
       </div>
     </section>
 
