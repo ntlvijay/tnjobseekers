@@ -3,7 +3,7 @@
 General information and checklists only — not legal, tax, or HR advice.
 """
 
-LAYOFF_LASTMOD = "2026-12-23"
+LAYOFF_LASTMOD = "2026-12-26"
 
 CHECKLIST_PHASES = (
     {
@@ -391,8 +391,8 @@ LAYOFF_GUIDES = (
             {
                 "h_en": "Check the message before you reply",
                 "h_ta": "பதில் சொல்லும் முன் செய்தியைச் சோதியுங்கள்",
-                "p_en": "Paste any doubtful HR message or link into our free Fake Job / HR Check tool. Real companies hire through official websites and never take money from candidates.",
-                "p_ta": "சந்தேகமான HR செய்தி அல்லது இணைப்பை எங்கள் இலவச 'போலி வேலை / HR சோதனை' கருவியில் போட்டுப் பாருங்கள். உண்மையான நிறுவனங்கள் ஒருபோதும் பணம் கேட்காது.",
+                "p_en": "Paste any doubtful HR message or link into our free Fake Job / HR Check tool. Real companies hire through official websites and never take money from candidates. If you have already lost money to a job scam, report it immediately at cybercrime.gov.in or dial India's free 1930 cybercrime helpline.",
+                "p_ta": "சந்தேகமான HR செய்தி அல்லது இணைப்பை எங்கள் இலவச 'போலி வேலை / HR சோதனை' கருவியில் போட்டுப் பாருங்கள். உண்மையான நிறுவனங்கள் ஒருபோதும் பணம் கேட்காது. ஏற்கனவே பணம் இழந்திருந்தால் உடனே cybercrime.gov.in அல்லது இலவச 1930 சைபர் கிரைம் உதவி எண்ணில் புகாரளிக்கவும்.",
             },
         ),
     },
@@ -435,8 +435,8 @@ LAYOFF_GUIDES = (
             {
                 "h_en": "Two different trends inside Tamil Nadu",
                 "h_ta": "தமிழ்நாட்டில் இருவேறு போக்குகள்",
-                "p_en": "Routine voice BPO, L1 support, and basic software maintenance have fewer openings because of automation. At the same time, Tamil Nadu leads India's electronics manufacturing and has 400+ global company tech centres (GCCs) in Chennai plus a fast-growing engineering hub in Coimbatore.",
-                "p_ta": "ஆட்டோமேஷன் காரணமாக வழக்கமான குரல் BPO, L1 ஆதரவுப் பணிகள் குறைகின்றன. அதே சமயம் தமிழ்நாடு இந்தியாவின் எலக்ட்ரானிக்ஸ் உற்பத்தியில் முன்னணியில் உள்ளது; சென்னையில் 400+ பன்னாட்டு நிறுவன மையங்களும் கோவையில் வேகமாக வளரும் தொழில்நுட்ப மையங்களும் உள்ளன.",
+                "p_en": "Routine voice BPO, L1 support, and basic software maintenance have fewer openings because of automation. At the same time, Tamil Nadu leads India's electronics manufacturing and has over 370 global company tech centres (GCCs) in Chennai plus a fast-growing engineering cluster in Coimbatore.",
+                "p_ta": "ஆட்டோமேஷன் காரணமாக வழக்கமான குரல் BPO, L1 ஆதரவுப் பணிகள் குறைகின்றன. அதே சமயம் தமிழ்நாடு இந்தியாவின் எலக்ட்ரானிக்ஸ் உற்பத்தியில் முன்னணியில் உள்ளது; சென்னையில் 370-க்கும் மேற்பட்ட பன்னாட்டு நிறுவன மையங்களும் (GCC) கோவையில் வேகமாக வளரும் தொழில்நுட்ப மையங்களும் உள்ளன.",
             },
             {
                 "h_en": "Practical nearby roles you can shift into",

@@ -63,10 +63,10 @@ LAYOFF_NEWS = (
         "takeaway_ta": "30 நாட்களுக்கு மேல் பெஞ்சில் அமைதியாகக் காத்திருக்க வேண்டாம். ஒவ்வொரு உள் RMG நேர்காணலையும் மெயிலில் பதிவு செய்து, தனிப்பட்ட சம்பள ரசீதுகளைச் சேமித்து, வெளி நேர்காணல்களையும் இணையாகத் தொடங்குங்கள்.",
         "sections": (
             {
-                "h_en": "What happened: 35-day annual bench cap and global workforce rationalisation",
+                "h_en": "What happened: 35-day annual bench cap and global workforce restructuring",
                 "h_ta": "என்ன நடந்தது: 35 நாள் ஆண்டு பெஞ்ச் வரம்பு & உலகளாவிய ஆள்குறைப்பு",
                 "p_en": (
-                    "Across 2025–2026 disclosures and reporting in The Economic Times and Mint, India's largest IT services employer Tata Consultancy Services (TCS) overhauled its bench policy — mandating at least 225 billed business days in a 12-month period and effectively capping annual unbilled bench time at 35 business days. This coincided with a broader workforce rationalisation targeting roughly 2% of its global workforce (~12,000+ roles, concentrated in mid-to-senior levels amid AI and automation shifts), prompting employee-union scrutiny from bodies like KITU even as fresher onboarding via NQT continued.\n\n"
+                    "Across 2025–2026 disclosures and reporting in The Economic Times and Mint, India's largest IT services employer Tata Consultancy Services (TCS) overhauled its bench policy — mandating at least 225 billed business days in a 12-month period and effectively capping annual unbilled bench time at 35 business days. This coincided with a broader workforce restructuring targeting roughly 2% of its global workforce (~12,000+ roles, concentrated in mid-to-senior levels amid AI and automation shifts), prompting employee-union scrutiny from bodies like KITU even as fresher onboarding via NQT continued.\n\n"
                     "In Chennai campuses across SIPCOT Siruseri, Karapakkam, Sholinganallur, and Velachery, employees released from client accounts now face weekly follow-ups from the Resource Management Group (RMG) to land billable roles quickly or reskill into active cloud, data, and AI-enabled projects."
                 ),
                 "p_ta": (
@@ -214,11 +214,11 @@ LAYOFF_NEWS = (
                 "official": False,
             },
             {
-                "name_en": "Moneycontrol — IT Services & Career News",
-                "name_ta": "Moneycontrol — IT & வேலைவாய்ப்புச் செய்திகள்",
-                "note_en": "Reports on trainee ex-gratia terms, NITES filings, and appraisal/PIP cycles across Indian IT.",
+                "name_en": "The Economic Times — IT & Career News",
+                "name_ta": "The Economic Times — IT & வேலைவாய்ப்புச் செய்திகள்",
+                "note_en": "Reports on Mysuru trainee ex-gratia terms, NITES complaints, and appraisal/PIP cycles across Indian IT.",
                 "note_ta": "பயிற்சி ஊழியர் இழப்பீடு, NITES புகார்கள் மற்றும் மதிப்பாய்வு PIP செய்திகள்.",
-                "url": "https://www.moneycontrol.com/news/business/",
+                "url": "https://economictimes.indiatimes.com/tech/information-tech",
                 "official": False,
             },
             {
@@ -243,16 +243,16 @@ LAYOFF_NEWS = (
         "read_mins": 5,
         "title_en": "Mid-level managers under pressure at Wipro and peer IT firms: How to protect your exit dues",
         "title_ta": "Wipro மற்றும் IT நிறுவனங்களில் நடுத்தர மேலாளர் ஆள்குறைப்பு: என்ன நடந்தது & இறுதித் தொகை பாதுகாப்பு",
-        "summary_en": "Operating-model restructuring and flatter delivery pyramids across Wipro and peer IT firms have put 8-to-15-year project managers under sharper scrutiny. Here is what changed and every rupee to check before signing off.",
+        "summary_en": "Management restructuring and fewer middle layers across Wipro and peer IT firms have put 8-to-15-year project managers under sharper review. Here is what changed and every rupee to check before signing off.",
         "summary_ta": "Wipro உள்ளிட்ட IT நிறுவனங்களில் நிர்வாக அடுக்குகள் சுருக்கப்படுவதால் 8–15 ஆண்டு அனுபவ மேலாளர்கள் அதிக அழுத்தத்தைச் சந்திக்கின்றனர். என்ன மாற்றம் நடந்தது, வெளியேறும் முன் சரிபார்க்க வேண்டிய பண விவரங்கள் இங்கே.",
         "takeaway_en": "Mid-career exits often cross the 4.5-year service mark — double-check your gratuity on (Basic + DA), unused earned leave cash, accrued variable pay, and family health insurance portability before your last working day.",
         "takeaway_ta": "4.5 ஆண்டுகளுக்கு மேல் பணிபுரிந்திருந்தால் (Basic + DA) அடிப்படையிலான கிராஜுவிட்டி, மீதி விடுப்புப் பணம், நிலுவை போனஸ் மற்றும் குடும்ப மருத்துவக் காப்பீடு மாற்றத்தை (Portability) மறக்காதீர்கள்.",
         "sections": (
             {
-                "h_en": "What happened: Flatter org layers and margin restructuring",
+                "h_en": "What happened: Fewer management layers and margin focus",
                 "h_ta": "என்ன நடந்தது: நிர்வாக அடுக்குக் குறைப்பு & லாப வரம்பு மறுசீரமைப்பு",
                 "p_en": (
-                    "As documented in Wipro's quarterly earnings releases and coverage in Business Standard and Mint, Wipro and rival tier-1 IT service providers have spent the last several quarters streamlining Strategic Market Units (SMUs), cutting overlapping management layers, and improving operating margins after subdued consulting demand in North America and Europe.\n\n"
+                    "As documented in Wipro's quarterly earnings releases and coverage in Business Standard and Mint, Wipro and rival tier-1 IT service providers have spent the last several quarters streamlining Strategic Market Units (SMUs), cutting overlapping management layers, and improving operating margins amid slower consulting demand in North America and Europe.\n\n"
                     "Across Chennai campuses such as Sholinganallur ELCOT SEZ and Guindy, as well as Bengaluru headquarters, purely administrative project management and delivery-coordination positions (typically 8 to 15 years of experience) are steadily being folded into hands-on technical architect or engineering manager roles."
                 ),
                 "p_ta": (
@@ -309,17 +309,17 @@ LAYOFF_NEWS = (
             {
                 "name_en": "Mint — Indian IT Earnings & Workforce Analysis",
                 "name_ta": "Mint — இந்திய IT நிதி அறிக்கை & ஊழியர் பகுப்பாய்வு",
-                "note_en": "Quarterly analysis of mid-level pyramid flattening and utilisation across tier-1 IT firms.",
+                "note_en": "Quarterly analysis of fewer middle-management layers and utilisation across tier-1 IT firms.",
                 "note_ta": "முன்னணி IT நிறுவனங்களில் நடுத்தர மேலாளர் பதவிக் குறைப்பு குறித்த காலாண்டுப் பகுப்பாய்வு.",
                 "url": "https://www.livemint.com/technology",
                 "official": False,
             },
             {
-                "name_en": "Payment of Gratuity Act — Ministry of Labour & Employment",
-                "name_ta": "கிராஜுவிட்டி சட்டம் — மத்திய தொழிலாளர் நல அமைச்சகம்",
-                "note_en": "Official statutory rules governing gratuity calculation and the 30-day payout timeline.",
-                "note_ta": "கிராஜுவிட்டி கணக்கீடு மற்றும் 30 நாள் வழங்கல் விதிக்கான அதிகாரப்பூர்வ அரசு தளம்.",
-                "url": "https://labour.gov.in/",
+                "name_en": "Code on Social Security, 2020 (Sections 53 & 56) — India Code",
+                "name_ta": "சமூகப் பாதுகாப்புச் சட்டம், 2020 (பிரிவு 53 & 56) — India Code",
+                "note_en": "Official Government of India statute portal for gratuity calculation and the 30-day payout timeline.",
+                "note_ta": "கிராஜுவிட்டி கணக்கீடு மற்றும் 30 நாள் வழங்கல் விதிக்கான அதிகாரப்பூர்வ சட்டத் தளம்.",
+                "url": "https://www.indiacode.nic.in/",
                 "official": True,
             },
         ),
@@ -345,12 +345,12 @@ LAYOFF_NEWS = (
                 "h_en": "What happened: NextGen optimisation and US account ramp-downs",
                 "h_ta": "என்ன நடந்தது: NextGen செலவுக் குறைப்பு & வெளிநாட்டு ப்ராஜெக்ட் மாற்றங்கள்",
                 "p_en": (
-                    "As reported in Cognizant's SEC quarterly filings, Reuters, and The Economic Times, the company launched its multi-year NextGen cost-optimisation programme to simplify corporate overhead, consolidate office real estate, and tighten bench utilisation across its India delivery network. With tens of thousands of staff based in Chennai (SIPCOT Siruseri, MEPZ Tambaram, Sholinganallur, and DLF IT Park) and Coimbatore (CHIL SEZ IT Park at Keeranatham/Saravanampatti), every US healthcare, insurance, or BFSI account ramp-down ripples rapidly through Tamil Nadu's IT market.\n\n"
-                    "Because dozens of engineers from the same account often hit the unbilled pool in the same month, waiting until the final week of a 35-day bench window leaves you competing in a crowded queue."
+                    "As reported in Cognizant's SEC quarterly filings and coverage in Business Standard and The Economic Times, the company ran its multi-year NextGen cost-optimisation programme to reduce corporate overhead, consolidate office real estate, and tighten bench utilisation across its India delivery network. With tens of thousands of staff based in Chennai (SIPCOT Siruseri, MEPZ Tambaram, Sholinganallur, and DLF IT Park) and Coimbatore (CHIL SEZ IT Park at Keeranatham/Saravanampatti), every US healthcare, insurance, or BFSI account ramp-down ripples rapidly through Tamil Nadu's IT market.\n\n"
+                    "Bench timelines are role-based — typically around 35 days for Associates and Senior Associates and up to 60 days for Programmer Analysts, paired with strict return-to-office attendance tracking and mandatory upskilling on the internal Talent Marketplace. Because dozens of engineers from the same account often enter the bench in the same month, waiting until the final week leaves you competing in a crowded queue."
                 ),
                 "p_ta": (
-                    "Cognizant-இன் காலாண்டு SEC அறிக்கைகள், Reuters மற்றும் The Economic Times செய்திகளின்படி, அலுவலகச் செலவுகளைக் குறைக்கவும் பெஞ்ச் பயன்பாட்டைக் கட்டுப்படுத்தவும் நிறுவனம் NextGen மறுசீரமைப்புத் திட்டத்தைச் செயல்படுத்தியது. சென்னை (சிறுசேரி SIPCOT, தாம்பரம் MEPZ, சோழிங்கநல்லூர், DLF IT பார்க்) மற்றும் கோவை (கீரணத்தம் / சரவணம்பட்டி CHIL SEZ) வளாகங்களில் பல்லாயிரக்கணக்கானோர் பணிபுரிவதால், அமெரிக்க ஹெல்த்கேர் மற்றும் BFSI ப்ராஜெக்டுகள் குறையும்போது தமிழ்நாடு IT சந்தையில் உடனடி தாக்கம் தெரிகிறது.\n\n"
-                    "ஒரே ப்ராஜெக்டிலிருந்து பலர் ஒரே மாதத்தில் பெஞ்சுக்கு வருவதால் 35 நாள் அவகாசத்தின் கடைசி வாரம் வரை காத்திருக்காமல் முதல் வாரத்திலேயே செயல்படுவது அவசியம்."
+                    "Cognizant-இன் காலாண்டு SEC அறிக்கைகள், Business Standard மற்றும் The Economic Times செய்திகளின்படி, அலுவலகச் செலவுகளைக் குறைக்கவும் பெஞ்ச் பயன்பாட்டைக் கட்டுப்படுத்தவும் நிறுவனம் NextGen மறுசீரமைப்புத் திட்டத்தைச் செயல்படுத்தியது. சென்னை (சிறுசேரி SIPCOT, தாம்பரம் MEPZ, சோழிங்கநல்லூர், DLF IT பார்க்) மற்றும் கோவை (கீரணத்தம் / சரவணம்பட்டி CHIL SEZ) வளாகங்களில் பல்லாயிரக்கணக்கானோர் பணிபுரிவதால், அமெரிக்க ஹெல்த்கேர் மற்றும் BFSI ப்ராஜெக்டுகள் குறையும்போது தமிழ்நாடு IT சந்தையில் உடனடி தாக்கம் தெரிகிறது.\n\n"
+                    "பெஞ்ச் கால அளவு பதவிக்கு ஏற்ப மாறுபடும் — பொதுவாக Associate / Senior Associate பதவிகளுக்கு சுமார் 35 நாட்களும், Programmer Analyst பதவிகளுக்கு 60 நாட்கள் வரையும் வழங்கப்படுகிறது; இதனுடன் கடுமையான அலுவலக வருகையும் Talent Marketplace திறன் பயிற்சியும் கட்டாயமாக்கப்பட்டுள்ளன. கடைசி வாரம் வரை காத்திருக்காமல் முதல் வாரத்திலேயே செயல்படுவது அவசியம்."
                 ),
             },
             {
@@ -392,11 +392,11 @@ LAYOFF_NEWS = (
         ),
         "sources": (
             {
-                "name_en": "Reuters — Technology & Global IT Services",
-                "name_ta": "Reuters — உலகளாவிய டெக் & IT சேவைச் செய்திகள்",
+                "name_en": "Business Standard — IT Services & Global Tech",
+                "name_ta": "Business Standard — உலகளாவிய டெக் & IT சேவைச் செய்திகள்",
                 "note_en": "Reporting on Cognizant's NextGen restructuring plan, real-estate consolidation, and workforce updates.",
                 "note_ta": "Cognizant-இன் NextGen மறுசீரமைப்புத் திட்டம் மற்றும் ஊழியர் மாற்றங்கள் குறித்த செய்திகள்.",
-                "url": "https://www.reuters.com/technology/",
+                "url": "https://www.business-standard.com/technology",
                 "official": False,
             },
             {
@@ -408,11 +408,11 @@ LAYOFF_NEWS = (
                 "official": False,
             },
             {
-                "name_en": "EPFO Unified Member Portal",
-                "name_ta": "EPFO அதிகாரப்பூர்வ உறுப்பினர் தளம்",
-                "note_en": "Official portal to track PF credits, UAN passbook, and Date of Exit after separation.",
+                "name_en": "EPFO Official Website & Member Services",
+                "name_ta": "EPFO அதிகாரப்பூர்வ இணையதளம்",
+                "note_en": "Official Government of India portal to check PF credits, UAN passbook, and Date of Exit after separation.",
                 "note_ta": "பணிநீக்கத்திற்குப் பின் PF இருப்பு மற்றும் Date of Exit சரிபார்க்கும் அதிகாரப்பூர்வ தளம்.",
-                "url": "https://unifiedportal-mem.epfindia.gov.in/",
+                "url": "https://www.epfindia.gov.in/",
                 "official": True,
             },
         ),
@@ -450,7 +450,7 @@ LAYOFF_NEWS = (
                 "h_en": "Protecting your EMI and household cash flow early",
                 "h_ta": "வீட்டு EMI மற்றும் மாதச் செலவை முன்கூட்டியே காப்பது எப்படி?",
                 "p_en": (
-                    "Watch for practical warning signs before any HR call arrives: frozen backfill hiring on your floor, cancelled shift allowances, or sudden 'knowledge transfer' requests to automated workflows. The moment a client account enters sunset mode, calculate how many months your liquid savings plus estimated final settlement cover rent, groceries, and EMIs.\n\n"
+                    "Watch for practical warning signs before any HR call arrives: no replacement hiring when teammates leave, cancelled shift allowances, or sudden 'knowledge transfer' requests to automated workflows. The moment a client account enters wind-down mode, calculate how many months your savings plus estimated final settlement will cover rent, groceries, and EMIs.\n\n"
                     "Trimming non-essential spending early keeps you away from high-interest personal loans or credit-card debt if a job search takes 60 to 90 days."
                 ),
                 "p_ta": (
@@ -472,7 +472,7 @@ LAYOFF_NEWS = (
         "checklist_en": (
             "If you work in L1 IT support or voice BPO, add one adjacent skill — cloud ops, ServiceNow, SQL reporting, or healthcare RCM.",
             "Save copies of shift-allowance payslips and attendance logs before a project transition closes portal access.",
-            "Use our Settlement & Savings Calculator to know your exact household runway in months.",
+            "Use our Settlement & Savings Calculator to check how many months your savings will cover rent and EMIs.",
             "State your district and immediate availability clearly on your resume and public job requests.",
         ),
         "checklist_ta": (
@@ -498,6 +498,14 @@ LAYOFF_NEWS = (
                 "url": "https://economictimes.indiatimes.com/tech/information-tech",
                 "official": False,
             },
+            {
+                "name_en": "Ministry of Labour & Employment, Govt. of India",
+                "name_ta": "இந்திய அரசு — தொழிலாளர் நல அமைச்சகம்",
+                "note_en": "Official reference for Indian wage settlement and employee separation rights.",
+                "note_ta": "ஊதிய செட்டில்மென்ட் மற்றும் ஊழியர் உரிமைக்கான அதிகாரப்பூர்வ அரசு தளம்.",
+                "url": "https://labour.gov.in/",
+                "official": True,
+            },
         ),
     },
     {
@@ -521,12 +529,12 @@ LAYOFF_NEWS = (
                 "h_en": "What happened: Global corporate streamlining reaches India hubs",
                 "h_ta": "என்ன நடந்தது: உலகளாவிய செலவுக் குறைப்பு இந்திய மையங்களை எட்டியது",
                 "p_en": (
-                    "As widely documented by Reuters, The Economic Times, and Moneycontrol across 2023–2026, Amazon has conducted periodic targeted restructurings across corporate functions — including People Experience & Technology (HR/recruiting), Devices & Services, AWS sales/support sub-teams, Prime Video/communications, and retail seller operations — alongside a push to flatten manager-to-contributor ratios globally.\n\n"
-                    "Because Amazon operates major corporate offices in Chennai (Perungudi SP Infocity and World Trade Center), Bengaluru, and Hyderabad, global unit reorganisations directly impact Indian corporate and support staff — even while warehouse and seasonal hiring continues in parallel."
+                    "As widely documented by The Economic Times, The Hindu, and Business Standard across 2023–2026, Amazon has conducted periodic targeted restructurings across corporate functions — including People Experience & Technology (HR/recruiting), Devices & Services, Kindle, Stores/retail seller operations, and selected AWS sub-teams — alongside leadership directives to flatten manager-to-contributor ratios and adopt AI-driven workflows.\n\n"
+                    "Because Amazon operates major corporate offices in Chennai (Perungudi SP Infocity and World Trade Center), Bengaluru, and Hyderabad, global unit reorganisations directly impact Indian corporate and support staff — even while cloud, data-centre, and seasonal warehouse investments continue in parallel."
                 ),
                 "p_ta": (
-                    "Reuters, The Economic Times மற்றும் Moneycontrol ஊடகங்களில் தொடர்ந்து பதிவானபடி, உலகளாவிய நிர்வாக அடுக்குகளைக் குறைக்கவும் செலவைக் கட்டுப்படுத்தவும் Amazon நிறுவனம் HR/ஆளெடுப்பு (PXT), டிவைசஸ், AWS சப்போர்ட், ரீடெய்ல் விற்பனையாளர் சேவை மற்றும் சில கார்ப்பரேட் துணைப் பிரிவுகளில் பல கட்ட மறுசீரமைப்புகளை நடத்தியுள்ளது.\n\n"
-                    "சென்னை (பெருங்குடி SP Infocity, WTC), பெங்களூரு மற்றும் ஹைதராபாத் அலுவலகங்களில் பெரிய கார்ப்பரேட் அணிகள் உள்ளதால், உலகளாவிய பிரிவு மாற்றங்கள் இந்திய ஊழியர்களையும் நேரடியாகப் பாதிக்கின்றன."
+                    "The Economic Times, The Hindu மற்றும் Business Standard ஊடகங்களில் 2023–2026 காலத்தில் தொடர்ந்து பதிவானபடி, நிர்வாக அடுக்குகளைக் குறைக்கவும் AI கருவிகளைப் பயன்படுத்தவும் Amazon நிறுவனம் HR/ஆளெடுப்பு (PXT), டிவைசஸ், Kindle, ரீடெய்ல் விற்பனையாளர் சேவை மற்றும் சில AWS துணைப் பிரிவுகளில் பல கட்ட மறுசீரமைப்புகளை நடத்தியுள்ளது.\n\n"
+                    "சென்னை (பெருங்குடி SP Infocity, WTC), பெங்களூரு மற்றும் ஹைதராபாத் அலுவலகங்களில் பெரிய கார்ப்பரேட் அணிகள் உள்ளதால், கிளவுட்/டேட்டா சென்டர் முதலீடுகள் தொடர்ந்தாலும் உலகளாவிய பிரிவு மாற்றங்கள் இந்திய ஊழியர்களை நேரடியாகப் பாதிக்கின்றன."
                 ),
             },
             {
@@ -568,19 +576,19 @@ LAYOFF_NEWS = (
         ),
         "sources": (
             {
-                "name_en": "Reuters — Global Big Tech Restructuring Coverage",
-                "name_ta": "Reuters — உலகளாவிய டெக் மறுசீரமைப்புச் செய்திகள்",
-                "note_en": "Reporting on Amazon's global corporate, AWS, devices, and manager-layer streamlining.",
-                "note_ta": "Amazon-இன் உலகளாவிய கார்ப்பரேட், AWS மற்றும் நிர்வாக அடுக்கு மாற்றங்கள் குறித்த செய்திகள்.",
-                "url": "https://www.reuters.com/technology/",
+                "name_en": "The Economic Times — Big Tech & India GCC Coverage",
+                "name_ta": "The Economic Times — உலகளாவிய டெக் & இந்திய அலுவலகச் செய்திகள்",
+                "note_en": "Reporting on Amazon's global corporate, devices, retail, and manager-layer streamlining in India.",
+                "note_ta": "Amazon-இன் கார்ப்பரேட், டிவைசஸ் மற்றும் நிர்வாக அடுக்கு மாற்றங்கள் குறித்த செய்திகள்.",
+                "url": "https://economictimes.indiatimes.com/tech/information-tech",
                 "official": False,
             },
             {
-                "name_en": "Moneycontrol — India Tech & Startup Layoffs Tracker",
-                "name_ta": "Moneycontrol — இந்திய டெக் & ஸ்டார்ட்அப் செய்திகள்",
-                "note_en": "Coverage of Amazon India corporate team reorganisations and severance practices.",
-                "note_ta": "Amazon India கார்ப்பரேட் அணி மாற்றங்கள் மற்றும் செவரன்ஸ் நடைமுறைச் செய்திகள்.",
-                "url": "https://www.moneycontrol.com/news/business/",
+                "name_en": "The Hindu — Business & Technology Desk",
+                "name_ta": "The Hindu — வணிகம் & தொழில்நுட்பச் செய்திகள்",
+                "note_en": "Coverage of Amazon India corporate team reorganisations and Indian tech workplace policies.",
+                "note_ta": "Amazon India கார்ப்பரேட் அணி மாற்றங்கள் மற்றும் இந்திய டெக் பணிச்சூழல் செய்திகள்.",
+                "url": "https://www.thehindu.com/business/",
                 "official": False,
             },
             {
@@ -614,11 +622,11 @@ LAYOFF_NEWS = (
                 "h_en": "What happened: From growth spending to quarterly profitability",
                 "h_ta": "என்ன நடந்தது: வேகமான விரிவாக்கத்திலிருந்து லாப இலக்கிற்கு மாற்றம்",
                 "p_en": (
-                    "Indian consumer internet leaders have moved firmly into a profitability-first phase, as widely tracked by The Economic Times, Mint, and Business Standard. Flipkart has tied annual performance reviews to tighter bottom-band exits (commonly reported in the 5–7% range across recent cycles) alongside selective product hiring. Paytm undertook deep workforce restructuring across sales, merchant operations, and support following the Reserve Bank of India's restrictions on Paytm Payments Bank, leaning heavily on AI-assisted customer service. Swiggy similarly tightened non-core verticals and regional operating costs ahead of and following its public listing.\n\n"
+                    "Indian consumer internet leaders have moved firmly into a profitability-first phase, as widely tracked by The Economic Times, The Hindu, and Business Standard. Flipkart has tied annual performance reviews to tighter bottom-tier exits across departments (including rounds of 250–300+ roles) while balancing rivalry in quick commerce and IPO preparation. Paytm undertook major restructuring across sales, merchant operations, and support following RBI restrictions on Paytm Payments Bank, leaning heavily on AI-assisted customer service. Swiggy similarly streamlined corporate and Instamart quick-commerce functions (cutting 340+ roles in recent restructuring) amid intense competition.\n\n"
                     "Across Tamil Nadu — from Chennai and Coimbatore to Madurai and Trichy — these shifts touch city-operations executives, merchant onboarding staff, territory sales leads, and support specialists just as much as Bengaluru engineers."
                 ),
                 "p_ta": (
-                    "The Economic Times, Mint மற்றும் Business Standard செய்திகளின்படி, இந்திய முன்னணி ஆன்லைன் நிறுவனங்கள் இப்போது லாபத்தை முதன்மைப்படுத்தும் கட்டத்திற்கு மாறியுள்ளன. Flipkart வருடாந்திர மதிப்பாய்வில் கீழ் நிலையில் உள்ள 5–7% ஊழியர்களைக் குறைக்கும் நடைமுறையைக் கடுமையாக்கியது. Paytm Payments Bank மீதான RBI கட்டுப்பாடுகளுக்குப் பிறகு Paytm நிறுவனம் சேல்ஸ், மெர்ச்சன்ட் ஆபரேஷன்ஸ் மற்றும் சப்போர்ட் பிரிவுகளில் பெரிய அளவிலான ஆள்குறைப்பை நடத்தி AI சேவைக்கு மாறியது. Swiggy-யும் பங்குச் சந்தை பட்டியலிடலை ஒட்டி செலவுக் கட்டுப்பாட்டைத் தீவிரப்படுத்தியது.\n\n"
+                    "The Economic Times, The Hindu மற்றும் Business Standard செய்திகளின்படி, இந்திய முன்னணி ஆன்லைன் நிறுவனங்கள் இப்போது லாபத்தை முதன்மைப்படுத்தும் கட்டத்திற்கு மாறியுள்ளன. Flipkart வருடாந்திர மதிப்பாய்வில் கீழ் நிலை செயல்திறன் மதிப்பீடுகள் வழியாகப் பல பிரிவுகளில் (சுமார் 250–300+ பணியிடங்கள்) ஆள்குறைப்பு செய்து வருகிறது. Paytm Payments Bank மீதான RBI கட்டுப்பாடுகளுக்குப் பிறகு Paytm நிறுவனம் சேல்ஸ், மெர்ச்சன்ட் ஆபரேஷன்ஸ் மற்றும் சப்போர்ட் பிரிவுகளில் பெரிய அளவிலான ஆள்குறைப்பை நடத்தி AI சேவைக்கு மாறியது. Swiggy-யும் Instamart மற்றும் கார்ப்பரேட் பிரிவுகளில் கடும் போட்டிக்கு இடையே சுமார் 340+ பணியிடங்களைக் குறைத்து செலவுக் கட்டுப்பாட்டைத் தீவிரப்படுத்தியது.\n\n"
                     "பெங்களூரு டெக் ஊழியர்கள் மட்டுமல்லாது சென்னை, கோவை, மதுரை, திருச்சியில் பணியாற்றும் சேல்ஸ், மெர்ச்சன்ட் ஆன்போர்டிங் மற்றும் நகர செயல்பாட்டு ஊழியர்களும் இதனால் பாதிக்கப்படுகின்றனர்."
                 ),
             },
@@ -639,7 +647,7 @@ LAYOFF_NEWS = (
                 "h_ta": "ஸ்டார்ட்அப்பிலிருந்து நிலையான நிறுவனங்களுக்கு மாறுவது எப்படி?",
                 "p_en": (
                     "Fast-paced startup execution is genuinely valued outside consumer internet. Established Tamil Nadu retail chains, private banks and NBFCs, hospital networks, organised logistics operators, and Chennai GCCs actively hire ex-startup operations leads, analysts, and engineers.\n\n"
-                    "Convert startup buzzwords into solid business numbers — city GMV handled, merchant retention improved, or customer turnaround time cut."
+                    "Convert startup buzzwords into solid business numbers — monthly sales or order volume handled, merchant retention improved, or customer turnaround time cut."
                 ),
                 "p_ta": (
                     "ஸ்டார்ட்அப் வேகத்தில் பணியாற்றிய அனுபவம் வங்கி, NBFC, ரீடெய்ல் நிறுவனங்கள், மருத்துவமனை குழுமங்கள், லாஜிஸ்டிக்ஸ் மற்றும் சென்னை GCC நிறுவனங்களில் பெரிதும் மதிக்கப்படுகிறது.\n\n"
@@ -699,12 +707,12 @@ LAYOFF_NEWS = (
                 "h_en": "What happened: EdTech collapse, EV restructuring and statutory defaults",
                 "h_ta": "என்ன நடந்தது: EdTech நெருக்கடி, EV மறுசீரமைப்பு & PF/சம்பளத் தாமதம்",
                 "p_en": (
-                    "Reporting across The Hindu, The Economic Times, and Moneycontrol over the past two years highlighted an alarming pattern across high-burn Indian startups. During the collapse and insolvency proceedings at Byju's and wider cuts across test-prep edtech firms, thousands of sales, academic, and support staff faced delayed salaries, stalled final settlements, and instances where PF or TDS shown as deducted on payslips had not been deposited with authorities on time.\n\n"
-                    "Separately, profitability and service-network restructurings across mobility and EV companies such as Ola Electric and Ola Consumer — touching corporate teams as well as Krishnagiri/Tamil Nadu manufacturing and service operations — reinforced why startup employees must monitor statutory credits actively every month."
+                    "Reporting across The Hindu, The Economic Times, and Business Standard over 2024–2026 highlighted two distinct startup risks every employee should understand. First, during severe insolvency crises like Byju's and wider cuts across test-prep edtech firms, thousands of sales, academic, and support staff faced delayed salaries, stalled final settlements, and cases where PF or TDS shown on payslips had not been deposited with authorities on time.\n\n"
+                    "Second, even listed or high-profile EV and mobility companies can run repeated cost-cutting rounds: Ola Electric executed major workforce trims across 2025 (over 1,000 roles across departments) and a further ~5% reduction (~620 roles) in January 2026 focused on front-end automation — impacting support and operations roles connected to its Krishnagiri Futurefactory and regional service network. Both cases show why checking PF and TDS deposits every single month is essential."
                 ),
                 "p_ta": (
-                    "கடந்த இரண்டு ஆண்டுகளில் The Hindu, The Economic Times மற்றும் Moneycontrol ஊடகங்களில் வெளியான செய்திகள் ஒரு முக்கிய ஆபத்தை வெளிப்படுத்தின. Byju's உள்ளிட்ட EdTech நிறுவனங்களின் நிதி நெருக்கடி மற்றும் திவால் நடவடிக்கைகளின்போது ஆயிரக்கணக்கான விற்பனை, கல்வி மற்றும் சப்போர்ட் ஊழியர்களுக்கு சம்பளத் தாமதம், இறுதி செட்டில்மென்ட் நிலுவை மற்றும் சம்பள ரசீதில் பிடித்த PF/TDS அரசு கணக்கில் செலுத்தப்படாத சிக்கல்கள் ஏற்பட்டன.\n\n"
-                    "இதேபோல் Ola Electric மற்றும் Ola Consumer போன்ற மொபிலிட்டி/EV நிறுவனங்களில் நடந்த செலவுக் கட்டுப்பாட்டு மறுசீரமைப்புகளும் (கிருஷ்ணகிரி/தமிழ்நாடு ஆலை மற்றும் சேவை அணிகள் உட்பட), ஒவ்வொரு ஊழியரும் மாதந்தோறும் தங்கள் PF/வரி வரவுகளைச் சரிபார்க்க வேண்டிய அவசியத்தை உணர்த்தின."
+                    "2024–2026 காலத்தில் The Hindu, The Economic Times மற்றும் Business Standard ஊடகங்களில் வெளியான செய்திகள் ஸ்டார்ட்அப் ஊழியர்கள் அறிய வேண்டிய இரண்டு முக்கிய ஆபத்துகளைக் காட்டுகின்றன. முதலாவதாக, Byju's போன்ற கடுமையான EdTech திவால் நெருக்கடிகளின்போது ஆயிரக்கணக்கான விற்பனை, கல்வி மற்றும் சப்போர்ட் ஊழியர்களுக்கு சம்பளத் தாமதம், இறுதி செட்டில்மென்ட் நிலுவை மற்றும் சம்பள ரசீதில் பிடித்த PF/TDS அரசு கணக்கில் செலுத்தப்படாத சிக்கல்கள் ஏற்பட்டன.\n\n"
+                    "இரண்டாவதாக, பெரிய EV மற்றும் மொபிலிட்டி நிறுவனங்களிலும் பல கட்ட ஆள்குறைப்பு நடக்கலாம்: Ola Electric 2025-இல் 1,000-க்கும் மேற்பட்ட பணியிடங்களையும், ஜனவரி 2026-இல் மேலும் சுமார் 5% (~620 பணியிடங்கள்) ஆட்டோமேஷன் சார்ந்த குறைப்பையும் அறிவித்தது — இது கிருஷ்ணகிரி Futurefactory மற்றும் சேவை அணிகளை ஒட்டிய பிரிவுகளிலும் தாக்கத்தை ஏற்படுத்தியது. எனவே மாதந்தோறும் உங்கள் PF மற்றும் TDS வரவுகளைச் சரிபார்ப்பது அவசியம்."
                 ),
             },
             {
@@ -783,8 +791,8 @@ LAYOFF_NEWS = (
         "read_mins": 5,
         "title_en": "How AI automation is reshaping global tech jobs in Chennai and Bengaluru",
         "title_ta": "AI ஆட்டோமேஷன் மாற்றம்: உலகளாவிய டெக் பணிநீக்கங்களும் சென்னை, பெங்களூரு வாய்ப்புகளும்",
-        "summary_en": "Tracked by Reuters, Layoffs.fyi, and NASSCOM GCC studies, global tech giants are shifting capital toward AI infrastructure while trimming routine support and manual QA — creating layoffs and GCC hiring in the exact same cities.",
-        "summary_ta": "Reuters, Layoffs.fyi மற்றும் NASSCOM அறிக்கைகளின்படி, உலகளாவிய டெக் நிறுவனங்கள் AI-க்கு முதலீட்டை நகர்த்தி வழக்கமான சப்போர்ட் பணிகளைக் குறைக்கும் அதேநேரத்தில் இந்திய GCC மையங்களில் புதிய ஆளெடுப்பும் நடக்கிறது.",
+        "summary_en": "Tracked by Layoffs.fyi, NASSCOM GCC reports, and Indian business dailies, global tech giants are shifting budgets toward AI tools and data centres while trimming routine support and manual QA — creating layoffs and GCC hiring in the exact same cities.",
+        "summary_ta": "Layoffs.fyi, NASSCOM GCC அறிக்கைகள் மற்றும் இந்திய வணிக ஊடகங்களின்படி, உலகளாவிய டெக் நிறுவனங்கள் AI கருவிகள் மற்றும் டேட்டா சென்டர்களுக்கு முதலீட்டை நகர்த்தி வழக்கமான சப்போர்ட் பணிகளைக் குறைக்கும் அதேநேரத்தில் இந்திய GCC மையங்களில் புதிய ஆளெடுப்பும் நடக்கிறது.",
         "takeaway_en": "AI rarely wipes out whole departments overnight — it compresses repetitive entry-level tasks while raising demand for engineers and analysts who review, integrate, and debug production systems.",
         "takeaway_ta": "AI ஒரே இரவில் முழுத் துறையையும் ஒழிப்பதில்லை; திரும்பத் திரும்பச் செய்யும் வேலைகளைக் குறைத்து, AI கருவிகளை மேற்பார்வையிட்டு சிக்கல்களைத் தீர்க்கும் ஊழியர்களுக்கான தேவையை அதிகரிக்கிறது.",
         "sections": (
@@ -804,7 +812,7 @@ LAYOFF_NEWS = (
                 "h_en": "Roles under pressure vs roles staying resilient",
                 "h_ta": "அழுத்தத்தில் உள்ள பணிகள் vs வலுவாக நிற்கும் பணிகள்",
                 "p_en": (
-                    "The fastest contraction is hitting repetitive L1 ticket triage, copy-paste data entry, script-based voice support, basic manual UI testing, and template-based content editing.\n\n"
+                    "The fastest contraction is hitting repetitive basic L1 support tickets, copy-paste data entry, script-based voice support, basic manual UI testing, and template-based content editing.\n\n"
                     "By contrast, resilient hiring continues in cloud reliability (DevOps/SRE), cybersecurity, embedded and automotive software, SAP/ERP functional consulting, data engineering, Playwright/API test automation, and customer-facing technical solutions."
                 ),
                 "p_ta": (
@@ -839,12 +847,12 @@ LAYOFF_NEWS = (
         ),
         "sources": (
             {
-                "name_en": "Reuters — Global Tech & AI Workforce Shifts",
-                "name_ta": "Reuters — உலகளாவிய டெக் & AI வேலை மாற்றங்கள்",
-                "note_en": "Reporting on Google, Microsoft, Meta, and global tech restructuring toward AI infrastructure.",
-                "note_ta": "Google, Microsoft, Meta உள்ளிட்ட உலகளாவிய நிறுவனங்களின் AI முதலீடு மற்றும் பணி மாற்றச் செய்திகள்.",
-                "url": "https://www.reuters.com/technology/",
-                "official": False,
+                "name_en": "NASSCOM — India Technology & GCC Research",
+                "name_ta": "NASSCOM — இந்திய டெக் & GCC ஆய்வுகள்",
+                "note_en": "Official Indian IT industry body reporting on AI skilling and GCC expansion across Chennai, Bengaluru, and Hyderabad.",
+                "note_ta": "சென்னை, பெங்களூரு, ஹைதராபாத் GCC விரிவாக்கம் மற்றும் AI திறன் மாற்றம் குறித்த NASSCOM ஆய்வுகள்.",
+                "url": "https://nasscom.in/",
+                "official": True,
             },
             {
                 "name_en": "Layoffs.fyi — Global Tech Layoff Tracker",
@@ -857,8 +865,8 @@ LAYOFF_NEWS = (
             {
                 "name_en": "The Economic Times — India GCC Growth Coverage",
                 "name_ta": "The Economic Times — இந்திய GCC வளர்ச்சிச் செய்திகள்",
-                "note_en": "Coverage of NASSCOM/industry data on multinational GCC hiring in Chennai, Bengaluru, and Hyderabad.",
-                "note_ta": "சென்னை, பெங்களூரு, ஹைதராபாத் GCC விரிவாக்கம் குறித்த NASSCOM & தொழில்துறைச் செய்திகள்.",
+                "note_en": "Coverage of multinational GCC hiring in Chennai, Bengaluru, and Hyderabad alongside AI workforce shifts.",
+                "note_ta": "சென்னை, பெங்களூரு, ஹைதராபாத் GCC விரிவாக்கம் மற்றும் AI பணி மாற்றச் செய்திகள்.",
                 "url": "https://economictimes.indiatimes.com/tech/information-tech",
                 "official": False,
             },
@@ -930,6 +938,14 @@ LAYOFF_NEWS = (
         ),
         "sources": (
             {
+                "name_en": "Guidance Tamil Nadu — Official Investment & GCC Portal",
+                "name_ta": "Guidance Tamil Nadu — தமிழ்நாடு அரசு முதலீட்டுத் தளம்",
+                "note_en": "Official Tamil Nadu Government agency data on Chennai's 370+ GCC units, SaaS, and IT corridors.",
+                "note_ta": "சென்னையின் 370+ GCC மையங்கள் மற்றும் தமிழ்நாடு தொழில்துறை வளர்ச்சிக்கான அதிகாரப்பூர்வ மாநில அரசு தளம்.",
+                "url": "https://investingintamilnadu.com/",
+                "official": True,
+            },
+            {
                 "name_en": "The Hindu — Chennai & Tamil Nadu Business Desk",
                 "name_ta": "The Hindu — சென்னை & தமிழ்நாடு வணிகச் செய்திகள்",
                 "note_en": "Local reporting on Chennai OMR GCC expansions, SaaS growth, and IT/BPO employment shifts.",
@@ -959,8 +975,8 @@ LAYOFF_NEWS = (
         "read_mins": 5,
         "title_en": "Coimbatore and Hosur factories face EV and export shifts: Know your retrenchment rights",
         "title_ta": "கோவை & ஓசூர் தொழிற்சாலைகளில் EV, ஏற்றுமதி மாற்றம்: என்ன நடந்தது & சட்ட உரிமைகள்",
-        "summary_en": "Export swings and the transition from petrol-diesel auto parts to EV and electronics assembly affect permanent and contract staff across Coimbatore, Hosur SIPCOT, and Sriperumbudur. Know your Section 25F rights and expanding plants nearby.",
-        "summary_ta": "ஏற்றுமதி ஆர்டர் மாற்றங்களும் EV–எலக்ட்ரானிக்ஸ் மாற்றமும் கோவை, ஓசூர் SIPCOT, ஸ்ரீபெரும்புதூர் ஆலை ஊழியர்களைப் பாதிக்கின்றன. Section 25F இழப்பீட்டு உரிமைகளும் அருகிலுள்ள புதிய வாய்ப்புகளும் இங்கே.",
+        "summary_en": "Export swings and the transition from petrol-diesel auto parts to EV and electronics assembly affect permanent and contract staff across Coimbatore, Hosur SIPCOT, and Sriperumbudur. Know your Industrial Relations Code (Section 70 & 83) and ESIC ABVKY rights.",
+        "summary_ta": "ஏற்றுமதி ஆர்டர் மாற்றங்களும் EV–எலக்ட்ரானிக்ஸ் மாற்றமும் கோவை, ஓசூர் SIPCOT, ஸ்ரீபெரும்புதூர் ஆலை ஊழியர்களைப் பாதிக்கின்றன. தொழில்துறை உறவுகள் சட்டம் (பிரிவு 70 & 83) மற்றும் ESIC ABVKY உரிமைகள் இங்கே.",
         "takeaway_en": "Non-managerial factory workmen with one or more years of continuous service have statutory rights to notice and retrenchment pay (15 days' average pay per completed year) — and strong hiring awaits in nearby electronics and EV assembly.",
         "takeaway_ta": "1 ஆண்டுக்கு மேல் பணி செய்த தொழிற்சாலை ஊழியர்களுக்கு சட்டப்பூர்வ நோட்டீஸ் மற்றும் ஒவ்வொரு ஆண்டிற்கும் 15 நாள் சம்பளம் இழப்பீடாகப் பெறும் உரிமை உண்டு; அருகிலுள்ள எலக்ட்ரானிக்ஸ், EV ஆலைகளில் நல்ல வாய்ப்புகள் உள்ளன.",
         "sections": (
@@ -980,12 +996,12 @@ LAYOFF_NEWS = (
                 "h_en": "Statutory rights for permanent and fixed-term factory staff (2025–2026 Codes)",
                 "h_ta": "நிரந்தர மற்றும் ஒப்பந்த ஆலை ஊழியர்களின் சட்ட உரிமைகள் (புதிய தொழிலாளர் சட்டங்கள்)",
                 "p_en": (
-                    "Under India's Industrial Relations Code, 2020 (enforced November 21, 2025, replacing the old Industrial Disputes Act, 1947), a non-managerial worker with at least one year of continuous service cannot be retrenched without statutory notice (or pay in lieu) plus retrenchment compensation equal to 15 days' average pay per completed year of service — alongside an employer contribution equal to 15 days' last drawn wages into the Worker Reskilling Fund.\n\n"
-                    "Under the Code on Social Security, 2020, fixed-term contract staff also qualify for pro-rata gratuity after completing one year of service, and effective September 17, 2026 (Gazette S.O. 5109(E)), mandatory EPF/EPS coverage expanded to monthly wages up to ₹25,000. Always keep copies of your ESI card, EPF UAN passbook, monthly payslips, and gate-pass/attendance records."
+                    "Under Section 70 of India's Industrial Relations Code, 2020 (enforced November 21, 2025, replacing the old Industrial Disputes Act, 1947), a non-managerial worker with at least one year of continuous service cannot be retrenched without 1 month's written notice (or pay in lieu; 3 months' notice and prior government permission in factories with 300+ workers under Chapter X) plus retrenchment compensation equal to 15 days' average pay per completed year of service. Under Section 83, the employer must also contribute 15 days' last-drawn wages into the Worker Re-skilling Fund.\n\n"
+                    "Under Section 53 of the Code on Social Security, 2020, fixed-term contract staff also qualify for pro-rata gratuity after completing one year of service, and effective September 17, 2026 (Gazette S.O. 5109(E)), mandatory EPF/EPS coverage expanded to monthly wages up to ₹25,000. Eligible ESI-insured workers who lose employment can also claim 50% of average daily wages for up to 90 days via Direct Benefit Transfer under ESIC's actively extended Atal Beemit Vyakti Kalyan Yojana (ABVKY). Always keep copies of your ESI card, EPF UAN passbook, monthly payslips, and attendance records."
                 ),
                 "p_ta": (
-                    "நவம்பர் 21, 2025 முதல் அமலான தொழில்துறை உறவுகள் சட்டம், 2020 (Industrial Relations Code, 2020) விதிப்படி, குறைந்தது 1 ஆண்டு தொடர்ந்து பணிபுரிந்த தொழிலாளியை நோட்டீஸ் (அல்லது நோட்டீஸ் சம்பளம்) மற்றும் ஒவ்வொரு முழு பணி ஆண்டிற்கும் 15 நாள் சராசரி சம்பளம் இழப்பீடு வழங்காமல் பணிநீக்கம் செய்ய முடியாது; மேலும் திறன் மேம்பாட்டு நிதியாக (Worker Reskilling Fund) 15 நாள் கடைசி ஊதியப் பங்களிப்பும் வரையறுக்கப்பட்டுள்ளது.\n\n"
-                    "சமூகப் பாதுகாப்புச் சட்டம், 2020 படி நிலையான கால ஒப்பந்த (Fixed-term) ஊழியர்களுக்கு 1 ஆண்டு முடித்தாலே கிராஜுவிட்டி உண்டு; செப்டம்பர் 17, 2026 முதல் (S.O. 5109(E)) கட்டாய EPFO வரம்பு ₹25,000 ஆக உயர்த்தப்பட்டுள்ளது. உங்கள் ESI அட்டை, PF UAN எண், சம்பள ரசீது மற்றும் வருகைப் பதிவின் நகல்களை எப்போதும் பாதுகாப்பாக வையுங்கள்."
+                    "நவம்பர் 21, 2025 முதல் அமலான தொழில்துறை உறவுகள் சட்டம், 2020 (Industrial Relations Code, 2020, பிரிவு 70) விதிப்படி, குறைந்தது 1 ஆண்டு தொடர்ந்து பணிபுரிந்த தொழிலாளியை 1 மாத எழுத்துப்பூர்வ நோட்டீஸ் (அல்லது நோட்டீஸ் சம்பளம்; 300+ தொழிலாளர் உள்ள ஆலைகளில் 3 மாத நோட்டீஸ் & அரசு அனுமதி) மற்றும் ஒவ்வொரு முழு பணி ஆண்டிற்கும் 15 நாள் சராசரி சம்பளம் இழப்பீடு வழங்காமல் பணிநீக்கம் செய்ய முடியாது. பிரிவு 83-இன் கீழ் தொழிலாளர் திறன் மேம்பாட்டு நிதியாக (Worker Re-skilling Fund) 15 நாள் கடைசி ஊதியமும் சேர்க்கப்பட வேண்டும்.\n\n"
+                    "சமூகப் பாதுகாப்புச் சட்டம், 2020 (பிரிவு 53) படி நிலையான கால ஒப்பந்த (Fixed-term) ஊழியர்களுக்கு 1 ஆண்டு முடித்தாலே கிராஜுவிட்டி உண்டு; செப்டம்பர் 17, 2026 முதல் (S.O. 5109(E)) கட்டாய EPFO வரம்பு ₹25,000 ஆக உயர்த்தப்பட்டுள்ளது. மேலும் தகுதியான ESI ஊழியர்கள் வேலையின்றி இருக்கும்போது ESIC-இன் அடல் பீமித் வ்யக்தி கல்யாண் யோஜனா (ABVKY) மூலம் 90 நாட்கள் வரை 50% தினசரி சம்பள உதவித்தொகை (DBT) பெறலாம். உங்கள் ESI அட்டை, PF UAN, சம்பள ரசீது மற்றும் வருகைப் பதிவின் நகல்களை எப்போதும் பாதுகாப்பாக வையுங்கள்."
                 ),
             },
             {
@@ -1143,7 +1159,7 @@ LAYOFF_NEWS = (
                 "h_ta": "2 வேலை நாள் சம்பள விதி & 50% அடிப்படை சம்பள விதி (4 தொழிலாளர் சட்டங்கள் அமலில்)",
                 "p_en": (
                     "The Government of India formally enforced all four Labour Codes effective November 21, 2025 — replacing 29 central labour laws — and notified the final Central Rules on May 8, 2026 (with states progressively rolling out state-level rules). Under Section 17(2) of the Code on Wages, 2019, when an employee is removed, dismissed, retrenched, or resigns, earned wages payable must be settled within two working days of separation.\n\n"
-                    "The Code on Wages also establishes the 50% wage definition (if basic pay + DA is structured below 50% of total pay, excess allowances are added back when computing statutory PF and gratuity). While many private corporate payroll teams still quote 30 to 45 days for full separation paperwork, citing the enacted statutory timeline calmly by email often speeds up earned salary release."
+                    "The Code on Wages also establishes the 50% wage definition (if basic pay + DA is structured below 50% of total pay, excess allowances are added back when computing statutory PF and gratuity). While many private corporate payroll teams still quote 30 to 45 days for full separation paperwork, citing the 2-working-day wage rule under the Code on Wages calmly by email often speeds up earned salary release."
                 ),
                 "p_ta": (
                     "இந்திய அரசு 29 பழைய சட்டங்களை மாற்றி 4 புதிய தொழிலாளர் சட்டத் தொகுப்புகளையும் நவம்பர் 21, 2025 முதல் அமல்படுத்தியது; இறுதி மத்திய விதிகள் மே 8, 2026 அன்று அறிவிக்கப்பட்டன (மாநில விதிகள் படிப்படியாக அறிவிக்கப்பட்டு வருகின்றன). ஊதியச் சட்டத் தொகுப்பு (Code on Wages, 2019, பிரிவு 17(2)) விதிப்படி ஊழியர் பணிநீக்கம் செய்யப்பட்டாலோ ராஜினாமா செய்தாலோ 2 வேலை நாட்களுக்குள் உழைத்த சம்பளம் வழங்கப்பட வேண்டும்.\n\n"
@@ -1177,7 +1193,7 @@ LAYOFF_NEWS = (
             "Cross-check your final settlement sheet line by line: earned salary, notice pay, leave cash, gratuity, and TDS.",
             "Remember the gratuity formula uses (Basic + DA), not just Basic if Dearness Allowance is paid.",
             "If you completed 4 years and 240 days (or 1 year on a fixed-term contract), ask HR in writing about gratuity.",
-            "Send a calm written follow-up on Day 31 citing Section 7(3) (30-day gratuity rule) if payment is still pending.",
+            "Send a calm written follow-up on Day 31 citing Section 56(3)–(4) of the Code on Social Security, 2020 (30-day gratuity rule & interest) if payment is still pending.",
         ),
         "checklist_ta": (
             "இறுதி செட்டில்மென்ட் அறிக்கையில் உழைத்த சம்பளம், நோட்டீஸ் சம்பளம், விடுப்புப் பணம், கிராஜுவிட்டி, TDS ஆகியவற்றை வரிக்கு வரி சரிபாருங்கள்.",
@@ -1187,11 +1203,11 @@ LAYOFF_NEWS = (
         ),
         "sources": (
             {
-                "name_en": "Ministry of Labour & Employment — Code on Wages, 2019 & Labour Codes",
-                "name_ta": "மத்திய தொழிலாளர் நல அமைச்சகம் — ஊதியச் சட்டத் தொகுப்பு, 2019",
-                "note_en": "Official statutory reference for Section 17(2) wage timelines, Payment of Gratuity Act, and fixed-term rules.",
-                "note_ta": "2 வேலை நாள் சம்பள விதி, கிராஜுவிட்டி சட்டம் மற்றும் ஒப்பந்த ஊழியர் விதிகளுக்கான அதிகாரப்பூர்வ தளம்.",
-                "url": "https://labour.gov.in/",
+                "name_en": "India Code — Code on Wages, 2019 & Code on Social Security, 2020",
+                "name_ta": "India Code — ஊதியச் சட்டம் 2019 & சமூகப் பாதுகாப்புச் சட்டம் 2020",
+                "note_en": "Official Government of India statute repository for Section 17(2) (2-day wage rule), Section 53 (gratuity), and Section 56(3)–(4) (30-day payout & interest).",
+                "note_ta": "2 வேலை நாள் சம்பள விதி (பிரிவு 17(2)), கிராஜுவிட்டி (பிரிவு 53) மற்றும் 30 நாள் வழங்கல் விதிக்கான (பிரிவு 56) அதிகாரப்பூர்வ சட்டத் தளம்.",
+                "url": "https://www.indiacode.nic.in/",
                 "official": True,
             },
             {
@@ -1279,6 +1295,14 @@ LAYOFF_NEWS = (
             "20% வரி பிடித்தத்தைத் தவிர்க்க PAN KYC மற்றும் ஆதார்–வங்கி IFSC பொருத்தத்தை உறுதி செய்து, தகுதி இருந்தால் Form 15G இணைக்கவும்.",
         ),
         "sources": (
+            {
+                "name_en": "EPFO Official Portal — EPF Scheme 2026 & Circulars",
+                "name_ta": "EPFO அதிகாரப்பூர்வ இணையதளம் — 2026 விதிகள் & சுற்றறிக்கைகள்",
+                "note_en": "Official Employees' Provident Fund Organisation portal for EPF Scheme 2026, interest rate, and ₹25,000 wage ceiling updates.",
+                "note_ta": "2026 EPFO விதிகள், 8.25% வட்டி மற்றும் ₹25,000 ஊதிய வரம்பு அறிவிப்புகளுக்கான அதிகாரப்பூர்வ தளம்.",
+                "url": "https://www.epfindia.gov.in/",
+                "official": True,
+            },
             {
                 "name_en": "EPFO Unified Member Portal",
                 "name_ta": "EPFO அதிகாரப்பூர்வ உறுப்பினர் தளம்",
