@@ -21,10 +21,10 @@ class JobRequestFeed(Feed):
         return JobRequest.objects.select_related("author").order_by("-created_at")[:40]
 
     def item_title(self, item):
-        return item.title
+        return item.public_title
 
     def item_description(self, item):
-        return " ".join(item.description.split())[:400]
+        return " ".join(item.public_description.split())[:400]
 
     def item_link(self, item):
         return item.get_absolute_url()

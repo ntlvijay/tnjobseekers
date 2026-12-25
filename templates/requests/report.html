@@ -23,7 +23,7 @@
 
 {% block content %}
 <article class="reading-shell">
-  <p class="info-card" style="margin: 0 0 1rem;"><strong>{% if comment %}{{ comment.body|truncatechars:160 }}{% else %}{{ post.title }}{% endif %}</strong></p>
+  <p class="info-card" style="margin: 0 0 1rem;"><strong>{% if comment %}{{ comment.public_body|truncatechars:160 }}{% else %}{{ post.public_title }}{% endif %}</strong></p>
   <form method="post" class="info-card tool-form stack" style="max-width: none; margin-top: 0;">
     {% csrf_token %}
     {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% endif %}

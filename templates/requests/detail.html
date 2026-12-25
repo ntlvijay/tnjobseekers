@@ -25,7 +25,7 @@
   <div class="wrap">
     <div class="detail-column">
       {% include "partials/breadcrumbs.html" %}
-      <h1>{{ post.title }}</h1>
+      <h1>{{ post.public_title }}</h1>
       <div class="detail-banner-meta">
         <div class="post-author">
           <span class="post-avatar" aria-hidden="true" style="--av: {{ post.avatar_hex }}">{{ post.initials }}</span>
@@ -50,7 +50,7 @@
 {% block content %}
 <div class="detail-column">
 <article class="card detail-sheet">
-  <div class="detail-body">{{ post.description|linebreaks }}</div>
+  <div class="detail-body">{{ post.public_description|linebreaks }}</div>
   {% if user == post.author %}
   <p class="detail-actions">
     <a class="btn-external" href="{% url 'seekers:edit' post.slug %}">{% if ui_lang == "ta" %}திருத்துக{% else %}Edit{% endif %}</a>

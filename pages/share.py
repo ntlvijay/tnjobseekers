@@ -45,27 +45,27 @@ def post_share_payload(request, post, lang="en"):
     tag = f" ({status})" if status else ""
     if lang == "ta":
         text = (
-            f"{post.title} — {place}{tag}\n"
+            f"{post.public_title} — {place}{tag}\n"
             f"வேலைPechu பொது உரையாடலில் பதிலளிக்கவும் (கட்டணம் இல்லை): {url}"
         )
         social = (
-            f"{post.title} — {place}{tag}\n"
+            f"{post.public_title} — {place}{tag}\n"
             f"தமிழ்நாட்டில் வேலை தேடுகிறேன். பொருத்தமான வாய்ப்பு தெரிந்தால் பொதுவில் பதிலளிக்கவும்:\n{url}\n"
             f"#TamilNaduJobs #Velaipechu"
         )
     else:
         text = (
-            f"{post.title} — {place}{tag}\n"
+            f"{post.public_title} — {place}{tag}\n"
             f"Reply publicly on வேலைPechu (no fee): {url}"
         )
         social = (
-            f"{post.title} — {place}{tag}\n"
+            f"{post.public_title} — {place}{tag}\n"
             f"Looking for work in Tamil Nadu. If your office has an opening, please reply publicly here:\n{url}\n"
             f"#TamilNaduJobs #Velaipechu"
         )
     return {
         "url": url,
-        "title": post.title,
+        "title": post.public_title,
         "text": text,
         "social": social,
         "whatsapp": "https://api.whatsapp.com/send?text=" + quote(text),

@@ -50,7 +50,7 @@ def serialize_comment(comment, user, lang, include_replies=True):
     payload = {
         "id": comment.pk,
         "parent_id": comment.parent_id,
-        "body": comment.body,
+        "body": comment.public_body,
         "author_name": comment.author_name,
         "author_id": comment.author_id,
         "initials": comment.initials,

@@ -64,7 +64,7 @@ python manage.py test
 
 Local development stays on SQLite. Production uses Neon Postgres on Render (`https://tnjobseekers.onrender.com`). The public domain is `https://velaipechu.com`. The free web service sleeps after a period with no visits.
 
-1. Create a free private GitHub repo and push this project. Do not commit `.env`.
+1. Push this project to the GitHub repo. Do not commit `.env`.
 2. Create a free Neon database and copy its connection string.
 3. Create a Render web service from that GitHub repo. It builds the `Dockerfile`. Set the health check path to `/health/`.
 4. Set these environment variables on the host:

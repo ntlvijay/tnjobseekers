@@ -33,7 +33,7 @@
     {% endif %}
     <div class="hero-actions">
       <a class="btn-hero-primary" href="{% lang_url 'pages:layoff-settlement' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு{% else %}Settlement &amp; Savings Calculator{% endif %}</span></a>
-      <a class="btn-hero-ghost" href="{{ '/requests/new/?situation=layoff'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}உடனே சேரத் தயார் எனப் பதிவிடு{% else %}Post “Can join immediately”{% endif %}</span></a>
+      <a class="btn-hero-ghost" href="{{ '/requests/new/?situation=immediate'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}உடனே சேரத் தயார் எனப் பதிவிடு{% else %}Post “Can join immediately”{% endif %}</span></a>
       <button type="button" class="btn-hero-ghost" data-print-sheet>{% icon "printer" %} <span>{% if ui_lang == "ta" %}1 பக்க PDF சேமி{% else %}Save 1-Page PDF{% endif %}</span></button>
     </div>
   </div>
@@ -47,7 +47,7 @@
     <div class="lo-tool-body">
       <span class="lo-kicker">01 · {% if ui_lang == "ta" %}கணக்கீடு{% else %}CALCULATOR{% endif %}</span>
       <h2>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட், கிராஜுவிட்டி &amp; சேமிப்பு{% else %}Final Settlement, Gratuity &amp; Savings{% endif %}</h2>
-      <p>{% if ui_lang == "ta" %}நோட்டீஸ் சம்பளம், விடுப்புப் பணம், 5 ஆண்டு கிராஜுவிட்டி மற்றும் உங்கள் சேமிப்பு எத்தனை மாதம் EMI/செலவைத் தாங்கும் எனப் பாருங்கள்.{% else %}Estimate notice period pay, cash for unused leave, gratuity, and how many months your money will cover rent &amp; EMIs.{% endif %}</p>
+      <p>{% if ui_lang == "ta" %}நோட்டீஸ் சம்பளம், விடுப்புப் பணம், கிராஜுவிட்டி மற்றும் உங்கள் சேமிப்பு எத்தனை மாதம் EMI/செலவைத் தாங்கும் எனப் பாருங்கள்.{% else %}Estimate notice period pay, cash for unused leave, gratuity, and how many months your money will cover rent &amp; EMIs.{% endif %}</p>
     </div>
     <span class="lo-tool-go">{% icon "arrow-right" %}</span>
   </a>
@@ -127,9 +127,9 @@
     <div>
       <strong>{% if ui_lang == "ta" %}முக்கிய காலக்கெடு நினைவூட்டல்:{% else %}Important India Timelines:{% endif %}</strong>
       {% if ui_lang == "ta" %}
-      கடைசி சம்பளம்: 2 வேலை நாட்கள் · கிராஜுவிட்டி: 30 நாட்கள் (5 ஆண்டுகள் / நிலையான ஒப்பந்தம் 1 ஆண்டு) · முழு PF பணம் எடுக்க: 2 மாத வேலையின்மை · மருத்துவக் காப்பீடு: கடைசி நாளுக்கு முன் தனிப்பட்ட பாலிசியாக மாற்றக் கேளுங்கள்.
+      கடைசி சம்பளம்: 2 வேலை நாட்கள் · கிராஜுவிட்டி: 30 நாட்கள் (சுமார் 4 ஆண்டு 240 நாள் / நிலையான ஒப்பந்தம் 1 ஆண்டு) · முழு PF பணம் எடுக்க: 2 மாத வேலையின்மை · மருத்துவக் காப்பீடு: கடைசி நாளுக்கு முன் தனிப்பட்ட பாலிசியாக மாற்றக் கேளுங்கள்.
       {% else %}
-      Pending salary: within 2 working days · Gratuity: within 30 days (5 yrs regular / 1 yr fixed-term) · Full PF withdrawal: after 2 months without a job · Office health insurance: ask to convert to personal policy before last day.
+      Pending salary: within 2 working days · Gratuity: within 30 days (about 4 years 240 days regular / 1 yr fixed-term) · Full PF withdrawal: after 2 months without a job · Office health insurance: ask to convert to personal policy before last day.
       {% endif %}
     </div>
     <p class="print-only lo-print-foot">velaipechu.com/layoff/ · Settlement Calculator: velaipechu.com/layoff/settlement/ · Fake Job Check: velaipechu.com/layoff/scam-check/</p>
@@ -162,7 +162,7 @@
       <h2 id="lo-urgent-heading">{% icon "user-search" %} {% if ui_lang == "ta" %}உடனே சேரத் தயார் &amp; பணிநீக்கம் ஆனோர் பதிவுகள்{% else %}People Who Can Join Immediately{% endif %}</h2>
       <p class="section-note">{% if ui_lang == "ta" %}பொதுப் பதிவுகள் — வேலை வாய்ப்பு தெரிந்தால் பொதுவில் பதிலளிக்கலாம்.{% else %}Public job requests from Tamil Nadu. Reply publicly if your office has an opening.{% endif %}</p>
     </div>
-    <a class="link-pill" href="{{ '/requests/?situation=layoff'|localized:ui_lang }}">{% if ui_lang == "ta" %}அனைத்தும்{% else %}View all{% endif %}</a>
+    <a class="link-pill" href="{{ '/requests/?situation=ready'|localized:ui_lang }}">{% if ui_lang == "ta" %}அனைத்தும்{% else %}View all{% endif %}</a>
   </header>
   <div class="post-grid">
     {% for post in urgent_posts %}

@@ -10,17 +10,20 @@ from listings.choices import Category, District
 from listings.models import phrase_in_text
 from moderation.denylist import denied_hosts_in_text
 from pages.language import phrase
+from seekers.privacy import phone_hits, redact_phones
 
 
 def _blocked_hits(text):
     from moderation.models import BlockedPhrase
 
     hits = []
-    for phrase in BlockedPhrase.objects.filter(is_active=True, severity=BlockedPhrase.Severity.BLOCK):
-        if phrase_in_text(phrase.phrase, text):
-            hits.append(phrase.phrase)
+    for row in BlockedPhrase.objects.filter(is_active=True, severity=BlockedPhrase.Severity.BLOCK):
+        if phrase_in_text(row.phrase, text):
+            hits.append(row.phrase)
     lowered = " ".join((text or "").casefold().split())
     hits.extend(denied_hosts_in_text(lowered))
+    if phone_hits(text):
+        hits.append(phrase("phone number", "தொலைபேசி எண்"))
     return hits
 
 
@@ -65,6 +68,14 @@ class JobRequest(models.Model):
 
     def get_absolute_url(self):
         return reverse("seekers:detail", kwargs={"slug": self.slug})
+
+    @property
+    def public_title(self):
+        return redact_phones(self.title)
+
+    @property
+    def public_description(self):
+        return redact_phones(self.description)
 
     @property
     def author_name(self):
@@ -155,12 +166,8 @@ class Comment(models.Model):
         return avatar_color(self.author_id)
 
     @property
-    def initials(self):
-        return author_initials(self.author_name)
-
-    @property
-    def avatar_hex(self):
-        return avatar_color(self.author_id)
+    def public_body(self):
+        return redact_phones(self.body)
 
     def clean(self):
         super().clean()

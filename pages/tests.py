@@ -100,6 +100,9 @@ class LayoffHubTests(TestCase):
         ta = self.client.get(reverse("pages:layoff-hub") + "?lang=ta")
         self.assertEqual(ta.status_code, 200)
         self.assertContains(ta, "முதல் 48 மணி நேரப் பட்டியல்")
+        self.assertContains(en, "/requests/new/?situation=immediate")
+        self.assertContains(en, "/requests/?situation=ready")
+        self.assertNotContains(en, "Shop salesman")
 
     def test_settlement_calculator_math_and_runway(self):
         from decimal import Decimal
@@ -124,7 +127,7 @@ class LayoffHubTests(TestCase):
         self.assertEqual(out["runway"]["months"], "8.3")
         self.assertEqual(out["runway"]["level"], "steady")
 
-        res = self.client.get(
+        res = self.client.post(
             reverse("pages:layoff-settlement"),
             {
                 "gross": "60000",
@@ -141,8 +144,9 @@ class LayoffHubTests(TestCase):
         self.assertContains(res, "HOW LONG YOUR MONEY WILL LAST")
         self.assertContains(res, "has-result")
         self.assertContains(res, "data-trim-slider")
+        self.assertNotIn("gross=60000", res.request.get("QUERY_STRING", "") if hasattr(res, "request") else "")
 
-        bad = self.client.get(reverse("pages:layoff-settlement"), {"gross": "-100"})
+        bad = self.client.post(reverse("pages:layoff-settlement"), {"gross": "-100"})
         self.assertEqual(bad.status_code, 200)
         self.assertContains(bad, "Enter a valid monthly gross salary")
 
@@ -168,6 +172,16 @@ class LayoffHubTests(TestCase):
         )
         self.assertEqual(clean_res.status_code, 200)
         self.assertContains(clean_res, "No obvious scam signs found")
+
+        salary_res = self.client.post(
+            url,
+            {
+                "message": "Salary will be credited through Google Pay UPI on the last working day.",
+            },
+        )
+        self.assertEqual(salary_res.status_code, 200)
+        self.assertContains(salary_res, "No obvious scam signs found")
+        self.assertNotContains(salary_res, "Looks like a fake job / scam")
 
     def test_hr_decoder_and_layoff_guides_and_sitemap(self):
         from pages.layoff_data import LAYOFF_GUIDES
@@ -243,6 +257,13 @@ class DistrictSeoTests(TestCase):
         self.assertContains(home, "/districts/")
         self.assertContains(home, "/districts/salem/")
         self.assertContains(home, "/districts/krishnagiri/")
+        self.assertContains(home, 'name="situation"')
+
+        empty = self.client.get(reverse("pages:district-detail", kwargs={"district": "ariyalur"}))
+        self.assertEqual(empty.status_code, 200)
+        self.assertContains(empty, "Be the First to Post in Ariyalur")
+        self.assertContains(empty, "Where are the main hiring hubs in Ariyalur district?")
+        self.assertNotContains(empty, "Looking for part-time job in Coimbatore")
 
         user = User.objects.create_user("dist@example.com", "dist@example.com", "A-strong-pass-99", first_name="Siva")
         self.client.force_login(user)

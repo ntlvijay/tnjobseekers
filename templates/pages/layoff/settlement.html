@@ -37,7 +37,8 @@
 
 {% block content %}
 <div class="lo-calc-layout{% if result or error %} has-result{% endif %}">
-  <form method="get" action="{% url 'pages:layoff-settlement' %}#result" class="card lo-calc-form stack">
+  <form method="post" action="{% url 'pages:layoff-settlement' %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}#result" class="card lo-calc-form stack">
+    {% csrf_token %}
     {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
 
     <div class="lo-form-section-title">{% if ui_lang == "ta" %}1. சம்பளம் &amp; பணி காலம்{% else %}1. Your Salary &amp; Years Worked{% endif %}</div>

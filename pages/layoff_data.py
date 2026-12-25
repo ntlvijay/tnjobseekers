@@ -339,14 +339,14 @@ LAYOFF_GUIDES = (
         "lastmod": LAYOFF_LASTMOD,
         "title_en": "Final settlement, gratuity, PF & office health insurance",
         "title_ta": "இறுதி செட்டில்மென்ட், கிராஜுவிட்டி, PF & மருத்துவக் காப்பீடு",
-        "desc_en": "How final salary, gratuity (5-year / fixed-term rule), PF exit date, and health insurance conversion work.",
+        "desc_en": "How final salary, gratuity (about 4 years 240 days / fixed-term rule), PF exit date, and health insurance conversion work.",
         "desc_ta": "கடைசி சம்பளம், கிராஜுவிட்டி, PF Date of Exit மற்றும் அலுவலக மருத்துவக் காப்பீடு பற்றிய எளிய வழிகாட்டி.",
         "sections": (
             {
                 "h_en": "What should be inside your Final Settlement",
                 "h_ta": "இறுதி செட்டில்மென்ட்டில் என்னவெல்லாம் இருக்க வேண்டும்",
-                "p_en": "Check five parts: (1) salary for days worked in your last month, (2) notice period salary if asked to leave early, (3) cash for unused earned leave as per company rules, (4) gratuity if you finished 5 years (or 1 year on a fixed-term contract), and (5) any promised bonus or extra layoff pay.",
-                "p_ta": "ஐந்து பகுதிகளைச் சரிபார்க்கவும்: (1) கடைசி மாத வேலை நாட்கள் சம்பளம், (2) முன்கூட்டியே விடுவித்தால் நோட்டீஸ் சம்பளம், (3) மீதி விடுப்புப் பணம், (4) 5 ஆண்டுகள் முடிந்திருந்தால் கிராஜுவிட்டி (நிலையான கால ஒப்பந்தம் என்றால் 1 ஆண்டு), (5) ஒப்புக்கொண்ட போனஸ் அல்லது கூடுதல் தொகை.",
+                "p_en": "Check five parts: (1) salary for days worked in your last month, (2) notice period salary if asked to leave early, (3) cash for unused earned leave as per company rules, (4) gratuity if you finished about 4 years 240 days (or 1 year on a fixed-term contract), and (5) any promised bonus or extra layoff pay.",
+                "p_ta": "ஐந்து பகுதிகளைச் சரிபார்க்கவும்: (1) கடைசி மாத வேலை நாட்கள் சம்பளம், (2) முன்கூட்டியே விடுவித்தால் நோட்டீஸ் சம்பளம், (3) மீதி விடுப்புப் பணம், (4) சுமார் 4 ஆண்டு 240 நாள் முடிந்திருந்தால் கிராஜுவிட்டி (நிலையான கால ஒப்பந்தம் என்றால் 1 ஆண்டு), (5) ஒப்புக்கொண்ட போனஸ் அல்லது கூடுதல் தொகை.",
             },
             {
                 "h_en": "When the money should reach your bank",

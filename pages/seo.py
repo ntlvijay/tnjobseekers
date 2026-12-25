@@ -200,12 +200,12 @@ def breadcrumb_ld(request, crumbs):
 
 
 def discussion_ld(request, post, comment_count=0):
-    text = " ".join(post.description.split())
+    text = " ".join(post.public_description.split())
     url = request.build_absolute_uri(post.get_absolute_url())
     return {
         "@context": "https://schema.org",
         "@type": "DiscussionForumPosting",
-        "headline": post.title,
+        "headline": post.public_title,
         "text": text,
         "url": url,
         "mainEntityOfPage": url,
@@ -256,7 +256,7 @@ def sitemap_pairs(request):
         rows.append((request.build_absolute_uri(path), DISTRICT_LASTMOD))
     for guide in GUIDES:
         path = reverse("pages:guide-detail", kwargs={"slug": guide["slug"]})
-        rows.append((request.build_absolute_uri(path), LAYOFF_LASTMOD))
+        rows.append((request.build_absolute_uri(path), DISTRICT_LASTMOD))
     for guide in LAYOFF_GUIDES:
         path = reverse("pages:layoff-guide-detail", kwargs={"slug": guide["slug"]})
         rows.append((request.build_absolute_uri(path), guide.get("lastmod", "")))

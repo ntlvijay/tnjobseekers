@@ -46,7 +46,9 @@ _HEURISTICS = (
             r"\b(?:registration\s*fee|processing\s*fee|interview\s*fee|training\s*fee|"
             r"refundable\s*(?:fee|deposit|amount)|security\s*deposit|laptop\s*(?:deposit|courier)|"
             r"uniform\s*(?:fee|amount)|ats\s*(?:fee|charge|rewrite)|pay\s*(?:rs\.?|inr|₹)?\s*\d+|"
-            r"upi|gpay|google\s*pay|phonepe|paytm)\b|₹\s*\d+|கட்டணம்\s*(?:செலுத்த|அனுப்ப|கட்ட)",
+            r"(?:send|transfer|deposit)\s+(?:rs\.?|inr|₹)?\s*\d+|"
+            r"(?:pay|send|transfer|deposit)\b.{0,32}\b(?:via|through|on|to|using)\s+(?:upi|gpay|google\s*pay|phonepe|paytm)|"
+            r"(?:upi|gpay|phonepe|paytm)\s*(?:id|no\.?|number|fee|deposit|payment))\b|₹\s*\d+|கட்டணம்\s*(?:செலுத்த|அனுப்ப|கட்ட)",
             re.IGNORECASE,
         ),
         "Asks for money, deposit, or UPI payment",
@@ -93,8 +95,18 @@ _HEURISTICS = (
         ),
         "Uses a free personal email address (Gmail/Yahoo/Outlook)",
         "இலவச தனிப்பட்ட மின்னஞ்சல் (Gmail/Yahoo) பயன்படுத்துகிறது",
-        "Mid-to-large companies and MNCs send interview invites from their official company domain, not Gmail.",
-        "நடுத்தர மற்றும் பெரிய நிறுவனங்கள் Gmail அல்லாமல் தங்கள் அதிகாரப்பூர்வ நிறுவன மின்னஞ்சலில் இருந்தே அழைப்பு அனுப்பும்.",
+        "A free email is a warning only when the sender claims to be company HR. Small local shops often use Gmail.",
+        "நிறுவன HR எனக் கூறினால் மட்டுமே இலவச மின்னஞ்சல் எச்சரிக்கை. சிறிய உள்ளூர் கடைகள் Gmail பயன்படுத்தலாம்.",
+    ),
+    (
+        "chat-app",
+        "medium",
+        15,
+        re.compile(r"\b(?:whatsapp|telegram)\b|வாட்ஸ்அப்|டெலிகிராம்", re.IGNORECASE),
+        "Asks you to continue on WhatsApp or Telegram",
+        "WhatsApp அல்லது Telegram-இல் தொடரச் சொல்கிறது",
+        "A genuine employer can share an official career page. Chat-only hiring is a common scam path.",
+        "உண்மையான நிறுவனம் அதிகாரப்பூர்வ பணிப்பக்கத்தைத் தரலாம். அரட்டை செயலியில் மட்டும் வேலை என்பது மோசடிப் பாதை.",
     ),
     (
         "urgency",
@@ -186,6 +198,12 @@ def analyze_message(raw_text):
 
     # 3. Layoff-specific heuristic rules.
     for _code, severity, weight, pattern, title_en, title_ta, detail_en, detail_ta in _HEURISTICS:
+        if _code == "free-mail" and not re.search(
+            r"\b(?:hr|human resources|mnc|shortlisted|interview|company)\b|நிறுவன|நேர்காணல்",
+            text,
+            re.IGNORECASE,
+        ):
+            continue
         if pattern.search(text):
             score += weight
             flags.append(

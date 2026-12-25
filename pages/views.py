@@ -56,7 +56,9 @@ def home(request):
             "posted_choices": POSTED_CHOICES,
             "selected_district": "",
             "selected_category": "",
+            "selected_situation": "",
             "selected_posted": "",
+            "situations": JobRequest.Situation.choices,
             "search_q": "",
             "featured_districts": featured_districts,
             "share": share_payload(lang),
@@ -247,13 +249,6 @@ def district_detail(request, district):
         .order_by("-created_at", "-pk")[:12]
     )
     post_count = JobRequest.objects.filter(district=district).count()
-    display_posts = district_posts
-    if not display_posts:
-        display_posts = list(
-            JobRequest.objects.select_related("author")
-            .annotate(comment_count=Count("comments"))
-            .order_by("-created_at", "-pk")[:6]
-        )
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {
@@ -314,8 +309,8 @@ def district_detail(request, district):
         {
             "district": info,
             "posts": district_posts,
-            "display_posts": display_posts,
             "post_count": post_count,
+            "faq_pairs": faq_pairs,
             "categories": Category.choices,
             "crumbs": crumbs,
             "page_ld": page_ld,
@@ -353,12 +348,6 @@ def layoff_hub(request):
         .filter(situation__in=(JobRequest.Situation.LAYOFF, JobRequest.Situation.IMMEDIATE))
         .order_by("-created_at", "-pk")[:6]
     )
-    if not urgent_posts:
-        urgent_posts = list(
-            JobRequest.objects.select_related("author")
-            .annotate(comment_count=Count("comments"))
-            .order_by("-created_at", "-pk")[:3]
-        )
     crumbs = _layoff_crumbs(request, lang)
     total_items = sum(len(phase["items"]) for phase in CHECKLIST_PHASES)
     return render(
@@ -437,30 +426,31 @@ def layoff_settlement(request):
             ],
         }
     )
+    source = request.POST if request.method == "POST" else {}
     context = {
         "layoff_tab": "settlement",
         "crumbs": crumbs,
         "page_ld": settlement_ld,
-        "gross_input": request.GET.get("gross", ""),
-        "basic_input": request.GET.get("basic", ""),
-        "years_input": request.GET.get("years", "3"),
-        "notice_input": request.GET.get("notice", "30"),
-        "leave_input": request.GET.get("leave", "10"),
-        "expenses_input": request.GET.get("expenses", ""),
-        "savings_input": request.GET.get("savings", ""),
-        "fixed_term": request.GET.get("fixed_term") in {"1", "on", "true"},
+        "gross_input": source.get("gross", ""),
+        "basic_input": source.get("basic", ""),
+        "years_input": source.get("years", ""),
+        "notice_input": source.get("notice", ""),
+        "leave_input": source.get("leave", ""),
+        "expenses_input": source.get("expenses", ""),
+        "savings_input": source.get("savings", ""),
+        "fixed_term": source.get("fixed_term") in {"1", "on", "true"},
         "result": None,
         "error": "",
     }
-    if "gross" in request.GET:
+    if request.method == "POST":
         try:
-            gross = parse_decimal_field(request.GET.get("gross"))
-            basic = parse_decimal_field(request.GET.get("basic"))
-            years = parse_decimal_field(request.GET.get("years"), default=Decimal("0"))
-            notice_days = parse_decimal_field(request.GET.get("notice"), default=Decimal("0"))
-            leave_days = parse_decimal_field(request.GET.get("leave"), default=Decimal("0"))
-            expenses = parse_decimal_field(request.GET.get("expenses"))
-            savings = parse_decimal_field(request.GET.get("savings"))
+            gross = parse_decimal_field(source.get("gross"))
+            basic = parse_decimal_field(source.get("basic"))
+            years = parse_decimal_field(source.get("years"), default=Decimal("0"))
+            notice_days = parse_decimal_field(source.get("notice"), default=Decimal("0"))
+            leave_days = parse_decimal_field(source.get("leave"), default=Decimal("0"))
+            expenses = parse_decimal_field(source.get("expenses"))
+            savings = parse_decimal_field(source.get("savings"))
             context["result"] = estimate_settlement(
                 monthly_gross=gross,
                 monthly_basic=basic,
@@ -487,9 +477,19 @@ def layoff_scam_check(request):
     message_text = ""
     analysis = None
     if request.method == "POST":
-        message_text = (request.POST.get("message") or "").strip()[:4000]
-        if message_text:
-            analysis = analyze_message(message_text)
+        if not allow_rate(request, "scam"):
+            message_text = (request.POST.get("message") or "").strip()[:4000]
+            analysis = {
+                "level": "medium",
+                "score": 0,
+                "flags": [],
+                "flag_count": 0,
+                "rate_limited": True,
+            }
+        else:
+            message_text = (request.POST.get("message") or "").strip()[:4000]
+            if message_text:
+                analysis = analyze_message(message_text)
     scam_ld = dumps_ld(
         {
             "@context": "https://schema.org",

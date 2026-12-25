@@ -82,18 +82,32 @@
         {% if posts %}
           {% if ui_lang == "ta" %}பொதுப் பதிவுகள் — உங்களுக்குத் தெரிந்த பணி வாய்ப்பைப் பொதுவில் பதிலளிக்கலாம்.{% else %}Public posts — reply openly if you know a genuine opening or official company link.{% endif %}
         {% else %}
-          {% if ui_lang == "ta" %}நீங்கள் தேடும் பணியை முதன்முதலில் பதிவிடுங்கள்; கீழே தமிழ்நாட்டின் பிற சமீபத்திய பதிவுகளும் உள்ளன.{% else %}Post what you need in {{ district.name_en }} — here are recent Tamil Nadu requests in the meantime.{% endif %}
+          {% if ui_lang == "ta" %}இந்த மாவட்டத்தில் இன்னும் பதிவுகள் இல்லை. உங்கள் வேலைத் தேவையை முதன்முதலில் பதிவிடுங்கள்.{% else %}No public requests in {{ district.name_en }} yet. Be the first to post what work you need.{% endif %}
         {% endif %}
       </p>
     </div>
   </header>
   <div class="post-grid">
-    {% for post in display_posts %}
+    {% for post in posts %}
       {% include "partials/request_card.html" %}
     {% empty %}
     <div class="empty-state">
       <p>{% if ui_lang == "ta" %}உங்கள் வேலைத் தேவையைப் பதிவிட்டுத் தொடங்குங்கள்.{% else %}Post your job request to start the conversation in {{ district.name_en }}.{% endif %}</p>
     </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="district-faq-heading">
+  <header class="section-head">
+    <h2 id="district-faq-heading">{% if ui_lang == "ta" %}அடிக்கடி கேட்கப்படும் கேள்விகள்{% else %}Common questions{% endif %}</h2>
+  </header>
+  <div class="info-stack">
+    {% for question, answer in faq_pairs %}
+    <section class="info-card">
+      <h3>{{ question }}</h3>
+      <p>{{ answer }}</p>
+    </section>
     {% endfor %}
   </div>
 </section>

@@ -155,6 +155,31 @@ class JobRequestFlowTests(TestCase):
         self.assertFalse(JobRequest.objects.filter(title="Any work").exists())
         self.assertContains(response, "processing fee")
         self.assertContains(response, "Remove blocked wording")
+
+        phone = self.client.post(
+            reverse("seekers:create"),
+            {
+                "title": "Shop helper",
+                "district": "chennai",
+                "category": "shop",
+                "description": "Need shop work. Contact 9999945454.",
+            },
+        )
+        self.assertEqual(phone.status_code, 200)
+        self.assertFalse(JobRequest.objects.filter(title="Shop helper").exists())
+        self.assertContains(phone, "phone number")
+        spaced = self.client.post(
+            reverse("seekers:create"),
+            {
+                "title": "Shop helper 98765 43210",
+                "district": "chennai",
+                "category": "shop",
+                "description": "Need shop work. Call 98765-43210 or 09876543210.",
+            },
+        )
+        self.assertEqual(spaced.status_code, 200)
+        self.assertFalse(JobRequest.objects.filter(title="Shop helper 98765 43210").exists())
+        self.assertContains(spaced, "phone number")
         self.client.get("/lang/ta/?next=/requests/new/")
         tamil = self.client.post(
             reverse("seekers:create"),
@@ -794,6 +819,11 @@ class SituationAndPostShareTests(TestCase):
         self.assertContains(filtered, "QA Engineer affected by restructuring")
         self.assertContains(filtered, "Lost job (Layoff)")
         self.assertNotContains(filtered, "Looking for part-time job in Coimbatore")
+
+        ready = self.client.get(reverse("seekers:list"), {"situation": "ready"})
+        self.assertEqual(ready.status_code, 200)
+        self.assertContains(ready, "QA Engineer affected by restructuring")
+        self.assertContains(ready, 'value="ready" selected')
 
         detail = self.client.get(post.get_absolute_url())
         self.assertContains(detail, "Share this request")

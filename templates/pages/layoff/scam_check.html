@@ -66,7 +66,12 @@
   </form>
 
   <div class="lo-calc-output" id="result">
-    {% if analysis %}
+    {% if analysis.rate_limited %}
+    <div class="card lo-empty-preview">
+      <h2>{% if ui_lang == "ta" %}சற்று காத்திருங்கள்{% else %}Please wait a moment{% endif %}</h2>
+      <p>{% if ui_lang == "ta" %}பல முறை சோதித்தீர்கள். சில நிமிடங்கள் கழித்து மீண்டும் முயல்க.{% else %}Too many checks. Wait a few minutes and try again.{% endif %}</p>
+    </div>
+    {% elif analysis %}
     <div class="card lo-verdict lo-verdict--{{ analysis.level }}">
       <div class="lo-verdict-top">
         <div>

@@ -41,6 +41,7 @@
       <label class="field-label" for="situation">{% if ui_lang == "ta" %}நிலை{% else %}Availability{% endif %}</label>
       <select class="control" id="situation" name="situation">
         <option value="">{% if ui_lang == "ta" %}அனைத்தும்{% else %}Any status{% endif %}</option>
+        <option value="ready" {% if selected_situation == "ready" %}selected{% endif %}>{% if ui_lang == "ta" %}உடனே சேரத் தயார் / பணிநீக்கம்{% else %}Can join immediately / layoff{% endif %}</option>
         {% for value, label in situations %}
         <option value="{{ value }}" {% if value == selected_situation %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
         {% endfor %}

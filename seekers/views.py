@@ -149,7 +149,7 @@ def request_list(request):
         district = ""
     if category not in category_values:
         category = ""
-    if situation not in situation_values:
+    if situation not in situation_values and situation != "ready":
         situation = ""
     if posted not in POSTED_WINDOWS:
         posted = ""
@@ -158,7 +158,11 @@ def request_list(request):
         posts = posts.filter(district=district)
     if category:
         posts = posts.filter(category=category)
-    if situation:
+    if situation == "ready":
+        posts = posts.filter(
+            situation__in=(JobRequest.Situation.LAYOFF, JobRequest.Situation.IMMEDIATE)
+        )
+    elif situation:
         posts = posts.filter(situation=situation)
     if posted:
         posts = posts.filter(created_at__gte=timezone.now() - POSTED_WINDOWS[posted])
@@ -176,7 +180,10 @@ def request_list(request):
         params["lang"] = "ta"
     facet_place = choice_label(District(district).label, lang) if district else ""
     facet_work = choice_label(Category(category).label, lang) if category else ""
-    facet_situation = choice_label(JobRequest.Situation(situation).label, lang) if situation else ""
+    if situation == "ready":
+        facet_situation = "உடனே சேரத் தயார் / பணிநீக்கம்" if lang == "ta" else "Can join immediately / layoff"
+    else:
+        facet_situation = choice_label(JobRequest.Situation(situation).label, lang) if situation else ""
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {"name": "வேலைத் தேவைகள்" if lang == "ta" else "Job requests", "url": request.build_absolute_uri("/requests/")},
@@ -322,7 +329,7 @@ def request_detail(request, slug):
     lang = current_lang(request)
     district_label = choice_label(post.get_district_display(), lang)
     page_title = title_with_place(
-        post.title,
+        post.public_title,
         district_label,
         choice_label(post.get_district_display(), "en"),
         choice_label(post.get_district_display(), "ta"),
@@ -331,7 +338,7 @@ def request_detail(request, slug):
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {"name": "வேலைத் தேவைகள்" if lang == "ta" else "Job requests", "url": list_url},
-        {"name": post.title, "url": request.build_absolute_uri(post.get_absolute_url())},
+        {"name": post.public_title, "url": request.build_absolute_uri(post.get_absolute_url())},
     ]
     page_ld = dumps_ld(
         {
@@ -355,7 +362,7 @@ def request_detail(request, slug):
             "page_title": page_title,
             "district_label": district_label,
             "category_label": choice_label(post.get_category_display(), lang),
-            "meta_summary": " ".join(post.description.split())[:150],
+            "meta_summary": " ".join(post.public_description.split())[:150],
             "post_share": post_share_payload(request, post, lang),
         },
     )
