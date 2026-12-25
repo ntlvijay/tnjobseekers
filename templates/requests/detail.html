@@ -130,9 +130,15 @@
     </button>
   </form>
   {% else %}
-  <p class="thread-login">
+  <div class="thread-login">
+    {% if google_client_id %}
+    <div class="google-auth-wrap google-auth-wrap--inline">
+      <div class="google-btn-slot" data-google-btn data-text="continue_with"></div>
+      <p class="google-auth-err" data-google-err role="alert" hidden></p>
+    </div>
+    {% endif %}
     <a class="btn-primary" href="{% url 'login' %}?next={{ request.path }}">{% if ui_lang == "ta" %}பதிலளிக்க உள்நுழையவும்{% else %}Log in to reply{% endif %}</a>
-  </p>
+  </div>
   {% endif %}
 </section>
 </div>

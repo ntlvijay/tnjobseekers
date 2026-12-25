@@ -13,29 +13,38 @@
   <h1>Log in</h1>
   <p class="lede">Sign in with your email to post a job request or reply to public discussions.</p>
   {% endif %}
-  <form method="post" class="auth-card stack">
-    {% csrf_token %}
-    {% if form.non_field_errors %}
-    <p role="alert">{{ form.non_field_errors }}</p>
+  <div class="auth-card stack">
+    {% if google_client_id %}
+    <div class="google-auth-wrap">
+      <div class="google-btn-slot" data-google-btn data-text="continue_with"></div>
+      <p class="google-auth-err" data-google-err role="alert" hidden></p>
+    </div>
+    <p class="auth-divider"><span>{% if ui_lang == "ta" %}அல்லது மின்னஞ்சல் மூலம்{% else %}or continue with email{% endif %}</span></p>
     {% endif %}
-    <div>
-      <label class="field-label" for="id_username">{% if ui_lang == "ta" %}மின்னஞ்சல் முகவரி{% else %}Email{% endif %}</label>
-      {{ form.username }}
-      {{ form.username.errors }}
-    </div>
-    <div>
-      <label class="field-label" for="id_password">{% if ui_lang == "ta" %}கடவுச்சொல்{% else %}Password{% endif %}</label>
-      {{ form.password }}
-      {{ form.password.errors }}
-    </div>
-    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}உள்நுழைக{% else %}Log in{% endif %}</button>
-    <p class="auth-switch">
-      <a href="{% url 'password_reset' %}">{% if ui_lang == "ta" %}கடவுச்சொல்லை மறந்துவிட்டீர்களா?{% else %}Forgot password?{% endif %}</a>
-    </p>
-    <p class="auth-switch">
-      {% if ui_lang == "ta" %}புதிய பயனரா?{% else %}New here?{% endif %}
-      <a href="{% url 'register' %}?next={{ request.GET.next|urlencode }}">{% if ui_lang == "ta" %}புதிய கணக்கை உருவாக்கவும்{% else %}Create an account{% endif %}</a>
-    </p>
-  </form>
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <p role="alert">{{ form.non_field_errors }}</p>
+      {% endif %}
+      <div>
+        <label class="field-label" for="id_username">{% if ui_lang == "ta" %}மின்னஞ்சல் முகவரி{% else %}Email{% endif %}</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+      </div>
+      <div>
+        <label class="field-label" for="id_password">{% if ui_lang == "ta" %}கடவுச்சொல்{% else %}Password{% endif %}</label>
+        {{ form.password }}
+        {{ form.password.errors }}
+      </div>
+      <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}உள்நுழைக{% else %}Log in{% endif %}</button>
+      <p class="auth-switch">
+        <a href="{% url 'password_reset' %}">{% if ui_lang == "ta" %}கடவுச்சொல்லை மறந்துவிட்டீர்களா?{% else %}Forgot password?{% endif %}</a>
+      </p>
+      <p class="auth-switch">
+        {% if ui_lang == "ta" %}புதிய பயனரா?{% else %}New here?{% endif %}
+        <a href="{% url 'register' %}?next={{ request.GET.next|urlencode }}">{% if ui_lang == "ta" %}புதிய கணக்கை உருவாக்கவும்{% else %}Create an account{% endif %}</a>
+      </p>
+    </form>
+  </div>
 </section>
 {% endblock %}

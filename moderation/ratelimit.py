@@ -19,6 +19,7 @@ LIMITS = {
     "story": (5, 3600),
     "story_comment": (20, 600),
     "story_react": (40, 60),
+    "google_auth": (20, 600),
 }
 
 

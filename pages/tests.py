@@ -48,7 +48,7 @@ class GuideTests(TestCase):
         self.assertContains(home, "Send on WhatsApp")
         self.assertContains(home, "youtube.com/shorts/0YkQVpjcPG4")
         self.assertContains(home, "static/js/share")
-        self.assertContains(home, "Looking for a job in Tamil Nadu?")
+        self.assertContains(home, "Tamil Nadu’s Open Job &amp; Layoff Hub.")
 
     def test_ctc_and_resume_expanded_notes(self):
         ctc = self.client.get(reverse("pages:ctc"))
@@ -522,3 +522,89 @@ class GrowthCalculatorsTrackerAndNewsSitemapTests(TestCase):
         self.assertContains(sitemap, "/layoff/pf-calculator/")
         self.assertContains(sitemap, "/layoff/notice-buyout/")
         self.assertContains(sitemap, "/layoff/tracker/")
+
+
+class GoogleAuthAndRealisticSeedTests(TestCase):
+    def test_realistic_dates_and_comments_migration_applied(self):
+        from seekers.models import LayoffStory, StoryComment
+
+        stories = list(LayoffStory.objects.order_by("created_at"))
+        self.assertGreaterEqual(len(stories), 3)
+        # Seeded stories have distinct calendar dates, not identical timestamps
+        distinct_dates = {s.created_at.date() for s in stories}
+        self.assertGreaterEqual(len(distinct_dates), 3)
+        self.assertGreaterEqual(StoryComment.objects.count(), 6)
+
+    def test_google_signin_creates_user_links_existing_and_blocks_staff(self):
+        import json
+        from unittest.mock import patch
+        from django.contrib.auth.models import User
+        from django.test import override_settings
+
+        url = reverse("google-login")
+        csrf_res = self.client.get(reverse("google-csrf"))
+        self.assertEqual(csrf_res.status_code, 200)
+        self.assertIn("csrfToken", csrf_res.json())
+
+        # Disabled when GOOGLE_CLIENT_ID is empty
+        with override_settings(GOOGLE_CLIENT_ID=""):
+            res = self.client.post(
+                url,
+                data=json.dumps({"credential": "x.y.z", "next": "/layoff/stories/"}),
+                content_type="application/json",
+                HTTP_ACCEPT="application/json",
+            )
+            self.assertEqual(res.status_code, 503)
+
+        # Enabled: renders Continue with Google button & One-Tap hook on login
+        with override_settings(GOOGLE_CLIENT_ID="test-client-id.apps.googleusercontent.com"):
+            login_page = self.client.get(reverse("login"))
+            self.assertContains(login_page, "test-client-id.apps.googleusercontent.com")
+            self.assertContains(login_page, "data-google-btn")
+
+            # New Google user sign-in
+            with patch(
+                "seekers.google_auth.verify_google_id_token",
+                return_value={"email": "new.member@gmail.com", "name": "Surya", "sub": "12345"},
+            ):
+                ok = self.client.post(
+                    url,
+                    data=json.dumps({"credential": "valid.jwt.token", "next": "/layoff/stories/"}),
+                    content_type="application/json",
+                    HTTP_ACCEPT="application/json",
+                )
+                self.assertEqual(ok.status_code, 200)
+                self.assertEqual(ok.json()["redirect"], "/layoff/stories/")
+                u = User.objects.get(email="new.member@gmail.com")
+                self.assertEqual(u.first_name, "Surya")
+                self.assertFalse(u.has_usable_password())
+
+            self.client.logout()
+
+            # Staff account cannot auto-login via Google
+            User.objects.create_user("staff@example.com", "staff@example.com", "StrongPass!99", is_staff=True)
+            with patch(
+                "seekers.google_auth.verify_google_id_token",
+                return_value={"email": "staff@example.com", "name": "Admin", "sub": "99999"},
+            ):
+                blocked = self.client.post(
+                    url,
+                    data=json.dumps({"credential": "valid.jwt.token", "next": "/"}),
+                    content_type="application/json",
+                    HTTP_ACCEPT="application/json",
+                )
+                self.assertEqual(blocked.status_code, 403)
+
+            # External redirect is sanitized to internal default
+            with patch(
+                "seekers.google_auth.verify_google_id_token",
+                return_value={"email": "new.member@gmail.com", "name": "Surya", "sub": "12345"},
+            ):
+                safe = self.client.post(
+                    url,
+                    data=json.dumps({"credential": "valid.jwt.token", "next": "https://evil.example/phish"}),
+                    content_type="application/json",
+                    HTTP_ACCEPT="application/json",
+                )
+                self.assertEqual(safe.status_code, 200)
+                self.assertEqual(safe.json()["redirect"], reverse("seekers:list"))

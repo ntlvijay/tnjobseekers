@@ -169,9 +169,15 @@
       </button>
     </form>
     {% else %}
-    <p class="thread-login">
-      <a class="btn-primary" href="{% url 'login' %}?next={{ request.path }}">{% if ui_lang == "ta" %}கருத்து எழுத உள்நுழையவும்{% else %}Log in to comment{% endif %}</a>
-    </p>
+    <div class="thread-login">
+      {% if google_client_id %}
+      <div class="google-auth-wrap google-auth-wrap--inline">
+        <div class="google-btn-slot" data-google-btn data-text="continue_with"></div>
+        <p class="google-auth-err" data-google-err role="alert" hidden></p>
+      </div>
+      {% endif %}
+      <a class="btn-primary" href="{% url 'login' %}?next={{ request.path }}">{% if ui_lang == "ta" %}கருத்து எழுத உள்நுழையவும்{% else %}Log in with email to comment{% endif %}</a>
+    </div>
     {% endif %}
   </section>
 </div>

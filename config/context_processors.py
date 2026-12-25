@@ -32,8 +32,19 @@ def site(request):
     show_real_ads = bool(client) and not settings.DEBUG and slots_ok
     lang = current_lang(request)
     langs = switch_urls(request)
+    google_client_id = (getattr(settings, "GOOGLE_CLIENT_ID", "") or "").strip()
+    user = getattr(request, "user", None)
+    path = request.path
+    show_google_one_tap = (
+        bool(google_client_id)
+        and not (user and user.is_authenticated)
+        and not path.startswith(("/admin/", "/health/", "/accounts/logout/"))
+        and path not in {"/disclaimer/", "/privacy/"}
+    )
     return {
         "ui_lang": lang,
+        "google_client_id": google_client_id,
+        "show_google_one_tap": show_google_one_tap,
         "adsense_client": client,
         "adsense_slots": {
             "header": settings.ADSENSE_SLOT_HEADER,

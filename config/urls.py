@@ -9,6 +9,7 @@ from django.urls import include, path
 from pages import views as page_views
 from pages.feeds import JobRequestFeed
 
+from seekers import google_auth
 from seekers import views as seeker_views
 
 admin.site.site_header = "வேலைPechu"
@@ -19,6 +20,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/register/", seeker_views.register, name="register"),
     path("accounts/login/", seeker_views.SeekerLoginView.as_view(), name="login"),
+    path("accounts/google/", google_auth.google_sign_in, name="google-login"),
+    path("accounts/google/csrf/", google_auth.google_csrf, name="google-csrf"),
     path("accounts/logout/", seeker_views.SeekerLogoutView.as_view(), name="logout"),
     path("accounts/password-reset/", seeker_views.SeekerPasswordResetView.as_view(), name="password_reset"),
     path(

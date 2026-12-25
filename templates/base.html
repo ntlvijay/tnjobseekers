@@ -152,6 +152,19 @@
     {% include "partials/disclaimer_strip.html" %}
   </footer>
   <script src="{% static 'js/header-nav.js' %}" defer></script>
+  {% if google_client_id and not user.is_authenticated %}
+  <div
+    id="vp-google-auth"
+    data-client-id="{{ google_client_id }}"
+    data-endpoint="{% url 'google-login' %}"
+    data-csrf-endpoint="{% url 'google-csrf' %}"
+    data-next="{{ request.GET.next|default:request.get_full_path }}"
+    data-onetap="{% if show_google_one_tap %}1{% else %}0{% endif %}"
+    hidden
+  ></div>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="{% static 'js/google-auth.js' %}" defer></script>
+  {% endif %}
   {% block extra_js %}{% endblock %}
 </body>
 </html>

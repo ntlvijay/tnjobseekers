@@ -271,7 +271,7 @@ class AccountAndListTests(TestCase):
         tamil = self.client.get("/?lang=ta")
         self.assertContains(tamil, 'lang="ta"')
         self.assertContains(tamil, "lang=ta")
-        self.assertContains(tamil, "நீங்கள் விரும்பும் பணியைப் பதிவிடுங்கள்")
+        self.assertContains(tamil, "தமிழ்நாட்டின் வேலை &amp; பணிநீக்க உதவித் தளம்.")
         post = JobRequest.objects.get(title="Salem shop role")
         detail = self.client.get(post.get_absolute_url())
         self.assertContains(detail, "DiscussionForumPosting")
@@ -786,10 +786,10 @@ class SampleDiscussionTests(TestCase):
         comments = list(post.comments.order_by("created_at", "pk"))
         self.assertEqual(len(comments), 2)
         self.assertEqual(comments[0].author.first_name, "Thiyagu")
-        self.assertEqual(comments[0].body, "Hi")
+        self.assertIn("Gandhipuram", comments[0].body)
         self.assertIsNone(comments[0].parent_id)
         self.assertEqual(comments[1].author.first_name, "Anbu")
-        self.assertEqual(comments[1].body, "Hi")
+        self.assertIn("Tally", comments[1].body)
         self.assertEqual(comments[1].parent_id, comments[0].pk)
 
 
