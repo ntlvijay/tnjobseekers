@@ -25,7 +25,12 @@ from pages.layoff_data import (
     LAYOFF_GUIDES,
     get_layoff_guide,
 )
-from pages.layoff_news_data import LAYOFF_NEWS, NEWS_CATEGORIES, get_layoff_news
+from pages.layoff_news_data import (
+    LAYOFF_NEWS,
+    NEWS_CATEGORIES,
+    format_news_date,
+    get_layoff_news,
+)
 from pages.scam_check import SAMPLE_SCAMS, analyze_message
 from pages.seo import breadcrumb_ld, dumps_ld, faq_ld, tool_ld
 from pages.settlement import estimate_settlement, parse_decimal_field
@@ -55,6 +60,7 @@ def home(request):
             "title": item["title_ta"] if lang == "ta" else item["title_en"],
             "summary": item["summary_ta"] if lang == "ta" else item["summary_en"],
             "published": item["published"],
+            "published_display": format_news_date(item["published"], lang),
             "read_mins": item["read_mins"],
         }
         for item in LAYOFF_NEWS[:3]
@@ -370,6 +376,7 @@ def layoff_hub(request):
             "title": item["title_ta"] if lang == "ta" else item["title_en"],
             "summary": item["summary_ta"] if lang == "ta" else item["summary_en"],
             "published": item["published"],
+            "published_display": format_news_date(item["published"], lang),
             "read_mins": item["read_mins"],
         }
         for item in LAYOFF_NEWS[:3]
@@ -413,11 +420,13 @@ def layoff_news_index(request):
             "category": item["category"],
             "cat": item["cat_ta"] if lang == "ta" else item["cat_en"],
             "company": item["company"],
+            "dateline": item["dateline_ta"] if lang == "ta" else item["dateline_en"],
             "title": item["title_ta"] if lang == "ta" else item["title_en"],
             "summary": item["summary_ta"] if lang == "ta" else item["summary_en"],
             "published": item["published"],
+            "published_display": format_news_date(item["published"], lang),
             "read_mins": item["read_mins"],
-            "search": f"{item['company']} {item['title_en']} {item['title_ta']} {item['summary_en']}".lower(),
+            "search": f"{item['company']} {item['dateline_en']} {item['title_en']} {item['title_ta']} {item['summary_en']}".lower(),
         }
         for item in LAYOFF_NEWS
     ]
@@ -457,12 +466,40 @@ def layoff_news_detail(request, slug):
     summary = item["summary_ta"] if lang == "ta" else item["summary_en"]
     takeaway = item["takeaway_ta"] if lang == "ta" else item["takeaway_en"]
     cat = item["cat_ta"] if lang == "ta" else item["cat_en"]
+    dateline = item["dateline_ta"] if lang == "ta" else item["dateline_en"]
+    published_display = format_news_date(item["published"], lang)
     sections = [
         {
             "heading": sec["h_ta"] if lang == "ta" else sec["h_en"],
-            "body": sec["p_ta"] if lang == "ta" else sec["p_en"],
+            "paragraphs": [
+                p.strip()
+                for p in (sec["p_ta"] if lang == "ta" else sec["p_en"]).split("\n\n")
+                if p.strip()
+            ],
         }
         for sec in item["sections"]
+    ]
+    checklist = item["checklist_ta"] if lang == "ta" else item["checklist_en"]
+    sources = [
+        {
+            "name": src["name_ta"] if lang == "ta" else src["name_en"],
+            "note": src["note_ta"] if lang == "ta" else src["note_en"],
+            "url": src["url"],
+            "official": bool(src.get("official")),
+            "rel": "noopener noreferrer" if src.get("official") else "noopener noreferrer nofollow",
+        }
+        for src in item.get("sources", ())
+    ]
+    same_cat = [other for other in LAYOFF_NEWS if other["slug"] != slug and other["category"] == item["category"]]
+    rights_guides = [
+        other
+        for other in LAYOFF_NEWS
+        if other["slug"] != slug and other["category"] == "rights-policy" and other not in same_cat
+    ]
+    fallback = [
+        other
+        for other in LAYOFF_NEWS
+        if other["slug"] != slug and other not in same_cat and other not in rights_guides
     ]
     related = [
         {
@@ -471,11 +508,11 @@ def layoff_news_detail(request, slug):
             "cat": other["cat_ta"] if lang == "ta" else other["cat_en"],
             "title": other["title_ta"] if lang == "ta" else other["title_en"],
             "published": other["published"],
+            "published_display": format_news_date(other["published"], lang),
             "read_mins": other["read_mins"],
         }
-        for other in LAYOFF_NEWS
-        if other["slug"] != slug
-    ][:4]
+        for other in (same_cat + rights_guides + fallback)[:4]
+    ]
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {
@@ -488,16 +525,26 @@ def layoff_news_detail(request, slug):
         },
         {"name": title, "url": request.build_absolute_uri(request.path)},
     ]
+    en_words = " ".join(
+        [item["title_en"], item["summary_en"], item["takeaway_en"]]
+        + [sec["h_en"] + " " + sec["p_en"] for sec in item["sections"]]
+        + list(item.get("checklist_en", ()))
+    ).split()
     article_ld = {
         "@context": "https://schema.org",
-        "@type": "Article",
+        "@type": "NewsArticle",
         "headline": item["title_en"],
         "description": item["summary_en"],
+        "articleSection": item["cat_en"],
+        "dateline": item["dateline_en"],
+        "wordCount": len(en_words),
         "datePublished": item["published"],
         "dateModified": item["published"],
+        "mainEntityOfPage": request.build_absolute_uri(request.path),
         "url": request.build_absolute_uri(request.path),
         "inLanguage": ["en", "ta"],
-        "author": {"@type": "Organization", "name": "வேலைPechu"},
+        "citation": [src["url"] for src in item.get("sources", ())],
+        "author": {"@type": "Organization", "name": "வேலைPechu Career Desk"},
         "publisher": {
             "@type": "Organization",
             "name": "வேலைPechu",
@@ -515,7 +562,11 @@ def layoff_news_detail(request, slug):
             "article_summary": summary,
             "article_takeaway": takeaway,
             "article_cat": cat,
+            "article_dateline": dateline,
+            "article_date": published_display,
             "sections": sections,
+            "checklist": checklist,
+            "sources": sources,
             "related_news": related,
             "crumbs": crumbs,
             "page_ld": page_ld,

@@ -293,11 +293,16 @@ class LayoffNewsAndStoriesTests(TestCase):
             en = self.client.get(url + "?lang=en")
             self.assertEqual(en.status_code, 200, item["slug"])
             self.assertContains(en, item["title_en"])
-            self.assertContains(en, '"@type":"Article"')
+            self.assertContains(en, '"@type":"NewsArticle"')
+            self.assertContains(en, '"citation":')
+            self.assertContains(en, "News Sources &amp; Official References")
+            self.assertContains(en, "Practical Checklist for Affected Employees")
             self.assertNotContains(en, "2027")
+            self.assertNotContains(en, "F&amp;F")
             ta = self.client.get(url + "?lang=ta")
             self.assertEqual(ta.status_code, 200, item["slug"])
             self.assertContains(ta, item["title_ta"])
+            self.assertContains(ta, "செய்தி ஆதாரங்கள்")
 
         self.assertEqual(self.client.get("/layoff/news/non-existent-slug/").status_code, 404)
 

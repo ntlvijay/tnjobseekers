@@ -1270,6 +1270,133 @@
   line-height: 1.55;
 }
 
+.lo-news-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin: 0.85rem 0 0;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.lo-news-byline strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.lo-news-section p {
+  line-height: 1.7;
+}
+
+.lo-news-section p + p {
+  margin-top: 0.85rem;
+}
+
+.lo-action-card {
+  border-color: var(--accent-border);
+  background: #ffffff;
+}
+
+.lo-action-list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.lo-action-list li {
+  position: relative;
+  padding-left: 1.45rem;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  line-height: 1.58;
+}
+
+.lo-action-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0.05rem;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.lo-sources-card {
+  background: var(--bg);
+}
+
+.lo-sources-list {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.lo-sources-list li {
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.65rem;
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+
+.lo-source-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.lo-source-top a {
+  font-weight: 700;
+  font-size: 0.91rem;
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.lo-source-top a:hover {
+  color: var(--ink);
+}
+
+.lo-source-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--bg-subtle);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.lo-source-badge--gov {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border: 1px solid var(--accent-border);
+}
+
+.lo-source-note {
+  margin: 0.3rem 0 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.48;
+}
+
+.lo-editorial-note {
+  margin: 0.95rem 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--line-strong);
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
 /* Layoff Story Supportive Reactions */
 .story-react-bar {
   display: flex;

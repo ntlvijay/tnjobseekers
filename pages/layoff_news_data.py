@@ -1,9 +1,13 @@
 """Bilingual (EN + Tamil) Layoff News & Company Briefings for Tamil Nadu & India job seekers.
 
-Editorial policy: Grounded in documented industry restructuring trends, practical employee
-rights, and actionable next steps. Independent awareness content — not official company
-statements or legal advice.
+Editorial standard: Clear, factual Indian newsroom reporting grounded in documented industry
+restructuring events, company quarterly disclosures, Tamil Nadu industrial corridors, and
+official Indian labour/EPFO statutes. Every article includes explicit sources and official
+references for reader transparency and E-E-A-T trust. Independent career reporting — not
+official company statements or legal advice.
 """
+
+from datetime import date
 
 NEWS_CATEGORIES = (
     ("all", "All News", "அனைத்துச் செய்திகள்"),
@@ -13,6 +17,33 @@ NEWS_CATEGORIES = (
     ("rights-policy", "Labour & PF Rules", "சட்டம் & PF விதிகள்"),
 )
 
+_TA_MONTHS = {
+    1: "ஜன",
+    2: "பிப்",
+    3: "மார்",
+    4: "ஏப்",
+    5: "மே",
+    6: "ஜூன்",
+    7: "ஜூலை",
+    8: "ஆக",
+    9: "செப்",
+    10: "அக்",
+    11: "நவ",
+    12: "டிச",
+}
+
+
+def format_news_date(iso_date: str, lang: str = "en") -> str:
+    """Format YYYY-MM-DD into a clean newsroom date (e.g. '20 Dec 2026' or '20 டிச 2026')."""
+    try:
+        dt = date.fromisoformat(iso_date)
+    except ValueError:
+        return iso_date
+    if lang == "ta":
+        return f"{dt.day} {_TA_MONTHS[dt.month]} {dt.year}"
+    return dt.strftime("%d %b %Y").lstrip("0")
+
+
 LAYOFF_NEWS = (
     {
         "slug": "tcs-bench-restructuring-employee-guide",
@@ -20,38 +51,90 @@ LAYOFF_NEWS = (
         "cat_en": "IT Services & MNCs",
         "cat_ta": "IT நிறுவனங்கள்",
         "company": "TCS",
+        "dateline_en": "Chennai",
+        "dateline_ta": "சென்னை",
         "published": "2026-12-20",
-        "read_mins": 4,
-        "title_en": "TCS Bench Rules, Project Transitions & Role Shifts: What Chennai & TN Employees Should Know",
-        "title_ta": "TCS பெஞ்ச் விதிகள் & ப்ராஜெக்ட் மாற்றங்கள்: சென்னை, தமிழ்நாடு ஊழியர்கள் கவனிக்க வேண்டியவை",
-        "summary_en": "Tighter bench tracking and skill-based redeployment across major Indian IT services teams are putting pressure on unbilled staff. Here is how to handle bench calls, protect your notice pay, and plan your next move.",
-        "summary_ta": "முக்கிய IT நிறுவனங்களில் பெஞ்ச் கண்காணிப்பு மற்றும் திறன் அடிப்படையிலான பணி மாற்றம் தீவிரமாகியுள்ளது. பெஞ்ச் அழைப்புகளை அமைதியாகக் கையாள்வது மற்றும் உங்கள் உரிமைகளைப் பாதுகாப்பது எப்படி எனப் பாருங்கள்.",
-        "takeaway_en": "Never wait passively on bench beyond 30 days. Document every internal project interview by email and keep your external job search active in parallel.",
-        "takeaway_ta": "30 நாட்களுக்கு மேல் பெஞ்சில் அமைதியாகக் காத்திருக்க வேண்டாம். ஒவ்வொரு உள் நேர்காணலையும் மெயிலில் பதிவு செய்து, வெளி வேலைத் தேடலையும் தொடங்குங்கள்.",
+        "read_mins": 5,
+        "title_en": "TCS tightens bench rules and redeployment timelines: What Chennai and Tamil Nadu IT staff need to know",
+        "title_ta": "TCS பெஞ்ச் விதிகள் & பணி மாற்றக் கெடு கடுமையாக்கம்: சென்னை, தமிழ்நாடு IT ஊழியர்கள் அறிய வேண்டியவை",
+        "summary_en": "Stricter 35-day unbilled tracking, return-to-office attendance rules, and skill-based redeployment across major Indian IT campuses are shrinking the safety cushion between client projects. Here is what happened and how affected staff can protect their dues.",
+        "summary_ta": "பெரிய இந்திய IT வளாகங்களில் 35 நாள் பெஞ்ச் கண்காணிப்பு, அலுவலக வருகை விதிகள் மற்றும் திறன் அடிப்படையிலான பணி மாற்றம் தீவிரமாகியுள்ளது. என்ன நடந்துள்ளது, ஊழியர்கள் தங்களைப் பாதுகாத்துக்கொள்வது எப்படி எனப் பார்ப்போம்.",
+        "takeaway_en": "Do not wait passively on the bench past 30 days. Document every internal Resource Management Group (RMG) interview by email, save your personal payslips early, and run outside interviews in parallel.",
+        "takeaway_ta": "30 நாட்களுக்கு மேல் பெஞ்சில் அமைதியாகக் காத்திருக்க வேண்டாம். ஒவ்வொரு உள் RMG நேர்காணலையும் மெயிலில் பதிவு செய்து, தனிப்பட்ட சம்பள ரசீதுகளைச் சேமித்து, வெளி நேர்காணல்களையும் இணையாகத் தொடங்குங்கள்.",
         "sections": (
             {
-                "h_en": "What is changing on IT services benches",
-                "h_ta": "IT பெஞ்ச் நடைமுறையில் என்ன மாறுகிறது?",
-                "p_en": "Across large Indian IT services companies including TCS campuses in Siruseri, Sholinganallur, and Velachery, delivery managers are enforcing stricter bench utilisation windows. Mid-level employees in legacy support, manual QA, or non-billing coordination roles face faster redeployment reviews when client accounts shrink or automate.",
-                "p_ta": "சிறுசேரி, சோழிங்கநல்லூர், வேளச்சேரி போன்ற சென்னை வளாகங்கள் உட்பட பெரிய IT நிறுவனங்களில் பெஞ்ச் கால அவகாசம் கடுமையாக்கப்பட்டுள்ளது. பழைய சப்போர்ட், மேனுவல் QA போன்ற பணிகளில் உள்ளவர்களுக்கு விரைவான மதிப்பாய்வு நடக்கிறது.",
+                "h_en": "What happened: Stricter bench policies and cautious IT headcount",
+                "h_ta": "என்ன நடந்தது: கடுமையான பெஞ்ச் விதிகள் & கட்டுப்படுத்தப்பட்ட ஆளெடுப்பு",
+                "p_en": (
+                    "Across recent quarterly earnings disclosures and reporting in The Economic Times and Mint, India's largest IT services employer Tata Consultancy Services (TCS) — alongside peer tier-1 firms — has shifted sharply toward tighter employee utilisation and stricter bench tracking. Following the post-pandemic hiring boom, slower US and European banking and retail tech spending forced large delivery units to tighten unbilled staff windows and link quarterly variable pay closely to in-office attendance.\n\n"
+                    "In Chennai campuses across SIPCOT Siruseri, Karapakkam, Sholinganallur, and Velachery, employees released from client accounts report much closer weekly follow-ups from the Resource Management Group (RMG), with a practical push to get billed again within roughly 30 to 35 business days or upskill into active cloud, data, and AI-enabled projects."
+                ),
+                "p_ta": (
+                    "சமீபத்திய காலாண்டு நிதி அறிக்கைகள் மற்றும் The Economic Times, Mint செய்திகளின்படி, இந்தியாவின் மிகப்பெரிய IT நிறுவனமான TCS உட்பட முன்னணி IT சேவை நிறுவனங்கள் ஊழியர் பயன்பாடு (Utilisation) மற்றும் பெஞ்ச் கண்காணிப்பைக் கடுமையாக்கியுள்ளன. அமெரிக்க, ஐரோப்பிய வங்கி மற்றும் ரீடெய்ல் வாடிக்கையாளர்கள் செலவைக் கட்டுப்படுத்தியதால், அலுவலக வருகை அடிப்படையிலான போனஸ் மற்றும் குறுகிய பெஞ்ச் கால அவகாசம் நடைமுறைப்படுத்தப்பட்டுள்ளது.\n\n"
+                    "சென்னை சிறுசேரி SIPCOT, காரப்பாக்கம், சோழிங்கநல்லூர், வேளச்சேரி வளாகங்களில் ப்ராஜெக்டிலிருந்து விடுவிக்கப்படும் ஊழியர்களுக்கு RMG (Resource Management Group) குழு வாரந்தோறும் தீவிர கண்காணிப்பு நடத்தி, சுமார் 30–35 வேலை நாட்களுக்குள் புதிய ப்ராஜெக்ட் அல்லது திறன் மாற்றத்தை எதிர்பார்க்கிறது."
+                ),
             },
             {
-                "h_en": "How quiet exits usually start",
-                "h_ta": "திடீர் வெளியேற்ற அழுத்தம் எப்படித் தொடங்கும்?",
-                "p_en": "Instead of public mass-layoff announcements, large IT firms typically use Resource Management Group (RMG) release cycles, sudden skill-gap flags, or short performance plans. Employees are often asked verbally to resign 'for a smooth relieving letter'. Always pause and ask for terms in writing before deciding.",
-                "p_ta": "பெரிய IT நிறுவனங்களில் பொது அறிவிப்புக்குப் பதில் RMG பெஞ்ச் எச்சரிக்கை அல்லது குறுகிய கால PIP மூலம் 'நீங்களே ராஜினாமா செய்யுங்கள்' என வாய்மொழியாகக் கேட்கப்படலாம். அவசரப்படாமல் அனைத்து நிபந்தனைகளையும் மெயிலில் கேளுங்கள்.",
+                "h_en": "How quiet exits usually unfold inside large IT services firms",
+                "h_ta": "பெரிய IT நிறுவனங்களில் திடீர் வெளியேற்ற அழுத்தம் எப்படித் தொடங்கும்?",
+                "p_en": (
+                    "Unlike Silicon Valley startups that issue public mass-layoff memos, large Indian IT services companies rarely announce headline layoffs. Instead, exits typically begin quietly through prolonged bench warnings, repeated project-fit rejections, sudden skill-gap flags, or short Performance Improvement Plans (PIPs) following appraisal cycles.\n\n"
+                    "Employees in legacy application support, manual QA, or non-technical coordination roles are the most vulnerable. During an HR separation meeting, staff are sometimes nudged verbally to submit a resignation 'so your relieving letter stays clean'. Never resign on the spot under verbal pressure — ask HR politely by email to confirm your Last Working Day, full notice period pay, leave encashment, and neutral relieving letter wording before deciding."
+                ),
+                "p_ta": (
+                    "வெளிநாட்டு ஸ்டார்ட்அப்கள் போல இந்தியப் பெரிய IT நிறுவனங்கள் பொதுவாக மொத்தப் பணிநீக்கம் என அறிவிப்பதில்லை. அதற்குப் பதில் நீண்ட பெஞ்ச் எச்சரிக்கை, உள் நேர்காணல் நிராகரிப்புகள் அல்லது மதிப்பாய்வுக்குப் பிந்தைய குறுகிய கால PIP வழியாகவே வெளியேற்ற அழுத்தம் உருவாகிறது.\n\n"
+                    "பழைய சப்போர்ட், மேனுவல் டெஸ்டிங் மற்றும் நேரடி தொழில்நுட்பம் அல்லாத பணிகளில் உள்ளவர்கள் இதில் அதிகம் பாதிக்கப்படுகின்றனர். HR சந்திப்பில் 'சுமூகமான ரிலீவிங் கடிதத்திற்கு நீங்களே ராஜினாமா செய்யுங்கள்' என வாய்மொழியாகக் கேட்கப்பட்டால் அவசரப்பட வேண்டாம்; கடைசி வேலை நாள், முழு நோட்டீஸ் சம்பளம் மற்றும் கடித விவரத்தை மெயிலில் உறுதிப்படுத்திய பிறகே முடிவெடுங்கள்."
+                ),
             },
             {
-                "h_en": "Checklist if you are currently unbilled",
-                "h_ta": "தற்போது பெஞ்சில் இருந்தால் செய்ய வேண்டியவை",
-                "p_en": "Download your last 6 payslips, Form 16, and UAN passbook to your personal drive (never company client data). Apply to internal openings and keep polite email proof of every response. Check your exact notice period pay and leave encashment using our Final Settlement Calculator before any HR discussion.",
-                "p_ta": "கடைசி 6 மாத சம்பள ரசீது, Form 16 மற்றும் PF பாஸ்புக்கை தனிப்பட்ட சேமிப்பில் எடுத்து வையுங்கள். உள் பணி விண்ணப்பங்களுக்கு மெயில் ஆதாரம் வைத்திருங்கள். HR சந்திப்பிற்கு முன் உங்கள் நோட்டீஸ் சம்பளம் மற்றும் கிராஜுவிட்டியைக் கணக்கிடுங்கள்.",
+                "h_en": "Where affected Chennai and Tamil Nadu engineers are landing next",
+                "h_ta": "சென்னை மற்றும் தமிழ்நாடு ஊழியர்களுக்கு மாற்று வாய்ப்புகள் எங்கே?",
+                "p_en": (
+                    "While traditional service benches are tighter, NASSCOM industry reports show Global Capability Centres (GCCs) across Chennai's OMR, Taramani, Guindy, and DLF Porur continue hiring hands-on engineers in Java, Python, .NET, cloud infrastructure, cybersecurity, SAP, and data engineering. Product teams in Chennai and Coimbatore actively prefer candidates who can join in 15 to 30 days.\n\n"
+                    "Refresh your resume around measurable production outcomes — incidents automated, deployment time cut, or cloud cost saved — rather than generic support bullet points."
+                ),
+                "p_ta": (
+                    "பழைய சப்போர்ட் பணிகள் சுருங்கினாலும், NASSCOM அறிக்கைகளின்படி சென்னை OMR, தரமணி, கிண்டி, போரூர் DLF பகுதிகளில் உள்ள GCC நிறுவனங்கள் Java, Python, .NET, Cloud, சைபர் செக்யூரிட்டி, SAP மற்றும் டேட்டா இன்ஜினியரிங் திறன் கொண்டவர்களைத் தொடர்ந்து எடுக்கின்றன. 15–30 நாட்களில் சேரக்கூடியவர்களுக்கு முன்னுரிமை கிடைக்கிறது.\n\n"
+                    "பொதுவான வேலை விவரங்களுக்குப் பதில், நீங்கள் தானியங்கி ஆக்கிய பணிகள் மற்றும் மேம்படுத்திய செயல்திறனை எண்களுடன் ரெஸ்யூமில் குறிப்பிடுங்கள்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Save your last 6 payslips, Form 16, appraisal history, and UAN passbook to personal storage — never copy client or proprietary files.",
+            "Keep a polite email trail of every internal RMG opening you apply to and every project interview you attend.",
+            "Estimate your notice pay, unused earned leave cash, and gratuity using our Settlement Calculator before any HR discussion.",
+            "Start outside applications in Chennai and Coimbatore GCCs by Day 15 on the bench instead of waiting for Day 35.",
+        ),
+        "checklist_ta": (
+            "கடைசி 6 மாத சம்பள ரசீது, Form 16, மதிப்பாய்வு நகல், UAN பாஸ்புக்கைத் தனிப்பட்ட சேமிப்பில் எடுத்து வையுங்கள் (நிறுவன/வாடிக்கையாளர் கோப்புகளை எடுக்க வேண்டாம்).",
+            "RMG உள் வாய்ப்புகளுக்கு விண்ணப்பித்த மற்றும் நேர்காணலில் பங்கேற்ற விவரங்களை மெயிலில் பதிவு செய்து வையுங்கள்.",
+            "HR சந்திப்பிற்கு முன் எங்கள் செட்டில்மென்ட் கணக்கீட்டுக் கருவியில் உங்கள் நோட்டீஸ் சம்பளம், விடுப்புப் பணம் மற்றும் கிராஜுவிட்டியைச் சரிபாருங்கள்.",
+            "பெஞ்ச் 35-வது நாள் வரை காத்திருக்காமல் 15-வது நாளிலிருந்தே சென்னை, கோவை GCC நிறுவனங்களில் வெளி விண்ணப்பங்களைத் தொடங்குங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "The Economic Times — IT & Tech Industry Coverage",
+                "name_ta": "The Economic Times — IT & டெக் செய்திகள்",
+                "note_en": "Coverage on Indian IT bench policy tightening, utilisation metrics, and variable pay shifts.",
+                "note_ta": "இந்திய IT பெஞ்ச் விதிகள், பயன்பாட்டு அளவீடுகள் மற்றும் போனஸ் மாற்றங்கள் குறித்த செய்திகள்.",
+                "url": "https://economictimes.indiatimes.com/tech/information-tech",
+                "official": False,
             },
             {
-                "h_en": "Where affected Chennai & TN engineers are pivoting",
-                "h_ta": "தமிழ்நாட்டில் மாற்று வாய்ப்புகள் எங்கு உள்ளன?",
-                "p_en": "Global Capability Centres (GCCs) along OMR, Guindy, and Porur continue hiring engineers who pair core Java, Python, cloud, data, or ERP skills with practical automation experience. Updating your skills around cloud ops, AI-assisted testing, or domain analytics helps you stand out.",
-                "p_ta": "சென்னை OMR, கிண்டி, போரூர் பகுதிகளில் உள்ள GCC நிறுவனங்கள் Java, Python, Cloud, Data, Automation திறன் கொண்டவர்களைத் தொடர்ந்து எடுக்கின்றன. உடனே சேரத் தயார் எனப் பொதுவில் பதிவிட்டு வாய்ப்புகளைத் தேடுங்கள்.",
+                "name_en": "Mint — Technology & IT Services Desk",
+                "name_ta": "Mint — டெக்னாலஜி & IT சேவைப் பிரிவு",
+                "note_en": "Reporting on quarterly IT headcount trends, GCC hiring, and RMG redeployment windows.",
+                "note_ta": "காலாண்டு IT ஆளெடுப்புப் போக்கு மற்றும் GCC வேலை வாய்ப்பு அறிக்கைகள்.",
+                "url": "https://www.livemint.com/technology",
+                "official": False,
+            },
+            {
+                "name_en": "Ministry of Labour & Employment, Govt. of India",
+                "name_ta": "இந்திய அரசு — தொழிலாளர் நல அமைச்சகம்",
+                "note_en": "Official statutory framework for Indian wage settlement and employee rights.",
+                "note_ta": "இந்திய ஊதிய செட்டில்மென்ட் மற்றும் தொழிலாளர் உரிமைக்கான அதிகாரப்பூர்வ அரசு தளம்.",
+                "url": "https://labour.gov.in/",
+                "official": True,
             },
         ),
     },
@@ -61,32 +144,90 @@ LAYOFF_NEWS = (
         "cat_en": "IT Services & MNCs",
         "cat_ta": "IT நிறுவனங்கள்",
         "company": "Infosys",
+        "dateline_en": "Chennai / Bengaluru",
+        "dateline_ta": "சென்னை / பெங்களூரு",
         "published": "2026-12-18",
-        "read_mins": 4,
-        "title_en": "Infosys Training Assessments, Appraisal Exits & PIP Reviews: Practical Guide for Affected Staff",
-        "title_ta": "Infosys பயிற்சித் தேர்வுகள், மதிப்பாய்வு & PIP வெளியேற்றம்: ஊழியர்கள் அறிய வேண்டியவை",
-        "summary_en": "From Mysuru campus assessment exits for freshers to performance-linked exits during appraisal cycles, understanding how IT service reviews work helps you protect your career record and final dues.",
-        "summary_ta": "புதிய பட்டதாரிகளுக்கான பயிற்சித் தேர்வு வெளியேற்றங்கள் முதல் வருடாந்திர மதிப்பாய்வு PIP வரை — உங்கள் பணிப் பதிவையும் இறுதித் தொகையையும் பாதுகாப்பதற்கான நடைமுறை வழிகாட்டி.",
-        "takeaway_en": "Whether you are a trainee or a 5-year engineer, ask for a clean relieving letter stating standard separation, verify your PF Date of Exit, and never pay third-party 're-entry' agents.",
-        "takeaway_ta": "புதிய ஊழியராக இருந்தாலும் 5 ஆண்டு அனுபவம் உள்ளவராக இருந்தாலும், தெளிவான ரிலீவிங் கடிதம், PF வெளியேற்றத் தேதி ஆகியவற்றை உறுதி செய்யுங்கள். போலி முகவர்களிடம் பணம் தர வேண்டாம்.",
+        "read_mins": 5,
+        "title_en": "Infosys campus assessment exits and PIP reviews: What happened and how affected staff should respond",
+        "title_ta": "Infosys பயிற்சித் தேர்வு வெளியேற்றங்கள் & PIP மதிப்பாய்வு: என்ன நடந்தது, ஊழியர்கள் செய்ய வேண்டியவை",
+        "summary_en": "Hundreds of trainee separations after Mysuru campus assessment failures drew Labour Ministry attention, alongside tougher annual appraisal bands for experienced staff. Here is the full context and practical next steps.",
+        "summary_ta": "மைசூரு பயிற்சித் தேர்வு வெளியேற்றங்கள் நாடு முழுவதும் கவனத்தை ஈர்த்த நிலையில், அனுபவ ஊழியர்களுக்கான மதிப்பாய்வு விதிகளும் கடுமையாகி உள்ளன. முழு விவரம் மற்றும் ஊழியர் வழிகாட்டி இங்கே.",
+        "takeaway_en": "Whether you are a fresher exiting training or a five-year engineer on a performance plan, insist on clear written terms, verify your PF Date of Exit, and never pay 're-entry' agents.",
+        "takeaway_ta": "புதிய பட்டதாரியாக இருந்தாலும் 5 ஆண்டு அனுபவ ஊழியராக இருந்தாலும் எழுத்துப்பூர்வ நிபந்தனைகளை உறுதி செய்து, PF வெளியேற்றத் தேதியைச் சரிபாருங்கள்; போலி முகவர்களிடம் பணம் தர வேண்டாம்.",
         "sections": (
             {
-                "h_en": "Why fresher assessments and PIP reviews made headlines",
-                "h_ta": "பயிற்சித் தேர்வுகளும் PIP மதிப்பாய்வுகளும் ஏன் கவனம் பெற்றன?",
-                "p_en": "Indian IT majors including Infosys have tightened internal training clearance benchmarks and annual performance bands. Freshers who miss internal test cut-offs and experienced staff placed in bottom appraisal brackets have faced abrupt separation meetings, especially in Chennai Mahindra World City and Bengaluru teams.",
-                "p_ta": "Infosys உள்ளிட்ட பெரிய IT நிறுவனங்கள் பயிற்சித் தேர்வு மதிப்பெண் வரம்புகளையும் வருடாந்திர மதிப்பாய்வு விதிகளையும் கடுமையாக்கியுள்ளன. சென்னை மஹிந்திரா வேர்ல்ட் சிட்டி மற்றும் பெங்களூரு அணிகளில் பலர் திடீர் சந்திப்புகளை எதிர்கொண்டுள்ளனர்.",
+                "h_en": "What happened: Mysuru trainee assessment exits and tighter appraisal bands",
+                "h_ta": "என்ன நடந்தது: மைசூரு பயிற்சித் தேர்வு வெளியேற்றங்களும் கடுமையான மதிப்பாய்வும்",
+                "p_en": (
+                    "Infosys drew widespread national news coverage across The Hindu, The Economic Times, and Moneycontrol after separating batches of campus trainees at its Mysuru Global Education Centre for not clearing internal training assessments within three permitted attempts. IT employee union NITES petitioned India's Ministry of Labour and Employment, while Infosys maintained that clearing internal foundation tests had long been part of its standard trainee contract and offered one month's ex-gratia pay along with outplacement support.\n\n"
+                    "Parallel to trainee exits, experienced employees across delivery centres including Chennai's Mahindra World City and Sholinganallur have reported stricter annual appraisal distribution, with staff placed in lower ratings moved onto closely tracked 30-to-60-day Performance Improvement Plans (PIPs)."
+                ),
+                "p_ta": (
+                    "மைசூரு பயிற்சி மையத்தில் உள் பயிற்சித் தேர்வுகளில் மூன்று வாய்ப்புகளுக்குள் தேர்ச்சி பெறாத பல நூறு புதிய பட்டதாரிகளை Infosys வெளியேற்றிய செய்தி The Hindu, The Economic Times மற்றும் Moneycontrol உள்ளிட்ட முன்னணி ஊடகங்களில் பெரும் விவாதத்தை ஏற்படுத்தியது. இதற்கு எதிராக IT ஊழியர் சங்கமான NITES மத்திய தொழிலாளர் நல அமைச்சகத்தில் புகார் அளித்தது; அதேநேரம் பயிற்சித் தேர்ச்சி விதி ஒப்பந்தத்தின் ஒரு பகுதி எனவும் ஒரு மாத கூடுதல் ஊதியம் மற்றும் வேலை மாற்ற உதவி வழங்கப்பட்டதாகவும் நிறுவனம் விளக்கம் அளித்தது.\n\n"
+                    "இதனுடன் சென்னை மஹிந்திரா வேர்ல்ட் சிட்டி, சோழிங்கநல்லூர் உள்ளிட்ட வளாகங்களில் அனுபவ ஊழியர்களுக்கான வருடாந்திர மதிப்பாய்வும் கடுமையாக்கப்பட்டு, கீழ் தரமதிப்பீடு பெற்றவர்களுக்கு 30–60 நாள் PIP விதிக்கப்படுகிறது."
+                ),
             },
             {
-                "h_en": "What freshers should do after a training exit",
+                "h_en": "If you are a fresher affected after campus training",
                 "h_ta": "பயிற்சி முடிவில் வெளியேற்றப்பட்ட புதிய பட்டதாரிகள் என்ன செய்யலாம்?",
-                "p_en": "A trainee separation does not end your IT career. Keep your training completion or separation letter safe, list the real coding projects you built during training on your resume, and target mid-sized product firms in Chennai, Coimbatore, and Trichy that hire directly on hands-on coding tests.",
-                "p_ta": "பயிற்சித் தேர்வில் வெளியேறுவது உங்கள் வாழ்க்கையின் முடிவு அல்ல. கடிதத்தைப் பாதுகாப்பாக வைத்து, நீங்கள் கற்ற திறன்களை ரெஸ்யூமில் குறிப்பிட்டு, சென்னை, கோவை, திருச்சியில் உள்ள நடுத்தர நிறுவனங்களில் நேரடியாக விண்ணப்பியுங்கள்.",
+                "p_en": (
+                    "Being released after months of waiting for an onboarding letter feels deeply discouraging, yet it does not stain your long-term career. Keep your offer letter, training duration record, and separation/relieving letter neatly filed.\n\n"
+                    "Build your resume around the exact programming languages, SQL/database queries, and capstone projects you completed during training. Mid-sized software companies, SaaS startups, and banking tech hubs in Chennai, Coimbatore, Madurai, and Trichy evaluate freshers through practical coding tests and rarely hold a large-firm trainee exit against candidates who communicate clearly."
+                ),
+                "p_ta": (
+                    "பயிற்சித் தேர்வில் வெளியேற்றப்படுவது மன உளைச்சலைத் தந்தாலும் அது உங்கள் எதிர்காலத்தை முடித்துவிடாது. ஆஃபர் கடிதம், பயிற்சி சான்று மற்றும் வெளியேற்றக் கடிதத்தைப் பத்திரமாக வைத்திருங்கள்.\n\n"
+                    "பயிற்சியின்போது நீங்கள் கற்ற புரோகிராமிங், SQL மற்றும் ப்ராஜெக்ட் விவரங்களை ரெஸ்யூமில் தெளிவாகக் குறிப்பிடுங்கள். சென்னை, கோவை, மதுரை, திருச்சியில் உள்ள நடுத்தர மென்பொருள் மற்றும் SaaS நிறுவனங்கள் நேரடி கோடிங் திறனைப் பார்த்தே பணியமர்த்துகின்றன."
+                ),
             },
             {
-                "h_en": "Handling a sudden PIP without losing notice pay",
-                "h_ta": "திடீர் PIP வந்தால் நோட்டீஸ் சம்பளத்தை இழக்காமல் கையாள்வது எப்படி?",
-                "p_en": "Ask HR in writing for measurable PIP goals and confirm whether notice period salary is paid if you exit before the PIP ends. Do not sign a backdated or 'immediate resignation without notice pay' letter under panic.",
-                "p_ta": "PIP இலக்குகளை எழுத்துப்பூர்வமாகக் கேளுங்கள். இடையில் வெளியேறினால் நோட்டீஸ் சம்பளம் கிடைக்குமா என்பதை மெயிலில் உறுதிப்படுத்தாமல் அவசரப்பட்டு கையெழுத்திட வேண்டாம்.",
+                "h_en": "Handling an experienced-hire PIP without losing notice pay",
+                "h_ta": "அனுபவ ஊழியர் PIP வந்தால் நோட்டீஸ் சம்பளத்தை இழக்காமல் கையாள்வது",
+                "p_en": (
+                    "If you are placed on a PIP, stay calm and email HR requesting measurable weekly goals in writing. At the same time, begin interviewing outside immediately so you control your timeline.\n\n"
+                    "Check your appointment letter's exact notice period clause before signing any exit paperwork. Never sign a backdated letter or a waiver giving up notice pay under verbal pressure; ask HR to confirm payout dates and a clean relieving letter without negative performance remarks by email."
+                ),
+                "p_ta": (
+                    "உங்களை PIP-இல் வைத்தால் பதறாமல், வாராந்திர அளவிடக்கூடிய இலக்குகளை மெயிலில் கேளுங்கள். அதே நேரத்தில் வெளி நிறுவன நேர்காணல்களையும் தொடங்கிவிடுங்கள்.\n\n"
+                    "ஆஃபர் கடிதத்தில் உள்ள நோட்டீஸ் கால விதியைச் சரிபாருங்கள். வாய்மொழி அழுத்தத்தால் நோட்டீஸ் சம்பளத்தை விட்டுக்கொடுக்கும் கடிதத்தில் கையெழுத்திட வேண்டாம்; பணம் வரும் தேதி மற்றும் எதிர்மறைக் குறிப்பு இல்லாத ரிலீவிங் கடிதத்தை மெயிலில் உறுதிப்படுத்துங்கள்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Ask HR in writing for measurable PIP targets and confirm notice period payout rules before signing anything.",
+            "Check your relieving or separation letter carefully to confirm no negative performance language is printed.",
+            "Verify your PF account's Date of Exit on the EPFO portal within 30–60 days so future background checks stay clean.",
+            "Avoid paid WhatsApp agents claiming 'backdoor IT re-entry' or 'assured placement' — genuine companies never charge candidates.",
+        ),
+        "checklist_ta": (
+            "PIP இலக்குகளையும் நோட்டீஸ் சம்பள விவரத்தையும் மெயிலில் உறுதிப்படுத்தாமல் எந்தக் கடிதத்திலும் கையெழுத்திட வேண்டாம்.",
+            "ரிலீவிங் அல்லது வெளியேற்றக் கடிதத்தில் எதிர்மறைக் குறிப்புகள் இல்லாமல் உள்ளதா என்பதைச் சரிபாருங்கள்.",
+            "30–60 நாட்களுக்குள் EPFO தளத்தில் உங்கள் PF வெளியேற்றத் தேதி (Date of Exit) சரியாக உள்ளதா எனப் பாருங்கள்.",
+            "பணம் கட்டினால் 'மீண்டும் பெரிய IT நிறுவனத்தில் வேலை' எனச் சொல்லும் போலி முகவர்களைத் தவிர்க்கவும்.",
+        ),
+        "sources": (
+            {
+                "name_en": "The Hindu — Business & IT Workplace Reports",
+                "name_ta": "The Hindu — வணிகம் & IT பணிச்சூழல் செய்திகள்",
+                "note_en": "Coverage of Mysuru campus trainee assessment separations and labour department responses.",
+                "note_ta": "மைசூரு பயிற்சித் தேர்வு வெளியேற்றங்கள் மற்றும் தொழிலாளர் துறை நடவடிக்கைகள் குறித்த செய்திகள்.",
+                "url": "https://www.thehindu.com/business/",
+                "official": False,
+            },
+            {
+                "name_en": "Moneycontrol — IT Services & Career News",
+                "name_ta": "Moneycontrol — IT & வேலைவாய்ப்புச் செய்திகள்",
+                "note_en": "Reports on trainee ex-gratia terms, NITES filings, and appraisal/PIP cycles across Indian IT.",
+                "note_ta": "பயிற்சி ஊழியர் இழப்பீடு, NITES புகார்கள் மற்றும் மதிப்பாய்வு PIP செய்திகள்.",
+                "url": "https://www.moneycontrol.com/news/business/",
+                "official": False,
+            },
+            {
+                "name_en": "Samadhan Portal — Ministry of Labour & Employment",
+                "name_ta": "சமாதான் தளம் — மத்திய தொழிலாளர் நல அமைச்சகம்",
+                "note_en": "Official free government portal for industrial disputes and statutory wage grievances.",
+                "note_ta": "ஊதிய மற்றும் பணி உரிமைப் புகார்களுக்கான அதிகாரப்பூர்வ இலவச அரசு தளம்.",
+                "url": "https://samadhan.labour.gov.in/",
+                "official": True,
             },
         ),
     },
@@ -96,32 +237,90 @@ LAYOFF_NEWS = (
         "cat_en": "IT Services & MNCs",
         "cat_ta": "IT நிறுவனங்கள்",
         "company": "Wipro",
+        "dateline_en": "Chennai / Bengaluru",
+        "dateline_ta": "சென்னை / பெங்களூரு",
         "published": "2026-12-15",
-        "read_mins": 4,
-        "title_en": "Wipro Restructuring & Mid-Level Management Cuts: Severance, Gratuity & Career Reset",
-        "title_ta": "Wipro மறுசீரமைப்பு & நடுத்தர மேலாளர் பணிநீக்கங்கள்: கிராஜுவிட்டி & அடுத்தகட்ட திட்டம்",
-        "summary_en": "Flatter org layers across Wipro and peer IT firms have put project managers and delivery leads (8–15 years experience) under scrutiny. Here is what to verify in your exit package.",
-        "summary_ta": "Wipro போன்ற IT நிறுவனங்களில் நிர்வாக அடுக்குகள் குறைக்கப்படுவதால் 8–15 ஆண்டு அனுபவ மேலாளர்கள் பாதிக்கப்படுகின்றனர். வெளியேறும்போது சரிபார்க்க வேண்டியவை இங்கே.",
-        "takeaway_en": "Mid-career exits often involve 4.5+ years of tenure — always verify gratuity eligibility, unused privilege leave cash, and office family health insurance portability.",
-        "takeaway_ta": "4.5 ஆண்டுகளுக்கு மேல் பணி செய்திருந்தால் கிராஜுவிட்டி தகுதி, மீதி விடுப்புப் பணம் மற்றும் குடும்ப மருத்துவக் காப்பீட்டை தனிப்பட்ட பாலிசியாக மாற்றுவதை மறக்காதீர்கள்.",
+        "read_mins": 5,
+        "title_en": "Mid-level managers under pressure at Wipro and peer IT firms: How to protect your exit dues",
+        "title_ta": "Wipro மற்றும் IT நிறுவனங்களில் நடுத்தர மேலாளர் ஆள்குறைப்பு: என்ன நடந்தது & இறுதித் தொகை பாதுகாப்பு",
+        "summary_en": "Operating-model restructuring and flatter delivery pyramids across Wipro and peer IT firms have put 8-to-15-year project managers under sharper scrutiny. Here is what changed and every rupee to check before signing off.",
+        "summary_ta": "Wipro உள்ளிட்ட IT நிறுவனங்களில் நிர்வாக அடுக்குகள் சுருக்கப்படுவதால் 8–15 ஆண்டு அனுபவ மேலாளர்கள் அதிக அழுத்தத்தைச் சந்திக்கின்றனர். என்ன மாற்றம் நடந்தது, வெளியேறும் முன் சரிபார்க்க வேண்டிய பண விவரங்கள் இங்கே.",
+        "takeaway_en": "Mid-career exits often cross the 4.5-year service mark — double-check your gratuity on (Basic + DA), unused earned leave cash, accrued variable pay, and family health insurance portability before your last working day.",
+        "takeaway_ta": "4.5 ஆண்டுகளுக்கு மேல் பணிபுரிந்திருந்தால் (Basic + DA) அடிப்படையிலான கிராஜுவிட்டி, மீதி விடுப்புப் பணம், நிலுவை போனஸ் மற்றும் குடும்ப மருத்துவக் காப்பீடு மாற்றத்தை (Portability) மறக்காதீர்கள்.",
         "sections": (
             {
-                "h_en": "Why mid-level layers are being trimmed",
-                "h_ta": "நடுத்தர மேலாளர் பதவிகள் ஏன் குறைக்கப்படுகின்றன?",
-                "p_en": "As global enterprise clients push for leaner delivery pyramids and AI-assisted reporting, IT services firms such as Wipro have consolidated delivery units across Chennai (Sholinganallur/CDC) and Bengaluru. Non-hands-on coordination roles are frequently merged into technical lead positions.",
-                "p_ta": "செலவுக் குறைப்பு மற்றும் AI கருவிகளின் வருகையால், நேரடி தொழில்நுட்பப் பணி இல்லாத மேலாளர் பதவிகள் ஒருங்கிணைக்கப்பட்டு வருகின்றன.",
+                "h_en": "What happened: Flatter org layers and margin restructuring",
+                "h_ta": "என்ன நடந்தது: நிர்வாக அடுக்குக் குறைப்பு & லாப வரம்பு மறுசீரமைப்பு",
+                "p_en": (
+                    "As documented in Wipro's quarterly earnings releases and coverage in Business Standard and Mint, Wipro and rival tier-1 IT service providers have spent the last several quarters streamlining Strategic Market Units (SMUs), cutting overlapping management layers, and improving operating margins after subdued consulting demand in North America and Europe.\n\n"
+                    "Across Chennai campuses such as Sholinganallur ELCOT SEZ and Guindy, as well as Bengaluru headquarters, purely administrative project management and delivery-coordination positions (typically 8 to 15 years of experience) are steadily being folded into hands-on technical architect or engineering manager roles."
+                ),
+                "p_ta": (
+                    "Wipro-வின் காலாண்டு நிதி அறிக்கைகள் மற்றும் Business Standard, Mint செய்திகளின்படி, வட அமெரிக்கா மற்றும் ஐரோப்பாவில் ஆலோசனைத் தேவை மந்தமானதைத் தொடர்ந்து Wipro மற்றும் சக IT நிறுவனங்கள் நிர்வாக அடுக்குகளைக் குறைத்து செலவுக் கட்டுப்பாட்டைத் தீவிரப்படுத்தியுள்ளன.\n\n"
+                    "சென்னை சோழிங்கநல்லூர் ELCOT SEZ, கிண்டி மற்றும் பெங்களூரு வளாகங்களில் நேரடி தொழில்நுட்பப் பணி இன்றி ஒருங்கிணைப்பு மட்டும் செய்யும் 8–15 ஆண்டு அனுபவ மேலாளர் பதவிகள், டெக்னிக்கல் ஆர்க்கிடெக்ட் மற்றும் என்ஜினீயரிங் மேலாளர் பதவிகளுடன் இணைக்கப்படுகின்றன."
+                ),
             },
             {
-                "h_en": "Financial items senior staff often overlook",
-                "h_ta": "மூத்த ஊழியர்கள் அடிக்கடி தவறவிடும் பண விவரங்கள்",
-                "p_en": "Check your exact Basic salary for gratuity (15/26 × Basic × completed years), accumulated earned leave balance, quarterly variable pay already accrued, and conversion of corporate family health cover before your last working day.",
-                "p_ta": "கிராஜுவிட்டி கணக்கீடு (15/26 × Basic × ஆண்டுகள்), மீதி விடுப்பு நாட்கள், நிலுவையில் உள்ள போனஸ் மற்றும் குடும்ப மருத்துவக் காப்பீடு மாற்றம் ஆகியவற்றை கடைசி நாளுக்கு முன்பே உறுதி செய்யுங்கள்.",
+                "h_en": "Payout items senior employees frequently overlook",
+                "h_ta": "மூத்த ஊழியர்கள் அடிக்கடி தவறவிடும் இறுதிப் பண விவரங்கள்",
+                "p_en": (
+                    "Experienced staff walking out of an unexpected HR call often focus only on the relieving letter and miss lakhs in statutory or contractual dues. Verify four items line by line: (1) full notice pay in lieu if released early, (2) gratuity calculated as (15 / 26) × last drawn (Basic + DA) × completed years of service, (3) encashment of accumulated earned/privilege leave, and (4) quarterly variable pay or approved expense claims already earned.\n\n"
+                    "Do not overlook medical cover: corporate group family insurance ends at midnight on your Last Working Day. Initiate insurer portability at least 15 days beforehand so parents' and family pre-existing waiting periods stay intact."
+                ),
+                "p_ta": (
+                    "திடீர் HR சந்திப்பில் பல மூத்த ஊழியர்கள் ரிலீவிங் கடிதத்தை மட்டும் பார்த்துவிட்டு லட்சக்கணக்கான ரூபாய் உரிமைகளைச் சரிபார்க்கத் தவறுகிறார்கள். நான்கு விவரங்களைக் கட்டாயம் சரிபாருங்கள்: (1) முழு நோட்டீஸ் கால சம்பளம், (2) (15 / 26) × கடைசி (Basic + DA) × பணி ஆண்டுகள் என்ற கிராஜுவிட்டி, (3) மீதமுள்ள விடுப்புப் பணம், (4) ஏற்கனவே சேர வேண்டிய காலாண்டு போனஸ்/பயணப் படியின் நிலுவை.\n\n"
+                    "அலுவலகக் குடும்ப மருத்துவக் காப்பீடு கடைசி வேலை நாளோடு முடிந்துவிடும். காத்திருப்புக் காலத்தை இழக்காமல் இருக்க 15 நாட்கள் முன்பே Portability கோரிக்கை அளியுங்கள்."
+                ),
             },
             {
-                "h_en": "Rebuilding your profile at 8–15 years experience",
-                "h_ta": "8–15 ஆண்டு அனுபவத்துடன் புதிய வேலைக்குத் தயாராவது எப்படி?",
-                "p_en": "Avoid applying with a generic 'team manager' resume. Highlight concrete outcomes — cloud migrations delivered, SLA improvements, cost saved, or client accounts scaled — and explore Tamil Nadu GCC engineering manager and consulting roles.",
-                "p_ta": "பொதுவான மேலாளர் ரெஸ்யூமுக்குப் பதில், நீங்கள் முடித்த திட்டங்கள், சேமித்த செலவு, தொழில்நுட்பத் திறன்கள் ஆகியவற்றைத் தெளிவாகக் குறிப்பிடுங்கள்.",
+                "h_en": "Repositioning an 8–15 year resume for Chennai and Bengaluru GCCs",
+                "h_ta": "8–15 ஆண்டு அனுபவ ரெஸ்யூமை இன்றைய GCC சந்தைக்கு ஏற்ப மாற்றுவது",
+                "p_en": (
+                    "Hiring leaders at Chennai GCCs, BFSI tech hubs, and mid-sized product companies skip generic 'managed a 25-member delivery team' resumes. Lead with tangible business outcomes — cloud migration savings, SLA uptime gains, platform modernisation, or client account growth.\n\n"
+                    "Pair your delivery leadership with current hands-on fluency in cloud cost ops, data pipelines, security governance, or AI-assisted engineering workflows, and lean on warm referrals from former clients and engineering peers."
+                ),
+                "p_ta": (
+                    "'25 பேர் கொண்ட அணியை வழிநடத்தினேன்' என்ற பொதுவான வரிகளுக்குப் பதில் நீங்கள் சேமித்த செலவு, மேம்படுத்திய SLA செயல்திறன் மற்றும் நவீனமாக்கிய தொழில்நுட்பங்களை எண்களுடன் குறிப்பிடுங்கள்.\n\n"
+                    "சென்னை GCC மற்றும் வங்கி டெக் மையங்களில் முன்னாள் சக ஊழியர்கள் வழியாக நேரடி பரிந்துரை (Referral) பெறுவது விரைவான நேர்காணல் வாய்ப்பைத் தரும்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Check if your tenure has crossed 4 years and 240 days — verify gratuity eligibility on exact (Basic + DA).",
+            "Download earned leave balances, quarterly variable pay letters, and last 6 payslips before portal access ends.",
+            "Request corporate health insurance portability at least 15 days before your Last Working Day.",
+            "Map your savings plus estimated final settlement against monthly EMIs and school fees so you negotiate calmly.",
+        ),
+        "checklist_ta": (
+            "உங்கள் பணிக்காலம் 4 ஆண்டு 240 நாட்களைத் தாண்டியுள்ளதா எனப் பார்த்து (Basic + DA) அடிப்படையில் கிராஜுவிட்டியைச் சரிபாருங்கள்.",
+            "நிறுவன போர்டல் அணுகல் முடிவதற்குள் மீதி விடுப்பு நாட்கள், போனஸ் கடிதங்கள் மற்றும் 6 மாத ரசீதுகளைச் சேமித்து வையுங்கள்.",
+            "குடும்ப மருத்துவக் காப்பீட்டை இழக்காமல் இருக்க கடைசி வேலை நாளுக்கு 15 நாட்கள் முன்பே Portability கோரிக்கை அளியுங்கள்.",
+            "உங்கள் சேமிப்பும் இறுதித் தொகையும் எத்தனை மாதம் EMI மற்றும் குடும்பச் செலவைத் தாங்கும் என்பதை முன்கூட்டியே கணக்கிடுங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "Business Standard — IT Services & Corporate Restructuring",
+                "name_ta": "Business Standard — IT & நிறுவன மறுசீரமைப்புச் செய்திகள்",
+                "note_en": "Coverage of Wipro's operating-model changes, SMU realignments, and Indian IT margin drives.",
+                "note_ta": "Wipro நிர்வாக மறுசீரமைப்பு மற்றும் இந்திய IT நிறுவன லாப வரம்பு நடவடிக்கைகள் குறித்த செய்திகள்.",
+                "url": "https://www.business-standard.com/technology",
+                "official": False,
+            },
+            {
+                "name_en": "Mint — Indian IT Earnings & Workforce Analysis",
+                "name_ta": "Mint — இந்திய IT நிதி அறிக்கை & ஊழியர் பகுப்பாய்வு",
+                "note_en": "Quarterly analysis of mid-level pyramid flattening and utilisation across tier-1 IT firms.",
+                "note_ta": "முன்னணி IT நிறுவனங்களில் நடுத்தர மேலாளர் பதவிக் குறைப்பு குறித்த காலாண்டுப் பகுப்பாய்வு.",
+                "url": "https://www.livemint.com/technology",
+                "official": False,
+            },
+            {
+                "name_en": "Payment of Gratuity Act — Ministry of Labour & Employment",
+                "name_ta": "கிராஜுவிட்டி சட்டம் — மத்திய தொழிலாளர் நல அமைச்சகம்",
+                "note_en": "Official statutory rules governing gratuity calculation and the 30-day payout timeline.",
+                "note_ta": "கிராஜுவிட்டி கணக்கீடு மற்றும் 30 நாள் வழங்கல் விதிக்கான அதிகாரப்பூர்வ அரசு தளம்.",
+                "url": "https://labour.gov.in/",
+                "official": True,
             },
         ),
     },
@@ -131,32 +330,90 @@ LAYOFF_NEWS = (
         "cat_en": "IT Services & MNCs",
         "cat_ta": "IT நிறுவனங்கள்",
         "company": "Cognizant",
+        "dateline_en": "Chennai / Coimbatore",
+        "dateline_ta": "சென்னை / கோவை",
         "published": "2026-12-12",
-        "read_mins": 4,
-        "title_en": "Cognizant Project Ramp-Downs in Chennai & Coimbatore: Navigating Bench & Separation",
-        "title_ta": "சென்னை, கோவை Cognizant ப்ராஜெக்ட் குறைப்புகள்: பெஞ்ச் & பணி மாற்ற வழிகாட்டி",
-        "summary_en": "Chennai and Coimbatore are among Cognizant's largest India hubs. When a US or UK healthcare/BFSI account ramps down, knowing the 35-day bench window and notice pay rules makes all the difference.",
-        "summary_ta": "சென்னை மற்றும் கோவை Cognizant-இன் முக்கிய மையங்கள். வெளிநாட்டு ப்ராஜெக்ட் முடியும்போது பெஞ்ச் கால அவகாசம் மற்றும் நோட்டீஸ் சம்பளத்தை எவ்வாறு பாதுகாப்பது எனப் பாருங்கள்.",
-        "takeaway_en": "Use the first two weeks after a project release aggressively for both internal talent-market interviews and outside Chennai/Coimbatore GCC applications.",
-        "takeaway_ta": "ப்ராஜெக்ட் முடிந்த முதல் இரண்டு வாரங்களிலேயே உள் நேர்காணல்கள் மற்றும் வெளி நிறுவன விண்ணப்பங்கள் இரண்டையும் வேகமாகத் தொடங்குங்கள்.",
+        "read_mins": 5,
+        "title_en": "Cognizant project ramp-downs in Chennai and Coimbatore: Navigating bench rules and exit terms",
+        "title_ta": "சென்னை, கோவை Cognizant ப்ராஜெக்ட் குறைப்புகள்: என்ன நடந்தது & பெஞ்ச் வழிகாட்டி",
+        "summary_en": "Following Cognizant's NextGen optimisation programme and US healthcare/BFSI client shifts, Chennai and Coimbatore campuses feel project ramp-downs immediately. Here is what happened and how to protect your notice pay.",
+        "summary_ta": "Cognizant-இன் NextGen செலவுக் குறைப்புத் திட்டம் மற்றும் அமெரிக்க ஹெல்த்கேர்/BFSI ப்ராஜெக்ட் மாற்றங்கள் சென்னை, கோவை வளாகங்களில் உடனடி தாக்கத்தை ஏற்படுத்துகின்றன. முழு விவரம் இங்கே.",
+        "takeaway_en": "Treat the first 14 days after a project release as prime time — pursue internal project openings and outside Chennai or Coimbatore GCC interviews at the same time.",
+        "takeaway_ta": "ப்ராஜெக்ட் முடிந்த முதல் 14 நாட்களை மிக முக்கியமாகப் பயன்படுத்தி உள் வாய்ப்புகள் மற்றும் சென்னை/கோவை வெளி நிறுவன நேர்காணல்கள் இரண்டையும் வேகமாகத் தொடங்குங்கள்.",
         "sections": (
             {
-                "h_en": "Impact on Chennai (SIPCOT/MEPZs) and Coimbatore (CHIL SEZ)",
-                "h_ta": "சென்னை & கோவை வளாகங்களில் ஏற்படும் தாக்கம்",
-                "p_en": "Because Cognizant employs tens of thousands across Chennai and Coimbatore's Saravanampatti SEZ, every restructuring or client ramp-down directly ripples through Tamil Nadu's local IT job market. Healthcare, insurance, and legacy testing projects have seen the sharpest automation shifts.",
-                "p_ta": "சென்னை சிறுசேரி மற்றும் கோவை சரவணம்பட்டி SEZ வளாகங்களில் ஆயிரக்கணக்கானோர் பணிபுரிவதால், ப்ராஜெக்ட் மாற்றங்கள் தமிழ்நாடு IT சந்தையில் உடனடி தாக்கத்தை ஏற்படுத்துகின்றன.",
+                "h_en": "What happened: NextGen optimisation and US account ramp-downs",
+                "h_ta": "என்ன நடந்தது: NextGen செலவுக் குறைப்பு & வெளிநாட்டு ப்ராஜெக்ட் மாற்றங்கள்",
+                "p_en": (
+                    "As reported in Cognizant's SEC quarterly filings, Reuters, and The Economic Times, the company launched its multi-year NextGen cost-optimisation programme to simplify corporate overhead, consolidate office real estate, and tighten bench utilisation across its India delivery network. With tens of thousands of staff based in Chennai (SIPCOT Siruseri, MEPZ Tambaram, Sholinganallur, and DLF IT Park) and Coimbatore (CHIL SEZ IT Park at Keeranatham/Saravanampatti), every US healthcare, insurance, or BFSI account ramp-down ripples rapidly through Tamil Nadu's IT market.\n\n"
+                    "Because dozens of engineers from the same account often hit the unbilled pool in the same month, waiting until the final week of a 35-day bench window leaves you competing in a crowded queue."
+                ),
+                "p_ta": (
+                    "Cognizant-இன் காலாண்டு SEC அறிக்கைகள், Reuters மற்றும் The Economic Times செய்திகளின்படி, அலுவலகச் செலவுகளைக் குறைக்கவும் பெஞ்ச் பயன்பாட்டைக் கட்டுப்படுத்தவும் நிறுவனம் NextGen மறுசீரமைப்புத் திட்டத்தைச் செயல்படுத்தியது. சென்னை (சிறுசேரி SIPCOT, தாம்பரம் MEPZ, சோழிங்கநல்லூர், DLF IT பார்க்) மற்றும் கோவை (கீரணத்தம் / சரவணம்பட்டி CHIL SEZ) வளாகங்களில் பல்லாயிரக்கணக்கானோர் பணிபுரிவதால், அமெரிக்க ஹெல்த்கேர் மற்றும் BFSI ப்ராஜெக்டுகள் குறையும்போது தமிழ்நாடு IT சந்தையில் உடனடி தாக்கம் தெரிகிறது.\n\n"
+                    "ஒரே ப்ராஜெக்டிலிருந்து பலர் ஒரே மாதத்தில் பெஞ்சுக்கு வருவதால் 35 நாள் அவகாசத்தின் கடைசி வாரம் வரை காத்திருக்காமல் முதல் வாரத்திலேயே செயல்படுவது அவசியம்."
+                ),
             },
             {
-                "h_en": "What to confirm before signing any mutual separation",
+                "h_en": "What to verify before signing a mutual separation",
                 "h_ta": "வெளியேற்றக் கடிதத்தில் கையெழுத்திடும் முன் சரிபார்க்க வேண்டியவை",
-                "p_en": "Confirm your exact Last Working Day (LWD), whether your full notice period is paid in lieu, your leave encashment count, and written confirmation that your Experience & Relieving Letter will not mention negative performance remarks.",
-                "p_ta": "கடைசி வேலை நாள் (LWD), நோட்டீஸ் கால சம்பளம், மீதி விடுப்புப் பணம் மற்றும் எதிர்மறைக் குறிப்பு இல்லாத ரிலீவிங் கடிதம் ஆகியவற்றை மெயிலில் உறுதிப்படுத்திக் கொள்ளுங்கள்.",
+                "p_en": (
+                    "If HR proposes a mutual separation after an unbilled cycle, pause and read every clause carefully. Confirm your exact Last Working Day, whether full notice period salary (typically 60 or 90 days depending on grade) will be paid in lieu, your unused earned leave cash, and the settlement credit timeline.\n\n"
+                    "Request written confirmation by email that your Experience and Relieving Letter will state standard separation with zero negative performance wording — a crucial detail for background checks at future employers."
+                ),
+                "p_ta": (
+                    "பெஞ்ச் காலத்திற்குப் பின் HR பரஸ்பர வெளியேற்றம் (Mutual Separation) குறித்துப் பேசினால் ஒவ்வொரு வரியையும் நிதானமாகப் படியுங்கள். கடைசி வேலை நாள் (LWD), பதவிக்கு ஏற்ப 60 அல்லது 90 நாள் முழு நோட்டீஸ் சம்பளம், மீதி விடுப்புப் பணம் மற்றும் பணம் வரவு வைக்கப்படும் தேதி ஆகியவற்றை மெயிலில் உறுதிப்படுத்துங்கள்.\n\n"
+                    "அடுத்த நிறுவனத்தின் பின்னணி சரிபார்ப்பு (BGV) சுமூகமாக நடக்க, எதிர்மறைக் குறிப்பு இல்லாத அனுபவ மற்றும் ரிலீவிங் கடிதம் வழங்கப்படும் என்பதையும் எழுத்துப்பூர்வமாகப் பெறுங்கள்."
+                ),
             },
             {
-                "h_en": "Watch out for fake 'immediate backdoor' scams after bench news",
-                "h_ta": "பெஞ்ச் செய்திக்குப் பின் வரும் போலி வேலை மோசடிகள்",
-                "p_en": "Whenever restructuring news trends in Chennai or Coimbatore, fake WhatsApp recruiters message laid-off engineers asking ₹999–₹5,000 for 'ATS resume upgrade' or 'direct interview slot'. Always run doubtful messages through our Fake Job / HR Check tool.",
-                "p_ta": "பணிநீக்கச் செய்தி பரவும்போதெல்லாம் போலி WhatsApp HR-கள் ₹999 ரெஸ்யூம் கட்டணம் அல்லது நேரடி நேர்காணல் கட்டணம் கேட்பார்கள். ஒருபோதும் பணம் செலுத்த வேண்டாம்.",
+                "h_en": "Beware of fake 'immediate placement' WhatsApp scams",
+                "h_ta": "பெஞ்ச் செய்திகளுக்குப் பின் வரும் போலி WhatsApp வேலை மோசடிகள்",
+                "p_en": (
+                    "Whenever bench or restructuring news trends in Chennai or Coimbatore tech groups, scam recruiters immediately target laid-off engineers on WhatsApp and Telegram — demanding ₹999 to ₹5,000 for 'ATS resume rebuilding', 'direct HR interview slots', or 'refundable laptop deposits'.\n\n"
+                    "No legitimate MNC, GCC, or hiring partner charges candidates a single rupee. Always check suspicious messages using our Fake Job / HR Check tool before replying or sharing Aadhaar/PAN copies."
+                ),
+                "p_ta": (
+                    "சென்னை, கோவை IT வட்டாரங்களில் பெஞ்ச் செய்திகள் பரவும்போதெல்லாம், போலி முகவர்கள் WhatsApp-இல் தொடர்புகொண்டு 'ATS ரெஸ்யூம் மாற்றம்', 'நேரடி நேர்காணல் ஸ்லாட்' அல்லது 'லேப்டாப் டெபாசிட்' என ₹999 முதல் ₹5,000 வரை கேட்பார்கள்.\n\n"
+                    "எந்த உண்மையான நிறுவனமும் வேலைக்குப் பணம் கேட்காது. சந்தேகமான HR செய்தி வந்தால் பதில் அனுப்பும் முன் எங்கள் போலி வேலை / HR சோதனை கருவியில் சரிபாருங்கள்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Apply actively on the internal talent marketplace from Day 1 of bench and save email confirmations.",
+            "Verify your grade's exact notice period (60 vs 90 days) in your offer letter before any HR exit call.",
+            "Collect an official IT asset return receipt when handing back your laptop and ID badge.",
+            "Target Chennai healthcare analytics, BFSI GCCs, and Coimbatore product engineering firms while your domain experience is current.",
+        ),
+        "checklist_ta": (
+            "பெஞ்ச் முதல் நாளிலிருந்தே உள் வாய்ப்புகளுக்கு விண்ணப்பித்து மெயில் ஆதாரங்களைச் சேமித்து வையுங்கள்.",
+            "HR அழைப்பிற்கு முன்பே உங்கள் ஆஃபர் கடிதத்தில் உள்ள நோட்டீஸ் காலத்தை (60 அல்லது 90 நாட்கள்) சரிபாருங்கள்.",
+            "லேப்டாப் மற்றும் அடையாள அட்டையை ஒப்படைக்கும்போது அதிகாரப்பூர்வ ரசீதை மெயிலில் பெறுங்கள்.",
+            "சென்னை ஹெல்த்கேர்/வங்கி GCC நிறுவனங்களிலும் கோவை மென்பொருள் நிறுவனங்களிலும் உடனடியாக விண்ணப்பியுங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "Reuters — Technology & Global IT Services",
+                "name_ta": "Reuters — உலகளாவிய டெக் & IT சேவைச் செய்திகள்",
+                "note_en": "Reporting on Cognizant's NextGen restructuring plan, real-estate consolidation, and workforce updates.",
+                "note_ta": "Cognizant-இன் NextGen மறுசீரமைப்புத் திட்டம் மற்றும் ஊழியர் மாற்றங்கள் குறித்த செய்திகள்.",
+                "url": "https://www.reuters.com/technology/",
+                "official": False,
+            },
+            {
+                "name_en": "The Economic Times — IT & Chennai Tech Corridor",
+                "name_ta": "The Economic Times — IT & சென்னை டெக் செய்திகள்",
+                "note_en": "Coverage of Cognizant India bench cycles, campus shifts, and Tamil Nadu hiring trends.",
+                "note_ta": "Cognizant இந்தியா பெஞ்ச் மாற்றங்கள் மற்றும் தமிழ்நாடு IT வேலை நிலவரம்.",
+                "url": "https://economictimes.indiatimes.com/tech/information-tech",
+                "official": False,
+            },
+            {
+                "name_en": "EPFO Unified Member Portal",
+                "name_ta": "EPFO அதிகாரப்பூர்வ உறுப்பினர் தளம்",
+                "note_en": "Official portal to track PF credits, UAN passbook, and Date of Exit after separation.",
+                "note_ta": "பணிநீக்கத்திற்குப் பின் PF இருப்பு மற்றும் Date of Exit சரிபார்க்கும் அதிகாரப்பூர்வ தளம்.",
+                "url": "https://unifiedportal-mem.epfindia.gov.in/",
+                "official": True,
             },
         ),
     },
@@ -166,32 +423,80 @@ LAYOFF_NEWS = (
         "cat_en": "IT Services & MNCs",
         "cat_ta": "IT நிறுவனங்கள்",
         "company": "HCLTech · TechM · Accenture",
+        "dateline_en": "Chennai / Madurai",
+        "dateline_ta": "சென்னை / மதுரை",
         "published": "2026-12-09",
-        "read_mins": 4,
-        "title_en": "HCLTech, Tech Mahindra & Accenture Workforce Shifts: How TN Tech & BPO Staff Can Stay Ready",
-        "title_ta": "HCLTech, Tech Mahindra & Accenture பணி மாற்றங்கள்: தமிழ்நாடு ஊழியர்கள் தயாராவது எப்படி?",
-        "summary_en": "With major campuses in Chennai, Madurai, and Coimbatore, shifts in telecom, enterprise IT, and managed BPO contracts affect thousands across Tamil Nadu. Practical steps to stay ahead.",
-        "summary_ta": "சென்னை, மதுரை, கோவையில் பெரிய வளாகங்களைக் கொண்ட இந்நிறுவனங்களில் ஏற்படும் ப்ராஜெக்ட் மற்றும் BPO மாற்றங்களை எதிர்கொள்வதற்கான எளிய வழிமுறைகள்.",
-        "takeaway_en": "Do not wait for a client contract renewal date to check the market. Keep your skills current and build a 6-month family savings cushion.",
-        "takeaway_ta": "ப்ராஜெக்ட் முடியும் தேதி வரை காத்திருக்காமல் திறன்களை மேம்படுத்தி, குறைந்தபட்சம் 6 மாத குடும்பச் செலவுக்கான சேமிப்பை உருவாக்குங்கள்.",
+        "read_mins": 5,
+        "title_en": "Why HCLTech, Tech Mahindra and Accenture teams in Chennai and Madurai are seeing role shifts",
+        "title_ta": "சென்னை, மதுரை HCLTech, Tech Mahindra, Accenture அணிகளில் ஏன் பணி மாற்றங்கள் நடக்கின்றன?",
+        "summary_en": "Tech Mahindra's Project Fortius turnaround, Accenture's global GenAI realignment, and overseas telecom/BPO contract renewals are reshaping operations across Chennai, Madurai, and Coimbatore. Here is how to prepare early.",
+        "summary_ta": "Tech Mahindra-வின் Project Fortius சீரமைப்பு, Accenture-இன் AI மாற்றம் மற்றும் வெளிநாட்டு டெலிகாம்/BPO ஒப்பந்தப் புதுப்பிப்புகள் சென்னை, மதுரை, கோவை வளாகங்களில் தாக்கத்தை ஏற்படுத்துகின்றன.",
+        "takeaway_en": "Do not wait for a client contract end date to test the job market. Spot early project sunset signs, build a six-month family savings cushion, and keep your local Tamil Nadu network active.",
+        "takeaway_ta": "வாடிக்கையாளர் ஒப்பந்தம் முடியும் தேதி வரை காத்திருக்காமல், ப்ராஜெக்ட் குறையும் அறிகுறிகளை முன்கூட்டியே கவனித்து 6 மாத குடும்பச் சேமிப்பை உருவாக்குங்கள்.",
         "sections": (
             {
-                "h_en": "Why Madurai, Chennai & Coimbatore teams feel global contract shifts",
-                "h_ta": "மதுரை, சென்னை & கோவை அணிகளில் ஏற்படும் மாற்றங்கள்",
-                "p_en": "HCLTech (Chennai & Madurai), Tech Mahindra (Chennai), and Accenture (Chennai & Coimbatore) run large managed-services and BPO operations. When overseas telecom or retail clients automate Tier-1 support or consolidate vendors, local teams face rapid reskilling deadlines or role reductions.",
-                "p_ta": "வெளிநாட்டு டெலிகாம் மற்றும் சப்போர்ட் ஒப்பந்தங்கள் தானியங்கி (Automation) முறைக்கு மாறும்போது, சென்னை, மதுரை, கோவை அணிகளில் விரைவான திறன் மாற்றம் அல்லது ஆள்குறைப்பு ஏற்படுகிறது.",
+                "h_en": "What happened: Global turnaround plans and BPO automation",
+                "h_ta": "என்ன நடந்தது: நிறுவன மறுசீரமைப்புத் திட்டங்களும் BPO ஆட்டோமேஷனும்",
+                "p_en": (
+                    "Across recent earnings reports and coverage in Mint and The Economic Times, three major employers with deep Tamil Nadu footprints have been executing multi-year efficiency plans: Accenture's global workforce optimisation and pivot toward AI/cloud services, Tech Mahindra's three-year 'Project Fortius' turnaround aimed at recovering operating margins amid telecom-sector softness, and HCLTech's selective project transitions across managed IT and engineering services.\n\n"
+                    "With major campuses in Chennai (Sholinganallur, Ambattur), Madurai (ELCOT IT Park, Vadapalanji), and Coimbatore, overseas contract renewals now routinely demand 20–30% automation gains — steadily compressing Tier-1 helpdesk, voice BPO, and routine infrastructure monitoring seats."
+                ),
+                "p_ta": (
+                    "சமீபத்திய நிதி அறிக்கைகள் மற்றும் Mint, The Economic Times செய்திகளின்படி, தமிழ்நாட்டில் பெரிய வளாகங்களைக் கொண்ட மூன்று முக்கிய நிறுவனங்கள் செலவுக் கட்டுப்பாட்டு மாற்றங்களைச் செயல்படுத்தியுள்ளன: Accenture-இன் உலகளாவிய AI/Cloud மாற்றம், டெலிகாம் மந்தநிலையைச் சமாளிக்க Tech Mahindra அறிவித்த 'Project Fortius' லாப மீட்புத் திட்டம் மற்றும் HCLTech-இன் ப்ராஜெக்ட் மறுசீரமைப்புகள்.\n\n"
+                    "சென்னை (சோழிங்கநல்லூர், அம்பத்தூர்), மதுரை (வடபழஞ்சி ELCOT IT பார்க்) மற்றும் கோவை வளாகங்களில் வெளிநாட்டு ஒப்பந்தங்கள் புதுப்பிக்கப்படும்போது 20–30% ஆட்டோமேஷன் கோரப்படுவதால், L1 சப்போர்ட் மற்றும் வாய்ஸ் BPO பணியிடங்கள் குறைந்து வருகின்றன."
+                ),
             },
             {
-                "h_en": "Protecting your monthly EMI & family budget early",
-                "h_ta": "மாத EMI மற்றும் வீட்டுச் செலவை முன்கூட்டியே திட்டமிடுவது",
-                "p_en": "If your project enters a 'sunset' or 'transition' phase, calculate how many months your savings plus potential final settlement will cover rent and EMIs. Cut non-essential subscriptions early rather than taking high-interest personal loans.",
-                "p_ta": "ப்ராஜெக்ட் முடியும் அறிகுறி தெரிந்தவுடன் உங்கள் சேமிப்பும் இறுதி செட்டில்மென்ட்டும் எத்தனை மாதம் EMI/வாடகையைத் தாங்கும் எனக் கணக்கிடுங்கள். அதிக வட்டி கடன்களைத் தவிர்க்கவும்.",
+                "h_en": "Protecting your EMI and household cash flow early",
+                "h_ta": "வீட்டு EMI மற்றும் மாதச் செலவை முன்கூட்டியே காப்பது எப்படி?",
+                "p_en": (
+                    "Watch for practical warning signs before any HR call arrives: frozen backfill hiring on your floor, cancelled shift allowances, or sudden 'knowledge transfer' requests to automated workflows. The moment a client account enters sunset mode, calculate how many months your liquid savings plus estimated final settlement cover rent, groceries, and EMIs.\n\n"
+                    "Trimming non-essential spending early keeps you away from high-interest personal loans or credit-card debt if a job search takes 60 to 90 days."
+                ),
+                "p_ta": (
+                    "காலியான இடங்களுக்குப் புதிய ஆள் எடுக்காமல் இருப்பது, ஷிப்ட் படி குறைவது அல்லது திடீரென Knowledge Transfer கேட்பது போன்ற அறிகுறிகளை முன்கூட்டியே கவனியுங்கள். ப்ராஜெக்ட் முடியும் நிலை தெரிந்தவுடன் உங்கள் சேமிப்பும் இறுதி செட்டில்மென்ட்டும் எத்தனை மாதம் வாடகை மற்றும் EMI-யைத் தாங்கும் எனக் கணக்கிடுங்கள்.\n\n"
+                    "தேவையற்ற செலவுகளை முன்கூட்டியே குறைப்பது, வேலை தேடும் 2–3 மாதங்களில் அதிக வட்டி தனிநபர் கடனில் சிக்குவதைத் தடுக்கும்."
+                ),
             },
             {
-                "h_en": "Using public job requests to connect locally",
-                "h_ta": "உள்ளூர் வாய்ப்புகளைப் பெற பொதுப் பதிவு உதவும்",
-                "p_en": "Many hiring leads in Madurai, Coimbatore, and Chennai prefer immediate joiners who already live locally. Posting your exact skills and district publicly on வேலைPechu helps local managers and colleagues reply directly.",
-                "p_ta": "மதுரை, கோவை, சென்னையில் உடனே சேரக் கூடிய உள்ளூர் ஊழியர்களுக்கு நல்ல தேவை உள்ளது. உங்கள் திறனையும் மாவட்டத்தையும் வேலைPechu-இல் பதிவிடுங்கள்.",
+                "h_en": "Turning local availability into an advantage in Madurai, Coimbatore and Chennai",
+                "h_ta": "மதுரை, கோவை, சென்னையில் உள்ளூர் ஊழியர்களுக்கான சாதகம்",
+                "p_en": (
+                    "Hiring managers in tier-2 hubs like Madurai and Coimbatore — and hybrid teams across Chennai — increasingly favour immediate joiners who already live locally and will not drop out over relocation. Post your exact domain, shift readiness, and district on வேலைPechu so local leads and peers can reply publicly."
+                ),
+                "p_ta": (
+                    "மதுரை, கோவை போன்ற நகரங்களிலும் சென்னை ஹைப்ரிட் அணிகளிலும் இடமாற்றச் சிக்கல் இன்றி உடனே சேரக்கூடிய உள்ளூர் ஊழியர்களுக்கு நிறுவனங்கள் முன்னுரிமை அளிக்கின்றன. உங்கள் திறன், அனுபவம் மற்றும் மாவட்டத்தை வேலைPechu-இல் பொதுவாகப் பதிவிட்டு வாய்ப்புகளைப் பெறுங்கள்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "If you work in L1 IT support or voice BPO, add one adjacent skill — cloud ops, ServiceNow, SQL reporting, or healthcare RCM.",
+            "Save copies of shift-allowance payslips and attendance logs before a project transition closes portal access.",
+            "Use our Settlement & Savings Calculator to know your exact household runway in months.",
+            "State your district and immediate availability clearly on your resume and public job requests.",
+        ),
+        "checklist_ta": (
+            "L1 சப்போர்ட் அல்லது வாய்ஸ் BPO-இல் இருப்பவர்கள் Cloud Ops, ServiceNow, SQL அல்லது ஹெல்த்கேர் RCM போன்ற துணைத் திறனை வளர்த்துக்கொள்ளுங்கள்.",
+            "ப்ராஜெக்ட் மாற்றத்திற்கு முன்பே ஷிப்ட் அலவன்ஸ் ரசீதுகள் மற்றும் சம்பள விவரங்களைச் சேமித்து வையுங்கள்.",
+            "எங்கள் செட்டில்மென்ட் & சேமிப்புக் கருவியில் உங்கள் மாதச் செலவு எத்தனை மாதம் தாங்கும் என்பதைக் கணக்கிடுங்கள்.",
+            "உடனே சேரத் தயார் என்பதையும் உங்கள் மாவட்டத்தையும் ரெஸ்யூம் மற்றும் வேலைPechu பதிவில் தெளிவாகக் குறிப்பிடுங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "Mint — Indian IT Turnaround & BPO Coverage",
+                "name_ta": "Mint — இந்திய IT & BPO செய்திகள்",
+                "note_en": "Reporting on Tech Mahindra's Project Fortius, Accenture global workforce shifts, and HCLTech updates.",
+                "note_ta": "Tech Mahindra Project Fortius, Accenture மாற்றங்கள் மற்றும் HCLTech காலாண்டு செய்திகள்.",
+                "url": "https://www.livemint.com/technology",
+                "official": False,
+            },
+            {
+                "name_en": "The Economic Times — Tech & IT Services",
+                "name_ta": "The Economic Times — டெக் & IT சேவைகள்",
+                "note_en": "Coverage of telecom IT contract renewals, AI automation impact on BPO, and tier-2 city IT parks.",
+                "note_ta": "டெலிகாம் IT ஒப்பந்தங்கள், BPO ஆட்டோமேஷன் தாக்கம் மற்றும் மதுரை/கோவை IT பூங்கா செய்திகள்.",
+                "url": "https://economictimes.indiatimes.com/tech/information-tech",
+                "official": False,
             },
         ),
     },
@@ -201,32 +506,90 @@ LAYOFF_NEWS = (
         "cat_en": "Tech & Startups",
         "cat_ta": "டெக் & ஸ்டார்ட்அப்",
         "company": "Amazon India",
+        "dateline_en": "Chennai / Bengaluru",
+        "dateline_ta": "சென்னை / பெங்களூரு",
         "published": "2026-12-06",
-        "read_mins": 4,
-        "title_en": "Amazon India Corporate, Support & Operations Layoffs: Severance Terms & Pivot Advice",
-        "title_ta": "Amazon India நிறுவனப் பணிநீக்கங்கள்: செட்டில்மென்ட் விவரம் & புதிய வேலை வழிகாட்டி",
-        "summary_en": "Amazon's Chennai Perungudi tech/support offices and Tamil Nadu fulfilment operations have seen periodic team reorganisations. Here is what affected employees should check in severance letters.",
-        "summary_ta": "சென்னை பெருங்குடி Amazon அலுவலகம் மற்றும் தமிழ்நாடு செயல்பாட்டு அணிகளில் ஏற்படும் பணி மாற்றங்களில் ஊழியர்கள் சரிபார்க்க வேண்டிய முக்கிய விவரங்கள்.",
-        "takeaway_en": "Review notice pay, severance weeks per year of service, RSU vesting cut-off dates, and insurance continuity carefully before signing any release document.",
-        "takeaway_ta": "நோட்டீஸ் சம்பளம், கூடுதல் செவரன்ஸ் தொகை, RSU பங்குகள் மற்றும் மருத்துவக் காப்பீடு முடியும் தேதியை கையெழுத்திடும் முன் முழுமையாகச் சரிபாருங்கள்.",
+        "read_mins": 5,
+        "title_en": "Amazon India corporate and ops cuts: What happened and what to verify in your severance package",
+        "title_ta": "Amazon India கார்ப்பரேட் & செயல்பாட்டுப் பணிநீக்கங்கள்: என்ன நடந்தது & செவரன்ஸ் சரிபார்ப்பு",
+        "summary_en": "Successive global efficiency rounds at Amazon — spanning AWS, devices, retail seller services, and HR/recruiting — have periodically reached Chennai Perungudi and Bengaluru teams. Here is every severance, RSU, and insurance clause to check.",
+        "summary_ta": "AWS, டிவைசஸ், விற்பனையாளர் சேவை மற்றும் ஆளெடுப்புப் பிரிவுகளில் Amazon நடத்திய உலகளாவிய செலவுக் குறைப்பு நடவடிக்கைகள் சென்னை பெருங்குடி மற்றும் பெங்களூரு அணிகளையும் தொட்டுள்ளன. செவரன்ஸ், RSU சரிபார்ப்பு இங்கே.",
+        "takeaway_en": "Global tech severance packages usually include notice pay plus additional severance weeks and extended health cover — verify TDS tax treatment, RSU vesting cut-offs, and EPFO exit dates carefully.",
+        "takeaway_ta": "பெரிய டெக் நிறுவன செட்டில்மென்ட்டில் நோட்டீஸ் சம்பளத்துடன் கூடுதல் வார செவரன்ஸ் மற்றும் மருத்துவக் காப்பீடு நீட்டிப்பு இருக்கும்; TDS வரி, RSU தேதி மற்றும் PF வெளியேற்றத் தேதியைச் சரிபாருங்கள்.",
         "sections": (
             {
-                "h_en": "Which functions have seen reorganisations",
-                "h_ta": "எந்தப் பிரிவுகளில் மாற்றங்கள் நடந்துள்ளன?",
-                "p_en": "Global cost-efficiency drives at Amazon have impacted corporate support, devices, retail operations, HR/recruiting, and select engineering sub-teams across Chennai, Bengaluru, and Hyderabad.",
-                "p_ta": "சென்னை, பெங்களூரு, ஹைதராபாத் அணிகளில் கார்ப்பரேட் சப்போர்ட், சாதனப் பிரிவு, ஆளெடுப்பு மற்றும் சில தொழில்நுட்பப் பிரிவுகள் மறுசீரமைக்கப்பட்டுள்ளன.",
+                "h_en": "What happened: Global corporate streamlining reaches India hubs",
+                "h_ta": "என்ன நடந்தது: உலகளாவிய செலவுக் குறைப்பு இந்திய மையங்களை எட்டியது",
+                "p_en": (
+                    "As widely documented by Reuters, The Economic Times, and Moneycontrol across 2023–2026, Amazon has conducted periodic targeted restructurings across corporate functions — including People Experience & Technology (HR/recruiting), Devices & Services, AWS sales/support sub-teams, Prime Video/communications, and retail seller operations — alongside a push to flatten manager-to-contributor ratios globally.\n\n"
+                    "Because Amazon operates major corporate offices in Chennai (Perungudi SP Infocity and World Trade Center), Bengaluru, and Hyderabad, global unit reorganisations directly impact Indian corporate and support staff — even while warehouse and seasonal hiring continues in parallel."
+                ),
+                "p_ta": (
+                    "Reuters, The Economic Times மற்றும் Moneycontrol ஊடகங்களில் தொடர்ந்து பதிவானபடி, உலகளாவிய நிர்வாக அடுக்குகளைக் குறைக்கவும் செலவைக் கட்டுப்படுத்தவும் Amazon நிறுவனம் HR/ஆளெடுப்பு (PXT), டிவைசஸ், AWS சப்போர்ட், ரீடெய்ல் விற்பனையாளர் சேவை மற்றும் சில கார்ப்பரேட் துணைப் பிரிவுகளில் பல கட்ட மறுசீரமைப்புகளை நடத்தியுள்ளது.\n\n"
+                    "சென்னை (பெருங்குடி SP Infocity, WTC), பெங்களூரு மற்றும் ஹைதராபாத் அலுவலகங்களில் பெரிய கார்ப்பரேட் அணிகள் உள்ளதால், உலகளாவிய பிரிவு மாற்றங்கள் இந்திய ஊழியர்களையும் நேரடியாகப் பாதிக்கின்றன."
+                ),
             },
             {
-                "h_en": "Key items in a global tech severance package",
-                "h_ta": "பெரிய டெக் நிறுவன செட்டில்மென்ட்டில் கவனிக்க வேண்டியவை",
-                "p_en": "Global product firms often provide a base notice period plus additional weeks of severance pay and extended medical cover. Check the exact tax treatment (TDS) on severance pay, encashed leaves, and confirm your EPFO Date of Exit within 30 days.",
-                "p_ta": "நோட்டீஸ் சம்பளத்துடன் கூடுதல் வார சம்பளம், மருத்துவக் காப்பீடு நீட்டிப்பு, TDS வரி பிடித்தம் மற்றும் 30 நாட்களுக்குள் EPFO வெளியேற்றத் தேதி ஆகியவற்றைச் சரிபாருங்கள்.",
+                "h_en": "Four critical lines to check in any MNC severance letter",
+                "h_ta": "பன்னாட்டு நிறுவன செவரன்ஸ் கடிதத்தில் பார்க்க வேண்டிய 4 முக்கிய வரிகள்",
+                "p_en": (
+                    "Unlike cash-strapped startups, global tech multinationals generally offer structured severance agreements — yet employees still lose substantial money if they overlook the fine print. Check four lines first: (1) confirm that full notice pay is paid in addition to extra ex-gratia severance weeks rather than folded together; (2) check your exact RSU (Restricted Stock Unit) vesting calendar — if a major vest falls days after your proposed exit date, ask HR politely whether the separation date can align.\n\n"
+                    "(3) Note the exact expiry date of extended corporate medical cover for parents and dependents; and (4) save your final settlement tax breakdown so your chartered accountant or ITR filing claims eligible leave-encashment and gratuity exemptions."
+                ),
+                "p_ta": (
+                    "பன்னாட்டு நிறுவனங்கள் முறையான செவரன்ஸ் கடிதம் வழங்கினாலும், நுணுக்கமான விவரங்களைப் படிக்காமல் விட்டால் பெரிய பண இழப்பு ஏற்படும். நான்கு வரிகளைக் கட்டாயம் பாருங்கள்: (1) நோட்டீஸ் கால சம்பளம் கூடுதல் செவரன்ஸ் வாரங்களுடன் தனித்தனியாக வழங்கப்படுகிறதா; (2) உங்களிடம் RSU பங்குகள் இருந்தால் அவை கைக்கு வரும் (Vesting) தேதி வெளியேற்றத் தேதிக்கு மிக அருகில் உள்ளதா.\n\n"
+                    "(3) பெற்றோர் மற்றும் குடும்பத்தினருக்கான நீட்டிக்கப்பட்ட மருத்துவக் காப்பீடு எப்போது முடிகிறது; (4) வருமான வரித் தாக்கலுக்கு (ITR) இறுதி செட்டில்மென்ட் வரி பிடித்த அறிக்கையைப் பாதுகாப்பாகச் சேமித்து வையுங்கள்."
+                ),
             },
             {
-                "h_en": "How to talk about a team layoff in your next interview",
-                "h_ta": "அடுத்த நேர்காணலில் பணிநீக்கத்தைப் பற்றி எப்படிச் சொல்வது?",
-                "p_en": "Keep it short and matter-of-fact: 'Our regional business unit was restructured and my role was impacted along with the team. I am available to join immediately and excited about this role.' Recruiters respect calm clarity.",
-                "p_ta": "சுருக்கமாகவும் அமைதியாகவும் 'எங்கள் பிரிவு மறுசீரமைக்கப்பட்டதால் பலருடன் என் பதவியும் பாதிக்கப்பட்டது; இப்போது உடனே சேரத் தயார்' எனக் கூறுங்கள்.",
+                "h_en": "How to discuss a global reorganisation calmly in your next interview",
+                "h_ta": "அடுத்த நேர்காணலில் பணிநீக்கத்தைப் பற்றி அமைதியாகப் பேசுவது எப்படி?",
+                "p_en": (
+                    "Recruiters across Chennai, Bengaluru, and Hyderabad recognise global tech reorganisations immediately and do not treat them as individual performance failure. Keep your summary crisp: 'Our regional unit was restructured as part of a global reorganisation and my role was impacted along with the team. I can join immediately and focus on results from week one.'\n\n"
+                    "Avoid criticising your former employer — calm clarity earns trust and speeds up offer rollouts."
+                ),
+                "p_ta": (
+                    "உலகளாவிய டெக் மறுசீரமைப்புகளை இந்திய நேர்காணலாளர்கள் நன்கு புரிந்து வைத்திருக்கிறார்கள். சுருக்கமாக, 'உலகளாவிய மறுசீரமைப்பில் எங்கள் பிரிவு மாற்றியமைக்கப்பட்டதால் பலருடன் என் பதவியும் பாதிக்கப்பட்டது; இப்போது உடனே சேர்ந்து பணியாற்றத் தயாராக உள்ளேன்' எனச் சொல்லுங்கள்.\n\n"
+                    "பழைய நிறுவனத்தைக் குறை கூறாமல் அமைதியாகப் பேசுவது உங்கள் மீதான நம்பிக்கையை அதிகரிக்கும்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Confirm notice pay and severance weeks are itemised separately, plus gratuity if tenure crosses 4.5–5 years.",
+            "Download RSU broker statements and check vesting dates before internal SSO login ends.",
+            "Record the exact end date of extended corporate family/parent health insurance and arrange backup cover.",
+            "Verify your EPFO Date of Exit and keep your full settlement payslip ready for ITR filing.",
+        ),
+        "checklist_ta": (
+            "நோட்டீஸ் சம்பளமும் கூடுதல் செவரன்ஸ் தொகையும் தனித்தனியாக உள்ளதா மற்றும் கிராஜுவிட்டி விவரத்தைச் சரிபாருங்கள்.",
+            "அலுவலக லாகின் முடிவதற்குள் RSU பங்கு அறிக்கைகளையும் Vesting தேதிகளையும் பதிவிறக்கம் செய்து வையுங்கள்.",
+            "குடும்ப மருத்துவக் காப்பீடு முடியும் தேதியைக் குறித்து வைத்து, முன்கூட்டியே மாற்றுக் காப்பீடு ஏற்பாடு செய்யுங்கள்.",
+            "EPFO வெளியேற்றத் தேதியையும் வருமான வரித் தாக்கலுக்கான இறுதி சம்பள ரசீதையும் பாதுகாப்பாக வையுங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "Reuters — Global Big Tech Restructuring Coverage",
+                "name_ta": "Reuters — உலகளாவிய டெக் மறுசீரமைப்புச் செய்திகள்",
+                "note_en": "Reporting on Amazon's global corporate, AWS, devices, and manager-layer streamlining.",
+                "note_ta": "Amazon-இன் உலகளாவிய கார்ப்பரேட், AWS மற்றும் நிர்வாக அடுக்கு மாற்றங்கள் குறித்த செய்திகள்.",
+                "url": "https://www.reuters.com/technology/",
+                "official": False,
+            },
+            {
+                "name_en": "Moneycontrol — India Tech & Startup Layoffs Tracker",
+                "name_ta": "Moneycontrol — இந்திய டெக் & ஸ்டார்ட்அப் செய்திகள்",
+                "note_en": "Coverage of Amazon India corporate team reorganisations and severance practices.",
+                "note_ta": "Amazon India கார்ப்பரேட் அணி மாற்றங்கள் மற்றும் செவரன்ஸ் நடைமுறைச் செய்திகள்.",
+                "url": "https://www.moneycontrol.com/news/business/",
+                "official": False,
+            },
+            {
+                "name_en": "Income Tax India Portal (Form 26AS / AIS)",
+                "name_ta": "இந்திய வருமான வரித் துறை தளம்",
+                "note_en": "Official portal to verify TDS deposits on severance and leave encashment payouts.",
+                "note_ta": "செவரன்ஸ் மற்றும் விடுப்புப் பண TDS வரி விவரங்களைச் சரிபார்க்கும் அதிகாரப்பூர்வ தளம்.",
+                "url": "https://www.incometax.gov.in/",
+                "official": True,
             },
         ),
     },
@@ -236,32 +599,82 @@ LAYOFF_NEWS = (
         "cat_en": "Tech & Startups",
         "cat_ta": "டெக் & ஸ்டார்ட்அப்",
         "company": "Flipkart · Paytm · Swiggy",
+        "dateline_en": "Bengaluru / Chennai",
+        "dateline_ta": "பெங்களூரு / சென்னை",
         "published": "2026-12-03",
-        "read_mins": 4,
-        "title_en": "Flipkart, Paytm, Swiggy & Consumer Tech Cuts: Handling Sudden Exits & ESOP Questions",
-        "title_ta": "Flipkart, Paytm, Swiggy & ஸ்டார்ட்அப் பணிநீக்கங்கள்: சம்பளம், ESOP & அடுத்து என்ன?",
-        "summary_en": "Profitability pushes across India's consumer internet giants have led to recurring performance and restructuring cuts. Practical guidance for operations, sales, support, and tech staff.",
-        "summary_ta": "இந்திய முன்னணி ஆன்லைன் நிறுவனங்களில் செலவுக் குறைப்பால் ஏற்படும் பணிநீக்கங்களில் சேல்ஸ், ஆபரேஷன்ஸ் மற்றும் டெக் ஊழியர்கள் கவனிக்க வேண்டியவை.",
-        "takeaway_en": "Always get your pending incentives, notice pay, and relieving letter timeline in writing on your personal email before handing over your laptop.",
-        "takeaway_ta": "லேப்டாப் ஒப்படைக்கும் முன்பே நிலுவை ஊக்கத்தொகை, நோட்டீஸ் சம்பளம் மற்றும் ரிலீவிங் கடிதம் வரும் தேதியை தனிப்பட்ட மெயிலில் எழுத்துப்பூர்வமாகப் பெறுங்கள்.",
+        "read_mins": 5,
+        "title_en": "Inside the hiring and layoff cycle at Flipkart, Swiggy and Paytm",
+        "title_ta": "Flipkart, Swiggy, Paytm ஸ்டார்ட்அப் பணிநீக்கங்கள்: என்ன நடந்தது & ஊழியர் வழிகாட்டி",
+        "summary_en": "Annual performance trims at Flipkart, post-RBI restructuring at Paytm, and profitability discipline at Swiggy show how India's consumer internet sector has changed — impacting both Bengaluru tech teams and Tamil Nadu city ops.",
+        "summary_ta": "Flipkart-இன் வருடாந்திர மதிப்பாய்வுக் குறைப்புகள், RBI கட்டுப்பாட்டுக்குப் பிந்தைய Paytm மறுசீரமைப்பு மற்றும் Swiggy-இன் லாப இலக்கு மாற்றங்கள் ஊழியர்களை எப்படிப் பாதிக்கின்றன எனப் பார்ப்போம்.",
+        "takeaway_en": "Before returning your company laptop, get written confirmation on your personal email covering pending sales incentives, notice pay, ESOP exercise windows, and your relieving letter date.",
+        "takeaway_ta": "நிறுவன லேப்டாப்பை ஒப்படைக்கும் முன்பே நிலுவை ஊக்கத்தொகை, நோட்டீஸ் சம்பளம், ESOP கால அவகாசம் மற்றும் ரிலீவிங் கடிதம் வரும் தேதியைத் தனிப்பட்ட மெயிலில் எழுத்துப்பூர்வமாகப் பெறுங்கள்.",
         "sections": (
             {
-                "h_en": "Why consumer internet companies keep restructuring",
-                "h_ta": "ஆன்லைன் நிறுவனங்களில் ஏன் அடிக்கடி ஆள்குறைப்பு நடக்கிறது?",
-                "p_en": "Investor focus on unit economics, AI-driven customer support, and post-IPO cost targets have triggered repeated team reductions across e-commerce, fintech, and food-delivery firms—affecting both tech hubs and Tamil Nadu city operations teams.",
-                "p_ta": "லாப இலக்குகள் மற்றும் AI வாடிக்கையாளர் சேவை மாற்றங்களால் e-commerce, fintech மற்றும் டெலிவரி நிறுவனங்களின் நகர செயல்பாட்டு மற்றும் டெக் அணிகளில் மாற்றங்கள் நடக்கின்றன.",
+                "h_en": "What happened: From growth spending to quarterly profitability",
+                "h_ta": "என்ன நடந்தது: வேகமான விரிவாக்கத்திலிருந்து லாப இலக்கிற்கு மாற்றம்",
+                "p_en": (
+                    "Indian consumer internet leaders have moved firmly into a profitability-first phase, as widely tracked by The Economic Times, Mint, and Business Standard. Flipkart has tied annual performance reviews to tighter bottom-band exits (commonly reported in the 5–7% range across recent cycles) alongside selective product hiring. Paytm undertook deep workforce restructuring across sales, merchant operations, and support following the Reserve Bank of India's restrictions on Paytm Payments Bank, leaning heavily on AI-assisted customer service. Swiggy similarly tightened non-core verticals and regional operating costs ahead of and following its public listing.\n\n"
+                    "Across Tamil Nadu — from Chennai and Coimbatore to Madurai and Trichy — these shifts touch city-operations executives, merchant onboarding staff, territory sales leads, and support specialists just as much as Bengaluru engineers."
+                ),
+                "p_ta": (
+                    "The Economic Times, Mint மற்றும் Business Standard செய்திகளின்படி, இந்திய முன்னணி ஆன்லைன் நிறுவனங்கள் இப்போது லாபத்தை முதன்மைப்படுத்தும் கட்டத்திற்கு மாறியுள்ளன. Flipkart வருடாந்திர மதிப்பாய்வில் கீழ் நிலையில் உள்ள 5–7% ஊழியர்களைக் குறைக்கும் நடைமுறையைக் கடுமையாக்கியது. Paytm Payments Bank மீதான RBI கட்டுப்பாடுகளுக்குப் பிறகு Paytm நிறுவனம் சேல்ஸ், மெர்ச்சன்ட் ஆபரேஷன்ஸ் மற்றும் சப்போர்ட் பிரிவுகளில் பெரிய அளவிலான ஆள்குறைப்பை நடத்தி AI சேவைக்கு மாறியது. Swiggy-யும் பங்குச் சந்தை பட்டியலிடலை ஒட்டி செலவுக் கட்டுப்பாட்டைத் தீவிரப்படுத்தியது.\n\n"
+                    "பெங்களூரு டெக் ஊழியர்கள் மட்டுமல்லாது சென்னை, கோவை, மதுரை, திருச்சியில் பணியாற்றும் சேல்ஸ், மெர்ச்சன்ட் ஆன்போர்டிங் மற்றும் நகர செயல்பாட்டு ஊழியர்களும் இதனால் பாதிக்கப்படுகின்றனர்."
+                ),
             },
             {
-                "h_en": "Check ESOPs, variable incentives & asset handover",
-                "h_ta": "ESOP, போனஸ் மற்றும் லேப்டாப் ஒப்படைப்பு ரசீது",
-                "p_en": "If you hold vested ESOPs, check the post-termination exercise window in your grant letter—some startups give only 30–90 days. Also collect a signed or emailed IT asset handover acknowledgement when returning company devices so final settlement is not delayed.",
-                "p_ta": "உங்களிடம் ESOP பங்குகள் இருந்தால் வெளியேறிய பின் எத்தனை நாட்களுக்குள் அவற்றைப் பயன்படுத்தலாம் எனப் பாருங்கள். லேப்டாப் ஒப்படைத்த ரசீதை மெயிலில் கட்டாயம் பெறுங்கள்.",
+                "h_en": "Check vested ESOPs, accrued incentives and IT asset receipts",
+                "h_ta": "ESOP பங்குகள், சேல்ஸ் இன்சென்டிவ் மற்றும் லேப்டாப் ஒப்படைப்பு ரசீது",
+                "p_en": (
+                    "Two areas cause the most friction after a consumer-tech exit: pending sales/ops incentives and vested ESOPs. If you met monthly or quarterly targets before leaving, email HR and your reporting manager immediately (CC'ing your personal email) requesting written confirmation of eligible payouts.\n\n"
+                    "If you hold vested ESOPs, check your grant letter's post-termination exercise window — many startups allow only 30 to 90 days after exit before unexercised options lapse. Always take a signed or emailed IT handover receipt listing serial numbers when returning laptops, SIM cards, or field tablets so payroll cannot hold your settlement over 'unreturned assets'."
+                ),
+                "p_ta": (
+                    "ஸ்டார்ட்அப் வெளியேற்றத்திற்குப் பின் அதிக சிக்கல் வருவது சேல்ஸ் இன்சென்டிவ் மற்றும் ESOP பங்குகளில்தான். வெளியேறும் முன் நீங்கள் எட்டிய விற்பனை இலக்குகளுக்கான ஊக்கத்தொகை கிடைக்குமா என்பதை HR மற்றும் மேலாளரிடம் (தனிப்பட்ட மெயிலை CC செய்து) எழுத்துப்பூர்வமாக உறுதிப்படுத்துங்கள்.\n\n"
+                    "ESOP பங்குகள் இருந்தால் வெளியேறிய எத்தனை நாட்களுக்குள் (பல நிறுவனங்களில் 30–90 நாட்கள்) அவற்றைப் பயன்படுத்த வேண்டும் என்பதைக் கடிதத்தில் சரிபாருங்கள். லேப்டாப், சிம் கார்டு, டேப்லெட் ஒப்படைக்கும்போது சீரியல் எண்ணுடன் கூடிய ரசீதைக் கட்டாயம் பெறுங்கள்."
+                ),
             },
             {
-                "h_en": "Transitioning from startups to stable employers",
-                "h_ta": "ஸ்டார்ட்அப்பிலிருந்து நிலையான நிறுவனங்களுக்கு மாறுவது",
-                "p_en": "Startup operations, growth, and engineering staff bring fast execution skills that traditional Tamil Nadu retail, logistics, BFSI, and GCC employers actively value. Emphasise measurable numbers like orders scaled, tickets automated, or revenue retained.",
-                "p_ta": "ஸ்டார்ட்அப் அனுபவத்தை வங்கி, லாஜிஸ்டிக்ஸ், ரீடெய்ல் மற்றும் GCC நிறுவனங்கள் பெரிதும் மதிக்கின்றன. நீங்கள் சாதித்த எண்களைத் தெளிவாகக் குறிப்பிடுங்கள்.",
+                "h_en": "Moving from high-churn startups to steadier employers",
+                "h_ta": "ஸ்டார்ட்அப்பிலிருந்து நிலையான நிறுவனங்களுக்கு மாறுவது எப்படி?",
+                "p_en": (
+                    "Fast-paced startup execution is genuinely valued outside consumer internet. Established Tamil Nadu retail chains, private banks and NBFCs, hospital networks, organised logistics operators, and Chennai GCCs actively hire ex-startup operations leads, analysts, and engineers.\n\n"
+                    "Convert startup buzzwords into solid business numbers — city GMV handled, merchant retention improved, or customer turnaround time cut."
+                ),
+                "p_ta": (
+                    "ஸ்டார்ட்அப் வேகத்தில் பணியாற்றிய அனுபவம் வங்கி, NBFC, ரீடெய்ல் நிறுவனங்கள், மருத்துவமனை குழுமங்கள், லாஜிஸ்டிக்ஸ் மற்றும் சென்னை GCC நிறுவனங்களில் பெரிதும் மதிக்கப்படுகிறது.\n\n"
+                    "நீங்கள் சாதித்த வளர்ச்சி, வாடிக்கையாளர் தக்கவைப்பு, விரைவுபடுத்திய சேவை ஆகியவற்றை எளிய எண்களாக ரெஸ்யூமில் குறிப்பிடுங்கள்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "CC your personal email on every separation, incentive, and relieving-letter confirmation before work email closes.",
+            "Check your ESOP grant agreement for the post-exit exercise window (often 30–90 days).",
+            "Collect an IT asset handover receipt showing serial numbers when returning laptops or field devices.",
+            "Pitch your operational numbers cleanly to stable BFSI, retail, logistics, and GCC employers across Tamil Nadu.",
+        ),
+        "checklist_ta": (
+            "அலுவலக மெயில் மூடப்படுவதற்குள் வெளியேற்றம், இன்சென்டிவ் மற்றும் ரிலீவிங் கடித விவரங்களைத் தனிப்பட்ட மெயிலுக்கு CC செய்து உறுதிப்படுத்துங்கள்.",
+            "ESOP பங்குகள் இருந்தால் வெளியேறிய பின் பயன்படுத்தும் கால அவகாசத்தை (30–90 நாட்கள்) சரிபாருங்கள்.",
+            "லேப்டாப் அல்லது அலுவலகச் சாதனங்களை ஒப்படைக்கும்போது சீரியல் எண்ணுடன் கூடிய ரசீதைப் பெறுங்கள்.",
+            "வங்கி, ரீடெய்ல், லாஜிஸ்டிக்ஸ் மற்றும் GCC நிறுவனங்களுக்கு உங்கள் சாதனை எண்களைத் தெளிவாகக் குறிப்பிட்டு விண்ணப்பியுங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "The Economic Times — Startups & Consumer Internet",
+                "name_ta": "The Economic Times — ஸ்டார்ட்அப் & ஆன்லைன் வணிகம்",
+                "note_en": "Reporting on Flipkart annual appraisal cuts, Swiggy restructuring, and Paytm workforce changes.",
+                "note_ta": "Flipkart மதிப்பாய்வு மாற்றங்கள், Swiggy மற்றும் Paytm ஆள்குறைப்புச் செய்திகள்.",
+                "url": "https://economictimes.indiatimes.com/tech/startups",
+                "official": False,
+            },
+            {
+                "name_en": "Business Standard — Fintech & E-Commerce Desk",
+                "name_ta": "Business Standard — Fintech & E-Commerce செய்திகள்",
+                "note_en": "Coverage of post-RBI Paytm restructuring and Indian consumer-tech profitability shifts.",
+                "note_ta": "RBI கட்டுப்பாட்டுக்குப் பிந்தைய Paytm மாற்றங்கள் மற்றும் ஸ்டார்ட்அப் லாப இலக்கு அறிக்கைகள்.",
+                "url": "https://www.business-standard.com/technology",
+                "official": False,
             },
         ),
     },
@@ -271,32 +684,90 @@ LAYOFF_NEWS = (
         "cat_en": "Tech & Startups",
         "cat_ta": "டெக் & ஸ்டார்ட்அப்",
         "company": "Ola · EdTech Startups",
+        "dateline_en": "Bengaluru / Krishnagiri",
+        "dateline_ta": "பெங்களூரு / கிருஷ்ணகிரி",
         "published": "2026-11-28",
-        "read_mins": 4,
-        "title_en": "Ola, EdTech & High-Burn Startup Layoffs: What to Do When Salary or PF Is Delayed",
-        "title_ta": "Ola, EdTech & ஸ்டார்ட்அப் பணிநீக்கங்கள்: சம்பளம் அல்லது PF தாமதமானால் என்ன செய்வது?",
-        "summary_en": "High-burn startups in EV, ride-hailing, and edtech taught Indian workers a painful lesson: sometimes companies delay final settlement or fail to deposit deducted PF. Here is how to protect yourself.",
-        "summary_ta": "சில ஸ்டார்ட்அப் நிறுவனங்களில் பணிநீக்கத்திற்குப் பின் இறுதி சம்பளம் அல்லது பிடித்தம் செய்த PF தாமதமாகிறது. இதிலிருந்து உங்களைப் பாதுகாத்துக்கொள்ளும் வழிமுறைகள்.",
-        "takeaway_en": "Check your EPFO Member Passbook every month—not only after a layoff. If PF was deducted from your payslip but not deposited, you can file an official EPFiGMS grievance online.",
-        "takeaway_ta": "மாதந்தோறும் உங்கள் EPFO பாஸ்புக்கைச் சரிபாருங்கள். சம்பளத்தில் பிடித்த PF கணக்கில் வரவு வைக்கப்படாவிட்டால் EPFiGMS இணையதளத்தில் புகார் அளிக்கலாம்.",
+        "read_mins": 5,
+        "title_en": "When a startup delays your salary or PF: Lessons from Ola and EdTech layoffs",
+        "title_ta": "ஸ்டார்ட்அப் சம்பளம் அல்லது PF தாமதமானால் என்ன செய்வது? Ola, EdTech பணிநீக்கப் பாடங்கள்",
+        "summary_en": "Insolvency turmoil in Indian edtech (such as Byju's) and cost-restructuring rounds across mobility/EV firms left many workers facing delayed final settlements and missing PF credits. Here is the exact free government grievance path.",
+        "summary_ta": "Byju's உள்ளிட்ட EdTech நெருக்கடியும் EV/மொபிலிட்டி நிறுவனங்களின் ஆள்குறைப்புகளும் பல ஊழியர்களுக்கு இறுதி சம்பளத் தாமதம் மற்றும் PF வரவு சிக்கலை ஏற்படுத்தின. இதற்கான இலவச அரசு புகார் வழிகள் இங்கே.",
+        "takeaway_en": "Check your EPFO Member Passbook every month — not only after losing a job. If PF was deducted on your payslip but never deposited, you can file a free online grievance on EPFiGMS.",
+        "takeaway_ta": "வேலை போன பிறகு மட்டுமல்ல, மாதந்தோறும் உங்கள் EPFO பாஸ்புக்கைச் சரிபாருங்கள். சம்பளத்தில் பிடித்த PF கணக்கில் வரவு வைக்கப்படாவிட்டால் EPFiGMS தளத்தில் இலவசப் புகார் அளிக்கலாம்.",
         "sections": (
             {
-                "h_en": "The hidden risk in cash-strapped startups",
-                "h_ta": "நிதி நெருக்கடி ஸ்டார்ட்அப்களில் உள்ள மறைமுக ஆபத்து",
-                "p_en": "During edtech and mobility sector layoffs across India—including sales, support, and Krishnagiri/Tamil Nadu EV plant teams—many employees faced 60–90 day delays in final settlement or missing PF contributions despite payslip deductions.",
-                "p_ta": "EdTech மற்றும் EV பிரிவு பணிநீக்கங்களில் பல ஊழியர்களுக்கு இறுதி செட்டில்மென்ட் தாமதம் மற்றும் சம்பளத்தில் பிடித்த PF வரவு வைக்கப்படாத சிக்கல் ஏற்பட்டது.",
+                "h_en": "What happened: EdTech collapse, EV restructuring and statutory defaults",
+                "h_ta": "என்ன நடந்தது: EdTech நெருக்கடி, EV மறுசீரமைப்பு & PF/சம்பளத் தாமதம்",
+                "p_en": (
+                    "Reporting across The Hindu, The Economic Times, and Moneycontrol over the past two years highlighted an alarming pattern across high-burn Indian startups. During the collapse and insolvency proceedings at Byju's and wider cuts across test-prep edtech firms, thousands of sales, academic, and support staff faced delayed salaries, stalled final settlements, and instances where PF or TDS shown as deducted on payslips had not been deposited with authorities on time.\n\n"
+                    "Separately, profitability and service-network restructurings across mobility and EV companies such as Ola Electric and Ola Consumer — touching corporate teams as well as Krishnagiri/Tamil Nadu manufacturing and service operations — reinforced why startup employees must monitor statutory credits actively every month."
+                ),
+                "p_ta": (
+                    "கடந்த இரண்டு ஆண்டுகளில் The Hindu, The Economic Times மற்றும் Moneycontrol ஊடகங்களில் வெளியான செய்திகள் ஒரு முக்கிய ஆபத்தை வெளிப்படுத்தின. Byju's உள்ளிட்ட EdTech நிறுவனங்களின் நிதி நெருக்கடி மற்றும் திவால் நடவடிக்கைகளின்போது ஆயிரக்கணக்கான விற்பனை, கல்வி மற்றும் சப்போர்ட் ஊழியர்களுக்கு சம்பளத் தாமதம், இறுதி செட்டில்மென்ட் நிலுவை மற்றும் சம்பள ரசீதில் பிடித்த PF/TDS அரசு கணக்கில் செலுத்தப்படாத சிக்கல்கள் ஏற்பட்டன.\n\n"
+                    "இதேபோல் Ola Electric மற்றும் Ola Consumer போன்ற மொபிலிட்டி/EV நிறுவனங்களில் நடந்த செலவுக் கட்டுப்பாட்டு மறுசீரமைப்புகளும் (கிருஷ்ணகிரி/தமிழ்நாடு ஆலை மற்றும் சேவை அணிகள் உட்பட), ஒவ்வொரு ஊழியரும் மாதந்தோறும் தங்கள் PF/வரி வரவுகளைச் சரிபார்க்க வேண்டிய அவசியத்தை உணர்த்தின."
+                ),
             },
             {
-                "h_en": "Keep proof while you still have access",
-                "h_ta": "ஆதாரங்களை முன்கூட்டியே சேமித்து வையுங்கள்",
-                "p_en": "Always keep personal copies of your offer letter, every monthly payslip, Form 16, bank salary credits, and your written separation/resignation email. If HR stops replying, calm written follow-ups sent to official HR & finance emails create a clear paper trail.",
-                "p_ta": "ஆஃபர் கடிதம், அனைத்து மாத சம்பள ரசீதுகள், வங்கி அறிக்கை, வெளியேற்ற மெயில் ஆகியவற்றைப் பாதுகாப்பாக வையுங்கள். தாமதம் ஏற்பட்டால் HR மற்றும் Finance மெயிலுக்கு அமைதியாக நினைவூட்டல் அனுப்புங்கள்.",
+                "h_en": "Build a clean paper trail before portal access disappears",
+                "h_ta": "போர்டல் அணுகல் முடிவதற்குள் ஆதாரங்களைச் சேமித்து வையுங்கள்",
+                "p_en": (
+                    "The moment you notice funding delays, vendor payment holds, or restructuring rumours at a startup, download your offer letter, every monthly payslip, Form 16, bank salary statements, and EPFO passbook PDF to personal storage.\n\n"
+                    "If final settlement crosses 30 days, skip angry phone calls. Send calm, dated follow-up emails every 10 days to official HR, payroll, and finance addresses attaching your relieving proof and exact pending calculation."
+                ),
+                "p_ta": (
+                    "நிறுவனத்தில் நிதி நெருக்கடி அல்லது சம்பளத் தாமத அறிகுறிகள் தெரிந்தவுடனே ஆஃபர் கடிதம், அனைத்து மாத சம்பள ரசீதுகள், Form 16, வங்கி அறிக்கை மற்றும் EPFO பாஸ்புக்கைத் தனிப்பட்ட சேமிப்பில் எடுத்து வையுங்கள்.\n\n"
+                    "இறுதி செட்டில்மென்ட் 30 நாட்களைத் தாண்டினால் போனில் வாதிடாமல், ஒவ்வொரு 10 நாட்களுக்கும் HR மற்றும் Finance மெயிலுக்கு அமைதியாகத் தேதியுடன் நினைவூட்டல் அனுப்புங்கள்."
+                ),
             },
             {
-                "h_en": "Official free grievance channels in India",
-                "h_ta": "இந்தியாவில் உள்ள அதிகாரப்பூர்வ இலவச புகார் தளங்கள்",
-                "p_en": "For missing PF deposits, raise a ticket on the official EPFiGMS portal (epfigms.gov.in). For unpaid earned wages, non-managerial workers can approach the Tamil Nadu Labour Department / Samadhan portal (samadhan.labour.gov.in).",
-                "p_ta": "PF வரவு வைக்கப்படாவிட்டால் epfigms.gov.in தளத்திலும், சம்பளம் தரப்படாவிட்டால் தமிழ்நாடு தொழிலாளர் நலத்துறை அல்லது samadhan.labour.gov.in தளத்திலும் புகார் அளிக்கலாம்.",
+                "h_en": "Official, free government grievance channels in India",
+                "h_ta": "இந்தியாவில் உள்ள அதிகாரப்பூர்வ இலவச அரசு புகார் தளங்கள்",
+                "p_en": (
+                    "Never pay middlemen or 'recovery agents' to chase statutory dues. If PF was deducted on your payslip but missing from your passbook, file a free complaint on EPFiGMS (epfigms.gov.in) attaching your payslips and UAN — EPFO has statutory powers to inspect employers and recover defaults with penalties.\n\n"
+                    "For unpaid earned wages, non-managerial employees can file a free claim on the Ministry of Labour's Samadhan portal (samadhan.labour.gov.in) or approach the Assistant Commissioner of Labour in their Tamil Nadu district."
+                ),
+                "p_ta": (
+                    "உங்கள் உரிமையைப் பெற இடைத்தரகர்களுக்குப் பணம் தர வேண்டாம். சம்பளத்தில் பிடித்த PF வரவு வைக்கப்படாவிட்டால் சம்பள ரசீதுகளுடன் epfigms.gov.in தளத்தில் இலவசப் புகார் பதிவு செய்யலாம் — அபராதத்துடன் வசூலிக்க EPFO-வுக்கு அதிகாரம் உள்ளது.\n\n"
+                    "உழைத்த சம்பளம் தரப்படாவிட்டால் samadhan.labour.gov.in தளத்திலோ உங்கள் மாவட்டத் தமிழ்நாடு தொழிலாளர் நலத்துறை அலுவலகத்திலோ இலவசமாகப் புகார் அளிக்கலாம்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Check the EPFO Member Passbook once a month to verify employer PF deposits match your payslip.",
+            "Check Form 26AS / AIS on incometax.gov.in to confirm deducted TDS is actually remitted.",
+            "Keep every HR and Finance follow-up in calm, dated emails from your personal inbox.",
+            "Use official free portals — epfigms.gov.in for PF defaults and samadhan.labour.gov.in for unpaid wages.",
+        ),
+        "checklist_ta": (
+            "மாதம் ஒருமுறை EPFO Member Passbook-இல் சம்பளத்தில் பிடித்த PF வரவு வைக்கப்பட்டுள்ளதா எனச் சரிபாருங்கள்.",
+            "incometax.gov.in தளத்தில் Form 26AS / AIS மூலம் பிடித்த TDS செலுத்தப்பட்டுள்ளதா என்பதை உறுதிப்படுத்துங்கள்.",
+            "HR மற்றும் Finance-க்கு அனுப்பும் அனைத்து நினைவூட்டல்களையும் தனிப்பட்ட மெயிலில் அமைதியாகப் பதிவு செய்யுங்கள்.",
+            "PF சிக்கலுக்கு epfigms.gov.in மற்றும் சம்பள நிலுவைக்கு samadhan.labour.gov.in ஆகிய இலவச அரசு தளங்களைப் பயன்படுத்துங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "EPFiGMS — Official EPFO Grievance Portal",
+                "name_ta": "EPFiGMS — அதிகாரப்பூர்வ EPFO புகார் தளம்",
+                "note_en": "Official Government of India portal to report non-deposited PF deductions and claim delays.",
+                "note_ta": "வரவு வைக்கப்படாத PF பிடித்தங்கள் மற்றும் தாமதங்களுக்குப் புகார் அளிக்கும் அரசு தளம்.",
+                "url": "https://epfigms.gov.in/",
+                "official": True,
+            },
+            {
+                "name_en": "Samadhan Portal — Ministry of Labour & Employment",
+                "name_ta": "சமாதான் தளம் — மத்திய தொழிலாளர் நல அமைச்சகம்",
+                "note_en": "Official portal for filing free industrial and unpaid-wage disputes.",
+                "note_ta": "சம்பள நிலுவை மற்றும் பணி உரிமைப் புகார்களுக்கான அதிகாரப்பூர்வ தளம்.",
+                "url": "https://samadhan.labour.gov.in/",
+                "official": True,
+            },
+            {
+                "name_en": "The Economic Times — Startup & EV Restructuring Reports",
+                "name_ta": "The Economic Times — ஸ்டார்ட்அப் & EV செய்திகள்",
+                "note_en": "Reporting on Indian edtech insolvency settlements and Ola Electric/Consumer restructuring rounds.",
+                "note_ta": "EdTech நிதி நெருக்கடி மற்றும் Ola மறுசீரமைப்பு குறித்த செய்திகள்.",
+                "url": "https://economictimes.indiatimes.com/tech/startups",
+                "official": False,
             },
         ),
     },
@@ -306,32 +777,90 @@ LAYOFF_NEWS = (
         "cat_en": "Tech & Startups",
         "cat_ta": "டெக் & ஸ்டார்ட்அப்",
         "company": "Global Tech & AI Shift",
+        "dateline_en": "Chennai / Hyderabad",
+        "dateline_ta": "சென்னை / ஹைதராபாத்",
         "published": "2026-11-24",
-        "read_mins": 4,
-        "title_en": "Global Tech & AI-Driven Layoffs: How Google, Microsoft & MNC Shifts Impact India & Chennai Jobs",
-        "title_ta": "உலகளாவிய டெக் & AI பணிநீக்கங்கள்: இந்தியா மற்றும் சென்னை வேலைகளில் என்ன தாக்கம்?",
-        "summary_en": "Global tech giants are reallocating budgets toward AI infrastructure while trimming routine coding, QA, and support layers. Here is what it means for Tamil Nadu tech workers.",
-        "summary_ta": "உலகளாவிய டெக் நிறுவனங்கள் AI-க்கு முக்கியத்துவம் தந்து வழக்கமான சப்போர்ட் மற்றும் QA பதவிகளைக் குறைக்கின்றன. தமிழ்நாடு ஊழியர்கள் எப்படித் தயாராகலாம்?",
-        "takeaway_en": "AI rarely removes entire departments overnight—it shrinks repetitive roles while increasing demand for engineers and analysts who supervise AI tools and fix edge cases.",
-        "takeaway_ta": "AI ஒரே இரவில் முழுத் துறையையும் அழிப்பதில்லை; வழக்கமான வேலைகளைக் குறைத்து, AI கருவிகளைச் சரியாகப் பயன்படுத்தத் தெரிந்தவர்களுக்கான தேவையை அதிகரிக்கிறது.",
+        "read_mins": 5,
+        "title_en": "How AI automation is reshaping global tech jobs in Chennai and Bengaluru",
+        "title_ta": "AI ஆட்டோமேஷன் மாற்றம்: உலகளாவிய டெக் பணிநீக்கங்களும் சென்னை, பெங்களூரு வாய்ப்புகளும்",
+        "summary_en": "Tracked by Reuters, Layoffs.fyi, and NASSCOM GCC studies, global tech giants are shifting capital toward AI infrastructure while trimming routine support and manual QA — creating layoffs and GCC hiring in the exact same cities.",
+        "summary_ta": "Reuters, Layoffs.fyi மற்றும் NASSCOM அறிக்கைகளின்படி, உலகளாவிய டெக் நிறுவனங்கள் AI-க்கு முதலீட்டை நகர்த்தி வழக்கமான சப்போர்ட் பணிகளைக் குறைக்கும் அதேநேரத்தில் இந்திய GCC மையங்களில் புதிய ஆளெடுப்பும் நடக்கிறது.",
+        "takeaway_en": "AI rarely wipes out whole departments overnight — it compresses repetitive entry-level tasks while raising demand for engineers and analysts who review, integrate, and debug production systems.",
+        "takeaway_ta": "AI ஒரே இரவில் முழுத் துறையையும் ஒழிப்பதில்லை; திரும்பத் திரும்பச் செய்யும் வேலைகளைக் குறைத்து, AI கருவிகளை மேற்பார்வையிட்டு சிக்கல்களைத் தீர்க்கும் ஊழியர்களுக்கான தேவையை அதிகரிக்கிறது.",
         "sections": (
             {
-                "h_en": "What global tech restructuring actually looks like in India",
-                "h_ta": "உலகளாவிய மாற்றம் இந்தியாவில் எப்படிப் பிரதிபலிக்கிறது?",
-                "p_en": "When US and European tech firms restructure, some global roles shrink while other engineering and product roles actually shift into India Global Capability Centres (GCCs) in Chennai, Bengaluru, and Hyderabad—creating layoffs in legacy roles alongside hiring in newer teams.",
-                "p_ta": "அமெரிக்க மற்றும் ஐரோப்பிய நிறுவனங்கள் செலவைக் குறைக்கும்போது, பழைய பணிகள் குறைந்தாலும் புதிய பொறியியல் பணிகள் சென்னை, பெங்களூரு GCC மையங்களுக்கு வருகின்றன.",
+                "h_en": "What happened: Global Big Tech cuts alongside India GCC expansion",
+                "h_ta": "என்ன நடந்தது: உலகளாவிய ஆள்குறைப்பும் இந்திய GCC விரிவாக்கமும்",
+                "p_en": (
+                    "Industry layoff trackers such as Layoffs.fyi alongside Reuters reporting on Google, Microsoft, Meta, Intel, and Cisco show a clear structural shift: global tech companies are pouring billions into AI compute and model infrastructure while trimming overlapping corporate teams, legacy hardware/software maintenance, and routine customer support.\n\n"
+                    "Yet NASSCOM and Zinnov India GCC reports show the flip side directly visible in Chennai, Bengaluru, and Hyderabad — multinational banks, retailers, automakers, and software vendors are simultaneously expanding Indian Global Capability Centres for cloud engineering, cybersecurity, data platforms, and AI-enabled operations."
+                ),
+                "p_ta": (
+                    "Layoffs.fyi மற்றும் Reuters செய்திகளில் பதிவான Google, Microsoft, Meta, Intel, Cisco உள்ளிட்ட உலகளாவிய டெக் நிறுவனங்களின் நடவடிக்கைகளில் ஒரு தெளிவான போக்கு தெரிகிறது: AI கட்டமைப்பில் பெரும் முதலீடு செய்யும் அதே வேளையில் வழக்கமான சப்போர்ட், பழைய பராமரிப்பு மற்றும் நிர்வாக அடுக்குகளைக் குறைக்கின்றன.\n\n"
+                    "ஆனால் இதன் மறுபக்கமாக NASSCOM அறிக்கைகளின்படி, சென்னை, பெங்களூரு, ஹைதராபாத் நகரங்களில் பன்னாட்டு வங்கிகள், ஆட்டோமொபைல் மற்றும் மென்பொருள் நிறுவனங்கள் Cloud, சைபர் செக்யூரிட்டி, டேட்டா மற்றும் AI பணிகளுக்காக இந்திய GCC மையங்களை விரிவுபடுத்தி வருகின்றன."
+                ),
             },
             {
-                "h_en": "Roles most exposed vs roles staying resilient",
-                "h_ta": "அதிகம் பாதிக்கப்படும் பணிகள் vs நிலைத்து நிற்கும் பணிகள்",
-                "p_en": "Manual ticket triage, copy-paste data entry, basic L1 support, and repetitive manual testing are shrinking fastest. Cloud reliability, cybersecurity, embedded/automotive software, ERP/SAP functional work, data engineering, and customer-facing technical support remain much stronger.",
-                "p_ta": "சாதாரண டேட்டா என்ட்ரி, மேனுவல் டெஸ்டிங், அடிப்படை L1 சப்போர்ட் குறைந்து வருகின்றன. Cloud, Cybersecurity, Embedded, SAP/ERP, Data Engineering பணிகள் வலுவாக உள்ளன.",
+                "h_en": "Roles under pressure vs roles staying resilient",
+                "h_ta": "அழுத்தத்தில் உள்ள பணிகள் vs வலுவாக நிற்கும் பணிகள்",
+                "p_en": (
+                    "The fastest contraction is hitting repetitive L1 ticket triage, copy-paste data entry, script-based voice support, basic manual UI testing, and template-based content editing.\n\n"
+                    "By contrast, resilient hiring continues in cloud reliability (DevOps/SRE), cybersecurity, embedded and automotive software, SAP/ERP functional consulting, data engineering, Playwright/API test automation, and customer-facing technical solutions."
+                ),
+                "p_ta": (
+                    "அடிப்படை L1 டிக்கெட் சப்போர்ட், சாதாரண டேட்டா என்ட்ரி, ஸ்கிரிப்ட் அடிப்படையிலான வாய்ஸ் சப்போர்ட் மற்றும் மேனுவல் UI டெஸ்டிங் ஆகியவை வேகமாகக் குறைந்து வருகின்றன.\n\n"
+                    "அதேசமயம் Cloud/DevOps, சைபர் செக்யூரிட்டி, ஆட்டோமொபைல் Embedded மென்பொருள், SAP/ERP, டேட்டா இன்ஜினியரிங் மற்றும் API டெஸ்ட் ஆட்டோமேஷன் பணிகளில் நிலையான தேவை நீடிக்கிறது."
+                ),
             },
             {
-                "h_en": "A practical 30-day upskilling habit",
-                "h_ta": "30 நாள் எளிய திறன் மேம்பாட்டுத் திட்டம்",
-                "p_en": "Skip expensive ₹1 lakh 'guaranteed placement' bootcamps. Use free official vendor docs (AWS, Microsoft Learn, Google Cloud, Python/SQL) and build 2 small real projects you can explain honestly in an interview.",
-                "p_ta": "₹1 லட்சம் கேட்கும் போலி 'வேலை உத்தரவாதம்' பயிற்சி நிலையங்களைத் தவிர்த்து, இலவச அதிகாரப்பூர்வ ஆவணங்கள் மூலம் 2 சிறிய நடைமுறைப் ப்ராஜெக்டுகளை உருவாக்குங்கள்.",
+                "h_en": "A realistic 30-day upskilling habit — without ₹1 lakh bootcamp traps",
+                "h_ta": "₹1 லட்சம் போலி பயிற்சி வலையில் விழாமல் 30 நாள் திறன் மேம்பாடு",
+                "p_en": (
+                    "Anxiety over AI layoffs has fuelled aggressive ads promising 'guaranteed AI jobs' for ₹50,000 to ₹1.5 lakh. Skip high-pressure sales calls — no private coaching institute can guarantee a job.\n\n"
+                    "Instead, spend 30 focused days using free official vendor docs (AWS Skill Builder, Microsoft Learn, Google Cloud Skills Boost, Python/SQL) to build two working mini-projects tied to your real past domain — and be ready to walk through your decisions honestly in an interview."
+                ),
+                "p_ta": (
+                    "AI பயத்தைப் பயன்படுத்தி ₹50,000 முதல் ₹1.5 லட்சம் வரை வசூலித்து '100% வேலை உத்தரவாதம்' என விளம்பரப்படுத்தும் பயிற்சி நிலையங்களைத் தவிர்த்துவிடுங்கள். எந்தப் பயிற்சி மையமும் வேலைக்கு உத்தரவாதம் தர முடியாது.\n\n"
+                    "அதற்குப் பதில் AWS, Microsoft Learn, Google Cloud, Python/SQL ஆகியவற்றின் இலவச அதிகாரப்பூர்வ ஆவணங்களைப் படித்து, உங்கள் துறையோடு தொடர்புடைய 2 சிறிய நடைமுறைப் ப்ராஜெக்டுகளை 30 நாட்களில் உருவாக்குங்கள்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Audit your daily job tasks: spot what is repetitive and pair it with one automation, SQL, or cloud skill.",
+            "Skip paid 'guaranteed placement' bootcamps — rely on free official vendor documentation instead.",
+            "Build 2 small, honest portfolio projects you can demo and explain live in technical interviews.",
+            "Track GCC openings across Chennai (OMR, Guindy, Porur) and Coimbatore where cloud and data teams keep hiring.",
+        ),
+        "checklist_ta": (
+            "உங்கள் தற்போதைய வேலையில் திரும்பத் திரும்பச் செய்யும் பகுதிகளைக் கண்டறிந்து, அதனுடன் ஒரு ஆட்டோமேஷன், SQL அல்லது Cloud திறனை இணைத்துக்கொள்ளுங்கள்.",
+            "பணம் வாங்கி 'வேலை உத்தரவாதம்' சொல்லும் பயிற்சி நிலையங்களைத் தவிர்த்து இலவச அதிகாரப்பூர்வ பாடங்களைப் பயன்படுத்துங்கள்.",
+            "நேர்காணலில் நேரடியாக விளக்கக் கூடிய 2 சிறிய நடைமுறைப் ப்ராஜெக்டுகளை உருவாக்குங்கள்.",
+            "சென்னை (OMR, கிண்டி, போரூர்) மற்றும் கோவை GCC நிறுவனங்களின் புதிய வேலை வாய்ப்புகளைத் தொடர்ந்து கவனியுங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "Reuters — Global Tech & AI Workforce Shifts",
+                "name_ta": "Reuters — உலகளாவிய டெக் & AI வேலை மாற்றங்கள்",
+                "note_en": "Reporting on Google, Microsoft, Meta, and global tech restructuring toward AI infrastructure.",
+                "note_ta": "Google, Microsoft, Meta உள்ளிட்ட உலகளாவிய நிறுவனங்களின் AI முதலீடு மற்றும் பணி மாற்றச் செய்திகள்.",
+                "url": "https://www.reuters.com/technology/",
+                "official": False,
+            },
+            {
+                "name_en": "Layoffs.fyi — Global Tech Layoff Tracker",
+                "name_ta": "Layoffs.fyi — உலகளாவிய டெக் பணிநீக்கத் தரவு தளம்",
+                "note_en": "Publicly compiled tracker of announced technology-sector workforce reductions.",
+                "note_ta": "அறிவிக்கப்பட்ட உலகளாவிய டெக் நிறுவனப் பணிநீக்கங்களின் பொதுத் தரவுத் தொகுப்பு.",
+                "url": "https://layoffs.fyi/",
+                "official": False,
+            },
+            {
+                "name_en": "The Economic Times — India GCC Growth Coverage",
+                "name_ta": "The Economic Times — இந்திய GCC வளர்ச்சிச் செய்திகள்",
+                "note_en": "Coverage of NASSCOM/industry data on multinational GCC hiring in Chennai, Bengaluru, and Hyderabad.",
+                "note_ta": "சென்னை, பெங்களூரு, ஹைதராபாத் GCC விரிவாக்கம் குறித்த NASSCOM & தொழில்துறைச் செய்திகள்.",
+                "url": "https://economictimes.indiatimes.com/tech/information-tech",
+                "official": False,
             },
         ),
     },
@@ -341,32 +870,80 @@ LAYOFF_NEWS = (
         "cat_en": "Tamil Nadu Local",
         "cat_ta": "தமிழ்நாடு உள்ளூர்",
         "company": "Chennai OMR & GCCs",
+        "dateline_en": "Chennai",
+        "dateline_ta": "சென்னை",
         "published": "2026-11-20",
         "read_mins": 4,
-        "title_en": "Chennai OMR, Guindy & Siruseri IT Parks: Where Roles Are Tightening & Where Hiring Continues",
-        "title_ta": "சென்னை OMR, கிண்டி, சிறுசேரி IT பூங்காக்கள்: பணிநீக்கம் எங்கே, புதிய வாய்ப்பு எங்கே?",
-        "summary_en": "A ground-level briefing for Chennai tech, BPO, finance, and SaaS professionals navigating bench pressure along OMR, Taramani, Ambattur, and Porur.",
-        "summary_ta": "சென்னை OMR, தரமணி, அம்பத்தூர், போரூர் பகுதிகளில் வேலை தேடும் மற்றும் பணிநீக்கத்தால் பாதிக்கப்பட்ட ஊழியர்களுக்கான உள்ளூர் வழிகாட்டி.",
-        "takeaway_en": "Do not apply only to top-5 IT services names. Chennai has hundreds of mid-sized SaaS firms, banking GCCs, and automotive R&D centres actively hiring immediate joiners.",
-        "takeaway_ta": "முதல் 5 பெரிய IT நிறுவனங்களை மட்டும் நம்பாமல், சென்னையில் உள்ள நூற்றுக்கணக்கான SaaS, வங்கி GCC மற்றும் ஆட்டோமொபைல் R&D நிறுவனங்களில் விண்ணப்பியுங்கள்.",
+        "title_en": "Chennai OMR, Guindy and Siruseri: Where layoffs are biting — and which sectors are still hiring",
+        "title_ta": "சென்னை OMR, கிண்டி, சிறுசேரி: பணிநீக்கம் எங்கே, தொடர்ந்து ஆள் எடுக்கும் துறைகள் எவை?",
+        "summary_en": "A ground-level briefing for Chennai tech, BPO, finance, and SaaS professionals navigating bench pressure along OMR, Taramani, Ambattur, and Porur — and where immediate joiners are landing offers.",
+        "summary_ta": "சென்னை OMR, தரமணி, அம்பத்தூர், போரூர் பகுதிகளில் பணிநீக்க அழுத்தத்தைச் சந்திக்கும் IT, BPO, நிதி மற்றும் SaaS ஊழியர்களுக்கான கள நிலவர வழிகாட்டி.",
+        "takeaway_en": "Do not apply only to the top five IT services brands. Chennai's real hiring depth sits in banking GCCs, B2B SaaS firms, automotive R&D centres, and healthcare operations.",
+        "takeaway_ta": "முதல் 5 பெரிய IT நிறுவனங்களை மட்டும் நம்பாமல் சென்னையின் வங்கி GCC மையங்கள், SaaS நிறுவனங்கள், ஆட்டோமொபைல் R&D மற்றும் ஹெல்த்கேர் பிரிவுகளில் விண்ணப்பியுங்கள்.",
         "sections": (
             {
-                "h_en": "Where layoffs are happening in Chennai",
-                "h_ta": "சென்னையில் எந்தப் பிரிவுகளில் ஆள்குறைப்பு நடக்கிறது?",
-                "p_en": "Traditional outsourced IT maintenance, voice BPO queues transitioning to chatbots, and over-hired sales teams in funded startups have seen the most exits across OMR and Guindy.",
-                "p_ta": "பழைய IT பராமரிப்பு, சாட்பாட்-க்கு மாறும் வாய்ஸ் BPO மற்றும் சில ஸ்டார்ட்அப் விற்பனைப் பிரிவுகளில் ஆள்குறைப்பு அதிகம் காணப்படுகிறது.",
+                "h_en": "What is happening along Chennai's OMR and Guindy corridors",
+                "h_ta": "சென்னை OMR மற்றும் கிண்டி வழித்தடங்களின் தற்போதைய கள நிலவரம்",
+                "p_en": (
+                    "Industry reports from Guidance Tamil Nadu, NASSCOM, and The Hindu paint a clear two-speed picture across Chennai's white-collar job market. Along the Old Mahabalipuram Road (OMR) stretch from Taramani and Perungudi to Sholinganallur and SIPCOT Siruseri, the tightest pressure is hitting legacy IT application maintenance, voice BPO queues migrating to automated chat, and inside-sales teams at funded startups.\n\n"
+                    "Yet many affected professionals spend weeks refreshing the exact same five IT services portals while overlooking hundreds of mid-sized Chennai companies actively recruiting."
+                ),
+                "p_ta": (
+                    "Guidance Tamil Nadu, NASSCOM மற்றும் The Hindu செய்திகளின்படி சென்னை வேலைவாய்ப்புச் சந்தை இரு வேறு போக்குகளைக் கொண்டுள்ளது. தரமணி, பெருங்குடி முதல் சோழிங்கநல்லூர், சிறுசேரி SIPCOT வரையிலான OMR வழித்தடத்தில் பழைய IT பராமரிப்பு, சாட்பாட்-க்கு மாறும் வாய்ஸ் BPO மற்றும் சில ஸ்டார்ட்அப் விற்பனை அணிகளில் ஆள்குறைப்பு அழுத்தம் அதிகமாக உள்ளது.\n\n"
+                    "ஆனால் பாதிக்கப்படும் பலரும் அதே ஐந்து பெரிய IT நிறுவன தளங்களை மட்டுமே பார்ப்பதால், சென்னையில் அமைதியாக ஆள் எடுக்கும் நூற்றுக்கணக்கான நடுத்தர நிறுவனங்களைத் தவறவிடுகிறார்கள்."
+                ),
             },
             {
-                "h_en": "Chennai sectors steadily hiring immediate joiners",
-                "h_ta": "சென்னையில் தொடர்ந்து ஆள் எடுக்கும் துறைகள்",
-                "p_en": "Global banking & insurance GCCs (Taramani, Perungudi, DLF Porur), Chennai SaaS companies, semiconductor & embedded automotive teams (Guindy, Mahindra World City), and healthcare RCM/analytics firms continue recruiting skilled immediate joiners.",
-                "p_ta": "தரமணி, பெருங்குடி, போரூர் DLF வங்கி GCC-கள், சென்னை SaaS நிறுவனங்கள், ஆட்டோமொபைல் Embedded அணிகள் மற்றும் ஹெல்த்கேர் RCM நிறுவனங்கள் தொடர்ந்து ஆள் எடுக்கின்றன.",
+                "h_en": "Chennai sectors steadily recruiting immediate joiners",
+                "h_ta": "சென்னையில் தொடர்ந்து ஆள் எடுக்கும் பகுதிகள் மற்றும் துறைகள்",
+                "p_en": (
+                    "Chennai's biggest advantage is sector diversity. Steady hiring continues across global banking and insurance GCCs in Taramani, Perungudi, and DLF Porur; Chennai's deep B2B SaaS cluster across Guindy, Adyar, and OMR; automotive embedded, ADAS, and EV software hubs in Guindy and Mahindra World City; and healthcare Revenue Cycle Management (RCM) and medical coding centres in Ambattur and Velachery."
+                ),
+                "p_ta": (
+                    "IT அவுட்சோர்சிங்கை மட்டுமே நம்பியிராமல் பல துறைகளைக் கொண்டிருப்பதே சென்னையின் பலம். தரமணி, பெருங்குடி, போரூர் DLF வங்கி மற்றும் இன்சூரன்ஸ் GCC மையங்கள், கிண்டி–அடையாறு–OMR பகுதி B2B SaaS நிறுவனங்கள், மஹிந்திரா வேர்ல்ட் சிட்டி ஆட்டோமொபைல் Embedded மையங்கள் மற்றும் அம்பத்தூர்–வேளச்சேரி ஹெல்த்கேர் RCM நிறுவனங்கள் தொடர்ந்து ஆள் எடுக்கின்றன."
+                ),
             },
             {
-                "h_en": "How to stand out in Chennai interviews",
-                "h_ta": "சென்னை நேர்காணல்களில் வெற்றி பெற குறிப்புகள்",
-                "p_en": "Mention clearly in your resume and வேலைPechu job request that you are based in Chennai and can attend in-person or hybrid interviews immediately—many local GCCs strongly prefer candidates already in the city.",
-                "p_ta": "நீங்கள் சென்னையில் வசிப்பதையும் நேரடி/ஹைப்ரிட் நேர்காணலுக்கு உடனே வர முடியும் என்பதையும் தெளிவாகக் குறிப்பிடுங்கள்.",
+                "h_en": "How local Chennai candidates stand out fast",
+                "h_ta": "சென்னை நேர்காணல்களில் விரைவாகத் தேர்வாக எளிய வழிகள்",
+                "p_en": (
+                    "Because most Chennai GCCs and product firms run three-day hybrid weeks, recruiters strongly favour candidates already living in Chennai who can attend an in-person technical round at short notice.\n\n"
+                    "State 'Immediate Joiner — Chennai' and your core role cleanly at the top of your resume and on your வேலைPechu job request."
+                ),
+                "p_ta": (
+                    "சென்னையின் பெரும்பாலான GCC மற்றும் மென்பொருள் அலுவலகங்கள் வாரத்திற்கு 3 நாட்கள் அலுவலக வருகையை (Hybrid) கடைப்பிடிப்பதால், ஏற்கனவே சென்னையில் வசித்து நேரடி நேர்காணலுக்கு உடனே வரக்கூடியவர்களுக்கு அதிக முன்னுரிமை கிடைக்கிறது.\n\n"
+                    "ரெஸ்யூம் தலைப்பிலும் வேலைPechu பதிவிலும் 'Chennai · Immediate Joiner' என்பதையும் உங்கள் முக்கிய திறன்களையும் தெளிவாகக் குறிப்பிடுங்கள்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Build a target list of 25 Chennai banking GCCs, B2B SaaS firms, and automotive R&D centres beyond top-5 IT firms.",
+            "Put 'Chennai — Immediate Joiner' clearly in your resume header and LinkedIn headline.",
+            "Keep one neat PDF resume focused on your core role rather than listing every tool ever touched.",
+            "Post a public job request tagged Chennai + Immediate Joiner on வேலைPechu so local leads can reply.",
+        ),
+        "checklist_ta": (
+            "முதல் 5 IT நிறுவனங்களைத் தாண்டி சென்னையில் உள்ள 25 வங்கி GCC, SaaS மற்றும் ஆட்டோமொபைல் R&D நிறுவனங்களின் பட்டியலைத் தயாரியுங்கள்.",
+            "ரெஸ்யூம் மற்றும் LinkedIn தலைப்பில் 'Chennai — Immediate Joiner' எனத் தெளிவாகக் குறிப்பிடுங்கள்.",
+            "அனைத்துத் திறன்களையும் கலக்காமல் நீங்கள் தேடும் முக்கிய பதவிக்கேற்ற தெளிவான ரெஸ்யூம் தயாரியுங்கள்.",
+            "வேலைPechu-இல் சென்னை + உடனே சேரத் தயார் எனப் பொதுப் பதிவு போடுங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "The Hindu — Chennai & Tamil Nadu Business Desk",
+                "name_ta": "The Hindu — சென்னை & தமிழ்நாடு வணிகச் செய்திகள்",
+                "note_en": "Local reporting on Chennai OMR GCC expansions, SaaS growth, and IT/BPO employment shifts.",
+                "note_ta": "சென்னை OMR GCC விரிவாக்கம், SaaS வளர்ச்சி மற்றும் IT/BPO வேலை நிலவரச் செய்திகள்.",
+                "url": "https://www.thehindu.com/business/",
+                "official": False,
+            },
+            {
+                "name_en": "Tamil Nadu Labour Department",
+                "name_ta": "தமிழ்நாடு தொழிலாளர் நலத்துறை",
+                "note_en": "Official state portal for Tamil Nadu Shops & Establishments employee protections and helpdesks.",
+                "note_ta": "தமிழ்நாடு நிறுவன ஊழியர் பாதுகாப்பு மற்றும் உதவிக்கான அதிகாரப்பூர்வ மாநில அரசு தளம்.",
+                "url": "https://labour.tn.gov.in/",
+                "official": True,
             },
         ),
     },
@@ -376,32 +953,88 @@ LAYOFF_NEWS = (
         "cat_en": "Tamil Nadu Local",
         "cat_ta": "தமிழ்நாடு உள்ளூர்",
         "company": "Coimbatore & Hosur",
+        "dateline_en": "Coimbatore / Hosur",
+        "dateline_ta": "கோவை / ஓசூர்",
         "published": "2026-11-16",
-        "read_mins": 4,
-        "title_en": "Coimbatore & Hosur Auto, EV & Manufacturing Shifts: Handling Shift Cuts & Moving to Growing Plants",
-        "title_ta": "கோவை & ஓசூர் ஆட்டோ, EV தொழிற்சாலை மாற்றங்கள்: ஷிப்ட் குறைப்பு & புதிய வாய்ப்புகள்",
-        "summary_en": "Export fluctuations and the ICE-to-EV transition affect contract and permanent workers in Coimbatore, Sriperumbudur, and Hosur SIPCOT. Know your retrenchment rights and growing local hubs.",
-        "summary_ta": "கோவை, ஸ்ரீபெரும்புதூர், ஓசூர் SIPCOT தொழிற்சாலைகளில் ஏற்படும் ஆர்டர் மற்றும் EV மாற்றங்களைக் கையாள்வது மற்றும் உங்கள் சட்ட உரிமைகளை அறிவது எப்படி?",
-        "takeaway_en": "Non-managerial factory staff with 1+ year of continuous service have clear legal rights to notice and retrenchment compensation—plus high demand in electronics and EV assembly nearby.",
-        "takeaway_ta": "1 ஆண்டுக்கு மேல் பணி செய்த தொழிற்சாலை ஊழியர்களுக்கு சட்டப்பூர்வ நோட்டீஸ் மற்றும் இழப்பீடு உரிமை உள்ளது; அருகிலுள்ள எலக்ட்ரானிக்ஸ், EV ஆலைகளில் புதிய வாய்ப்புகள் உள்ளன.",
+        "read_mins": 5,
+        "title_en": "Coimbatore and Hosur factories face EV and export shifts: Know your retrenchment rights",
+        "title_ta": "கோவை & ஓசூர் தொழிற்சாலைகளில் EV, ஏற்றுமதி மாற்றம்: என்ன நடந்தது & சட்ட உரிமைகள்",
+        "summary_en": "Export swings and the transition from petrol-diesel auto parts to EV and electronics assembly affect permanent and contract staff across Coimbatore, Hosur SIPCOT, and Sriperumbudur. Know your Section 25F rights and expanding plants nearby.",
+        "summary_ta": "ஏற்றுமதி ஆர்டர் மாற்றங்களும் EV–எலக்ட்ரானிக்ஸ் மாற்றமும் கோவை, ஓசூர் SIPCOT, ஸ்ரீபெரும்புதூர் ஆலை ஊழியர்களைப் பாதிக்கின்றன. Section 25F இழப்பீட்டு உரிமைகளும் அருகிலுள்ள புதிய வாய்ப்புகளும் இங்கே.",
+        "takeaway_en": "Non-managerial factory workmen with one or more years of continuous service have statutory rights to notice and retrenchment pay (15 days' average pay per completed year) — and strong hiring awaits in nearby electronics and EV assembly.",
+        "takeaway_ta": "1 ஆண்டுக்கு மேல் பணி செய்த தொழிற்சாலை ஊழியர்களுக்கு சட்டப்பூர்வ நோட்டீஸ் மற்றும் ஒவ்வொரு ஆண்டிற்கும் 15 நாள் சம்பளம் இழப்பீடாகப் பெறும் உரிமை உண்டு; அருகிலுள்ள எலக்ட்ரானிக்ஸ், EV ஆலைகளில் நல்ல வாய்ப்புகள் உள்ளன.",
         "sections": (
             {
-                "h_en": "Why shift cuts happen in auto-component & engineering clusters",
-                "h_ta": "தொழிற்சாலைகளில் ஷிப்ட் குறைப்பு ஏன் ஏற்படுகிறது?",
-                "p_en": "When European or US export orders dip or auto OEMs redesign parts for electric vehicles, Tier-2 suppliers in Peelamedu, Kurichi, Hosur SIPCOT, and Oragadam sometimes trim contract shifts or pause lines.",
-                "p_ta": "ஏற்றுமதி ஆர்டர்கள் குறையும்போது அல்லது EV மாற்றம் நடக்கும்போது கோவை, ஓசூர், ஒரகடம் துணை ஆலைகளில் தற்காலிக ஷிப்ட் குறைப்புகள் ஏற்படுகின்றன.",
+                "h_en": "What is happening across Tamil Nadu's manufacturing corridors",
+                "h_ta": "தமிழ்நாடு தொழிற்சாலை வழித்தடங்களில் என்ன நடக்கிறது?",
+                "p_en": (
+                    "Reporting in The Hindu and Business Standard across Tamil Nadu's industrial clusters highlights an ongoing structural shift: while Hosur (Krishnagiri) and Sriperumbudur–Oragadam are attracting major electronics assembly and EV investments, traditional Tier-2 and Tier-3 petrol-engine component suppliers and foundries in Coimbatore (Peelamedu, Kurichi, SIDCO) and Hosur SIPCOT face periodic export dips from European and US buyers.\n\n"
+                    "When export batches slow or OEMs redesign parts for electric vehicles, smaller supplier plants typically reduce night-shift contract rolls first, followed by line restructuring on older machinery."
+                ),
+                "p_ta": (
+                    "The Hindu மற்றும் Business Standard செய்திகளின்படி, தமிழ்நாடு தொழிற்துறைப் பகுதிகளில் பெரிய கட்டமைப்பு மாற்றம் நடந்து வருகிறது. ஓசூர் (கிருஷ்ணகிரி) மற்றும் ஸ்ரீபெரும்புதூர்–ஒரகடம் பகுதிகளில் எலக்ட்ரானிக்ஸ் மற்றும் EV முதலீடுகள் பெருகும் அதேநேரத்தில், கோவை (பீளமேடு, குறிச்சி, SIDCO) மற்றும் ஓசூர் SIPCOT-இன் பழைய பெட்ரோல் வாகன உதிரிபாக ஆலைகள் வெளிநாட்டு ஏற்றுமதி ஏற்ற இறக்கங்களைச் சந்திக்கின்றன.\n\n"
+                    "ஏற்றுமதி ஆர்டர் குறையும்போது துணை ஆலைகளில் முதலில் ஒப்பந்த ஊழியர்களின் இரவு ஷிப்ட் குறைக்கப்படும்; சில சமயம் பழைய உற்பத்திப் பிரிவுகளில் ஆள்குறைப்பும் நடக்கும்."
+                ),
             },
             {
-                "h_en": "Rights for permanent vs contract factory staff",
-                "h_ta": "நிரந்தர மற்றும் ஒப்பந்த ஊழியர்களின் உரிமைகள்",
-                "p_en": "Check your ESI card, EPF UAN passbook, and attendance register copies. Under Indian labour law, non-managerial workmen completing 1 year are eligible for 15 days' average pay per completed year upon retrenchment, and fixed-term employees also gain gratuity rights after 1 year.",
-                "p_ta": "உங்கள் ESI அட்டை, PF கணக்கு மற்றும் வருகைப் பதிவைச் சரிபாருங்கள். 1 ஆண்டு முடித்த தொழிலாளர்களுக்கு ஒவ்வொரு ஆண்டிற்கும் 15 நாள் சம்பளம் இழப்பீடாகவும், ஒப்பந்த ஊழியர்களுக்கு 1 ஆண்டுக்குப் பின் கிராஜுவிட்டியும் உண்டு.",
+                "h_en": "Statutory rights for permanent and fixed-term factory staff",
+                "h_ta": "நிரந்தர மற்றும் ஒப்பந்த ஆலை ஊழியர்களின் சட்ட உரிமைகள்",
+                "p_en": (
+                    "Under Section 25F of the Industrial Disputes Act, 1947, a non-managerial workman who has completed at least one year of continuous service cannot be retrenched without statutory notice (or pay in lieu) plus retrenchment compensation equal to 15 days' average pay for every completed year of service (or part thereof in excess of six months).\n\n"
+                    "Additionally, under India's Code on Social Security framework, fixed-term contract staff qualify for pro-rata gratuity after completing one year of service. Always keep copies of your ESI card, EPF UAN passbook, monthly payslips, and gate-pass/attendance records."
+                ),
+                "p_ta": (
+                    "தொழில்துறைத் தகராறு சட்டம், 1947 (Industrial Disputes Act, Section 25F) விதிப்படி, குறைந்தது 1 ஆண்டு தொடர்ந்து பணிபுரிந்த தொழிலாளியை நோட்டீஸ் (அல்லது நோட்டீஸ் சம்பளம்) மற்றும் ஒவ்வொரு முழு பணி ஆண்டிற்கும் 15 நாள் சராசரி சம்பளம் இழப்பீடு வழங்காமல் பணிநீக்கம் செய்ய முடியாது.\n\n"
+                    "மேலும் நிலையான கால ஒப்பந்த (Fixed-term) ஊழியர்களுக்கு 1 ஆண்டு முடித்தாலே கிராஜுவிட்டி தகுதி உண்டு. உங்கள் ESI அட்டை, PF UAN எண், சம்பள ரசீது மற்றும் வருகைப் பதிவின் நகல்களை எப்போதும் பாதுகாப்பாக வையுங்கள்."
+                ),
             },
             {
-                "h_en": "Growing adjacent roles in Hosur, Coimbatore & Chennai belt",
-                "h_ta": "வளர்ந்து வரும் மாற்றுத் துறைகள்",
-                "p_en": "Electronics assembly, solar/battery packs, CNC quality inspection, warehouse inventory (SAP/Tally), and industrial maintenance technicians remain in steady demand across Krishnagiri, Coimbatore, and Kanchipuram.",
-                "p_ta": "எலக்ட்ரானிக்ஸ் அசெம்பிளி, CNC தரம் சோதனை, கிடங்கு மேலாண்மை மற்றும் பராமரிப்பு டெக்னீஷியன் பணிகளுக்கு ஓசூர், கோவை, காஞ்சிபுரத்தில் நல்ல தேவை உள்ளது.",
+                "h_en": "Expanding plants hiring across Hosur, Coimbatore and Kanchipuram",
+                "h_ta": "ஓசூர், கோவை, காஞ்சிபுரத்தில் வளர்ந்து வரும் மாற்று ஆலைகள்",
+                "p_en": (
+                    "Workers leaving older machining or foundry units have strong adjacent openings right inside the same districts. Precision electronics assembly in Hosur and Sriperumbudur, EV battery-pack and wiring-harness plants, CNC quality inspection, electrical/PLC maintenance, and SAP/Tally store-inventory roles remain in steady demand."
+                ),
+                "p_ta": (
+                    "பழைய உதிரிபாக ஆலைகளிலிருந்து வெளியேறும் ஊழியர்களுக்கு அதே மாவட்டங்களிலேயே சிறந்த மாற்று வாய்ப்புகள் உள்ளன. ஓசூர், ஸ்ரீபெரும்புதூர் எலக்ட்ரானிக்ஸ் அசெம்பிளி, EV பேட்டரி மற்றும் வயரிங் ஹார்னஸ் ஆலைகள், CNC தரச் சோதனை, PLC/எலக்ட்ரிக்கல் பராமரிப்பு மற்றும் கிடங்கு (Store/Inventory) பணிகளில் தொடர்ந்து ஆளெடுப்பு நடக்கிறது."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Save copies of your ESI card, UAN passbook, monthly payslips, and attendance/shift proofs.",
+            "If you are a non-managerial workman with 1+ year of service, check your 15-days-per-year retrenchment pay.",
+            "Check your ESI portal/dispensary eligibility so family medical coverage continues through your valid benefit period.",
+            "Apply to nearby electronics assembly, EV component, CNC QA, and industrial maintenance roles in Hosur, Coimbatore, and Oragadam.",
+        ),
+        "checklist_ta": (
+            "ESI அட்டை, UAN பாஸ்புக், சம்பள ரசீது மற்றும் வருகைப் பதிவு ஆதாரங்களைப் பாதுகாப்பாக வையுங்கள்.",
+            "1 ஆண்டுக்கு மேல் பணி செய்த தொழிலாளர்கள் ஒவ்வொரு ஆண்டிற்கும் 15 நாள் இழப்பீட்டுத் தொகையைச் சரிபாருங்கள்.",
+            "குடும்ப மருத்துவத் தேவைகளுக்கு உங்கள் ESI பலன் காலம் எவ்வளவு நாள் நீடிக்கும் என்பதை உறுதி செய்யுங்கள்.",
+            "ஓசூர், கோவை, ஒரகடத்தில் உள்ள எலக்ட்ரானிக்ஸ், EV ஆலைகள், CNC தரம் சோதனை மற்றும் பராமரிப்புப் பணிகளில் விண்ணப்பியுங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "The Hindu — Tamil Nadu Auto, EV & Manufacturing Desk",
+                "name_ta": "The Hindu — தமிழ்நாடு ஆட்டோ, EV & தொழிற்சாலைச் செய்திகள்",
+                "note_en": "Coverage of Hosur SIPCOT electronics/EV expansion and Coimbatore engineering cluster order cycles.",
+                "note_ta": "ஓசூர் SIPCOT எலக்ட்ரானிக்ஸ்/EV விரிவாக்கம் மற்றும் கோவை தொழிற்சாலை ஆர்டர் நிலவரங்கள்.",
+                "url": "https://www.thehindu.com/business/",
+                "official": False,
+            },
+            {
+                "name_en": "Tamil Nadu Labour Department",
+                "name_ta": "தமிழ்நாடு தொழிலாளர் நலத்துறை",
+                "note_en": "Official state portal for factory workman retrenchment rights and district labour offices.",
+                "note_ta": "தொழிற்சாலை தொழிலாளர் இழப்பீட்டு உரிமைகள் மற்றும் மாவட்டத் தொழிலாளர் அலுவலக விவரங்கள்.",
+                "url": "https://labour.tn.gov.in/",
+                "official": True,
+            },
+            {
+                "name_en": "ESIC — Employees' State Insurance Corporation",
+                "name_ta": "ESIC — ஊழியர் மாநிலக் காப்பீட்டுக் கழகம்",
+                "note_en": "Official portal for ESI medical benefit periods and unemployment allowance eligibility (ABVKY).",
+                "note_ta": "ESI மருத்துவப் பலன் காலம் மற்றும் வேலையின்மை உதவித் தகுதிக்கான அதிகாரப்பூர்வ தளம்.",
+                "url": "https://www.esic.gov.in/",
+                "official": True,
             },
         ),
     },
@@ -411,26 +1044,80 @@ LAYOFF_NEWS = (
         "cat_en": "Tamil Nadu Local",
         "cat_ta": "தமிழ்நாடு உள்ளூர்",
         "company": "Tiruppur · Salem · Erode",
+        "dateline_en": "Tiruppur / Salem",
+        "dateline_ta": "திருப்பூர் / சேலம்",
         "published": "2026-11-12",
-        "read_mins": 3,
-        "title_en": "Tiruppur, Salem & Erode Textile & MSME Slowdowns: Protecting Earned Wages & Finding Steady Work",
-        "title_ta": "திருப்பூர், சேலம், ஈரோடு ஜவுளி & MSME வேலை மாற்றங்கள்: ஊதியப் பாதுகாப்பு & மாற்றுப் பணிகள்",
-        "summary_en": "Seasonal export dips in knitwear, spinning mills, and small businesses across western Tamil Nadu can leave staff suddenly out of work. Practical steps for accounts, merchandisers, and shop-floor teams.",
-        "summary_ta": "திருப்பூர், சேலம், ஈரோடு பகுதிகளில் ஏற்றுமதி மாற்றங்களால் வேலை பாதிக்கப்படும் கணக்காளர்கள், மெர்ச்சண்டைசர்கள் மற்றும் ஊழியர்களுக்கான நடைமுறை வழிகாட்டி.",
-        "takeaway_en": "Always insist on bank-transfer salary records and PF/ESI registration when joining your next MSME—it protects you during slowdowns and helps with future loans.",
-        "takeaway_ta": "அடுத்த நிறுவனத்தில் சேரும்போது வங்கி மூலம் சம்பளம் மற்றும் PF/ESI பதிவு உள்ளதா எனச் சரிபாருங்கள் — அது உங்கள் எதிர்காலத்திற்குப் பாதுகாப்பு தரும்.",
+        "read_mins": 4,
+        "title_en": "Tiruppur, Salem and Erode MSME slowdowns: Protecting earned wages during lean quarters",
+        "title_ta": "திருப்பூர், சேலம், ஈரோடு ஜவுளி & MSME மந்தநிலை: என்ன நடந்தது & ஊதியப் பாதுகாப்பு",
+        "summary_en": "Export order swings and yarn-cost pressure across western Tamil Nadu's knitwear, spinning, and trading clusters can leave MSME staff suddenly without work. Practical steps for accounts, merchandisers, and floor staff.",
+        "summary_ta": "மேற்குத் தமிழ்நாட்டின் பின்னலாடை, நூற்பாலை மற்றும் சிறு நிறுவனங்களில் ஏற்றுமதி ஏற்ற இறக்கங்களால் முறையான HR கடிதம் இன்றி வேலை போகலாம். ஊழியர்கள் கவனிக்க வேண்டிய நடைமுறை வழிகள் இங்கே.",
+        "takeaway_en": "When joining your next small or mid-sized business, ask for bank-transfer salary credits and PF/ESI registration — clean records protect you during slow quarters and support future bank loans.",
+        "takeaway_ta": "அடுத்த சிறு அல்லது நடுத்தர நிறுவனத்தில் சேரும்போது வங்கி மூலம் சம்பளம் மற்றும் PF/ESI பதிவு உள்ளதா எனச் சரிபாருங்கள் — அது மந்தகாலப் பாதுகாப்பிற்கும் வங்கிக் கடனுக்கும் உதவும்.",
         "sections": (
             {
-                "h_en": "How MSME layoffs differ from corporate IT layoffs",
-                "h_ta": "சிறு நிறுவன பணிநீக்கம் IT நிறுவனங்களிலிருந்து எப்படி மாறுபடும்?",
-                "p_en": "In Tiruppur garment export houses, Erode textile units, and Salem trading firms, job cuts rarely come with formal HR emails—units simply close a shift or ask staff not to report next week. Keeping a polite written WhatsApp/SMS confirmation of your pending salary days helps settle dues smoothly.",
-                "p_ta": "திருப்பூர், ஈரோடு, சேலம் சிறு நிறுவனங்களில் முறையான HR மெயில் இருக்காது. அதனால் வேலை செய்த நாட்கள் மற்றும் மீதி சம்பள விவரத்தை அமைதியாக எழுத்துப்பூர்வமாகக் குறித்து வையுங்கள்.",
+                "h_en": "What happened: Export order volatility across western Tamil Nadu",
+                "h_ta": "என்ன நடந்தது: மேற்குத் தமிழ்நாட்டில் ஏற்றுமதி ஆர்டர் ஏற்ற இறக்கங்கள்",
+                "p_en": (
+                    "Reports from The Hindu and western Tamil Nadu textile trade bodies (including the Tiruppur Exporters' Association) reflect how tightly local MSME employment tracks US and European retail buying seasons, shipping freight rates, and cotton/yarn pricing. While large export houses recover quickly when overseas orders rebound, smaller job-work units in Tiruppur, Erode powerloom clusters, and Salem trading firms periodically scale back shifts during lean quarters.\n\n"
+                    "Unlike corporate IT offices, smaller businesses rarely send formal HR emails — staff are often informed verbally at the end of a week not to report on Monday, making documented proof of pending wages essential."
+                ),
+                "p_ta": (
+                    "The Hindu மற்றும் திருப்பூர் ஏற்றுமதியாளர்கள் சங்கம் (TEA) வெளியிடும் செய்திகளின்படி, அமெரிக்க மற்றும் ஐரோப்பிய வாங்குதல் பருவங்கள், கப்பல் போக்குவரத்துச் செலவு மற்றும் நூல் விலை மாற்றங்கள் மேற்குத் தமிழ்நாட்டு ஜவுளி மற்றும் சிறு நிறுவன வேலைவாய்ப்பை நேரடியாகப் பாதிக்கின்றன. மந்தமான காலாண்டுகளில் திருப்பூர், ஈரோடு, சேலம் சிறு நிறுவனங்கள் தற்காலிகமாக ஷிப்டுகளைக் குறைக்கின்றன.\n\n"
+                    "கார்ப்பரேட் நிறுவனங்கள் போல முறையான HR மெயில் வராமல் வாய்மொழியாகவே வேலை நிறுத்தம் சொல்லப்படுவதால், உழைத்த நாட்களுக்கான எழுத்துப் பதிவு மிக அவசியமாகிறது."
+                ),
             },
             {
-                "h_en": "Skills that transfer easily across western Tamil Nadu",
-                "h_ta": "எளிதில் மாறக்கூடிய மாற்றுப் பணிகள்",
-                "p_en": "Tally/GST billing staff, garment quality checkers, export documentation executives, and dispatch supervisors can pivot smoothly into hospital administration, retail chains, logistics hubs, and food-processing units in Salem, Erode, and Coimbatore.",
-                "p_ta": "Tally/GST கணக்காளர்கள், தரக் கட்டுப்பாட்டு ஊழியர்கள், டிஸ்பேட்ச் மேற்பார்வையாளர்கள் மருத்துவமனை, ரீடெய்ல், லாஜிஸ்டிக்ஸ் மற்றும் உணவுப் பதப்படுத்தும் நிறுவனங்களுக்கு எளிதில் மாறலாம்.",
+                "h_en": "Polite, practical ways to settle earned dues smoothly",
+                "h_ta": "உழைத்த சம்பளத்தைச் சுமூகமாகப் பெறுவதற்கான எளிய வழி",
+                "p_en": (
+                    "Before leaving on your last day, send a short, respectful WhatsApp or SMS message to your owner or accounts supervisor confirming your exact worked days and pending amount — for example, 'Sir, as discussed today is my last working day; confirming 18 days salary pending for this month.'\n\n"
+                    "A polite written record prevents genuine miscounts and gives you clear proof if earned wages are withheld unfairly."
+                ),
+                "p_ta": (
+                    "கடைசி நாளில் வெளியேறும் முன் உரிமையாளர் அல்லது கணக்காளருக்கு மரியாதையாக ஒரு WhatsApp/SMS செய்தி அனுப்பி, நீங்கள் வேலை செய்த நாட்கள் மற்றும் வர வேண்டிய சம்பள விவரத்தைப் பதிவு செய்யுங்கள்.\n\n"
+                    "இத்தகைய அமைதியான எழுத்துப் பதிவு தவறான கணக்கீட்டைத் தவிர்த்து, தாமதம் ஏற்பட்டால் ஆதாரமாகவும் பயன்படும்."
+                ),
+            },
+            {
+                "h_en": "Where western Tamil Nadu skills transfer quickly",
+                "h_ta": "மேற்குத் தமிழ்நாட்டில் எளிதில் மாறக்கூடிய மாற்றுப் பணிகள்",
+                "p_en": (
+                    "Skills built in export houses and MSMEs transfer smoothly across industries. Tally and GST billing accountants, garment quality checkers, export documentation executives, and dispatch supervisors regularly move into multi-speciality hospital administration, organised retail chains, cold-chain logistics hubs, and food-processing units across Salem, Erode, Tiruppur, and Coimbatore."
+                ),
+                "p_ta": (
+                    "உங்கள் திறமை ஒரு துறைக்கு மட்டும் உரியதல்ல. Tally/GST கணக்காளர்கள், தரக் கட்டுப்பாட்டு ஊழியர்கள், ஏற்றுமதி ஆவணப் பணியாளர்கள் மற்றும் டிஸ்பேட்ச் மேற்பார்வையாளர்கள் சேலம், ஈரோடு, திருப்பூர், கோவை பகுதிகளில் உள்ள மருத்துவமனைகள், ரீடெய்ல் நிறுவனங்கள், லாஜிஸ்டிக்ஸ் மற்றும் உணவுப் பதப்படுத்தும் ஆலைகளுக்கு எளிதில் மாறலாம்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Send a polite WhatsApp/SMS note confirming your final worked days and pending wage total on your last day.",
+            "Prefer employers offering direct bank-account salary credit and PF/ESI coverage in your next role.",
+            "Highlight transferable skills like Tally/GST, inventory dispatch, quality inspection, and billing accuracy.",
+            "Post your district and trade publicly on வேலைPechu to connect with local business owners and supervisors directly.",
+        ),
+        "checklist_ta": (
+            "கடைசி நாளிலேயே வேலை செய்த நாட்கள் மற்றும் மீதி சம்பள விவரத்தை மரியாதையாக WhatsApp/SMS மூலம் உறுதிப்படுத்துங்கள்.",
+            "அடுத்த வேலையில் வங்கி மூலம் சம்பளம் மற்றும் PF/ESI உள்ள நிறுவனங்களுக்கு முன்னுரிமை அளியுங்கள்.",
+            "Tally/GST, கிடங்கு டிஸ்பேட்ச், தரச் சோதனை போன்ற பல துறைகளுக்குப் பொருந்தும் திறன்களை முன்னிலைப்படுத்துங்கள்.",
+            "உள்ளூர் நிறுவனங்கள் நேரடியாகத் தொடர்பு கொள்ள வேலைPechu-இல் உங்கள் மாவட்டத்துடன் பதிவிடுங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "The Hindu — Tiruppur & Western Tamil Nadu Textile Reports",
+                "name_ta": "The Hindu — திருப்பூர் & மேற்குத் தமிழ்நாடு ஜவுளிச் செய்திகள்",
+                "note_en": "Coverage of knitwear export order cycles, spinning mill shifts, and MSME employment in Tiruppur, Erode, and Salem.",
+                "note_ta": "திருப்பூர், ஈரோடு, சேலம் பின்னலாடை ஏற்றுமதி, நூற்பாலை மற்றும் MSME வேலை நிலவரச் செய்திகள்.",
+                "url": "https://www.thehindu.com/business/",
+                "official": False,
+            },
+            {
+                "name_en": "Tamil Nadu Labour Department",
+                "name_ta": "தமிழ்நாடு தொழிலாளர் நலத்துறை",
+                "note_en": "Official state portal for minimum wages, earned-wage grievances, and district labour commissioners.",
+                "note_ta": "உழைத்த சம்பளப் பாதுகாப்பு மற்றும் மாவட்டத் தொழிலாளர் ஆணையர் உதவிக்கான அதிகாரப்பூர்வ தளம்.",
+                "url": "https://labour.tn.gov.in/",
+                "official": True,
             },
         ),
     },
@@ -440,32 +1127,88 @@ LAYOFF_NEWS = (
         "cat_en": "Labour & PF Rules",
         "cat_ta": "சட்டம் & PF விதிகள்",
         "company": "India Wage Rules",
+        "dateline_en": "New Delhi / Chennai",
+        "dateline_ta": "புதுடெல்லி / சென்னை",
         "published": "2026-11-08",
-        "read_mins": 4,
-        "title_en": "India Final Settlement Rules: 2-Working-Day Salary Rule, 30-Day Gratuity & Fixed-Term Rights",
-        "title_ta": "இந்திய இறுதி செட்டில்மென்ட் விதிகள்: 2 நாள் சம்பளம், 30 நாள் கிராஜுவிட்டி & ஒப்பந்த உரிமை",
-        "summary_en": "Many employees wait 45 to 60 days without knowing what Indian wage rules actually say about final earned salary, gratuity timelines, and 1-year fixed-term contract eligibility.",
-        "summary_ta": "வேலை போன பிறகு 45–60 நாட்கள் காத்திருக்கும் பலருக்கும் இந்திய ஊதிய விதிகள் சொல்லும் 2 நாள் சம்பளம் மற்றும் 30 நாள் கிராஜுவிட்டி விதி தெரிவதில்லை.",
-        "takeaway_en": "Even if a company's internal policy says '45 days for F&F', politely citing Indian wage timelines in writing often speeds up your earned salary and relieving letter.",
-        "takeaway_ta": "நிறுவனம் '45 நாட்கள் ஆகும்' எனச் சொன்னாலும், இந்திய ஊதிய விதிகளை அமைதியாக மெயிலில் குறிப்பிட்டுக் கேட்டால் உங்கள் கணக்கு விரைவாக முடியும்.",
+        "read_mins": 5,
+        "title_en": "India's final settlement rules explained: The 2-working-day wage rule and gratuity timelines",
+        "title_ta": "இந்திய இறுதி செட்டில்மென்ட் விதிகள் விளக்கம்: 2 வேலை நாள் சம்பளம் & 30 நாள் கிராஜுவிட்டி",
+        "summary_en": "Many Indian employees wait 45 to 60 days in silence without knowing what statutory wage and gratuity laws actually require. Here is an accurate, statute-backed breakdown of timelines and formulas.",
+        "summary_ta": "வேலை போன பிறகு 45–60 நாட்கள் அமைதியாகக் காத்திருக்கும் பலருக்கும் இந்திய ஊதிய மற்றும் கிராஜுவிட்டி சட்டங்களின் கால வரம்புகள் தெரிவதில்லை. சட்ட ஆதாரங்களுடன் துல்லியமான விவரங்கள் இங்கே.",
+        "takeaway_en": "Even when an employer's HR policy says '45 days for final settlement', politely citing statutory earned-wage and 30-day gratuity timelines in writing often accelerates your payout and relieving letter.",
+        "takeaway_ta": "நிறுவன விதி 'இறுதி செட்டில்மென்ட்டுக்கு 45 நாட்கள் ஆகும்' எனச் சொன்னாலும், இந்திய ஊதிய மற்றும் 30 நாள் கிராஜுவிட்டி விதிகளை அமைதியாக மெயிலில் குறிப்பிட்டுக் கேட்டால் பணம் விரைவாகக் கிடைக்கும்.",
         "sections": (
             {
-                "h_en": "The 2-working-day rule for earned final salary",
-                "h_ta": "கடைசி சம்பளத்திற்கான 2 வேலை நாள் விதி",
-                "p_en": "Under India's Code on Wages framework, when an employee is removed, dismissed, retrenched, or resigns, earned wages due must be settled within 2 working days of the last working day. While some employers still process full-and-final paperwork over 30–45 days, knowing the statutory rule gives you leverage during polite email follow-ups.",
-                "p_ta": "இந்திய ஊதிய விதிப்படி, ஊழியர் பணிநீக்கம் செய்யப்பட்டாலோ ராஜினாமா செய்தாலோ கடைசி வேலை நாளிலிருந்து 2 வேலை நாட்களுக்குள் உழைத்த சம்பளம் வழங்கப்பட வேண்டும்.",
+                "h_en": "The 2-working-day earned wage rule — and payroll reality",
+                "h_ta": "உழைத்த சம்பளத்திற்கான 2 வேலை நாள் விதி & நடைமுறை",
+                "p_en": (
+                    "Under Section 17(2) of India's Code on Wages, 2019 (passed by Parliament as part of India's four Labour Codes), when an employee is removed, dismissed, retrenched, or resigns, earned wages payable must be settled within two working days of the separation date.\n\n"
+                    "In day-to-day corporate practice, many private IT and service payroll teams still quote '30 to 45 working days' for full final settlement while reconciling leave balances, TDS, and IT asset returns. Knowing the exact statutory benchmark gives you calm leverage during email follow-ups — especially if earned monthly salary is withheld unreasonably."
+                ),
+                "p_ta": (
+                    "இந்திய நாடாளுமன்றத்தால் நிறைவேற்றப்பட்ட ஊதியச் சட்டத் தொகுப்பு (Code on Wages, 2019, பிரிவு 17(2)) விதிப்படி, ஊழியர் பணிநீக்கம் செய்யப்பட்டாலோ ராஜினாமா செய்தாலோ கடைசி வேலை நாளிலிருந்து 2 வேலை நாட்களுக்குள் உழைத்த சம்பளம் வழங்கப்பட வேண்டும்.\n\n"
+                    "நடைமுறையில் பல தனியார் நிறுவனங்கள் விடுப்பு, வரி, லேப்டாப் சரிபார்ப்பு எனக் கூறி '30 முதல் 45 நாட்கள் ஆகும்' எனச் சொல்கின்றன. இந்தச் சட்ட விதியை அறிந்திருப்பது, தேவையற்ற தாமதத்தை அமைதியாக மெயிலில் கேள்வி கேட்க உங்களுக்குப் பலம் தரும்."
+                ),
             },
             {
-                "h_en": "Gratuity: 5-year rule, 4 yrs 240 days & 1-year fixed-term",
-                "h_ta": "கிராஜுவிட்டி: 5 ஆண்டு விதி & ஒப்பந்த ஊழியர்களுக்கு 1 ஆண்டு",
-                "p_en": "Regular employees completing 5 years (and in several Indian court rulings, 4 years and 240 days for 5-day/6-day weeks) are entitled to gratuity calculated as (15 / 26) × last drawn Basic+DA × completed years, payable within 30 days. Fixed-term contract employees qualify for pro-rata gratuity after 1 year of service.",
-                "p_ta": "நிரந்தர ஊழியர்களுக்கு 5 ஆண்டுகள் (பல தீர்ப்புகளில் 4 ஆண்டு 240 நாட்கள்) முடிந்தால் கிராஜுவிட்டி உண்டு. நிலையான கால ஒப்பந்த (Fixed-term) ஊழியர்களுக்கு 1 ஆண்டு முடிந்தாலே கிராஜுவிட்டி தகுதி உண்டு.",
+                "h_en": "Gratuity rules: 5 years, 4 years 240 days, 1-year fixed-term & interest on delay",
+                "h_ta": "கிராஜுவிட்டி: 5 ஆண்டு, 4 ஆண்டு 240 நாள், ஒப்பந்த ஊழியர்களுக்கு 1 ஆண்டு விதி",
+                "p_en": (
+                    "Under the Payment of Gratuity Act, 1972 (covering establishments with 10 or more employees), permanent staff completing five years of continuous service earn gratuity calculated as: (15 / 26) × last drawn (Basic + DA) × completed years of service. Under Section 2A and established High Court rulings — notably the Madras High Court's landmark Mettur Beardsell ruling — employees completing 4 years and 240 days (or 190 days in 5-day-week establishments) in their fifth year have frequently been held eligible.\n\n"
+                    "Crucially, Section 7(3) mandates payment within 30 days of gratuity becoming payable, failing which the employer is liable to pay simple interest unless the delay is the employee's fault. Separately, India's Code on Social Security, 2020 (Section 53) extends pro-rata gratuity to fixed-term contract staff after just one year of service."
+                ),
+                "p_ta": (
+                    "10 அல்லது அதற்கு மேற்பட்ட ஊழியர்கள் பணிபுரியும் நிறுவனங்களில் (Payment of Gratuity Act, 1972), 5 ஆண்டுகள் தொடர்ந்து பணி செய்த நிரந்தர ஊழியர்களுக்கு கிராஜுவிட்டி உரிமை உண்டு. கணக்கீடு: (15 / 26) × கடைசி (Basic + DA) × பணி ஆண்டுகள். சென்னை உயர்நீதிமன்றத்தின் முக்கிய தீர்ப்பு உட்பட பல தீர்ப்புகளில், 5-வது ஆண்டில் 240 நாட்கள் (5 நாள் வேலை நிறுவனங்களில் 190 நாட்கள்) முடித்த 4 ஆண்டு 240 நாள் ஊழியர்களும் தகுதி பெற்றவர்களாகக் கருதப்பட்டுள்ளனர்.\n\n"
+                    "பிரிவு 7(3)-இன் படி 30 நாட்களுக்குள் கிராஜுவிட்டி வழங்கப்பட வேண்டும்; நிறுவனம் தாமதித்தால் வட்டியுடன் தர வேண்டும். நிலையான கால ஒப்பந்த (Fixed-term) ஊழியர்களுக்கு 1 ஆண்டு முடித்தாலே கிராஜுவிட்டி தகுதி உண்டு."
+                ),
             },
             {
-                "h_en": "Calculate your rough dues before replying to HR",
-                "h_ta": "HR-க்கு பதில் அனுப்பும் முன் கணக்கிட்டுப் பாருங்கள்",
-                "p_en": "Use our free Final Settlement & Gratuity Calculator to check your notice pay, unused leave cash, and gratuity estimate, then use our copy-paste HR follow-up email if your payout crosses 30 days.",
-                "p_ta": "எங்கள் இலவச செட்டில்மென்ட் கணக்கீட்டுக் கருவியில் உங்கள் தொகையைப் பார்த்துவிட்டு, 30 நாட்கள் தாண்டினால் எங்கள் மாதிரி மின்னஞ்சலைப் பயன்படுத்தி HR-க்கு எழுதுங்கள்.",
+                "h_en": "Check your estimate independently before replying to HR",
+                "h_ta": "HR-க்கு பதில் அனுப்பும் முன் உங்கள் கணக்கைச் சரிபாருங்கள்",
+                "p_en": (
+                    "Before accepting any final settlement worksheet, verify the Basic + DA figure, exact unused earned leave count, and notice pay days independently. Use our free Final Settlement & Gratuity Calculator to cross-check the math, and use our HR Sample Emails page if your payout crosses 30 days."
+                ),
+                "p_ta": (
+                    "HR அனுப்பும் இறுதி செட்டில்மென்ட் கணக்கை ஏற்றுக்கொள்ளும் முன் Basic + DA தொகை, மீதி விடுப்பு நாட்கள் மற்றும் நோட்டீஸ் சம்பளத்தை நீங்களே சரிபாருங்கள். எங்கள் இலவச செட்டில்மென்ட் கணக்கீட்டுக் கருவியையும், 30 நாட்கள் தாண்டினால் எங்கள் மாதிரி HR மின்னஞ்சல்களையும் பயன்படுத்தலாம்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Cross-check your final settlement sheet line by line: earned salary, notice pay, leave cash, gratuity, and TDS.",
+            "Remember the gratuity formula uses (Basic + DA), not just Basic if Dearness Allowance is paid.",
+            "If you completed 4 years and 240 days (or 1 year on a fixed-term contract), ask HR in writing about gratuity.",
+            "Send a calm written follow-up on Day 31 citing Section 7(3) (30-day gratuity rule) if payment is still pending.",
+        ),
+        "checklist_ta": (
+            "இறுதி செட்டில்மென்ட் அறிக்கையில் உழைத்த சம்பளம், நோட்டீஸ் சம்பளம், விடுப்புப் பணம், கிராஜுவிட்டி, TDS ஆகியவற்றை வரிக்கு வரி சரிபாருங்கள்.",
+            "கிராஜுவிட்டி கணக்கீடு (Basic + DA) அடிப்படையில் செய்யப்படுகிறதா என்பதை உறுதி செய்யுங்கள்.",
+            "4 ஆண்டு 240 நாட்கள் முடித்திருந்தாலோ 1 ஆண்டு Fixed-term ஒப்பந்தத்தில் இருந்தாலோ கிராஜுவிட்டி குறித்து HR-இடம் மெயிலில் கேளுங்கள்.",
+            "30 நாட்கள் தாண்டியும் பணம் வரவில்லை என்றால் 31-வது நாளில் அமைதியாக எழுத்துப்பூர்வ நினைவூட்டல் அனுப்புங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "Ministry of Labour & Employment — Code on Wages, 2019 & Labour Codes",
+                "name_ta": "மத்திய தொழிலாளர் நல அமைச்சகம் — ஊதியச் சட்டத் தொகுப்பு, 2019",
+                "note_en": "Official statutory reference for Section 17(2) wage timelines, Payment of Gratuity Act, and fixed-term rules.",
+                "note_ta": "2 வேலை நாள் சம்பள விதி, கிராஜுவிட்டி சட்டம் மற்றும் ஒப்பந்த ஊழியர் விதிகளுக்கான அதிகாரப்பூர்வ தளம்.",
+                "url": "https://labour.gov.in/",
+                "official": True,
+            },
+            {
+                "name_en": "Samadhan Portal — Central Labour Grievance System",
+                "name_ta": "சமாதான் தளம் — மத்திய தொழிலாளர் புகார் மையம்",
+                "note_en": "Official free government portal for unpaid wage and gratuity delay complaints.",
+                "note_ta": "சம்பளம் மற்றும் கிராஜுவிட்டி தாமதப் புகார்களுக்கான அதிகாரப்பூர்வ இலவசத் தளம்.",
+                "url": "https://samadhan.labour.gov.in/",
+                "official": True,
+            },
+            {
+                "name_en": "Tamil Nadu Labour Department",
+                "name_ta": "தமிழ்நாடு தொழிலாளர் நலத்துறை",
+                "note_en": "State labour enforcement and Controlling Authority contacts for gratuity claims in Tamil Nadu.",
+                "note_ta": "தமிழ்நாட்டில் கிராஜுவிட்டி மற்றும் சம்பளப் புகார்களுக்கான மாநில அரசு தளம்.",
+                "url": "https://labour.tn.gov.in/",
+                "official": True,
             },
         ),
     },
@@ -475,32 +1218,90 @@ LAYOFF_NEWS = (
         "cat_en": "Labour & PF Rules",
         "cat_ta": "சட்டம் & PF விதிகள்",
         "company": "EPFO · PF Rules",
+        "dateline_en": "Chennai / New Delhi",
+        "dateline_ta": "சென்னை / புதுடெல்லி",
         "published": "2026-11-04",
-        "read_mins": 4,
-        "title_en": "EPFO & PF Rules After a Layoff: Date of Exit, 2-Month Withdrawal & Avoiding Claim Rejections",
-        "title_ta": "பணிநீக்கத்திற்குப் பின் PF & EPFO விதிகள்: வெளியேற்றத் தேதி, முழுப் பணம் எடுப்பது எப்படி?",
-        "summary_en": "Your Provident Fund stays 100% yours after a layoff. Learn when you can withdraw 75% vs 100%, how to mark Date of Exit yourself on the UAN portal, and how to avoid the top claim rejection errors.",
-        "summary_ta": "வேலை போனாலும் உங்கள் PF பணம் முழுமையாக உங்களுடையது. எப்போது 75% / 100% எடுக்கலாம், Date of Exit சேர்ப்பது எப்படி எனத் தெளிவாகப் பாருங்கள்.",
-        "takeaway_en": "Only withdraw full PF if you genuinely need emergency cash—transferring PF to your next employer keeps tax-free compounding intact and avoids TDS if total service is under 5 years.",
-        "takeaway_ta": "அவசரத் தேவை இருந்தால் மட்டுமே முழு PF பணத்தை எடுங்கள்; புதிய நிறுவனத்திற்கு மாற்றினால் வரி இல்லாமல் வட்டி தொடர்ந்து வளரும்.",
+        "read_mins": 5,
+        "title_en": "EPFO PF withdrawal after a layoff: Date of Exit, 75% advance vs full claim, and TDS traps",
+        "title_ta": "பணிநீக்கத்திற்குப் பின் PF எடுக்கும் விதிகள்: Date of Exit, 75% முன்பணம், முழுப் பணம் & TDS",
+        "summary_en": "Your Provident Fund stays 100% yours after a layoff. Learn when to use the 1-month 75% advance vs 2-month full claim (Form 19 + Form 10C), how to mark Date of Exit yourself, and how to avoid TDS and claim rejections.",
+        "summary_ta": "வேலை போனாலும் உங்கள் PF பணம் முழுமையாக உங்களுடையது. 1 மாத 75% முன்பணம் vs 2 மாத முழு PF/பென்ஷன் எடுப்பு, Date of Exit சேர்ப்பது மற்றும் வரி (TDS) தவிர்ப்பது எப்படி எனத் தெளிவாகப் பார்ப்போம்.",
+        "takeaway_en": "Only withdraw full PF if you genuinely need emergency cash for rent or EMIs. Transferring PF to your next employer keeps tax-free compounding intact and avoids TDS if combined service is under five years.",
+        "takeaway_ta": "வாடகை அல்லது EMI அவசரத் தேவை இருந்தால் மட்டுமே முழு PF பணத்தை எடுங்கள்; அடுத்த நிறுவனத்திற்கு மாற்றினால் வரி இல்லாமல் வட்டி தொடர்ந்து வளரும்.",
         "sections": (
             {
-                "h_en": "1-month advance vs 2-month full PF withdrawal",
-                "h_ta": "1 மாத முன்பணம் vs 2 மாத முழு PF எடுப்பு",
-                "p_en": "After being unemployed for 1 full month, EPFO allows you to withdraw up to 75% of your PF balance (Form 31 unemployment advance) while keeping your account active. After 2 continuous months without employment, you can apply for full final PF withdrawal (Form 19).",
-                "p_ta": "1 மாதம் வேலையின்றி இருந்தால் 75% வரை PF முன்பணம் (Form 31) எடுக்கலாம். தொடர்ந்து 2 மாதங்கள் வேலையின்றி இருந்தால் முழு PF பணத்தையும் (Form 19) எடுக்கலாம்.",
+                "h_en": "1-month 75% advance vs 2-month full withdrawal (Form 19 & Form 10C)",
+                "h_ta": "1 மாத 75% முன்பணம் vs 2 மாத முழு எடுப்பு (Form 19 & 10C)",
+                "p_en": (
+                    "Under official Employees' Provident Fund Organisation (EPFO) unemployment provisions, laid-off members have two distinct choices depending on how long they stay between jobs. After one full month of unemployment, you can apply online for a non-refundable advance of up to 75% of your PF balance via Form 31 (unemployment reason) while keeping your EPF account and pension service active.\n\n"
+                    "If you remain unemployed for two continuous months, you qualify for full final PF withdrawal via Form 19. Where total pensionable service is between 6 months and 9.5 years, you can also withdraw your Employees' Pension Scheme (EPS) accumulation using Form 10C — though doing so resets your pension tenure."
+                ),
+                "p_ta": (
+                    "அதிகாரப்பூர்வ EPFO விதிகளின்படி, வேலை இழந்த உறுப்பினர்களுக்கு இரண்டு வழிகள் உள்ளன. தொடர்ந்து 1 மாதம் வேலையின்றி இருந்தால் Form 31 மூலம் உங்கள் PF இருப்பில் 75% வரை முன்பணமாக எடுக்கலாம்; இதனால் உங்கள் PF கணக்கும் பென்ஷன் கணக்கும் தொடர்ந்து உயிரோடு இருக்கும்.\n\n"
+                    "தொடர்ந்து 2 மாதங்கள் வேலையின்றி இருந்தால் Form 19 மூலம் முழு PF பணத்தையும் எடுக்கலாம். உங்கள் மொத்த பணிக்காலம் 6 மாதங்களுக்கு மேலும் 9.5 ஆண்டுகளுக்குக் கீழும் இருந்தால் Form 10C மூலம் EPS பென்ஷன் தொகையையும் எடுக்கலாம்."
+                ),
             },
             {
-                "h_en": "How to update Date of Exit if HR delays",
-                "h_ta": "HR தாமதித்தால் Date of Exit-ஐ நீங்களே சேர்ப்பது எப்படி?",
-                "p_en": "You do not have to chase an unresponsive HR forever. Once 2 months pass after your employer's last PF contribution, you can log into the official EPFO Unified Member Portal (unifiedportal-mem.epfindia.gov.in) → Manage → Mark Exit using Aadhaar OTP.",
-                "p_ta": "கடைசி PF பங்களிப்பு முடிந்து 2 மாதங்கள் கழித்து, EPFO இணையதளத்தில் (Manage → Mark Exit) ஆதார் OTP மூலம் நீங்களே உங்கள் வெளியேற்றத் தேதியைச் சேர்க்கலாம்.",
+                "h_en": "How to mark Date of Exit yourself if HR stops responding",
+                "h_ta": "HR தாமதித்தால் Date of Exit-ஐ நீங்களே பதிவு செய்வது எப்படி?",
+                "p_en": (
+                    "Neither PF withdrawal nor PF transfer can proceed until your Date of Exit is recorded against your previous Member ID. If an unresponsive former employer delays updating it, you do not have to chase them forever.\n\n"
+                    "Once two months pass after your employer's last PF contribution, log into the official EPFO Unified Member Portal (unifiedportal-mem.epfindia.gov.in), go to Manage → Mark Exit, select your previous employer, pick the exit date and reason, and confirm via Aadhaar OTP."
+                ),
+                "p_ta": (
+                    "முந்தைய நிறுவனத்தின் வெளியேற்றத் தேதி (Date of Exit) பதிவு செய்யப்படாமல் PF பணத்தை எடுக்கவோ மாற்றவோ முடியாது. பழைய HR தாமதித்தால் காலவரையின்றி காத்திருக்கத் தேவையில்லை.\n\n"
+                    "நிறுவனத்தின் கடைசி PF பங்களிப்பு முடிந்து 2 மாதங்கள் கழித்து, அதிகாரப்பூர்வ EPFO தளத்தில் (unifiedportal-mem.epfindia.gov.in) உள்நுழைந்து Manage → Mark Exit சென்று ஆதார் OTP மூலம் நீங்களே வெளியேற்றத் தேதியைச் சேர்க்கலாம்."
+                ),
             },
             {
-                "h_en": "Top 3 reasons PF claims get rejected",
-                "h_ta": "PF விண்ணப்பம் நிராகரிக்கப்படும் 3 முக்கிய காரணங்கள்",
-                "p_en": "Check these before applying: (1) Name and Date of Birth on UAN must match Aadhaar & PAN exactly, (2) Bank IFSC and account number must be KYC-approved, and (3) If your total continuous PF service is under 5 years and withdrawal exceeds ₹50,000, submit Form 15G (if eligible) to avoid 10% TDS.",
-                "p_ta": "(1) UAN, ஆதார், PAN ஆகியவற்றில் பெயர் மற்றும் பிறந்த தேதி ஒரே மாதிரி இருக்க வேண்டும், (2) வங்கி KYC அங்கீகரிக்கப்பட்டிருக்க வேண்டும், (3) 5 ஆண்டுகளுக்குள் ₹50,000-க்கு மேல் எடுத்தால் TDS தவிர்க்க Form 15G இணைக்கவும்.",
+                "h_en": "Avoiding the 10% TDS trap (Section 192A) and top claim rejections",
+                "h_ta": "10% TDS வரி மற்றும் PF நிராகரிப்பைத் தவிர்க்க 3 சரிபார்ப்புகள்",
+                "p_en": (
+                    "First, understand the 5-year continuous service rule under Section 192A of the Income Tax Act: it counts combined continuous service across ALL transferred PF accounts under your UAN, not just your last employer. If combined continuous service is under five years and withdrawal exceeds ₹50,000, EPFO deducts 10% TDS (with PAN linked) unless you upload Form 15G when your total annual income is below the taxable limit.\n\n"
+                    "Second, prevent automatic rejections by confirming your name, father's name, and Date of Birth match identically across UAN, Aadhaar, and PAN, and that your active bank account and IFSC are KYC-verified under Manage → KYC."
+                ),
+                "p_ta": (
+                    "முதலாவதாக, வருமான வரிச் சட்டம் பிரிவு 192A-இன் படி 5 ஆண்டு தொடர் பணிக்காலம் என்பது முந்தைய நிறுவனங்களிலிருந்து மாற்றப்பட்ட அனைத்து PF கணக்குகளையும் சேர்த்துக் கணக்கிடப்படும். மொத்த பணிக்காலம் 5 ஆண்டுகளுக்குள் இருந்து ₹50,000-க்கு மேல் எடுத்தால் 10% TDS பிடிக்கப்படும்; மொத்த ஆண்டு வருமானம் வரி வரம்புக்குக் கீழ் இருந்தால் Form 15G இணைத்து TDS-ஐத் தவிர்க்கலாம்.\n\n"
+                    "இரண்டாவதாக, UAN, ஆதார், PAN ஆகியவற்றில் பெயர் மற்றும் பிறந்த தேதி ஒரே மாதிரியாகவும், வங்கி கணக்கு–IFSC KYC அங்கீகரிக்கப்பட்டதாகவும் உள்ளதா என விண்ணப்பிக்கும் முன் சரிபாருங்கள்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Transfer older PF accounts into your latest UAN before withdrawing so combined 5-year service counts accurately.",
+            "Use the 1-month 75% Form 31 advance if you expect a new offer soon, instead of closing your account early.",
+            "Mark Date of Exit yourself via unifiedportal-mem.epfindia.gov.in if 2 months pass after the last employer contribution.",
+            "Verify Aadhaar, PAN, and bank IFSC KYC alignment — and attach Form 15G if eligible — before submitting Form 19.",
+        ),
+        "checklist_ta": (
+            "பழைய நிறுவன PF கணக்குகளை ஒரே UAN-இல் இணைத்த பின்னரே விண்ணப்பியுங்கள்; அப்போதுதான் 5 ஆண்டு தொடர் சேவை கணக்கில் வரும்.",
+            "விரைவில் புதிய வேலை கிடைக்கும் நம்பிக்கை இருந்தால் கணக்கை முழுமையாக மூடாமல் 1 மாத 75% முன்பணத்தை (Form 31) மட்டும் பயன்படுத்தலாம்.",
+            "கடைசி PF பங்களிப்பு முடிந்து 2 மாதங்கள் ஆன பின்னும் HR சேர்க்காவிட்டால் EPFO தளத்தில் நீங்களே Mark Exit செய்யுங்கள்.",
+            "விண்ணப்பிக்கும் முன் ஆதார், PAN, வங்கி IFSC KYC பொருத்தத்தைச் சரிபார்த்து, தகுதி இருந்தால் Form 15G இணைக்கவும்.",
+        ),
+        "sources": (
+            {
+                "name_en": "EPFO Unified Member Portal",
+                "name_ta": "EPFO அதிகாரப்பூர்வ உறுப்பினர் தளம்",
+                "note_en": "Official Government of India portal for Form 31, Form 19, Form 10C, KYC, and self Mark Exit.",
+                "note_ta": "Form 31, Form 19, Form 10C, KYC மற்றும் Mark Exit செய்வதற்கான அதிகாரப்பூர்வ அரசு தளம்.",
+                "url": "https://unifiedportal-mem.epfindia.gov.in/",
+                "official": True,
+            },
+            {
+                "name_en": "EPFiGMS — EPFO Official Grievance Portal",
+                "name_ta": "EPFiGMS — அதிகாரப்பூர்வ EPFO புகார் தளம்",
+                "note_en": "File free complaints for claim delays, missing employer deposits, or KYC approval holds.",
+                "note_ta": "PF விண்ணப்பத் தாமதம், வரவு வைக்கப்படாத PF அல்லது KYC தாமதங்களுக்குப் புகார் அளிக்கும் தளம்.",
+                "url": "https://epfigms.gov.in/",
+                "official": True,
+            },
+            {
+                "name_en": "Income Tax India Portal (Section 192A / Form 15G)",
+                "name_ta": "இந்திய வருமான வரித் துறை தளம்",
+                "note_en": "Official portal to verify PF TDS credits in Form 26AS / AIS and file ITR refunds if deducted.",
+                "note_ta": "PF வரி பிடித்தத்தை (Form 26AS / AIS) சரிபார்க்க மற்றும் ITR ரீஃபண்ட் கோர அதிகாரப்பூர்வ தளம்.",
+                "url": "https://www.incometax.gov.in/",
+                "official": True,
             },
         ),
     },
