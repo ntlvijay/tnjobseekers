@@ -7,11 +7,16 @@
 {% block description %}{{ guide_desc }}{% endblock %}
 {% block og_description %}{{ guide_desc }}{% endblock %}
 {% block twitter_description %}{{ guide_desc }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block structured_data %}
+{% if page_ld %}<script type="application/ld+json">{{ page_ld|safe }}</script>{% endif %}
+{% endblock %}
 
 {% block page_hero %}
 <section class="vp-page-banner vp-page-banner--compact">
   <div class="wrap">
     <div class="reading-shell">
+      {% include "partials/breadcrumbs.html" %}
       <a class="vp-back-link" href="{% lang_url 'pages:guide-index' %}">← {% if ui_lang == "ta" %}அனைத்து வழிகாட்டிகள்{% else %}All guides{% endif %}</a>
       <h1>{{ guide_title }}</h1>
       <p class="page-lead">{{ guide_desc }}</p>
@@ -29,13 +34,25 @@
       <p>{{ section.body }}</p>
     </section>
     {% endfor %}
-    {% if district %}
+
+    {% if cta_url %}
     <section class="info-card">
-      <p>
-        <a href="{{ "/requests/?district="|add:district|localized:ui_lang }}">
-          {% if ui_lang == "ta" %}இந்த மாவட்ட வேலைத் தேவைகளைப் பார் →{% else %}See job requests in this district →{% endif %}
-        </a>
-      </p>
+      <div class="hero-actions" style="margin-top: 0;">
+        <a class="btn-primary" href="{{ cta_url }}">{{ cta_label }}</a>
+        <a class="link-pill" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்ட வாரியாகத் தேடுங்கள்{% else %}Browse by District{% endif %}</a>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if other_guides %}
+    <section class="info-card" aria-label="{% if ui_lang == 'ta' %}மேலும் வழிகாட்டிகள்{% else %}More guides{% endif %}">
+      <h2>{% if ui_lang == "ta" %}மேலும் வழிகாட்டிகள்{% else %}More Career &amp; Safety Guides{% endif %}</h2>
+      <div class="district-pills" style="margin-top: 0.75rem;">
+        {% for item in other_guides %}
+        <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug=item.slug %}">{{ item.title }}</a>
+        {% endfor %}
+        <a class="district-pill" href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Support{% endif %}</a>
+      </div>
     </section>
     {% endif %}
   </div>

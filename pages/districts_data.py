@@ -2,7 +2,7 @@
 
 from listings.choices import District
 
-DISTRICT_LASTMOD = "2026-12-23"
+DISTRICT_LASTMOD = "2026-12-25"
 
 FEATURED_DISTRICT_SLUGS = (
     "chennai",
@@ -48,8 +48,8 @@ _DETAILS = {
         "OMR, கிண்டி, அம்பத்தூர், தி.நகர், வேளச்சேரி, போரூர், அண்ணா நகர், பெருங்குடி",
         "IT services & global tech centres (GCCs), BPO & customer support, hospitals, retail, finance, and logistics",
         "IT & பன்னாட்டு நிறுவனங்கள் (GCC), BPO, மருத்துவமனைகள், சில்லறை வணிகம், வங்கி மற்றும் லாஜிஸ்டிக்ஸ்",
-        "Name the exact area you can commute to (such as OMR, Guindy, or Ambattur) and whether you need day shift or remote/hybrid work.",
-        "OMR, கிண்டி, அம்பத்தூர் போன்ற நீங்கள் செல்லக்கூடிய பகுதியையும், பகல் ஷிப்ட் தேவையா என்பதையும் தெளிவாக எழுதுங்கள்.",
+        "Name the exact belt you can commute to (OMR, GST Road, Guindy, or Ambattur) and whether you need a day shift or can handle rotational BPO/hospital shifts. Always verify walk-in notices on the company's own career page and never pay WhatsApp 'Chennai placement' agents.",
+        "OMR, GST சாலை, கிண்டி, அம்பத்தூர் போன்ற செல்லக்கூடிய பகுதியையும், பகல் ஷிப்ட் தேவையா அல்லது இரவு சுழற்சி ஏற்புடையதா என்பதையும் எழுதுங்கள். WhatsApp 'சென்னை பிளேஸ்மென்ட்' முகவர்களுக்குப் பணம் செலுத்த வேண்டாம்.",
         ("chengalpattu", "tiruvallur", "kanchipuram", "vellore"),
     ),
     "coimbatore": (
@@ -57,8 +57,8 @@ _DETAILS = {
         "சரவணம்பட்டி, டைடல் பார்க், பீளமேடு, காந்திபுரம், குறிச்சி, கணபதி, பொள்ளாச்சி",
         "IT & engineering GCCs, pumps & foundries, textiles, hospitals, colleges, and retail",
         "IT & பொறியியல் நிறுவனங்கள், பம்பு & ஃபவுண்டரி, ஜவுளி, மருத்துவமனைகள், கல்லூரிகள்",
-        "List concrete skills (embedded, software, CNC/fitter, accounts, or hospital staff) and note if you can reach Peelamedu, Saravanampatti, or Kurichi.",
-        "உங்கள் குறிப்பிட்ட திறன் (IT, CNC/பிட்டர், கணக்கு, நர்சிங்) மற்றும் சரவணம்பட்டி/குறிச்சி பகுதிக்குச் செல்ல முடியுமா என எழுதுங்கள்.",
+        "Name your concrete skill (software, embedded, CNC/fitter, machine operator, sales, or nursing support) and say if you can commute to outskirts/industrial belts with 2–3 shifts. Never pay any broker claiming a 'direct factory pass'.",
+        "குறிப்பிட்ட திறன் (IT, CNC/பிட்டர், இயந்திர ஆபரேட்டர், விற்பனை, நர்சிங்) மற்றும் 2–3 ஷிப்ட் உள்ள புறநகர் தொழிற்பேட்டைகளுக்குச் செல்ல முடியுமா என எழுதுங்கள். 'நேரடி தொழிற்சாலை பாஸ்' சொல்லிப் பணம் கேட்கும் தரகர்களை நம்ப வேண்டாம்.",
         ("tiruppur", "erode", "nilgiris", "dindigul"),
     ),
     "cuddalore": (
@@ -147,8 +147,8 @@ _DETAILS = {
         "அண்ணா நகர், மாட்டுத்தாவணி, கப்பலூர் சிட்கோ, திருமங்கலம், மேலூர், உசிலம்பட்டி",
         "IT & ELCOT parks, hospitals & clinics, wholesale/retail trade, small industries, and colleges",
         "IT & எல்காட் பூங்கா, மருத்துவமனைகள், மொத்த/சில்லறை வணிகம், சிறு தொழில்கள், கல்லூரிகள்",
-        "Name the side of Madurai you can reach daily (city, Mattuthavani, or Kappalur) and whether you can handle billing, sales, or software roles.",
-        "மதுரை நகர், மாட்டுத்தாவணி அல்லது கப்பலூர் எனச் செல்லக்கூடிய பகுதியையும் உங்கள் பணித் திறனையும் எழுதுங்கள்.",
+        "Name the area you can reach daily (city, Mattuthavani, Kappalur, or nearby town) and note whether you handle Tamil/English customer billing, retail sales, clinic support, or software roles.",
+        "மதுரை நகர், மாட்டுத்தாவணி, கப்பலூர் அல்லது அருகிலுள்ள ஊர் எனச் செல்லக்கூடிய பகுதியையும், தமிழ்/ஆங்கில பில்லிங், விற்பனை, கிளினிக் அல்லது IT திறனையும் எழுதுங்கள்.",
         ("dindigul", "virudhunagar", "sivaganga", "theni"),
     ),
     "mayiladuthurai": (
@@ -309,8 +309,8 @@ _DETAILS = {
         "திருப்பூர், அவிநாசி, பல்லடம், உடுமலைப்பேட்டை, காங்கேயம், தாராபுரம்",
         "Knitwear & garment exports, spinning & dyeing units, quality checking, merchandising, and logistics",
         "பின்னலாடை & ஆடை ஏற்றுமதி, நூற்பாலை/சாய ஆலை, தரச் சோதனை, மெர்ச்சண்டைசிங், லாஜிஸ்டிக்ஸ்",
-        "List exact garment skills (tailoring, cutting, checking, packing, merchandiser, or accounts) and confirm shift preferences.",
-        "தையல், வெட்டு, செக்கிங், பேக்கிங், மெர்ச்சண்டைசிங் அல்லது கணக்குப் பணித் திறனையும் ஷிப்ட் விருப்பத்தையும் எழுதுங்கள்.",
+        "List exact garment skills (tailoring, cutting, checking, packing, merchandiser, or accounts) and confirm shift preferences. Get shift/overtime hours in writing from the mill, inspect hostels in person, and never pay upfront 'uniform' or 'guaranteed export job' fees.",
+        "தையல், வெட்டு, செக்கிங், பேக்கிங், மெர்ச்சண்டைசிங் அல்லது கணக்குத் திறனையும் ஷிப்ட் விருப்பத்தையும் எழுதுங்கள். ஓவர்டைம் நேரத்தை நிறுவனத்திடம் எழுத்துப்படி பெறுங்கள்; 'சீருடைத் தொகை' அல்லது 'உத்தரவாத ஏற்றுமதி வேலை' என முன்பணம் கேட்பதைத் தவிருங்கள்.",
         ("coimbatore", "erode", "dindigul", "karur"),
     ),
     "tiruvallur": (

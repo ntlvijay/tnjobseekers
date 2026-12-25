@@ -1,38 +1,56 @@
 {% extends "base.html" %}
 {% load langlabel static %}
 
-{% block title %}{% if ui_lang == "ta" %}வழிகாட்டிகள் — வேலைPechu{% else %}Guides — வேலைPechu{% endif %}{% endblock %}
-{% block og_title %}{% if ui_lang == "ta" %}பணியாளர் வழிகாட்டிகள்{% else %}Staff guides{% endif %}{% endblock %}
-{% block twitter_title %}{% if ui_lang == "ta" %}வழிகாட்டிகள் — வேலைPechu{% else %}Career Guides — வேலைPechu{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}வேலைPechu எப்படி வேலை செய்கிறது, பதிவிடுவது எப்படி, மோசடிகள், சமூக விதிகள், சென்னை கோவை மதுரை திருப்பூர்.{% else %}How வேலைPechu works, how to post, job scams, community rules, and notes for Chennai, Coimbatore, Madurai, and Tiruppur.{% endif %}{% endblock %}
-{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுவதற்கான நடைமுறை வழிகாட்டிகள் — மோசடித் தவிர்ப்பு, விதிகள் மற்றும் மாவட்டக் குறிப்புகள்.{% else %}Practical Tamil Nadu career guides on posting clearly, avoiding job scams, and local hiring.{% endif %}{% endblock %}
-{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுவதற்கான நடைமுறை வழிகாட்டிகள்.{% else %}Practical Tamil Nadu career guides on posting clearly, avoiding job scams, and local hiring.{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}வேலைத் தேடல் &amp; பாதுகாப்பு வழிகாட்டிகள் — வேலைPechu{% else %}Career &amp; Safety Guides — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}வேலைத் தேடல் &amp; பாதுகாப்பு வழிகாட்டிகள்{% else %}Tamil Nadu Career &amp; Safety Guides{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}வழிகாட்டிகள் — வேலைPechu{% else %}Career &amp; Safety Guides — வேலைPechu{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}வேலைPechu எப்படி வேலை செய்கிறது, வேலைத் தேவை பதிவிடுவது எப்படி, தமிழ்நாடு வேலை மோசடி தடுப்புச் சரிபார்ப்பு மற்றும் சமூக விதிகள்.{% else %}Practical guides for Tamil Nadu job seekers: how வேலைPechu works, how to write a job request that gets replies, spotting job scams, and community rules.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுவதற்கான நடைமுறை வழிகாட்டிகள் — பதிவிடுதல், மோசடித் தவிர்ப்பு மற்றும் சமூக விதிகள்.{% else %}Practical Tamil Nadu career guides on posting clearly, avoiding job scams, and staying safe online.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுவதற்கான நடைமுறை வழிகாட்டிகள்.{% else %}Practical Tamil Nadu career guides on posting clearly, avoiding job scams, and staying safe online.{% endif %}{% endblock %}
+{% block structured_data %}
+{% if page_ld %}<script type="application/ld+json">{{ page_ld|safe }}</script>{% endif %}
+{% endblock %}
 
 {% block page_hero %}
 <section class="vp-page-banner">
   <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
     {% if ui_lang == "ta" %}
     <p class="section-kicker">வேலைத் தேடல் வழிகாட்டிகள்</p>
-    <h1>பணியாளர் வழிகாட்டிகள்</h1>
-    <p class="page-lead">பணியாளர்கள் எழுதிய குறிப்புகள். இவை காலிப் பணியிடப் பட்டியல் அல்ல. வேலைத்தேவைகளைப் பொதுவில் பதிவிடுங்கள்.</p>
+    <h1>வேலைத் தேடல் &amp; பாதுகாப்பு வழிகாட்டிகள்</h1>
+    <p class="page-lead">வேலைத் தேவையைத் தெளிவாகப் பதிவிடுவது, போலி வேலை மோசடிகளைத் தவிர்ப்பது மற்றும் பொது உரையாடல் விதிகள் குறித்த நடைமுறை வழிகாட்டிகள்.</p>
     {% else %}
-    <p class="section-kicker">CAREER GUIDES</p>
-    <h1>Staff guides</h1>
-    <p class="page-lead">Written by this site, not by a job portal. These pages are not a vacancy list. Post a public job request if you are looking for work.</p>
+    <p class="section-kicker">CAREER &amp; SAFETY GUIDES</p>
+    <h1>Career &amp; Safety Guides</h1>
+    <p class="page-lead">Practical Tamil Nadu guides on writing job requests that get real replies, spotting fake HR scams, and staying safe in public discussions.</p>
     {% endif %}
   </div>
 </section>
 {% endblock %}
 
 {% block content %}
-<article>
+<article class="reading-shell">
   <div class="info-stack" style="margin-top: 0;">
     {% for guide in guides %}
     <section class="info-card">
       <h2><a href="{% lang_url 'pages:guide-detail' slug=guide.slug %}">{{ guide.title }}</a></h2>
       <p>{{ guide.desc }}</p>
+      <p style="margin-top: 0.75rem;">
+        <a class="section-link" href="{% lang_url 'pages:guide-detail' slug=guide.slug %}">
+          {% if ui_lang == "ta" %}முழு வழிகாட்டியை வாசிக்க{% else %}Read full guide{% endif %} {% icon "arrow-right" %}
+        </a>
+      </p>
     </section>
     {% endfor %}
+
+    <section class="info-card">
+      <h2>{% if ui_lang == "ta" %}மாவட்ட வாரியான வேலை வழிகாட்டிகள்{% else %}Looking for city or district career guides?{% endif %}</h2>
+      <p>{% if ui_lang == "ta" %}சென்னை, கோயம்புத்தூர், மதுரை, திருப்பூர், திருச்சி, ஓசூர் உட்பட தமிழ்நாட்டின் அனைத்து மாவட்டங்களுக்கான உள்ளூர் வேலைப் பகுதிகள் மற்றும் பதிவுகளை மாவட்டப் பக்கங்களில் காணலாம்.{% else %}Explore dedicated local hiring guides, industrial hubs, and live job requests for Chennai, Coimbatore, Madurai, Tiruppur, Trichy, Hosur, and every Tamil Nadu district.{% endif %}</p>
+      <div class="hero-actions" style="margin-top: 0.85rem;">
+        <a class="btn-primary" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்டப் பக்கங்கள்{% else %}Browse All Districts{% endif %}</a>
+        <a class="link-pill" href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி &amp; கருவிகள்{% else %}Layoff Support &amp; Tools{% endif %}</a>
+      </div>
+    </section>
   </div>
 </article>
 {% include "partials/share_bar.html" %}

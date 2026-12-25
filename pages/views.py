@@ -18,7 +18,13 @@ from pages.districts_data import (
     get_district_info,
 )
 from pages.forms import FeedbackForm
-from pages.guides import GUIDES, get_guide, guide_desc, guide_title
+from pages.guides import (
+    GUIDES,
+    LEGACY_DISTRICT_GUIDE_SLUGS,
+    get_guide,
+    guide_desc,
+    guide_title,
+)
 from pages.layoff_data import (
     CHECKLIST_PHASES,
     COPY_SCRIPTS,
@@ -36,7 +42,7 @@ from pages.layoff_tracker_data import TRACKER_FILTERS, TRACKER_ROWS, news_for_di
 from pages.notice_buyout import estimate_notice_buyout
 from pages.pf_calculator import estimate_pf_withdrawal
 from pages.scam_check import SAMPLE_SCAMS, analyze_message
-from pages.seo import breadcrumb_ld, dumps_ld, faq_ld, tool_ld
+from pages.seo import breadcrumb_ld, dumps_ld, faq_ld, localize_path, tool_ld
 from pages.settlement import estimate_settlement, parse_decimal_field
 from pages.share import share_payload
 from seekers.models import JobRequest, LayoffStory
@@ -1093,18 +1099,45 @@ def guide_index(request):
         }
         for guide in GUIDES
     ]
+    crumbs = [
+        {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
+        {
+            "name": "வழிகாட்டிகள்" if lang == "ta" else "Career Guides",
+            "url": request.build_absolute_uri(reverse("pages:guide-index")),
+        },
+    ]
+    collection_ld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Tamil Nadu Job Search & Safety Guides",
+        "url": request.build_absolute_uri(request.path),
+        "inLanguage": ["en", "ta"],
+    }
+    page_ld = dumps_ld(
+        {"@context": "https://schema.org", "@graph": [collection_ld, breadcrumb_ld(request, crumbs)]}
+    )
     return render(
         request,
         "pages/guides/index.html",
-        {"guides": cards, "share": share_payload(lang)},
+        {
+            "guides": cards,
+            "crumbs": crumbs,
+            "page_ld": page_ld,
+            "share": share_payload(lang),
+        },
     )
 
 
 def guide_detail(request, slug):
+    lang = current_lang(request)
+    if slug in LEGACY_DISTRICT_GUIDE_SLUGS:
+        target = localize_path(reverse("pages:district-detail", kwargs={"district": slug}), lang)
+        return redirect(target, permanent=True)
     guide = get_guide(slug)
     if not guide:
         raise Http404()
-    lang = current_lang(request)
+    title = guide_title(guide, lang)
+    desc = guide_desc(guide, lang)
     sections = [
         {
             "heading": row["h_ta"] if lang == "ta" else row["h_en"],
@@ -1112,15 +1145,59 @@ def guide_detail(request, slug):
         }
         for row in guide["sections"]
     ]
+    other_guides = [
+        {
+            "slug": item["slug"],
+            "title": guide_title(item, lang),
+            "desc": guide_desc(item, lang),
+        }
+        for item in GUIDES
+        if item["slug"] != slug
+    ]
+    crumbs = [
+        {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
+        {
+            "name": "வழிகாட்டிகள்" if lang == "ta" else "Career Guides",
+            "url": request.build_absolute_uri(reverse("pages:guide-index")),
+        },
+        {"name": title, "url": request.build_absolute_uri(request.path)},
+    ]
+    lastmod = guide.get("lastmod", "2026-12-25")
+    article_ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": guide["title_en"],
+        "description": guide["desc_en"],
+        "datePublished": lastmod,
+        "dateModified": lastmod,
+        "mainEntityOfPage": request.build_absolute_uri(request.path),
+        "url": request.build_absolute_uri(request.path),
+        "inLanguage": ["en", "ta"],
+        "author": {"@type": "Organization", "name": "வேலைPechu"},
+        "publisher": {
+            "@type": "Organization",
+            "name": "வேலைPechu",
+            "logo": {"@type": "ImageObject", "url": request.build_absolute_uri("/static/logo.png")},
+        },
+    }
+    page_ld = dumps_ld(
+        {"@context": "https://schema.org", "@graph": [article_ld, breadcrumb_ld(request, crumbs)]}
+    )
+    cta_url = localize_path(reverse(guide["cta_url_name"]), lang) if guide.get("cta_url_name") else ""
+    cta_label = (guide["cta_ta"] if lang == "ta" else guide["cta_en"]) if cta_url else ""
     return render(
         request,
         "pages/guides/detail.html",
         {
             "guide": guide,
-            "guide_title": guide_title(guide, lang),
-            "guide_desc": guide_desc(guide, lang),
+            "guide_title": title,
+            "guide_desc": desc,
             "sections": sections,
-            "district": guide.get("district") or "",
+            "other_guides": other_guides,
+            "cta_url": cta_url,
+            "cta_label": cta_label,
+            "crumbs": crumbs,
+            "page_ld": page_ld,
             "share": share_payload(lang),
         },
     )

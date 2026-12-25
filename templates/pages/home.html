@@ -195,6 +195,12 @@
         <li><span>03</span><p>Share genuine job leads, official company career links, or helpful advice openly in the comments.</p></li>
         {% endif %}
       </ol>
+      <div class="district-pills" style="margin-top: 1rem;">
+        <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug='how-this-site-works' %}">{% if ui_lang == "ta" %}தளம் செயல்படும் விதம்{% else %}How வேலைPechu works{% endif %}</a>
+        <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug='how-to-post' %}">{% if ui_lang == "ta" %}பதிவிடுவது எப்படி{% else %}How to post clearly{% endif %}</a>
+        <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug='job-scams' %}">{% if ui_lang == "ta" %}வேலை மோசடி சரிபார்ப்பு{% else %}Job scam checklist{% endif %}</a>
+        <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug='community-rules' %}">{% if ui_lang == "ta" %}சமூக விதிகள்{% else %}Community rules{% endif %}</a>
+      </div>
     </section>
 
     <section class="panel" aria-label="{% if ui_lang == 'ta' %}பகிர்{% else %}Share{% endif %}">

@@ -8,39 +8,72 @@ class GuideTests(TestCase):
     def test_index_lists_guides_in_both_languages(self):
         english = self.client.get(reverse("pages:guide-index"))
         self.assertEqual(english.status_code, 200)
-        self.assertContains(english, "Staff guides")
+        self.assertContains(english, "Career &amp; Safety Guides")
         self.assertContains(english, "How வேலைPechu works")
-        self.assertContains(english, "Looking for work in Chennai")
+        self.assertContains(english, "Job scam checklist")
         self.assertContains(english, "api.whatsapp.com/send")
         self.client.get("/lang/ta/?next=/guides/")
         tamil = self.client.get("/guides/")
-        self.assertContains(tamil, "பணியாளர் வழிகாட்டிகள்")
+        self.assertContains(tamil, "வேலைத் தேடல் &amp; பாதுகாப்பு வழிகாட்டிகள்")
         self.assertContains(tamil, "வேலைPechu எப்படி வேலை செய்கிறது")
-        self.assertContains(tamil, "சென்னையில் வேலை தேடுபவர்களுக்கு")
+        self.assertContains(tamil, "தமிழ்நாடு வேலை மோசடி தடுப்புச் சரிபார்ப்பு")
 
-    def test_each_guide_has_paragraphs(self):
+    def test_each_guide_has_paragraphs_and_schema(self):
+        from django.utils.html import escape
+
         for guide in GUIDES:
             url = reverse("pages:guide-detail", kwargs={"slug": guide["slug"]})
             response = self.client.get(url + "?lang=en")
             self.assertEqual(response.status_code, 200, guide["slug"])
             self.assertContains(response, guide["title_en"])
-            self.assertContains(response, guide["sections"][0]["p_en"][:40])
+            self.assertContains(response, escape(guide["sections"][0]["p_en"][:40]))
+            self.assertContains(response, '"@type":"Article"')
+            self.assertContains(response, '"@type":"BreadcrumbList"')
             tamil = self.client.get(url + "?lang=ta")
             self.assertContains(tamil, guide["title_ta"])
             self.assertContains(tamil, "info-card")
 
+    def test_legacy_city_guides_301_redirect_to_district_pages(self):
+        for slug in ("chennai", "coimbatore", "madurai", "tiruppur"):
+            en_res = self.client.get(f"/guides/{slug}/?lang=en")
+            self.assertEqual(en_res.status_code, 301)
+            self.assertEqual(en_res["Location"], f"/districts/{slug}/")
+            ta_res = self.client.get(f"/guides/{slug}/?lang=ta")
+            self.assertEqual(ta_res.status_code, 301)
+            self.assertEqual(ta_res["Location"], f"/districts/{slug}/?lang=ta")
+
     def test_unknown_guide_is_404(self):
         self.assertEqual(self.client.get("/guides/not-a-guide/").status_code, 404)
 
-    def test_sitemap_includes_guides_and_returns_xml(self):
+    def test_sitemap_includes_guides_and_prunes_duplicates(self):
+        import xml.etree.ElementTree as ET
+
         sitemap = self.client.get("/sitemap.xml")
         self.assertEqual(sitemap.status_code, 200)
         self.assertIn("xml", sitemap["Content-Type"])
         self.assertContains(sitemap, "/guides/")
         self.assertContains(sitemap, "/guides/how-this-site-works/")
-        self.assertContains(sitemap, "/guides/tiruppur/")
+        self.assertContains(sitemap, "/guides/job-scams/")
+        self.assertContains(sitemap, "/districts/tiruppur/")
         self.assertContains(sitemap, 'hreflang="ta-IN"')
+        # Pruned low-value / duplicate URLs stay out of sitemap
+        self.assertNotContains(sitemap, "/guides/tiruppur/")
+        self.assertNotContains(sitemap, "/feed/")
         self.assertNotContains(sitemap, "district=ariyalur")
+        self.assertNotContains(sitemap, "/about/?lang=ta</loc>")
+
+        # Every URL in sitemap.xml has a non-empty <lastmod>
+        root = ET.fromstring(sitemap.content)
+        ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        for url_el in root.findall("sm:url", ns):
+            lm = url_el.find("sm:lastmod", ns)
+            self.assertIsNotNone(lm)
+            self.assertTrue(bool((lm.text or "").strip()))
+
+        # /feed/ remains accessible to humans with noindex, follow
+        feed_page = self.client.get("/feed/")
+        self.assertEqual(feed_page.status_code, 200)
+        self.assertContains(feed_page, 'content="noindex, follow"')
 
     def test_home_and_nav_point_to_guides(self):
         home = self.client.get("/")

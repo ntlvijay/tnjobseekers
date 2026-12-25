@@ -12,6 +12,7 @@ from pages.language import current_lang
 
 SITE_NAME = "வேலைPechu"
 SITE_NAME_EN = "Velaipechu"
+SITE_LASTMOD = "2026-12-25"
 INDEX_DIRECTIVE = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
 NOINDEX_DIRECTIVE = "noindex, follow"
 CANONICAL_KEYS = ("district", "category", "situation", "page", "q")
@@ -109,7 +110,7 @@ def robots_for_request(request):
         return NOINDEX_DIRECTIVE
     if path.startswith("/accounts/") or path.startswith("/admin/") or path.startswith("/health/"):
         return NOINDEX_DIRECTIVE
-    if path in {"/requests/new/", "/layoff/stories/new/", "/lang/"} or path.endswith("/edit/") or path.endswith("/delete/"):
+    if path in {"/requests/new/", "/layoff/stories/new/", "/lang/", "/feed/"} or path.endswith("/edit/") or path.endswith("/delete/"):
         return NOINDEX_DIRECTIVE
     posted = request.GET.get("posted")
     district = request.GET.get("district")
@@ -245,17 +246,23 @@ def sitemap_pairs(request):
         "pages:layoff-notice-buyout",
         "pages:layoff-scam-check",
         "pages:layoff-decoder",
+        "pages:guide-index",
+        "seekers:list",
+    ]
+    # Utility & legal pages stay crawlable (with hreflang alternates) without doubling crawl budget.
+    single_locale_names = [
         "pages:about",
         "pages:disclaimer",
         "pages:privacy",
-        "pages:guide-index",
-        "seekers:list",
-        "feed-page",
     ]
     rows = []
     for name in static_names:
         path = reverse(name)
-        rows.append((request.build_absolute_uri(path), ""))
+        rows.append((request.build_absolute_uri(path), SITE_LASTMOD, True))
+    for name in single_locale_names:
+        path = reverse(name)
+        rows.append((request.build_absolute_uri(path), SITE_LASTMOD, False))
+
     from pages.districts_data import DISTRICT_LASTMOD
     from pages.guides import GUIDES
     from pages.layoff_data import LAYOFF_GUIDES
@@ -263,56 +270,41 @@ def sitemap_pairs(request):
 
     for value, _label in District.choices:
         path = reverse("pages:district-detail", kwargs={"district": value})
-        rows.append((request.build_absolute_uri(path), DISTRICT_LASTMOD))
+        rows.append((request.build_absolute_uri(path), DISTRICT_LASTMOD, True))
     for guide in GUIDES:
         path = reverse("pages:guide-detail", kwargs={"slug": guide["slug"]})
-        rows.append((request.build_absolute_uri(path), DISTRICT_LASTMOD))
+        rows.append((request.build_absolute_uri(path), guide.get("lastmod", SITE_LASTMOD), True))
     for guide in LAYOFF_GUIDES:
         path = reverse("pages:layoff-guide-detail", kwargs={"slug": guide["slug"]})
-        rows.append((request.build_absolute_uri(path), guide.get("lastmod", "")))
+        rows.append((request.build_absolute_uri(path), guide.get("lastmod", SITE_LASTMOD), True))
     for item in LAYOFF_NEWS:
         path = reverse("pages:layoff-news-detail", kwargs={"slug": item["slug"]})
-        rows.append((request.build_absolute_uri(path), item.get("published", "")))
+        rows.append((request.build_absolute_uri(path), item.get("published", SITE_LASTMOD), True))
     try:
         for story in LayoffStory.objects.order_by("-updated_at").only("slug", "updated_at"):
             rows.append(
                 (
                     request.build_absolute_uri(story.get_absolute_url()),
                     story.updated_at.date().isoformat(),
+                    True,
                 )
             )
     except Exception:
         logging.getLogger(__name__).exception("sitemap skipped layoff stories")
-    list_path = reverse("seekers:list")
-    posts = []
     try:
-        posts = list(
-            JobRequest.objects.order_by("-updated_at").only("slug", "updated_at", "district", "category")
-        )
+        for post in JobRequest.objects.order_by("-updated_at").only("slug", "updated_at"):
+            rows.append(
+                (
+                    request.build_absolute_uri(post.get_absolute_url()),
+                    post.updated_at.date().isoformat(),
+                    True,
+                )
+            )
     except Exception:
         logging.getLogger(__name__).exception("sitemap skipped job requests")
-    used_districts = {post.district for post in posts}
-    used_categories = {post.category for post in posts}
-    for value, _label in District.choices:
-        if value not in used_districts:
-            continue
-        loc = request.build_absolute_uri(list_path) + "?" + urlencode({"district": value})
-        rows.append((loc, ""))
-    for value, _label in Category.choices:
-        if value not in used_categories:
-            continue
-        loc = request.build_absolute_uri(list_path) + "?" + urlencode({"category": value})
-        rows.append((loc, ""))
-    for post in posts:
-        rows.append(
-            (
-                request.build_absolute_uri(post.get_absolute_url()),
-                post.updated_at.date().isoformat(),
-            )
-        )
 
     entries = []
-    for loc, lastmod in rows:
+    for loc, lastmod, include_ta in rows:
         ta = loc + ("&" if "?" in loc else "?") + "lang=ta"
         cluster = [
             {"lang": "en-IN", "href": loc},
@@ -320,5 +312,6 @@ def sitemap_pairs(request):
             {"lang": "x-default", "href": loc},
         ]
         entries.append({"loc": loc, "lastmod": lastmod, "alternates": cluster})
-        entries.append({"loc": ta, "lastmod": lastmod, "alternates": cluster})
+        if include_ta:
+            entries.append({"loc": ta, "lastmod": lastmod, "alternates": cluster})
     return entries
