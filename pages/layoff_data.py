@@ -351,14 +351,14 @@ LAYOFF_GUIDES = (
             {
                 "h_en": "When the money should reach your bank",
                 "h_ta": "பணம் எப்போது வங்கிக்கு வர வேண்டும்",
-                "p_en": "Under India's Code on Wages, earned final salary is meant to be paid within 2 working days of your last working day, and gratuity within 30 days. Always keep email proof that you returned your laptop and ID card so HR cannot blame clearance delays.",
-                "p_ta": "இந்திய ஊதிய விதிப்படி கடைசி வேலை நாளிலிருந்து 2 வேலை நாட்களுக்குள் இறுதி சம்பளமும், 30 நாட்களுக்குள் கிராஜுவிட்டியும் வழங்கப்பட வேண்டும். லேப்டாப் மற்றும் ID திருப்பிய ரசீதை மின்னஞ்சலில் சேமித்து வையுங்கள்.",
+                "p_en": "Under India's Four Labour Codes (enforced November 21, 2025; Central Rules notified May 8, 2026), earned final wages are due within 2 working days of separation under the Code on Wages, and gratuity within 30 days under the Code on Social Security (₹20 lakh private-sector ceiling; 1-year pro-rata gratuity for fixed-term employees). Always keep email proof that you returned your laptop and ID card so HR cannot blame clearance delays.",
+                "p_ta": "நவம்பர் 21, 2025 முதல் அமலான இந்தியாவின் 4 தொழிலாளர் சட்டத் தொகுப்புகளின்படி (Central Rules மே 8, 2026), கடைசி வேலை நாளிலிருந்து 2 வேலை நாட்களுக்குள் இறுதி சம்பளமும், 30 நாட்களுக்குள் கிராஜுவிட்டியும் (₹20 லட்சம் வரம்பு; ஒப்பந்தப் பணிக்கு 1 ஆண்டு) வழங்கப்பட வேண்டும். லேப்டாப் மற்றும் ID திருப்பிய ரசீதை மின்னஞ்சலில் சேமித்து வையுங்கள்.",
             },
             {
-                "h_en": "PF transfer vs PF withdrawal",
-                "h_ta": "PF மாற்றம் vs PF பணம் எடுத்தல்",
-                "p_en": "Both your PF share and employer PF share belong 100% to you. Check that HR updates the right Date of Exit on the EPFO portal. If you will join another job soon, transferring PF keeps your interest and pension safe. Full withdrawal is allowed after 2 full months without a job.",
-                "p_ta": "உங்கள் PF தொகை முழுமையாக உங்களுக்குச் சொந்தமானது. EPFO தளத்தில் HR சரியான Date of Exit பதிந்துள்ளதா எனப் பாருங்கள். விரைவில் புதிய வேலையில் சேர இருந்தால் PF-ஐ மாற்றுவது நல்லது. தொடர்ந்து 2 மாதம் வேலையின்றி இருந்தால் முழு PF-ஐயும் எடுக்கலாம்.",
+                "h_en": "PF transfer vs PF withdrawal (2026 EPFO rules)",
+                "h_ta": "PF மாற்றம் vs PF பணம் எடுத்தல் (2026 EPFO விதிகள்)",
+                "p_en": "Both your PF share and employer PF share belong 100% to you (earning 8.25% interest). Check that HR updates the right Date of Exit on the EPFO portal. Under the EPF Scheme, 2026, you can withdraw up to 75% via Form 31 after 1 month without a job (keeping 25% minimum balance), while full 100% settlement via Form 19 requires 12 continuous months (an EPFO Board rollback to 2 months is awaiting formal Gazette notification). Transferring PF to your next employer keeps compounding and pension continuity intact.",
+                "p_ta": "உங்கள் PF தொகை முழுமையாக உங்களுக்குச் சொந்தமானது (8.25% வட்டி). EPFO தளத்தில் HR சரியான Date of Exit பதிந்துள்ளதா எனப் பாருங்கள். EPF Scheme, 2026 படி 1 மாத வேலையின்மைக்குப் பின் 75% முன்பணமும் (Form 31; 25% குறைந்தபட்ச இருப்பு), 12 மாதங்களுக்குப் பின் முழு 100% PF-ஐயும் (Form 19) எடுக்கலாம் (2 மாதமாகக் குறைக்கும் வாரிய ஒப்புதல் அரசிதழ் அறிவிப்பிற்காக உள்ளது). விரைவில் புதிய வேலையில் சேர இருந்தால் PF-ஐ மாற்றுவது சிறந்தது.",
             },
             {
                 "h_en": "Office health insurance stops on your last day",

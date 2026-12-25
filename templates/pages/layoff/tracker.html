@@ -82,12 +82,12 @@
     <p class="lo-news-summary">{{ row.impact }}</p>
     <footer class="lo-news-foot">
       <a class="lo-guide-more" href="{% lang_url 'pages:layoff-news-detail' slug=row.news_slug %}">{% if ui_lang == "ta" %}முழு செய்தி{% else %}Full briefing{% endif %} {% icon "arrow-right" %}</a>
-      <a class="lo-tracker-dist" href="{% lang_url 'pages:district-detail' district=row.district_slug %}">{% if ui_lang == "ta" %}மாவட்டப் பக்கம்{% else %}District hub{% endif %}</a>
+      <a class="lo-tracker-dist" href="{% lang_url 'pages:district-detail' district=row.district_slug %}">{% if ui_lang == "ta" %}மாவட்டப் பக்கம்{% else %}District page{% endif %}</a>
     </footer>
   </article>
   {% endfor %}
 </section>
-<p class="empty-state" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் விவரம் இல்லை.{% else %}No matching companies or hubs found.{% endif %}</p>
+<p class="empty-state" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் விவரம் இல்லை.{% else %}No matching companies or locations found.{% endif %}</p>
 
 <section class="panel">
   {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}

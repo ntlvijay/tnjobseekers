@@ -310,7 +310,7 @@ class ToolTests(TestCase):
         self.assertContains(response, "Annual CTC")
         self.assertContains(response, "Indicative estimate only")
         self.assertContains(response, "employer PF")
-        self.assertContains(response, "28,560")
+        self.assertContains(response, "28,200")
         self.assertNotContains(response, "Monthly CTC (INR)")
         self.assertNotContains(response, "Variable: ₹")
         self.assertNotContains(response, "This looks like a monthly CTC")
@@ -321,10 +321,10 @@ class ToolTests(TestCase):
             {"ctc": "6,00,000", "fixed": "480000", "variable": "120000", "pf": "12"},
         )
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "38,200")
+        self.assertContains(response, "37,600")
         self.assertContains(response, "If variable bonus is paid in full")
-        self.assertContains(response, "4,58,400")
-        self.assertContains(response, "5,78,400")
+        self.assertContains(response, "4,51,200")
+        self.assertContains(response, "5,71,200")
         self.assertContains(response, "Variable: ₹1,20,000")
 
     def test_ctc_split_mismatch(self):
@@ -365,14 +365,18 @@ class ToolTests(TestCase):
 
     def test_ctc_math_helper(self):
         result = estimate_annual_ctc(Decimal("360000"))
-        self.assertEqual(result["monthly_in_hand"], Decimal("28560"))
+        self.assertEqual(result["monthly_in_hand"], Decimal("28200"))
         self.assertFalse(result["looks_monthly"])
         split = estimate_annual_ctc(
             Decimal("600000"),
             variable=Decimal("120000"),
         )
         self.assertEqual(split["fixed"], Decimal("480000"))
-        self.assertEqual(split["monthly_in_hand"], Decimal("38200"))
+        self.assertEqual(split["monthly_in_hand"], Decimal("37600"))
+        # Sept 2026 S.O. 5109(E) Rs 25,000 EPFO ceiling -> Rs 3,000/month mandatory employee PF
+        capped = estimate_annual_ctc(Decimal("1200000"))
+        self.assertEqual(capped["basic_guess"], Decimal("25000"))
+        self.assertEqual(capped["employee_pf"], Decimal("3000"))
         monthly = estimate_annual_ctc(Decimal("30000"))
         self.assertTrue(monthly["looks_monthly"])
 

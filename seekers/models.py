@@ -48,8 +48,8 @@ class JobRequest(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="job_requests")
     title = models.CharField(max_length=160)
     slug = models.SlugField(max_length=180, unique=True, blank=True)
-    district = models.CharField(max_length=32, choices=District.choices)
-    category = models.CharField(max_length=20, choices=Category.choices)
+    district = models.CharField(max_length=32, choices=District.choices, db_index=True)
+    category = models.CharField(max_length=20, choices=Category.choices, db_index=True)
     situation = models.CharField(
         max_length=16,
         choices=Situation.choices,
@@ -57,11 +57,15 @@ class JobRequest(models.Model):
         db_index=True,
     )
     description = models.TextField(max_length=5000)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["-created_at", "-id"], name="jobreq_recent_idx"),
+            models.Index(fields=["district", "-created_at"], name="jobreq_dist_recent_idx"),
+        ]
 
     def __str__(self):
         return self.title
@@ -149,6 +153,9 @@ class Comment(models.Model):
 
     class Meta:
         ordering = ["created_at"]
+        indexes = [
+            models.Index(fields=["job_request", "created_at"], name="comment_thread_idx"),
+        ]
 
     def __str__(self):
         return f"Comment on {self.job_request_id}"
@@ -229,6 +236,9 @@ class ThreadTyping(models.Model):
         constraints = [
             models.UniqueConstraint(fields=("job_request", "user"), name="unique_thread_typing_user"),
         ]
+        indexes = [
+            models.Index(fields=["job_request", "updated_at"], name="typing_active_idx"),
+        ]
 
 
 STORY_REACTION_EMOJIS = ("🤝", "❤️", "🙏")
@@ -261,11 +271,14 @@ class LayoffStory(models.Model):
     stage = models.CharField(max_length=20, choices=Stage.choices, default=Stage.RECENT, db_index=True)
     body = models.TextField(max_length=6000)
     is_anonymous = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["-created_at", "-id"], name="story_recent_idx"),
+        ]
 
     def __str__(self):
         return self.title
@@ -346,6 +359,9 @@ class StoryComment(models.Model):
 
     class Meta:
         ordering = ["created_at"]
+        indexes = [
+            models.Index(fields=["story", "created_at"], name="story_comment_idx"),
+        ]
 
     def __str__(self):
         return f"Comment on story {self.story_id}"

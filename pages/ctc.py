@@ -1,9 +1,13 @@
-"""Rough India CTC in-hand estimate. Not tax or payroll advice."""
+"""India CTC in-hand estimate (Code on Wages 50% wage rule & Sept 2026 Rs 25,000 EPFO ceiling).
+
+Indicative estimate only — not tax or payroll advice.
+"""
 
 from decimal import Decimal, ROUND_HALF_UP
 
-BASIC_SHARE = Decimal("0.40")
-PF_WAGE_CEILING = Decimal("15000")
+BASIC_SHARE = Decimal("0.50")
+# Gazette Notification S.O. 5109(E) (effective Sept 17, 2026) hiked EPFO wage ceiling from Rs 15,000 to Rs 25,000.
+PF_WAGE_CEILING = Decimal("25000")
 DEFAULT_PF = Decimal("12")
 MAX_ANNUAL = Decimal("100000000")
 MONTHLY_HINT_BELOW = Decimal("100000")

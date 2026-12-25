@@ -49,7 +49,7 @@
       </div>
       <div>
         <label class="field-label" for="basic">{% if ui_lang == "ta" %}மாத Basic சம்பளம் (₹, விருப்பம்){% else %}Monthly Basic Salary (₹, optional){% endif %}</label>
-        <input class="control" id="basic" name="basic" inputmode="decimal" placeholder="{% if ui_lang == 'ta' %}தெரியாவிட்டால் காலியாக விடுங்கள்{% else %}Leave blank if not sure (uses 40%){% endif %}" value="{{ basic_input }}">
+        <input class="control" id="basic" name="basic" inputmode="decimal" placeholder="{% if ui_lang == 'ta' %}தெரியாவிட்டால் காலியாக விடுங்கள் (50%){% else %}Leave blank if not sure (uses 50%){% endif %}" value="{{ basic_input }}">
       </div>
     </div>
 
@@ -101,9 +101,9 @@
       <div class="lo-big-number">₹{{ result.total_fnf }}</div>
       <p class="meta-line">
         {% if ui_lang == "ta" %}
-        மாத Gross: ₹{{ result.monthly_gross }} · Basic: ₹{{ result.monthly_basic }}{% if result.used_basic_guess %} (40% இயல்பு){% endif %}
+        மாத Gross: ₹{{ result.monthly_gross }} · Basic: ₹{{ result.monthly_basic }}{% if result.used_basic_guess %} (50% ஊதியச் சட்ட இயல்பு){% endif %}
         {% else %}
-        Monthly Gross: ₹{{ result.monthly_gross }} · Basic: ₹{{ result.monthly_basic }}{% if result.used_basic_guess %} (40% default){% endif %}
+        Monthly Gross: ₹{{ result.monthly_gross }} · Basic: ₹{{ result.monthly_basic }}{% if result.used_basic_guess %} (50% Code on Wages default){% endif %}
         {% endif %}
       </p>
 
@@ -145,9 +145,9 @@
         <strong>{% if ui_lang == "ta" %}கூடுதல் பணிநீக்க இழப்பீடு (மேலாளர் அல்லாத ஊழியர்களுக்கு):{% else %}Extra Layoff Pay (non-manager staff rule):{% endif %} ₹{{ result.retrenchment_benchmark }}</strong>
         <p>
           {% if ui_lang == "ta" %}
-          மேலாளர் அல்லாத ஊழியர்களுக்கு (1 ஆண்டுக்கு மேல் பணி) ஒவ்வொரு ஆண்டிற்கும் 15 நாள் சராசரி சம்பளம் சட்ட அளவுகோல். மேலாளர் பதவிகளுக்கு இது நிறுவன ஒப்பந்தத்தைப் பொறுத்தது.
+          தொழில்துறை உறவுகள் சட்டம், 2020 (Industrial Relations Code) விதிப்படி மேலாளர் அல்லாத ஊழியர்களுக்கு (1 ஆண்டுக்கு மேல் பணி) ஒவ்வொரு ஆண்டிற்கும் 15 நாள் சராசரி சம்பளம் இழப்பீடாகவும், கூடுதலாக 15 நாள் ஊதியம் திறன் மேம்பாட்டு நிதியாகவும் (Reskilling Fund) வரையறுக்கப்பட்டுள்ளது. மேலாளர் பதவிகளுக்கு இது நிறுவன ஒப்பந்தத்தைப் பொறுத்தது.
           {% else %}
-          Under Indian labour rules, non-managerial workers with 1+ year of service are entitled to 15 days' pay per completed year. For managerial roles, extra severance depends on your company offer letter.
+          Under India's Industrial Relations Code, 2020 (enforced Nov 2025), qualifying non-managerial workers with 1+ year of service are entitled to 15 days' average pay per completed year, plus an employer contribution of 15 days' last drawn wages to the Worker Reskilling Fund. For managerial roles, extra severance depends on your offer letter.
           {% endif %}
         </p>
       </div>
@@ -235,9 +235,9 @@
   <div class="info-card">
     <h2>{% if ui_lang == "ta" %}பணம் வரும் நாட்கள் &amp; PF குறிப்பு{% else %}Payout Timelines &amp; PF Note{% endif %}</h2>
     {% if ui_lang == "ta" %}
-    <p>இந்திய ஊதிய விதிப்படி கடைசி வேலை நாளிலிருந்து 2 வேலை நாட்களுக்குள் மீதி சம்பளமும், 30 நாட்களுக்குள் கிராஜுவிட்டியும் வழங்கப்பட வேண்டும். உங்கள் PF பணம் முழுமையாக உங்களுடையது — தொடர்ந்து 2 மாதங்கள் வேலையின்றி இருந்தால் முழு PF-ஐயும் எடுக்கலாம் அல்லது புதிய கம்பெனிக்கு மாற்றலாம். இது தோராயக் கணக்கீடு மட்டுமே.</p>
+    <p>நவம்பர் 21, 2025 முதல் அமலான இந்தியாவின் 4 தொழிலாளர் சட்டத் தொகுப்புகளின்படி (Central Rules மே 8, 2026), கடைசி வேலை நாளிலிருந்து 2 வேலை நாட்களுக்குள் உழைத்த சம்பளமும், 30 நாட்களுக்குள் கிராஜுவிட்டியும் (தனியார் உச்சவரம்பு ₹20 லட்சம்; ஒப்பந்த ஊழியர்களுக்கு 1 ஆண்டு தகுதி) வழங்கப்பட வேண்டும். உங்கள் PF பணம் 100% உங்களுடையது — EPF Scheme, 2026 படி 1 மாத வேலையின்மைக்குப் பின் 75% முன்பணமும் (Form 31), 12 மாதங்களுக்குப் பின் முழு PF-ஐயும் (Form 19) எடுக்கலாம் (2 மாதமாகக் குறைக்கும் வாரிய முடிவு அரசிதழ் அறிவிப்பிற்காகக் காத்திருக்கிறது).</p>
     {% else %}
-    <p>Under India's wage rules, earned final salary is due within 2 working days of your last working day, and gratuity within 30 days. Your PF money always stays yours — make sure HR updates your Date of Exit on EPFO so you can transfer it to your next company or withdraw it if unemployed for 2 full months. Estimate only — confirm exact figures with HR or a CA.</p>
+    <p>Under India's Four Labour Codes (enforced November 21, 2025; Central Rules notified May 8, 2026), earned final wages are due within 2 working days of separation and gratuity within 30 days (₹20 lakh private-sector ceiling; 1-year pro-rata gratuity for fixed-term employees). Your PF stays 100% yours — under EPF Scheme, 2026, you can withdraw up to 75% via Form 31 after 1 month without a job and 100% via Form 19 after 12 months (an EPFO Board rollback to 2 months is awaiting formal Gazette notification). Indicative estimate only — confirm exact figures with HR or a CA.</p>
     {% endif %}
   </div>
 </section>

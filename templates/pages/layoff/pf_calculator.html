@@ -4,9 +4,9 @@
 {% block title %}{% if ui_lang == "ta" %}PF பணம் எடுப்பு &amp; வரி (TDS) கணக்கீடு — வேலைPechu{% else %}PF Withdrawal &amp; TDS Tax Calculator After Layoff (India) — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}PF பணம் எடுப்பு &amp; வரி (TDS) கணக்கீடு{% else %}India PF Withdrawal &amp; TDS Tax Calculator After Layoff{% endif %}{% endblock %}
 {% block twitter_title %}{% if ui_lang == "ta" %}PF பணம் எடுப்பு &amp; வரி (TDS) கணக்கீடு{% else %}PF Withdrawal &amp; TDS Tax Calculator — India{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}வேலை போன பிறகு 1 மாத 75% PF முன்பணம் (Form 31) vs 2 மாத முழு PF எடுப்பு (Form 19), 5 ஆண்டு தொடர் சேவை வரி விதி மற்றும் 10% TDS தொகையை இலவசமாகக் கணக்கிடுங்கள்.{% else %}Free India EPFO PF withdrawal calculator after a layoff: check 1-month 75% advance (Form 31) vs 2-month full claim (Form 19), 5-year service rule, Form 15G, and Section 192A TDS.{% endif %}{% endblock %}
-{% block og_description %}{% if ui_lang == "ta" %}1 மாத 75% முன்பணம், 2 மாத முழு PF எடுப்பு &amp; 10% TDS கணக்கீடு.{% else %}Check 75% advance vs 100% PF claim, 5-year tax rule, and exact TDS before withdrawing EPF.{% endif %}{% endblock %}
-{% block twitter_description %}{% if ui_lang == "ta" %}1 மாத 75% முன்பணம், 2 மாத முழு PF எடுப்பு &amp; 10% TDS கணக்கீடு.{% else %}Check 75% advance vs 100% PF claim, 5-year tax rule, and exact TDS before withdrawing EPF.{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}2026 EPFO விதிப்படி 1 மாத 75% PF முன்பணம் (Form 31) vs 12 மாத முழு PF எடுப்பு (Form 19), 5 ஆண்டு தொடர் சேவை வரி விதி மற்றும் 10%/20% TDS தொகையை இலவசமாகக் கணக்கிடுங்கள்.{% else %}Free India EPFO PF withdrawal calculator updated for EPF Scheme 2026: check 1-month 75% advance (Form 31) vs 12-month full claim (Form 19), 5-year service rule, Form 15G, and Section 192A TDS (10%/20%).{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}2026 EPFO 75% முன்பணம், முழு PF எடுப்பு &amp; பிரிவு 192A TDS கணக்கீடு.{% else %}Check 2026 EPFO 75% advance vs full PF claim, 5-year tax rule, and exact Section 192A TDS.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}2026 EPFO 75% முன்பணம், முழு PF எடுப்பு &amp; பிரிவு 192A TDS கணக்கீடு.{% else %}Check 2026 EPFO 75% advance vs full PF claim, 5-year tax rule, and exact Section 192A TDS.{% endif %}{% endblock %}
 {% block og_image %}{{ page_og_image }}{% endblock %}
 {% block og_image_width %}1200{% endblock %}
 {% block og_image_height %}630{% endblock %}
@@ -31,9 +31,9 @@
     <h1>{% if ui_lang == "ta" %}PF பணம் எடுப்பு &amp; வரி (TDS) கணக்கீடு{% else %}PF Withdrawal &amp; TDS Tax Calculator{% endif %}</h1>
     <p class="page-lead">
       {% if ui_lang == "ta" %}
-      பணிநீக்கத்திற்குப் பின் உங்கள் EPF பணத்தில் எவ்வளவு எடுக்கலாம் (Form 31 vs Form 19), 5 ஆண்டு விதிப்படி TDS வரி பிடிக்கப்படுமா, மற்றும் பணத்தை எடுக்காமல் மாற்றினால் 5 ஆண்டுகளில் எவ்வளவு வட்டி வளரும் என உடனே பாருங்கள்.
+      EPF Scheme, 2026 விதிப்படி பணிநீக்கத்திற்குப் பின் உங்கள் EPF பணத்தில் எவ்வளவு எடுக்கலாம் (Form 31 · 75% vs Form 19 · 100%), பிரிவு 192A-இன் கீழ் 10%/20% TDS பிடிக்கப்படுமா, மற்றும் பணத்தை மாற்றினால் 8.25% வட்டியில் 5 ஆண்டுகளில் எவ்வளவு வளரும் எனப் பாருங்கள்.
       {% else %}
-      Check how much EPF you can withdraw after a layoff (1-month 75% Form 31 vs 2-month 100% Form 19), whether Section 192A TDS applies, and how much tax-free interest you keep if you transfer PF instead.
+      Updated for EPF Scheme, 2026: check how much EPF you can withdraw after a layoff (Form 31 · 75% advance vs Form 19 · full settlement), whether Section 192A TDS (10%/20%) applies, and how much 8.25% tax-free interest you keep by transferring instead.
       {% endif %}
     </p>
   </div>
@@ -69,8 +69,8 @@
     <div>
       <label class="field-label" for="unemployed_months">{% if ui_lang == "ta" %}வேலையின்றி எத்தனை காலம் ஆகிறது?{% else %}How long have you been unemployed?{% endif %}</label>
       <select class="control" id="unemployed_months" name="unemployed_months">
-        <option value="2" {% if unemployed_input == "2" %}selected{% endif %}>{% if ui_lang == "ta" %}2 மாதங்கள் அல்லது அதற்கு மேல் (முழு PF — Form 19){% else %}2+ continuous months (Full PF — Form 19){% endif %}</option>
-        <option value="1" {% if unemployed_input == "1" %}selected{% endif %}>{% if ui_lang == "ta" %}1 மாதம் முடிந்துள்ளது (75% முன்பணம் — Form 31){% else %}1 full month (75% Advance — Form 31){% endif %}</option>
+        <option value="1" {% if unemployed_input == "1" %}selected{% endif %}>{% if ui_lang == "ta" %}1 முதல் 11 மாதங்கள் (75% முன்பணம் — Form 31, 25% இருப்பு){% else %}1–11 continuous months (75% Advance — Form 31, 25% retained){% endif %}</option>
+        <option value="12" {% if unemployed_input == "12" %}selected{% endif %}>{% if ui_lang == "ta" %}12 மாதங்கள் அல்லது அதற்கு மேல் (முழு 100% PF — Form 19){% else %}12+ continuous months (Full 100% Settlement — Form 19){% endif %}</option>
         <option value="0" {% if unemployed_input == "0" %}selected{% endif %}>{% if ui_lang == "ta" %}1 மாதத்திற்குள் (தற்போது தான் வெளியேறினேன்){% else %}Under 1 month (just exited){% endif %}</option>
       </select>
     </div>
@@ -100,9 +100,9 @@
         <div class="lo-big-number">₹0</div>
         <p class="lo-callout lo-callout--warn">
           {% if ui_lang == "ta" %}
-          வேலை விட்டு 1 முழு மாதம் ஆன பிறகு Form 31 மூலம் 75% (தோராயமாக <strong>₹{{ result.advance_preview }}</strong>) முன்பணம் எடுக்கலாம். 2 மாதங்களுக்குப் பின் முழு PF (₹{{ result.pf_balance }}) எடுக்கலாம்.
+          வேலை விட்டு 1 முழு மாதம் ஆன பிறகு Form 31 மூலம் 75% (தோராயமாக <strong>₹{{ result.advance_preview }}</strong>) முன்பணம் எடுக்கலாம் (25% குறைந்தபட்ச இருப்பு கணக்கில் இருக்கும்). EPF Scheme, 2026 விதிப்படி முழு 100% எடுப்பிற்கு 12 மாதக் காத்திருப்பு உள்ளது (2 மாதமாகக் குறைக்கும் வாரிய ஒப்புதல் அரசிதழ் அறிவிப்பிற்காகக் காத்திருக்கிறது).
           {% else %}
-          After 1 full month without employment, you can claim up to 75% (<strong>₹{{ result.advance_preview }}</strong>) via Form 31. After 2 continuous months, you can claim 100% (₹{{ result.pf_balance }}) via Form 19.
+          After 1 full month without employment, you can claim up to 75% (<strong>₹{{ result.advance_preview }}</strong>) via Form 31 while keeping 25% minimum balance. Under EPF Scheme, 2026, full 100% settlement requires 12 months of unemployment (an EPFO Board rollback to 2 months / 10% minimum balance is awaiting formal Gazette notification).
           {% endif %}
         </p>
       {% else %}
@@ -159,16 +159,22 @@
         <p class="lo-callout lo-callout--warn">
           {% if ui_lang == "ta" %}5 ஆண்டுக்குக் கீழ் பணிக்காலம் மற்றும் ₹50,000-க்கு மேல் எடுப்பதால் 10% TDS (₹{{ result.tds_amount }}) பிடிக்கப்படும். பழைய நிறுவன PF கணக்குகளை இன்னும் இணைக்கவில்லை என்றால் முதலில் Transfer செய்யுங்கள்!{% else %}10% TDS (₹{{ result.tds_amount }}) applies under Section 192A because service is under 5 years and withdrawal exceeds ₹50,000. If you have older un-transferred PF accounts that push you past 5 years, transfer them first!{% endif %}
         </p>
-        {% elif result.tds_reason == "no_pan_30" %}
+        {% elif result.tds_reason == "no_pan_20" %}
         <p class="lo-callout lo-callout--warn">
-          {% if ui_lang == "ta" %}கவனம்: PAN இணைக்கப்படாததால் 30% TDS (₹{{ result.tds_amount }}) பிடிக்கப்படும்! விண்ணப்பிக்கும் முன் UAN போர்டலில் PAN KYC-ஐக் கட்டாயம் இணையுங்கள்.{% else %}Warning: Without PAN linked on UAN, EPFO deducts 30% TDS (₹{{ result.tds_amount }}). Link and verify PAN KYC first to cut this to 10% (or 0% with Form 15G).{% endif %}
+          {% if ui_lang == "ta" %}கவனம்: PAN இணைக்கப்படாததால் Finance Act 2023 திருத்தப்படி 20% TDS (₹{{ result.tds_amount }}) பிடிக்கப்படும்! விண்ணப்பிக்கும் முன் UAN போர்டலில் PAN KYC-ஐ இணைத்தால் வரி 10% (அல்லது Form 15G-உடன் 0%) ஆகக் குறையும்.{% else %}Warning: Without PAN linked on UAN, EPFO deducts 20% TDS (₹{{ result.tds_amount }}) under Section 192A (revised from 30%/MMR by Finance Act 2023). Link PAN KYC first to cut this to 10% (or 0% with Form 15G).{% endif %}
         </p>
         {% endif %}
 
-        {% if result.eps_10c_eligible %}
+        {% if result.claim_type == "form31" %}
+        <p class="lo-callout lo-callout--info">
+          {% if ui_lang == "ta" %}2026 EPFO விதி குறிப்பு: EPF Scheme, 2026 படி 25% குறைந்தபட்ச இருப்பு கணக்கில் தங்கும்; முழு 100% எடுப்பிற்கு 12 மாதக் காத்திருப்பு உள்ளது. (இதை 2 மாதம் &amp; 10% இருப்பாகக் குறைக்க EPFO வாரியம் ஒப்புதல் அளித்துள்ளது — அரசிதழ் அறிவிப்பு வெளியானதும் போர்டலில் அமலாகும்.){% else %}2026 EPFO Note: Under EPF Scheme, 2026, 25% stays as minimum balance during 1–11 months of unemployment and full 100% Form 19 settlement requires 12 months. EPFO's Board has approved rolling this back to 2 months &amp; 10% minimum balance, pending formal Gazette notification.{% endif %}
+        </p>
+        {% endif %}
+
+        {% if result.eps_10c_note %}
         <div class="lo-benchmark-box">
-          <strong>{% if ui_lang == "ta" %}EPS பென்ஷன் எடுப்பு (Form 10C) தகுதி உண்டு{% else %}EPS Pension Withdrawal (Form 10C) Also Available{% endif %}</strong>
-          <p>{% if ui_lang == "ta" %}உங்கள் பணிக்காலம் 6 மாதம் முதல் 9.5 ஆண்டுக்குள் உள்ளதால் Form 10C மூலம் பென்ஷன் தொகையையும் எடுக்கலாம். ஆனால் விரைவில் புதிய வேலையில் சேரப் போகிறீர்கள் என்றால் Form 10C எடுக்காமல் Scheme Certificate வைத்துக்கொள்வது நல்லது.{% else %}Since your service is between 6 months and 9.5 years, you can also withdraw EPS pension via Form 10C — though keeping pension service intact helps if you plan to rejoin salaried work soon.{% endif %}</p>
+          <strong>{% if ui_lang == "ta" %}EPS பென்ஷன் எடுப்பு (Form 10C) — 36 மாதக் காத்திருப்பு விதி{% else %}EPS Pension Withdrawal (Form 10C) — 36-Month Waiting Rule{% endif %}</strong>
+          <p>{% if ui_lang == "ta" %}புதிய EPFO விதிப்படி 6 மாதம் முதல் 9.5 ஆண்டுக்குள் பணிக்காலம் உள்ளவர்களுக்கான EPS பென்ஷன் எடுப்பு (Form 10C) காத்திருப்பு 36 மாதங்களாக மாற்றப்பட்டுள்ளது. விரைவில் புதிய வேலையில் சேரப் போகிறீர்கள் என்றால் பென்ஷன் கணக்கைத் தொடர்வதே சிறந்தது.{% else %}Under the updated EPFO framework, final EPS pension withdrawal (Form 10C) for members with under 10 years of service now carries a 36-month unemployment waiting period. Keeping EPS active is usually better if you plan to rejoin salaried work.{% endif %}</p>
         </div>
         {% endif %}
       {% endif %}
@@ -190,9 +196,9 @@
     <div class="card lo-empty-preview">
       <p class="kicker">{% if ui_lang == "ta" %}நீங்கள் அறியக்கூடியவை{% else %}WHAT THIS CALCULATOR CHECKS{% endif %}</p>
       <ul>
-        <li>{% if ui_lang == "ta" %}1 மாத வேலையின்மை (Form 31 · 75%) vs 2 மாத முழு எடுப்பு (Form 19 · 100%){% else %}1-month unemployment advance (Form 31 · 75%) vs 2-month full claim (Form 19 · 100%){% endif %}</li>
-        <li>{% if ui_lang == "ta" %}பிரிவு 192A TDS வரி: 0%, 10% (PAN உடன்) அல்லது 30% (PAN இன்றி){% else %}Section 192A TDS check: 0%, 10% (with PAN), or 30% (without PAN){% endif %}</li>
-        <li>{% if ui_lang == "ta" %}Form 10C பென்ஷன் தகுதி &amp; 5 ஆண்டு வட்டி வளர்ச்சி ஒப்பீடு{% else %}Form 10C EPS pension eligibility &amp; 5-year tax-free compounding comparison{% endif %}</li>
+        <li>{% if ui_lang == "ta" %}EPF Scheme 2026: 1–11 மாத வேலையின்மை (Form 31 · 75%) vs 12+ மாத முழு எடுப்பு (Form 19 · 100%){% else %}EPF Scheme 2026: 1–11 months advance (Form 31 · 75%) vs 12+ months full settlement (Form 19 · 100%){% endif %}</li>
+        <li>{% if ui_lang == "ta" %}பிரிவு 192A TDS வரி: 0%, 10% (PAN உடன்) அல்லது 20% (PAN இன்றி — Finance Act 2023){% else %}Section 192A TDS check: 0%, 10% (with PAN), or 20% (without PAN — Finance Act 2023){% endif %}</li>
+        <li>{% if ui_lang == "ta" %}Form 10C 36-மாத பென்ஷன் விதி &amp; 8.25% வட்டியில் 5 ஆண்டு வளர்ச்சி ஒப்பீடு{% else %}Form 10C 36-month EPS pension rule &amp; 5-year compounding at 8.25% EPFO interest{% endif %}</li>
       </ul>
     </div>
     {% endif %}

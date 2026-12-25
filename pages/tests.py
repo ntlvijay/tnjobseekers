@@ -48,7 +48,7 @@ class GuideTests(TestCase):
         self.assertContains(home, "Send on WhatsApp")
         self.assertContains(home, "youtube.com/shorts/0YkQVpjcPG4")
         self.assertContains(home, "static/js/share")
-        self.assertContains(home, "Tamil Nadu’s Open Job &amp; Layoff Hub.")
+        self.assertContains(home, "Tamil Nadu’s Open Job &amp; Career Community.")
 
     def test_ctc_and_resume_expanded_notes(self):
         ctc = self.client.get(reverse("pages:ctc"))
@@ -416,20 +416,34 @@ class GrowthCalculatorsTrackerAndNewsSitemapTests(TestCase):
             self.assertContains(r, "/static/og/pf-calculator.jpg")
             self.assertContains(r, '"@type":"WebApplication"')
 
-        # Under 5 years, PAN linked, no 15G -> 10% TDS on 2,00,000 = 20,000 -> net 1,80,000
+        # 12+ months unemployed, under 5 years, PAN linked -> 10% TDS on 2,00,000 = 20,000 -> net 1,80,000
         res10 = self.client.post(
-            url,
+            url + "?lang=en",
             {
                 "pf_balance": "200000",
                 "service_years": "3",
                 "service_months": "6",
-                "unemployed_months": "2",
+                "unemployed_months": "12",
                 "pan_linked": "1",
             },
         )
         self.assertEqual(res10.status_code, 200)
         self.assertContains(res10, "1,80,000")
         self.assertContains(res10, "20,000")
+
+        # Without PAN -> 20% TDS (Finance Act 2023 reduced from 30% to 20%): 40,000 -> net 1,60,000
+        res20 = self.client.post(
+            url + "?lang=en",
+            {
+                "pf_balance": "200000",
+                "service_years": "3",
+                "service_months": "6",
+                "unemployed_months": "12",
+            },
+        )
+        self.assertEqual(res20.status_code, 200)
+        self.assertContains(res20, "1,60,000")
+        self.assertContains(res20, "40,000")
 
         # 5+ years -> 0% TDS -> full 2,00,000
         res0 = self.client.post(
@@ -438,16 +452,16 @@ class GrowthCalculatorsTrackerAndNewsSitemapTests(TestCase):
                 "pf_balance": "200000",
                 "service_years": "5",
                 "service_months": "0",
-                "unemployed_months": "2",
+                "unemployed_months": "12",
                 "pan_linked": "1",
             },
         )
         self.assertEqual(res0.status_code, 200)
         self.assertContains(res0, "Tax-free withdrawal")
 
-        # 1 month unemployed -> 75% Form 31 advance (1,50,000)
+        # 1-11 months unemployed -> 75% Form 31 advance (1,50,000), 25% retained (50,000)
         res31 = self.client.post(
-            url,
+            url + "?lang=en",
             {
                 "pf_balance": "200000",
                 "service_years": "6",
@@ -458,6 +472,7 @@ class GrowthCalculatorsTrackerAndNewsSitemapTests(TestCase):
         )
         self.assertEqual(res31.status_code, 200)
         self.assertContains(res31, "1,50,000")
+        self.assertContains(res31, "50,000")
 
     def test_notice_buyout_calculator_and_cbic_rule(self):
         url = reverse("pages:layoff-notice-buyout")
@@ -612,3 +627,111 @@ class GoogleAuthAndRealisticSeedTests(TestCase):
                 )
                 self.assertEqual(safe.status_code, 200)
                 self.assertEqual(safe.json()["redirect"], reverse("seekers:list"))
+
+            # Auth pages never loop back to /accounts/login/ or /accounts/register/
+            self.client.logout()
+            login_page_no_next = self.client.get(reverse("login"))
+            self.assertContains(login_page_no_next, 'data-next=""')
+            self.assertEqual(
+                login_page_no_next.headers.get("Cross-Origin-Opener-Policy"),
+                "same-origin-allow-popups",
+            )
+            with patch(
+                "seekers.google_auth.verify_google_id_token",
+                return_value={"email": "new.member@gmail.com", "name": "Surya", "sub": "12345"},
+            ):
+                no_loop = self.client.post(
+                    url + "?lang=ta",
+                    data=json.dumps({"credential": "valid.jwt.token", "next": "/accounts/login/"}),
+                    content_type="application/json",
+                    HTTP_ACCEPT="application/json",
+                )
+                self.assertEqual(no_loop.status_code, 200)
+                self.assertEqual(no_loop.json()["redirect"], reverse("seekers:list") + "?lang=ta")
+
+    def test_google_signin_enforces_real_csrf_and_handles_race_condition(self):
+        import json
+        from unittest.mock import patch
+        from django.contrib.auth.models import User
+        from django.db import IntegrityError
+        from django.test import Client, override_settings
+
+        url = reverse("google-login")
+        csrf_url = reverse("google-csrf")
+        csrf_client = Client(enforce_csrf_checks=True)
+
+        with override_settings(GOOGLE_CLIENT_ID="test-client-id.apps.googleusercontent.com"):
+            # Missing CSRF token must be rejected with 403
+            rejected = csrf_client.post(
+                url,
+                data=json.dumps({"credential": "valid.jwt.token", "next": "/"}),
+                content_type="application/json",
+                HTTP_ACCEPT="application/json",
+            )
+            self.assertEqual(rejected.status_code, 403)
+
+            # Fetching CSRF endpoint sets no-store + cookie + JSON token
+            csrf_res = csrf_client.get(csrf_url)
+            self.assertEqual(csrf_res.status_code, 200)
+            self.assertIn("no-store", csrf_res.headers.get("Cache-Control", ""))
+            token = csrf_res.json()["csrfToken"]
+
+            with patch(
+                "seekers.google_auth.verify_google_id_token",
+                return_value={"email": "csrf.member@gmail.com", "name": "Karthik", "sub": "77777"},
+            ):
+                ok = csrf_client.post(
+                    url,
+                    data=json.dumps({"credential": "valid.jwt.token", "next": "/layoff/"}),
+                    content_type="application/json",
+                    HTTP_ACCEPT="application/json",
+                    HTTP_X_CSRFTOKEN=token,
+                )
+                self.assertEqual(ok.status_code, 200)
+                self.assertIn("no-store", ok.headers.get("Cache-Control", ""))
+                self.assertEqual(ok.json()["redirect"], "/layoff/")
+                self.assertTrue(User.objects.filter(email="csrf.member@gmail.com").exists())
+
+            # Race condition: concurrent creation hits IntegrityError -> cleanly fetches existing user
+            existing = User.objects.create_user("race.user@gmail.com", "race.user@gmail.com", None)
+            existing.set_unusable_password()
+            existing.save()
+            from seekers.google_auth import _get_or_create_google_user
+
+            orig_filter = User.objects.filter
+            call_count = {"n": 0}
+
+            def _racy_filter(*args, **kwargs):
+                call_count["n"] += 1
+                if call_count["n"] <= 3:
+                    return User.objects.none()
+                return orig_filter(*args, **kwargs)
+
+            with patch.object(User.objects, "filter", side_effect=_racy_filter):
+                user_obj, created = _get_or_create_google_user(
+                    {"email": "race.user@gmail.com", "name": "Divya", "sub": "88888"}
+                )
+            self.assertFalse(created)
+            self.assertEqual(user_obj.pk, existing.pk)
+
+    def test_thread_version_microcache_invalidates_on_comment(self):
+        from django.contrib.auth.models import User
+        from seekers.models import Comment, JobRequest
+
+        post = JobRequest.objects.first()
+        self.assertIsNotNone(post)
+        thread_url = reverse("seekers:thread", kwargs={"slug": post.slug})
+        first = self.client.get(thread_url)
+        self.assertEqual(first.status_code, 200)
+        etag1 = first.headers["ETag"]
+
+        # Unchanged poll hits cache and returns 304
+        cached_poll = self.client.get(thread_url, HTTP_IF_NONE_MATCH=etag1)
+        self.assertEqual(cached_poll.status_code, 304)
+
+        # Adding a comment immediately invalidates the thread version cache
+        user = User.objects.create_user("polluser@example.com", "polluser@example.com", "StrongPass!99")
+        Comment.objects.create(job_request=post, author=user, body="Still hiring in Chennai?")
+        after_write = self.client.get(thread_url, HTTP_IF_NONE_MATCH=etag1)
+        self.assertEqual(after_write.status_code, 200)
+        self.assertNotEqual(after_write.headers["ETag"], etag1)

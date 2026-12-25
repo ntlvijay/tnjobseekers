@@ -50,7 +50,7 @@
       <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}கணக்கை உருவாக்குக{% else %}Create account{% endif %}</button>
       <p class="auth-switch">
         {% if ui_lang == "ta" %}ஏற்கெனவே கணக்கு உள்ளதா?{% else %}Already have an account?{% endif %}
-        <a href="{% url 'login' %}">{% if ui_lang == "ta" %}உள்நுழைக{% else %}Log in{% endif %}</a>
+        <a href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">{% if ui_lang == "ta" %}உள்நுழைக{% else %}Log in{% endif %}</a>
       </p>
     </form>
   </div>

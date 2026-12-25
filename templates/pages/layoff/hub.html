@@ -78,7 +78,7 @@
     <div class="lo-tool-body">
       <span class="lo-kicker">04 · {% if ui_lang == "ta" %}EPFO &amp; வரி{% else %}EPFO &amp; TDS{% endif %}</span>
       <h2>{% if ui_lang == "ta" %}PF பணம் எடுப்பு &amp; வரி (TDS) கணக்கீடு{% else %}PF Withdrawal &amp; TDS Tax Calculator{% endif %}</h2>
-      <p>{% if ui_lang == "ta" %}1 மாத 75% முன்பணம் (Form 31) vs 2 மாத முழு PF (Form 19), 5 ஆண்டு விதி மற்றும் 10% TDS பிடித்தத்தை உடனே சரிபாருங்கள்.{% else %}Check 1-month 75% advance vs 2-month full claim, 5-year service rule, Form 15G, and Section 192A TDS before withdrawing.{% endif %}</p>
+      <p>{% if ui_lang == "ta" %}1 மாத 75% முன்பணம் (Form 31) vs 12 மாத முழு PF (Form 19), 5 ஆண்டு விதி மற்றும் 10%/20% TDS பிடித்தத்தை உடனே சரிபாருங்கள்.{% else %}Check 1-month 75% advance (Form 31) vs 12-month full claim (Form 19), 5-year service rule, Form 15G, and Section 192A TDS before withdrawing.{% endif %}</p>
     </div>
     <span class="lo-tool-go">{% icon "arrow-right" %}</span>
   </a>
@@ -158,9 +158,9 @@
     <div>
       <strong>{% if ui_lang == "ta" %}முக்கிய காலக்கெடு நினைவூட்டல்:{% else %}Important India Timelines:{% endif %}</strong>
       {% if ui_lang == "ta" %}
-      கடைசி சம்பளம்: 2 வேலை நாட்கள் · கிராஜுவிட்டி: 30 நாட்கள் (சுமார் 4 ஆண்டு 240 நாள் / நிலையான ஒப்பந்தம் 1 ஆண்டு) · முழு PF பணம் எடுக்க: 2 மாத வேலையின்மை · மருத்துவக் காப்பீடு: கடைசி நாளுக்கு முன் தனிப்பட்ட பாலிசியாக மாற்றக் கேளுங்கள்.
+      கடைசி சம்பளம்: 2 வேலை நாட்கள் · கிராஜுவிட்டி: 30 நாட்கள் (₹20 லட்சம் வரம்பு; ஒப்பந்தப் பணி 1 ஆண்டு) · PF 75% முன்பணம்: 1 மாத வேலையின்மை (முழு PF: EPF Scheme 2026-இன் கீழ் 12 மாதங்கள்; 2 மாத மாற்றம் அரசிதழ் அறிவிப்பிற்காக உள்ளது) · மருத்துவக் காப்பீடு: கடைசி நாளுக்கு முன் தனிப்பட்ட பாலிசியாக மாற்றக் கேளுங்கள்.
       {% else %}
-      Pending salary: within 2 working days · Gratuity: within 30 days (about 4 years 240 days regular / 1 yr fixed-term) · Full PF withdrawal: after 2 months without a job · Office health insurance: ask to convert to personal policy before last day.
+      Pending salary: 2 working days (Code on Wages) · Gratuity: 30 days (₹20L cap; 1 yr fixed-term under Social Security Code) · PF advance: 75% after 1 month (full withdrawal: 12 months under EPF Scheme 2026; Board rollback to 2 months awaiting Gazette notification) · Health insurance: request personal conversion before last day.
       {% endif %}
     </div>
     <p class="print-only lo-print-foot">velaipechu.com/layoff/ · Settlement Calculator: velaipechu.com/layoff/settlement/ · Fake Job Check: velaipechu.com/layoff/scam-check/</p>

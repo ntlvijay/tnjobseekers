@@ -41,10 +41,14 @@ def site(request):
         and not path.startswith(("/admin/", "/health/", "/accounts/logout/"))
         and path not in {"/disclaimer/", "/privacy/"}
     )
+    google_next_url = (request.GET.get("next") or "").strip()
+    if not google_next_url and not path.startswith("/accounts/"):
+        google_next_url = request.get_full_path()
     return {
         "ui_lang": lang,
         "google_client_id": google_client_id,
         "show_google_one_tap": show_google_one_tap,
+        "google_next_url": google_next_url,
         "adsense_client": client,
         "adsense_slots": {
             "header": settings.ADSENSE_SLOT_HEADER,

@@ -308,7 +308,8 @@ def request_detail(request, slug):
                 return redirect(post.get_absolute_url())
         if _wants_json(request):
             return _json({"ok": False, "errors": form.errors.get_json_data()}, status=400)
-    comment_count = post.comments.count()
+    thread_data = serialize_thread(request, post)
+    comment_count = sum(1 + len(node.get("replies") or ()) for node in thread_data["comments"])
     related = list(
         JobRequest.objects.select_related("author")
         .annotate(comment_count=Count("comments"))
@@ -355,7 +356,7 @@ def request_detail(request, slug):
         {
             "post": post,
             "form": form,
-            "thread": serialize_thread(request, post),
+            "thread": thread_data,
             "page_ld": page_ld,
             "related_posts": related,
             "crumbs": crumbs,

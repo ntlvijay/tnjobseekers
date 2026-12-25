@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import secrets
 import time
 import urllib.error
 import urllib.parse
@@ -12,16 +13,19 @@ import urllib.request
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
+from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
 from moderation.ratelimit import allow_rate
 from pages.language import current_lang
+from pages.seo import localize_path
 
 logger = logging.getLogger(__name__)
 
@@ -80,18 +84,67 @@ def verify_google_id_token(credential: str, expected_client_id: str) -> dict:
     }
 
 
-def _safe_redirect(request, candidate: str | None) -> str:
-    default_url = reverse("seekers:list")
-    if candidate and url_has_allowed_host_and_scheme(
-        url=candidate,
+def _safe_redirect(request, candidate: str | None, lang: str = "en") -> str:
+    default_url = localize_path(reverse("seekers:list"), lang)
+    raw = (candidate or "").strip()
+    if raw and url_has_allowed_host_and_scheme(
+        url=raw,
         allowed_hosts={request.get_host()},
         require_https=request.is_secure(),
     ):
-        return candidate
+        parsed = urllib.parse.urlsplit(raw)
+        if not parsed.path.startswith("/accounts/"):
+            return raw
     return default_url
 
 
+def _get_or_create_google_user(profile: dict):
+    """Fetch an existing member by email/username or safely create one under concurrency."""
+    User = get_user_model()
+    email = profile["email"]
+    username_base = email[:150]
+
+    def _find_existing():
+        return (
+            User.objects.filter(email__iexact=email).first()
+            or User.objects.filter(username__iexact=email).first()
+            or User.objects.filter(username__iexact=username_base).first()
+        )
+
+    user = _find_existing()
+    if user is not None:
+        return user, False
+
+    candidate_username = username_base
+    for attempt in range(3):
+        try:
+            with transaction.atomic():
+                user = User(
+                    username=candidate_username,
+                    email=email,
+                    first_name=profile["name"] or "Member",
+                    is_active=True,
+                )
+                user.set_unusable_password()
+                user.save()
+            return user, True
+        except IntegrityError:
+            existing = _find_existing()
+            if existing is not None and (
+                (existing.email or "").strip().lower() == email
+                or (existing.username or "").strip().lower() == email
+            ):
+                return existing, False
+            # Rare username collision on truncated long email — append short random suffix.
+            suffix = secrets.token_hex(4)
+            candidate_username = f"{email[:140]}-{suffix}"
+            if attempt == 2:
+                raise
+    return _find_existing(), False
+
+
 @require_GET
+@never_cache
 @ensure_csrf_cookie
 def google_csrf(request):
     """Issue a fresh CSRF token on demand for One-Tap sign-in from cached public pages."""
@@ -99,6 +152,7 @@ def google_csrf(request):
 
 
 @require_POST
+@never_cache
 def google_sign_in(request):
     """Verify Google One-Tap / Continue with Google credential and sign in or create account."""
     wants_json = "application/json" in (request.META.get("HTTP_ACCEPT") or "") or (
@@ -135,6 +189,8 @@ def google_sign_in(request):
             body = json.loads(request.body.decode("utf-8") or "{}")
         except (ValueError, UnicodeDecodeError):
             return _fail("Invalid sign-in request.", "தவறான உள்நுழைவு கோரிக்கை.")
+        if not isinstance(body, dict):
+            return _fail("Invalid sign-in request.", "தவறான உள்நுழைவு கோரிக்கை.")
         credential = (body.get("credential") or "").strip()
         next_url = (body.get("next") or "").strip()
     else:
@@ -149,14 +205,8 @@ def google_sign_in(request):
             "Google உள்நுழைவைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது மின்னஞ்சல் மூலம் உள்நுழையவும்.",
         )
 
-    User = get_user_model()
-    email = profile["email"]
-    user = (
-        User.objects.filter(email__iexact=email).first()
-        or User.objects.filter(username__iexact=email).first()
-    )
-
-    if user is not None:
+    user, created = _get_or_create_google_user(profile)
+    if not created:
         if not user.is_active:
             return _fail(
                 "This account is inactive.",
@@ -172,18 +222,9 @@ def google_sign_in(request):
         if not user.first_name and profile["name"]:
             user.first_name = profile["name"]
             user.save(update_fields=["first_name"])
-    else:
-        user = User(
-            username=email,
-            email=email,
-            first_name=profile["name"] or "Member",
-            is_active=True,
-        )
-        user.set_unusable_password()
-        user.save()
 
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-    target = _safe_redirect(request, next_url)
+    target = _safe_redirect(request, next_url, lang=lang)
     if wants_json:
         return JsonResponse({"ok": True, "redirect": target})
     return redirect(target)

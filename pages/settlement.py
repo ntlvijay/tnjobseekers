@@ -1,11 +1,14 @@
-"""Rough India F&F, Gratuity & EMI Runway calculator. Not legal, tax, or payroll advice."""
+"""India Final Settlement, Gratuity & Savings Estimator (Four Labour Codes effective Nov 2025).
+
+Indicative estimate only — not legal, tax, or payroll advice.
+"""
 
 from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from pages.ctc import format_inr, parse_money
 
-BASIC_FALLBACK_RATIO = Decimal("0.40")
+BASIC_FALLBACK_RATIO = Decimal("0.50")
 MONTH_DAYS = Decimal("30")
 GRATUITY_DIVISOR = Decimal("26")
 GRATUITY_FACTOR = Decimal("15")

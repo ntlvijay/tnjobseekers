@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.core.cache import cache
 from django.db.models import Count, Max, Prefetch
 from django.urls import reverse
 from django.utils import timezone
@@ -8,6 +9,12 @@ from pages.language import current_lang
 from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, ThreadTyping, public_display_name
 
 TYPING_WINDOW = timedelta(seconds=8)
+THREAD_VERSION_TTL = 5
+
+
+def invalidate_thread_version(post_id: int) -> None:
+    if post_id:
+        cache.delete(f"vp:tver:{post_id}")
 
 
 def relative_time(dt, lang="en"):
@@ -91,7 +98,11 @@ def _stamp(dt):
 
 
 def thread_version(post):
-    """Cheap fingerprint so unchanged polls can return 304 without loading the thread."""
+    """Cheap micro-cached fingerprint so unchanged polls return 304 with minimal DB load."""
+    cache_key = f"vp:tver:{post.pk}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
     typing_cutoff = timezone.now() - TYPING_WINDOW
     comments = Comment.objects.filter(job_request=post).aggregate(
         n=Count("pk"), latest=Max("created_at"), edited=Max("updated_at")
@@ -102,11 +113,13 @@ def thread_version(post):
     typing = ThreadTyping.objects.filter(job_request=post, updated_at__gte=typing_cutoff).aggregate(
         n=Count("pk"), latest=Max("updated_at")
     )
-    return (
+    version = (
         f"{comments['n']}:{_stamp(comments['latest'])}:{_stamp(comments['edited'])}:"
         f"{reacts['n']}:{_stamp(reacts['latest'])}:"
         f"{typing['n']}:{_stamp(typing['latest'])}"
     )
+    cache.set(cache_key, version, THREAD_VERSION_TTL)
+    return version
 
 
 def thread_etag(request, post, version=None):

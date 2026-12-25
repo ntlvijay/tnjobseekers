@@ -2,6 +2,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.contrib import messages
+from django.core.cache import cache
 from django.db.models import Count
 from django.http import Http404, HttpResponse, HttpResponseNotFound
 from django.shortcuts import redirect, render
@@ -241,9 +242,12 @@ def resume(request):
 
 def district_index(request):
     lang = current_lang(request)
-    counts = dict(
-        JobRequest.objects.values_list("district").annotate(c=Count("pk"))
-    )
+    counts = cache.get("vp:district_counts")
+    if counts is None:
+        counts = dict(
+            JobRequest.objects.values_list("district").annotate(c=Count("pk"))
+        )
+        cache.set("vp:district_counts", counts, 60)
     rows = []
     for info in all_districts(lang):
         info["count"] = counts.get(info["slug"], 0)
@@ -607,31 +611,31 @@ def layoff_pf_calculator(request):
     if lang == "ta":
         faq_pairs = [
             (
-                "பணிநீக்கத்திற்குப் பின் எப்போது PF பணத்தை எடுக்கலாம்?",
-                "தொடர்ந்து 1 மாதம் வேலையின்றி இருந்தால் Form 31 மூலம் 75% வரை முன்பணம் எடுக்கலாம். தொடர்ந்து 2 மாதங்கள் வேலையின்றி இருந்தால் Form 19 மூலம் முழு PF தொகையையும் எடுக்கலாம்.",
+                "2026 EPF விதிப்படி பணிநீக்கத்திற்குப் பின் எப்போது PF பணத்தை எடுக்கலாம்?",
+                "EPF Scheme, 2026 விதிப்படி 1 மாதம் வேலையின்றி இருந்தால் Form 31 மூலம் 75% வரை முன்பணம் எடுக்கலாம் (25% குறைந்தபட்ச இருப்பு கணக்கில் இருக்கும்). 12 மாதங்கள் வேலையின்றி இருந்தால் Form 19 மூலம் 100% முழு PF எடுக்கலாம். (12 மாதத்தை மீண்டும் 2 மாதமாகவும் குறைந்தபட்ச இருப்பை 10%-ஆகவும் குறைக்க EPFO வாரியம் ஒப்புதல் அளித்துள்ளது — அரசிதழ் அறிவிப்பு வெளியானதும் போர்டலில் அமலாகும்.)",
             ),
             (
                 "5 ஆண்டு தொடர் பணிக்காலம் எப்படி கணக்கிடப்படும்?",
                 "கடைசி நிறுவனம் மட்டுமல்ல — முந்தைய நிறுவனங்களிலிருந்து ஒரே UAN-இல் மாற்றப்பட்ட அனைத்து PF கணக்குகளின் தொடர் பணிக்காலமும் சேர்த்துக் கணக்கிடப்படும்.",
             ),
             (
-                "TDS வரி எப்போது பிடிக்கப்படும்?",
-                "மொத்த தொடர் சேவை 5 ஆண்டுகளுக்குள் இருந்து எடுக்கும் தொகை ₹50,000-க்கு மேல் இருந்தால் PAN இணைத்திருந்தால் 10% TDS (PAN இல்லையெனில் 30%) பிடிக்கப்படும். மொத்த ஆண்டு வருமானம் வரி வரம்புக்குக் கீழ் இருந்தால் Form 15G சமர்ப்பித்து தவிர்க்கலாம்.",
+                "பிரிவு 192A-இன் கீழ் TDS வரி எப்போது பிடிக்கப்படும்?",
+                "மொத்த தொடர் சேவை 5 ஆண்டுகளுக்குள் இருந்து எடுக்கும் தொகை ₹50,000-க்கு மேல் இருந்தால் PAN இணைத்திருந்தால் 10% TDS (PAN இல்லையெனில் Finance Act 2023 திருத்தப்படி 20%) பிடிக்கப்படும். மொத்த ஆண்டு வருமானம் வரி வரம்புக்குக் கீழ் இருந்தால் Form 15G சமர்ப்பித்து தவிர்க்கலாம்.",
             ),
         ]
     else:
         faq_pairs = [
             (
-                "When can I withdraw PF after a layoff in India?",
-                "After 1 full month of unemployment you can withdraw up to 75% via Form 31 while keeping your account open. After 2 continuous months without employment you can apply for full final PF withdrawal via Form 19.",
+                "When can I withdraw PF after a layoff under the 2026 EPFO rules?",
+                "Under the EPF Scheme, 2026, after 1 full month of unemployment you can withdraw up to 75% via Form 31 (with a 25% minimum balance retained), while full 100% final settlement (Form 19) carries a 12-month waiting period. In late 2026, the EPFO Central Board approved rolling the full-withdrawal wait back to 2 months and minimum balance to 10%, pending formal Gazette notification.",
             ),
             (
                 "Does the 5-year tax-free rule count previous employers?",
                 "Yes. Under Section 192A, continuous service is counted across all previous employers whose PF balances were transferred into your current UAN — not just your last employer.",
             ),
             (
-                "When does EPFO deduct 10% or 30% TDS on PF withdrawal?",
-                "If your combined continuous service is under 5 years and your withdrawal exceeds ₹50,000, EPFO deducts 10% TDS when PAN is linked (or 30% if PAN is not linked). Eligible individuals whose total annual income stays below the basic exemption limit can submit Form 15G for ₹0 TDS.",
+                "When does EPFO deduct 10% or 20% TDS on PF withdrawal?",
+                "If your combined continuous service is under 5 years and your withdrawal exceeds ₹50,000, EPFO deducts 10% TDS when PAN is linked, or 20% if PAN is not linked (reduced from 30%/MMR by Finance Act 2023). Eligible individuals whose total annual income stays below the basic exemption limit can submit Form 15G for ₹0 TDS.",
             ),
         ]
     page_og_image = request.build_absolute_uri("/static/og/pf-calculator.jpg")
@@ -643,7 +647,7 @@ def layoff_pf_calculator(request):
                 tool_ld(
                     request,
                     "India PF Withdrawal & TDS Tax Calculator",
-                    "Free private EPFO calculator for 1-month 75% advance vs 2-month full claim, 5-year service rule, Form 15G, and Section 192A TDS.",
+                    "Free private EPFO calculator updated for EPF Scheme 2026 (75% Form 31 advance vs 12-month Form 19 settlement), 5-year service rule, Form 15G, and Section 192A TDS (10%/20%).",
                 ),
                 faq_ld(faq_pairs),
             ],
@@ -659,7 +663,7 @@ def layoff_pf_calculator(request):
         "balance_input": "",
         "years_input": "3",
         "months_input": "0",
-        "unemployed_input": "2",
+        "unemployed_input": "1",
         "pan_linked": True,
         "form_15g": False,
         "result": None,
@@ -669,7 +673,7 @@ def layoff_pf_calculator(request):
         context["balance_input"] = (request.POST.get("pf_balance") or "").strip()
         context["years_input"] = (request.POST.get("service_years") or "0").strip()
         context["months_input"] = (request.POST.get("service_months") or "0").strip()
-        context["unemployed_input"] = (request.POST.get("unemployed_months") or "2").strip()
+        context["unemployed_input"] = (request.POST.get("unemployed_months") or "1").strip()
         context["pan_linked"] = request.POST.get("pan_linked") == "1"
         context["form_15g"] = request.POST.get("form_15g") == "1"
         try:
@@ -1198,36 +1202,41 @@ def robots_txt(request):
 
 def news_sitemap_xml(request):
     """Google News & Discover XML sitemap covering bilingual Layoff News briefings."""
-    parts = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-        'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" '
-        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
-    ]
-    for item in LAYOFF_NEWS:
-        path = reverse("pages:layoff-news-detail", kwargs={"slug": item["slug"]})
-        loc_en = request.build_absolute_uri(path)
-        loc_ta = f"{loc_en}?lang=ta"
-        img = request.build_absolute_uri(f"/static/og/news/{item['slug']}.jpg")
-        pub_dt = f"{item['published']}T09:00:00+05:30"
-        for loc, lang_code, headline in (
-            (loc_en, "en", item["title_en"]),
-            (loc_ta, "ta", item["title_ta"]),
-        ):
-            parts.append("<url>")
-            parts.append(f"<loc>{escape(loc)}</loc>")
-            parts.append("<news:news>")
-            parts.append("<news:publication>")
-            parts.append("<news:name>வேலைPechu</news:name>")
-            parts.append(f"<news:language>{lang_code}</news:language>")
-            parts.append("</news:publication>")
-            parts.append(f"<news:publication_date>{escape(pub_dt)}</news:publication_date>")
-            parts.append(f"<news:title>{escape(headline)}</news:title>")
-            parts.append("</news:news>")
-            parts.append(f"<image:image><image:loc>{escape(img)}</image:loc></image:image>")
-            parts.append("</url>")
-    parts.append("</urlset>")
-    response = HttpResponse("\n".join(parts) + "\n", content_type="application/xml; charset=utf-8")
+    cache_key = f"vp:news_sitemap:{request.scheme}:{request.get_host()}"
+    body = cache.get(cache_key)
+    if body is None:
+        parts = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" '
+            'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+        ]
+        for item in LAYOFF_NEWS:
+            path = reverse("pages:layoff-news-detail", kwargs={"slug": item["slug"]})
+            loc_en = request.build_absolute_uri(path)
+            loc_ta = f"{loc_en}?lang=ta"
+            img = request.build_absolute_uri(f"/static/og/news/{item['slug']}.jpg")
+            pub_dt = f"{item['published']}T09:00:00+05:30"
+            for loc, lang_code, headline in (
+                (loc_en, "en", item["title_en"]),
+                (loc_ta, "ta", item["title_ta"]),
+            ):
+                parts.append("<url>")
+                parts.append(f"<loc>{escape(loc)}</loc>")
+                parts.append("<news:news>")
+                parts.append("<news:publication>")
+                parts.append("<news:name>வேலைPechu</news:name>")
+                parts.append(f"<news:language>{lang_code}</news:language>")
+                parts.append("</news:publication>")
+                parts.append(f"<news:publication_date>{escape(pub_dt)}</news:publication_date>")
+                parts.append(f"<news:title>{escape(headline)}</news:title>")
+                parts.append("</news:news>")
+                parts.append(f"<image:image><image:loc>{escape(img)}</image:loc></image:image>")
+                parts.append("</url>")
+        parts.append("</urlset>")
+        body = "\n".join(parts) + "\n"
+        cache.set(cache_key, body, 300)
+    response = HttpResponse(body, content_type="application/xml; charset=utf-8")
     response["Cache-Control"] = "public, max-age=300"
     return response
 
@@ -1235,7 +1244,12 @@ def news_sitemap_xml(request):
 def sitemap_xml(request):
     from pages.seo import sitemap_pairs
 
-    body = _sitemap_body(sitemap_pairs(request))
+    ver = cache.get("vp:sitemap_ver", 1)
+    cache_key = f"vp:sitemap:{ver}:{request.scheme}:{request.get_host()}"
+    body = cache.get(cache_key)
+    if body is None:
+        body = _sitemap_body(sitemap_pairs(request))
+        cache.set(cache_key, body, 300)
     response = HttpResponse(body, content_type="application/xml; charset=utf-8")
     response["Cache-Control"] = "public, max-age=300"
     return response

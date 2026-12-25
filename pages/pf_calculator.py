@@ -1,17 +1,21 @@
-"""India EPFO PF Withdrawal & Section 192A TDS Tax Estimator (private, zero data stored).
+"""India EPFO PF Withdrawal & Section 192A TDS Tax Estimator (updated for 2026 rules).
 
-Rules reflected (indicative only — not tax or legal advice):
-- 1 month unemployed: Form 31 unemployment advance up to 75% of PF balance.
-- 2+ months unemployed: Form 19 full PF withdrawal (100%) + Form 10C EPS pension option
-  if combined service is between 6 months and 9.5 years (114 months).
-- Income Tax Act Section 192A:
-  - Combined continuous service >= 5 years (60 months across transferred UAN accounts): 0% TDS.
-  - Withdrawal <= Rs 50,000: 0% TDS.
-  - Service < 5 years and withdrawal > Rs 50,000:
-      * 0% TDS if PAN linked + eligible Form 15G submitted (total annual income below exemption).
-      * 10% TDS if PAN is linked.
-      * 30% TDS (maximum marginal rate) if PAN is NOT linked.
-- Illustrative 5-year compounding at 8.25% p.a. EPFO interest rate if transferred instead.
+Verified regulatory rules reflected (indicative only — not tax or legal advice):
+- EPF Scheme, 2026 (following Oct 2025 CBT reforms):
+  * 1 to 11 months unemployed: Form 31 unemployment advance up to 75% of PF balance
+    (25% minimum balance stays in the account to keep membership active).
+  * 12+ continuous months unemployed: Form 19 full 100% final PF settlement.
+  * Note: Late-2026 CBT approved rolling back full settlement to 2 months and minimum
+    balance to 10%, subject to formal Gazette notification before portal rollout.
+  * EPS pension withdrawal (Form 10C) for < 10 years service carries a 36-month wait.
+- Income Tax Act Section 192A (amended by Finance Act 2023):
+  * Combined continuous service >= 5 years (60 months across transferred UANs): 0% TDS.
+  * Taxable withdrawal <= Rs 50,000: 0% TDS.
+  * Service < 5 years and withdrawal > Rs 50,000:
+      - 0% TDS if PAN linked + valid Form 15G submitted (income below taxable limit).
+      - 10% TDS if PAN is linked.
+      - 20% TDS if PAN is NOT linked (reduced from 30%/MMR by Finance Act 2023).
+- Illustrative 5-year compounding at EPFO's 8.25% p.a. rate (notified for FY 2024-25 & FY 2025-26).
 """
 
 from decimal import Decimal, ROUND_HALF_UP
@@ -33,7 +37,7 @@ def estimate_pf_withdrawal(
     pf_balance: Decimal,
     service_years: Decimal,
     service_months: Decimal = ZERO,
-    unemployed_months: int = 2,
+    unemployed_months: int = 1,
     pan_linked: bool = True,
     form_15g: bool = False,
 ) -> dict:
@@ -43,12 +47,13 @@ def estimate_pf_withdrawal(
         raise ValueError("years")
     if service_months < 0 or service_months > 11:
         raise ValueError("months")
-    if unemployed_months not in (0, 1, 2):
-        unemployed_months = 2
+    # Support 0 (<1 mo), 1 (1-11 mos under EPF Scheme 2026), 12 (12+ mos full settlement)
+    if unemployed_months not in (0, 1, 12):
+        unemployed_months = 12 if unemployed_months >= 12 else (1 if unemployed_months >= 1 else 0)
 
     total_service_months = int((service_years * 12) + service_months)
     five_year_exempt = total_service_months >= 60
-    eps_10c_eligible = unemployed_months >= 2 and 6 <= total_service_months < 114
+    eps_10c_note = 6 <= total_service_months < 114
 
     if unemployed_months == 0:
         claim_type = "wait"
@@ -79,8 +84,9 @@ def estimate_pf_withdrawal(
         tds_rate = 10
         tds_reason = "pan_10"
     else:
-        tds_rate = 30
-        tds_reason = "no_pan_30"
+        # Finance Act 2023 reduced non-PAN Section 192A TDS from MMR/30% to 20%
+        tds_rate = 20
+        tds_reason = "no_pan_20"
 
     tds_amount = _round(gross_withdrawal * Decimal(tds_rate) / Decimal("100"))
     net_payout = max(ZERO, gross_withdrawal - tds_amount)
@@ -97,7 +103,7 @@ def estimate_pf_withdrawal(
         "five_year_exempt": five_year_exempt,
         "unemployed_months": unemployed_months,
         "claim_type": claim_type,
-        "eps_10c_eligible": eps_10c_eligible,
+        "eps_10c_note": eps_10c_note,
         "pan_linked": pan_linked,
         "form_15g": form_15g,
         "gross_withdrawal": format_inr(gross_withdrawal),

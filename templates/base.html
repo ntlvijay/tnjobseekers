@@ -158,7 +158,8 @@
     data-client-id="{{ google_client_id }}"
     data-endpoint="{% url 'google-login' %}"
     data-csrf-endpoint="{% url 'google-csrf' %}"
-    data-next="{{ request.GET.next|default:request.get_full_path }}"
+    data-next="{{ google_next_url }}"
+    data-lang="{{ ui_lang }}"
     data-onetap="{% if show_google_one_tap %}1{% else %}0{% endif %}"
     hidden
   ></div>

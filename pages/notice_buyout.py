@@ -29,7 +29,7 @@ def estimate_notice_buyout(
         raise ValueError("gross")
     used_basic_guess = monthly_basic is None
     if monthly_basic is None:
-        monthly_basic = _round(monthly_gross * Decimal("0.40"))
+        monthly_basic = _round(monthly_gross * Decimal("0.50"))
     elif monthly_basic <= 0 or monthly_basic > monthly_gross:
         raise ValueError("basic")
 

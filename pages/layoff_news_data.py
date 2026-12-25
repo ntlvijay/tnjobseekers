@@ -63,15 +63,15 @@ LAYOFF_NEWS = (
         "takeaway_ta": "30 நாட்களுக்கு மேல் பெஞ்சில் அமைதியாகக் காத்திருக்க வேண்டாம். ஒவ்வொரு உள் RMG நேர்காணலையும் மெயிலில் பதிவு செய்து, தனிப்பட்ட சம்பள ரசீதுகளைச் சேமித்து, வெளி நேர்காணல்களையும் இணையாகத் தொடங்குங்கள்.",
         "sections": (
             {
-                "h_en": "What happened: Stricter bench policies and cautious IT headcount",
-                "h_ta": "என்ன நடந்தது: கடுமையான பெஞ்ச் விதிகள் & கட்டுப்படுத்தப்பட்ட ஆளெடுப்பு",
+                "h_en": "What happened: 35-day annual bench cap and global workforce rationalisation",
+                "h_ta": "என்ன நடந்தது: 35 நாள் ஆண்டு பெஞ்ச் வரம்பு & உலகளாவிய ஆள்குறைப்பு",
                 "p_en": (
-                    "Across recent quarterly earnings disclosures and reporting in The Economic Times and Mint, India's largest IT services employer Tata Consultancy Services (TCS) — alongside peer tier-1 firms — has shifted sharply toward tighter employee utilisation and stricter bench tracking. Following the post-pandemic hiring boom, slower US and European banking and retail tech spending forced large delivery units to tighten unbilled staff windows and link quarterly variable pay closely to in-office attendance.\n\n"
-                    "In Chennai campuses across SIPCOT Siruseri, Karapakkam, Sholinganallur, and Velachery, employees released from client accounts report much closer weekly follow-ups from the Resource Management Group (RMG), with a practical push to get billed again within roughly 30 to 35 business days or upskill into active cloud, data, and AI-enabled projects."
+                    "Across 2025–2026 disclosures and reporting in The Economic Times and Mint, India's largest IT services employer Tata Consultancy Services (TCS) overhauled its bench policy — mandating at least 225 billed business days in a 12-month period and effectively capping annual unbilled bench time at 35 business days. This coincided with a broader workforce rationalisation targeting roughly 2% of its global workforce (~12,000+ roles, concentrated in mid-to-senior levels amid AI and automation shifts), prompting employee-union scrutiny from bodies like KITU even as fresher onboarding via NQT continued.\n\n"
+                    "In Chennai campuses across SIPCOT Siruseri, Karapakkam, Sholinganallur, and Velachery, employees released from client accounts now face weekly follow-ups from the Resource Management Group (RMG) to land billable roles quickly or reskill into active cloud, data, and AI-enabled projects."
                 ),
                 "p_ta": (
-                    "சமீபத்திய காலாண்டு நிதி அறிக்கைகள் மற்றும் The Economic Times, Mint செய்திகளின்படி, இந்தியாவின் மிகப்பெரிய IT நிறுவனமான TCS உட்பட முன்னணி IT சேவை நிறுவனங்கள் ஊழியர் பயன்பாடு (Utilisation) மற்றும் பெஞ்ச் கண்காணிப்பைக் கடுமையாக்கியுள்ளன. அமெரிக்க, ஐரோப்பிய வங்கி மற்றும் ரீடெய்ல் வாடிக்கையாளர்கள் செலவைக் கட்டுப்படுத்தியதால், அலுவலக வருகை அடிப்படையிலான போனஸ் மற்றும் குறுகிய பெஞ்ச் கால அவகாசம் நடைமுறைப்படுத்தப்பட்டுள்ளது.\n\n"
-                    "சென்னை சிறுசேரி SIPCOT, காரப்பாக்கம், சோழிங்கநல்லூர், வேளச்சேரி வளாகங்களில் ப்ராஜெக்டிலிருந்து விடுவிக்கப்படும் ஊழியர்களுக்கு RMG (Resource Management Group) குழு வாரந்தோறும் தீவிர கண்காணிப்பு நடத்தி, சுமார் 30–35 வேலை நாட்களுக்குள் புதிய ப்ராஜெக்ட் அல்லது திறன் மாற்றத்தை எதிர்பார்க்கிறது."
+                    "2025–2026 அறிக்கைகள் மற்றும் The Economic Times, Mint செய்திகளின்படி, இந்தியாவின் மிகப்பெரிய IT நிறுவனமான TCS தனது பெஞ்ச் விதியை மாற்றியமைத்து ஆண்டிற்குக் குறைந்தது 225 வேலை நாட்கள் பில்லிங் (அதாவது அதிகபட்சம் 35 வேலை நாட்கள் மட்டுமே பெஞ்ச்) என்ற கடுமையான இலக்கை அமல்படுத்தியது. இதனுடன் AI மற்றும் ஆட்டோமேஷன் மாற்றங்களை முன்னிட்டு சுமார் 2% (12,000+ நடுத்தர மற்றும் மூத்த பதவிகள்) உலகளாவிய பணியாளர் மறுசீரமைப்பும் நடந்தது; இது KITU போன்ற ஊழியர் சங்கங்களின் கவனத்தை ஈர்த்தாலும் NQT வழியான புதிய பட்டதாரி ஆளெடுப்பு தொடர்ந்தது.\n\n"
+                    "சென்னை சிறுசேரி SIPCOT, காரப்பாக்கம், சோழிங்கநல்லூர், வேளச்சேரி வளாகங்களில் ப்ராஜெக்டிலிருந்து விடுவிக்கப்படும் ஊழியர்களுக்கு RMG (Resource Management Group) குழு வாரந்தோறும் தீவிர கண்காணிப்பு நடத்தி விரைவான பணி மாற்றத்தை எதிர்பார்க்கிறது."
                 ),
             },
             {
@@ -159,11 +159,11 @@ LAYOFF_NEWS = (
                 "h_en": "What happened: Mysuru trainee assessment exits and tighter appraisal bands",
                 "h_ta": "என்ன நடந்தது: மைசூரு பயிற்சித் தேர்வு வெளியேற்றங்களும் கடுமையான மதிப்பாய்வும்",
                 "p_en": (
-                    "Infosys drew widespread national news coverage across The Hindu, The Economic Times, and Moneycontrol after separating batches of campus trainees at its Mysuru Global Education Centre for not clearing internal training assessments within three permitted attempts. IT employee union NITES petitioned India's Ministry of Labour and Employment, while Infosys maintained that clearing internal foundation tests had long been part of its standard trainee contract and offered one month's ex-gratia pay along with outplacement support.\n\n"
-                    "Parallel to trainee exits, experienced employees across delivery centres including Chennai's Mahindra World City and Sholinganallur have reported stricter annual appraisal distribution, with staff placed in lower ratings moved onto closely tracked 30-to-60-day Performance Improvement Plans (PIPs)."
+                    "Between February and April 2025, Infosys drew intense national coverage across The Hindu, The Economic Times, and Moneycontrol after conducting four successive rounds of trainee exits at its Mysuru Global Education Centre — dismissing close to 800 System Engineer (SE) and Digital Specialist Engineer (DSE) trainees who did not clear the Generic Foundation Training Program (GFTP) internal assessments within permitted attempts. IT union NITES escalated complaints to the Labour Ministry, while Infosys stated the evaluations were standard contractual training criteria and offered one month's ex-gratia pay along with outplacement and alternative upskilling pathways (such as UpGrad, NIIT, and BPM training).\n\n"
+                    "Alongside trainee exits, experienced employees across delivery centres including Chennai's Mahindra World City and Sholinganallur have reported stricter annual appraisal distribution, with staff placed in lower ratings moved onto closely tracked 30-to-60-day Performance Improvement Plans (PIPs)."
                 ),
                 "p_ta": (
-                    "மைசூரு பயிற்சி மையத்தில் உள் பயிற்சித் தேர்வுகளில் மூன்று வாய்ப்புகளுக்குள் தேர்ச்சி பெறாத பல நூறு புதிய பட்டதாரிகளை Infosys வெளியேற்றிய செய்தி The Hindu, The Economic Times மற்றும் Moneycontrol உள்ளிட்ட முன்னணி ஊடகங்களில் பெரும் விவாதத்தை ஏற்படுத்தியது. இதற்கு எதிராக IT ஊழியர் சங்கமான NITES மத்திய தொழிலாளர் நல அமைச்சகத்தில் புகார் அளித்தது; அதேநேரம் பயிற்சித் தேர்ச்சி விதி ஒப்பந்தத்தின் ஒரு பகுதி எனவும் ஒரு மாத கூடுதல் ஊதியம் மற்றும் வேலை மாற்ற உதவி வழங்கப்பட்டதாகவும் நிறுவனம் விளக்கம் அளித்தது.\n\n"
+                    "2025 பிப்ரவரி முதல் ஏப்ரல் வரை மைசூரு பயிற்சி மையத்தில் நான்கு கட்டங்களாக சுமார் 800 SE/DSE புதிய பட்டதாரிகளை Generic Foundation Training Program (GFTP) உள் தேர்வுகளில் தேர்ச்சி பெறவில்லை என Infosys வெளியேற்றிய செய்தி The Hindu, The Economic Times மற்றும் Moneycontrol ஊடகங்களில் பெரும் விவாதத்தை ஏற்படுத்தியது. இதற்கு எதிராக NITES சங்கம் தொழிலாளர் நல அமைச்சகத்தில் புகார் அளித்தது; அதேநேரம் பயிற்சித் தேர்ச்சி ஒப்பந்த விதி எனக் கூறிய நிறுவனம் ஒரு மாத கூடுதல் ஊதியம், UpGrad/NIIT மற்றும் BPM மாற்றுப் பயிற்சி உதவிகளை வழங்கியது.\n\n"
                     "இதனுடன் சென்னை மஹிந்திரா வேர்ல்ட் சிட்டி, சோழிங்கநல்லூர் உள்ளிட்ட வளாகங்களில் அனுபவ ஊழியர்களுக்கான வருடாந்திர மதிப்பாய்வும் கடுமையாக்கப்பட்டு, கீழ் தரமதிப்பீடு பெற்றவர்களுக்கு 30–60 நாள் PIP விதிக்கப்படுகிறது."
                 ),
             },
@@ -977,15 +977,15 @@ LAYOFF_NEWS = (
                 ),
             },
             {
-                "h_en": "Statutory rights for permanent and fixed-term factory staff",
-                "h_ta": "நிரந்தர மற்றும் ஒப்பந்த ஆலை ஊழியர்களின் சட்ட உரிமைகள்",
+                "h_en": "Statutory rights for permanent and fixed-term factory staff (2025–2026 Codes)",
+                "h_ta": "நிரந்தர மற்றும் ஒப்பந்த ஆலை ஊழியர்களின் சட்ட உரிமைகள் (புதிய தொழிலாளர் சட்டங்கள்)",
                 "p_en": (
-                    "Under Section 25F of the Industrial Disputes Act, 1947, a non-managerial workman who has completed at least one year of continuous service cannot be retrenched without statutory notice (or pay in lieu) plus retrenchment compensation equal to 15 days' average pay for every completed year of service (or part thereof in excess of six months).\n\n"
-                    "Additionally, under India's Code on Social Security framework, fixed-term contract staff qualify for pro-rata gratuity after completing one year of service. Always keep copies of your ESI card, EPF UAN passbook, monthly payslips, and gate-pass/attendance records."
+                    "Under India's Industrial Relations Code, 2020 (enforced November 21, 2025, replacing the old Industrial Disputes Act, 1947), a non-managerial worker with at least one year of continuous service cannot be retrenched without statutory notice (or pay in lieu) plus retrenchment compensation equal to 15 days' average pay per completed year of service — alongside an employer contribution equal to 15 days' last drawn wages into the Worker Reskilling Fund.\n\n"
+                    "Under the Code on Social Security, 2020, fixed-term contract staff also qualify for pro-rata gratuity after completing one year of service, and effective September 17, 2026 (Gazette S.O. 5109(E)), mandatory EPF/EPS coverage expanded to monthly wages up to ₹25,000. Always keep copies of your ESI card, EPF UAN passbook, monthly payslips, and gate-pass/attendance records."
                 ),
                 "p_ta": (
-                    "தொழில்துறைத் தகராறு சட்டம், 1947 (Industrial Disputes Act, Section 25F) விதிப்படி, குறைந்தது 1 ஆண்டு தொடர்ந்து பணிபுரிந்த தொழிலாளியை நோட்டீஸ் (அல்லது நோட்டீஸ் சம்பளம்) மற்றும் ஒவ்வொரு முழு பணி ஆண்டிற்கும் 15 நாள் சராசரி சம்பளம் இழப்பீடு வழங்காமல் பணிநீக்கம் செய்ய முடியாது.\n\n"
-                    "மேலும் நிலையான கால ஒப்பந்த (Fixed-term) ஊழியர்களுக்கு 1 ஆண்டு முடித்தாலே கிராஜுவிட்டி தகுதி உண்டு. உங்கள் ESI அட்டை, PF UAN எண், சம்பள ரசீது மற்றும் வருகைப் பதிவின் நகல்களை எப்போதும் பாதுகாப்பாக வையுங்கள்."
+                    "நவம்பர் 21, 2025 முதல் அமலான தொழில்துறை உறவுகள் சட்டம், 2020 (Industrial Relations Code, 2020) விதிப்படி, குறைந்தது 1 ஆண்டு தொடர்ந்து பணிபுரிந்த தொழிலாளியை நோட்டீஸ் (அல்லது நோட்டீஸ் சம்பளம்) மற்றும் ஒவ்வொரு முழு பணி ஆண்டிற்கும் 15 நாள் சராசரி சம்பளம் இழப்பீடு வழங்காமல் பணிநீக்கம் செய்ய முடியாது; மேலும் திறன் மேம்பாட்டு நிதியாக (Worker Reskilling Fund) 15 நாள் கடைசி ஊதியப் பங்களிப்பும் வரையறுக்கப்பட்டுள்ளது.\n\n"
+                    "சமூகப் பாதுகாப்புச் சட்டம், 2020 படி நிலையான கால ஒப்பந்த (Fixed-term) ஊழியர்களுக்கு 1 ஆண்டு முடித்தாலே கிராஜுவிட்டி உண்டு; செப்டம்பர் 17, 2026 முதல் (S.O. 5109(E)) கட்டாய EPFO வரம்பு ₹25,000 ஆக உயர்த்தப்பட்டுள்ளது. உங்கள் ESI அட்டை, PF UAN எண், சம்பள ரசீது மற்றும் வருகைப் பதிவின் நகல்களை எப்போதும் பாதுகாப்பாக வையுங்கள்."
                 ),
             },
             {
@@ -1139,27 +1139,27 @@ LAYOFF_NEWS = (
         "takeaway_ta": "நிறுவன விதி 'இறுதி செட்டில்மென்ட்டுக்கு 45 நாட்கள் ஆகும்' எனச் சொன்னாலும், இந்திய ஊதிய மற்றும் 30 நாள் கிராஜுவிட்டி விதிகளை அமைதியாக மெயிலில் குறிப்பிட்டுக் கேட்டால் பணம் விரைவாகக் கிடைக்கும்.",
         "sections": (
             {
-                "h_en": "The 2-working-day earned wage rule — and payroll reality",
-                "h_ta": "உழைத்த சம்பளத்திற்கான 2 வேலை நாள் விதி & நடைமுறை",
+                "h_en": "The 2-working-day wage rule & 50% basic wage structure (Four Labour Codes in force)",
+                "h_ta": "2 வேலை நாள் சம்பள விதி & 50% அடிப்படை சம்பள விதி (4 தொழிலாளர் சட்டங்கள் அமலில்)",
                 "p_en": (
-                    "Under Section 17(2) of India's Code on Wages, 2019 (passed by Parliament as part of India's four Labour Codes), when an employee is removed, dismissed, retrenched, or resigns, earned wages payable must be settled within two working days of the separation date.\n\n"
-                    "In day-to-day corporate practice, many private IT and service payroll teams still quote '30 to 45 working days' for full final settlement while reconciling leave balances, TDS, and IT asset returns. Knowing the exact statutory benchmark gives you calm leverage during email follow-ups — especially if earned monthly salary is withheld unreasonably."
+                    "The Government of India formally enforced all four Labour Codes effective November 21, 2025 — replacing 29 central labour laws — and notified the final Central Rules on May 8, 2026 (with states progressively rolling out state-level rules). Under Section 17(2) of the Code on Wages, 2019, when an employee is removed, dismissed, retrenched, or resigns, earned wages payable must be settled within two working days of separation.\n\n"
+                    "The Code on Wages also establishes the 50% wage definition (if basic pay + DA is structured below 50% of total pay, excess allowances are added back when computing statutory PF and gratuity). While many private corporate payroll teams still quote 30 to 45 days for full separation paperwork, citing the enacted statutory timeline calmly by email often speeds up earned salary release."
                 ),
                 "p_ta": (
-                    "இந்திய நாடாளுமன்றத்தால் நிறைவேற்றப்பட்ட ஊதியச் சட்டத் தொகுப்பு (Code on Wages, 2019, பிரிவு 17(2)) விதிப்படி, ஊழியர் பணிநீக்கம் செய்யப்பட்டாலோ ராஜினாமா செய்தாலோ கடைசி வேலை நாளிலிருந்து 2 வேலை நாட்களுக்குள் உழைத்த சம்பளம் வழங்கப்பட வேண்டும்.\n\n"
-                    "நடைமுறையில் பல தனியார் நிறுவனங்கள் விடுப்பு, வரி, லேப்டாப் சரிபார்ப்பு எனக் கூறி '30 முதல் 45 நாட்கள் ஆகும்' எனச் சொல்கின்றன. இந்தச் சட்ட விதியை அறிந்திருப்பது, தேவையற்ற தாமதத்தை அமைதியாக மெயிலில் கேள்வி கேட்க உங்களுக்குப் பலம் தரும்."
+                    "இந்திய அரசு 29 பழைய சட்டங்களை மாற்றி 4 புதிய தொழிலாளர் சட்டத் தொகுப்புகளையும் நவம்பர் 21, 2025 முதல் அமல்படுத்தியது; இறுதி மத்திய விதிகள் மே 8, 2026 அன்று அறிவிக்கப்பட்டன (மாநில விதிகள் படிப்படியாக அறிவிக்கப்பட்டு வருகின்றன). ஊதியச் சட்டத் தொகுப்பு (Code on Wages, 2019, பிரிவு 17(2)) விதிப்படி ஊழியர் பணிநீக்கம் செய்யப்பட்டாலோ ராஜினாமா செய்தாலோ 2 வேலை நாட்களுக்குள் உழைத்த சம்பளம் வழங்கப்பட வேண்டும்.\n\n"
+                    "மேலும் அடிப்படை சம்பளம் (Basic + DA) மொத்த ஊதியத்தில் குறைந்தது 50% இருக்க வேண்டும் என்ற விதி PF மற்றும் கிராஜுவிட்டி கணக்கீட்டைப் பாதிக்கிறது. நடைமுறையில் பல தனியார் நிறுவனங்கள் 30–45 நாட்கள் எனக் கூறினாலும், அமலில் உள்ள இந்தச் சட்ட விதியை அமைதியாக மெயிலில் சுட்டிக்காட்டுவது விரைவான தீர்வுக்கு உதவும்."
                 ),
             },
             {
-                "h_en": "Gratuity rules: 5 years, 4 years 240 days, 1-year fixed-term & interest on delay",
-                "h_ta": "கிராஜுவிட்டி: 5 ஆண்டு, 4 ஆண்டு 240 நாள், ஒப்பந்த ஊழியர்களுக்கு 1 ஆண்டு விதி",
+                "h_en": "Gratuity under Code on Social Security: ₹20L cap, 1-year fixed-term & 30-day payout",
+                "h_ta": "சமூகப் பாதுகாப்புச் சட்ட கிராஜுவிட்டி: ₹20 லட்சம் வரம்பு, ஒப்பந்தப் பணி 1 ஆண்டு & 30 நாள் விதி",
                 "p_en": (
-                    "Under the Payment of Gratuity Act, 1972 (covering establishments with 10 or more employees), permanent staff completing five years of continuous service earn gratuity calculated as: (15 / 26) × last drawn (Basic + DA) × completed years of service. Under Section 2A and established High Court rulings — notably the Madras High Court's landmark Mettur Beardsell ruling — employees completing 4 years and 240 days (or 190 days in 5-day-week establishments) in their fifth year have frequently been held eligible.\n\n"
-                    "Crucially, Section 7(3) mandates payment within 30 days of gratuity becoming payable, failing which the employer is liable to pay simple interest unless the delay is the employee's fault. Separately, India's Code on Social Security, 2020 (Section 53) extends pro-rata gratuity to fixed-term contract staff after just one year of service."
+                    "Gratuity is now governed by the Code on Social Security, 2020 (Section 53, replacing the Payment of Gratuity Act, 1972) for establishments with 10 or more employees. Permanent staff completing five years earn gratuity calculated as: (15 / 26) × last drawn (Basic + DA) × completed years, capped at the ₹20 lakh statutory tax-free ceiling for private-sector employees. Established High Court rulings — including the Madras High Court's Mettur Beardsell precedent — have frequently held staff completing 4 years and 240 days (190 days in 5-day-week firms) eligible.\n\n"
+                    "Fixed-term contract employees are now legally eligible for pro-rata gratuity after completing just one year of continuous service. Gratuity must be paid within 30 days of becoming payable, failing which the employer owes simple interest unless the delay is the employee's fault."
                 ),
                 "p_ta": (
-                    "10 அல்லது அதற்கு மேற்பட்ட ஊழியர்கள் பணிபுரியும் நிறுவனங்களில் (Payment of Gratuity Act, 1972), 5 ஆண்டுகள் தொடர்ந்து பணி செய்த நிரந்தர ஊழியர்களுக்கு கிராஜுவிட்டி உரிமை உண்டு. கணக்கீடு: (15 / 26) × கடைசி (Basic + DA) × பணி ஆண்டுகள். சென்னை உயர்நீதிமன்றத்தின் முக்கிய தீர்ப்பு உட்பட பல தீர்ப்புகளில், 5-வது ஆண்டில் 240 நாட்கள் (5 நாள் வேலை நிறுவனங்களில் 190 நாட்கள்) முடித்த 4 ஆண்டு 240 நாள் ஊழியர்களும் தகுதி பெற்றவர்களாகக் கருதப்பட்டுள்ளனர்.\n\n"
-                    "பிரிவு 7(3)-இன் படி 30 நாட்களுக்குள் கிராஜுவிட்டி வழங்கப்பட வேண்டும்; நிறுவனம் தாமதித்தால் வட்டியுடன் தர வேண்டும். நிலையான கால ஒப்பந்த (Fixed-term) ஊழியர்களுக்கு 1 ஆண்டு முடித்தாலே கிராஜுவிட்டி தகுதி உண்டு."
+                    "10 அல்லது அதற்கு மேற்பட்ட ஊழியர்கள் பணிபுரியும் நிறுவனங்களில் கிராஜுவிட்டி இப்போது சமூகப் பாதுகாப்புச் சட்டம், 2020 (பிரிவு 53) கீழ் வருகிறது. 5 ஆண்டுகள் முடித்த நிரந்தர ஊழியர்களுக்கு: (15 / 26) × கடைசி (Basic + DA) × பணி ஆண்டுகள் (தனியார் ஊழியர்களுக்கு வரி விலக்கு உச்சவரம்பு ₹20 லட்சம்). சென்னை உயர்நீதிமன்ற முக்கிய தீர்ப்பு உட்பட பல தீர்ப்புகளில் 4 ஆண்டு 240 நாட்கள் (5 நாள் வேலை நிறுவனங்களில் 190 நாட்கள்) முடித்தவர்களும் தகுதி பெற்றவர்களாகக் கருதப்பட்டுள்ளனர்.\n\n"
+                    "நிலையான கால ஒப்பந்த (Fixed-term) ஊழியர்களுக்கு 1 ஆண்டு முடித்தாலே கிராஜுவிட்டி சட்டப்பூர்வமாகக் கிடைக்கும். 30 நாட்களுக்குள் வழங்காவிட்டால் நிறுவனம் வட்டியுடன் செலுத்த வேண்டும்."
                 ),
             },
             {
@@ -1222,61 +1222,61 @@ LAYOFF_NEWS = (
         "dateline_ta": "சென்னை / புதுடெல்லி",
         "published": "2026-11-04",
         "read_mins": 5,
-        "title_en": "EPFO PF withdrawal after a layoff: Date of Exit, 75% advance vs full claim, and TDS traps",
-        "title_ta": "பணிநீக்கத்திற்குப் பின் PF எடுக்கும் விதிகள்: Date of Exit, 75% முன்பணம், முழுப் பணம் & TDS",
-        "summary_en": "Your Provident Fund stays 100% yours after a layoff. Learn when to use the 1-month 75% advance vs 2-month full claim (Form 19 + Form 10C), how to mark Date of Exit yourself, and how to avoid TDS and claim rejections.",
-        "summary_ta": "வேலை போனாலும் உங்கள் PF பணம் முழுமையாக உங்களுடையது. 1 மாத 75% முன்பணம் vs 2 மாத முழு PF/பென்ஷன் எடுப்பு, Date of Exit சேர்ப்பது மற்றும் வரி (TDS) தவிர்ப்பது எப்படி எனத் தெளிவாகப் பார்ப்போம்.",
-        "takeaway_en": "Only withdraw full PF if you genuinely need emergency cash for rent or EMIs. Transferring PF to your next employer keeps tax-free compounding intact and avoids TDS if combined service is under five years.",
-        "takeaway_ta": "வாடகை அல்லது EMI அவசரத் தேவை இருந்தால் மட்டுமே முழு PF பணத்தை எடுங்கள்; அடுத்த நிறுவனத்திற்கு மாற்றினால் வரி இல்லாமல் வட்டி தொடர்ந்து வளரும்.",
+        "title_en": "EPFO PF withdrawal rules (2026): 75% advance vs 12-month full claim, ₹25,000 ceiling & TDS",
+        "title_ta": "2026 EPFO PF விதிகள்: 75% முன்பணம் vs 12 மாத முழு எடுப்பு, ₹25,000 வரம்பு & 10%/20% TDS",
+        "summary_en": "EPFO overhauled PF withdrawal rules under the EPF Scheme, 2026 and hiked the mandatory wage ceiling to ₹25,000/month in September 2026. Learn what is legally active on the portal today, what the late-2026 Board rollback means, and how Section 192A TDS works.",
+        "summary_ta": "EPF Scheme, 2026-இன் புதிய எடுப்பு விதிகள், செப்டம்பர் 2026-இல் ₹25,000 ஆக உயர்ந்த EPFO ஊதிய வரம்பு, 8.25% வட்டி மற்றும் பிரிவு 192A (10%/20%) TDS விவரங்களைத் தெளிவாகப் பார்ப்போம்.",
+        "takeaway_en": "Only withdraw PF if you genuinely need emergency cash for rent or EMIs. Transferring PF to your next employer keeps 8.25% tax-free compounding intact and avoids Section 192A TDS if combined service is under five years.",
+        "takeaway_ta": "வாடகை அல்லது EMI அவசரத் தேவை இருந்தால் மட்டுமே PF பணத்தை எடுங்கள்; அடுத்த நிறுவனத்திற்கு மாற்றினால் 8.25% வரி இல்லா வட்டி தொடர்ந்து வளரும்.",
         "sections": (
             {
-                "h_en": "1-month 75% advance vs 2-month full withdrawal (Form 19 & Form 10C)",
-                "h_ta": "1 மாத 75% முன்பணம் vs 2 மாத முழு எடுப்பு (Form 19 & 10C)",
+                "h_en": "2026 EPFO unemployment rules: 75% advance (Form 31) vs 12-month full settlement (Form 19)",
+                "h_ta": "2026 EPFO வேலையின்மை விதிகள்: 75% முன்பணம் (Form 31) vs 12 மாத முழு எடுப்பு (Form 19)",
                 "p_en": (
-                    "Under official Employees' Provident Fund Organisation (EPFO) unemployment provisions, laid-off members have two distinct choices depending on how long they stay between jobs. After one full month of unemployment, you can apply online for a non-refundable advance of up to 75% of your PF balance via Form 31 (unemployment reason) while keeping your EPF account and pension service active.\n\n"
-                    "If you remain unemployed for two continuous months, you qualify for full final PF withdrawal via Form 19. Where total pensionable service is between 6 months and 9.5 years, you can also withdraw your Employees' Pension Scheme (EPS) accumulation using Form 10C — though doing so resets your pension tenure."
+                    "Under the EPF Scheme, 2026 (following EPFO's October 2025 Central Board overhaul), after completing one full month of unemployment you can apply online via Form 31 for a non-refundable advance of up to 75% of your PF balance, while retaining a 25% minimum balance so your membership and 8.25% interest accrual stay active.\n\n"
+                    "Full 100% final PF settlement (Form 19) was extended to 12 continuous months of unemployment under the 2026 Scheme, and final EPS pension withdrawal (Form 10C for under 10 years of service) carries a 36-month waiting period. Note: following subscriber feedback in late 2026, the EPFO Central Board approved rolling full PF settlement back to 2 months and minimum balance to 10%, but portal rules follow the active 12-month / 25% scheme until the Ministry publishes the formal Gazette amendment."
                 ),
                 "p_ta": (
-                    "அதிகாரப்பூர்வ EPFO விதிகளின்படி, வேலை இழந்த உறுப்பினர்களுக்கு இரண்டு வழிகள் உள்ளன. தொடர்ந்து 1 மாதம் வேலையின்றி இருந்தால் Form 31 மூலம் உங்கள் PF இருப்பில் 75% வரை முன்பணமாக எடுக்கலாம்; இதனால் உங்கள் PF கணக்கும் பென்ஷன் கணக்கும் தொடர்ந்து உயிரோடு இருக்கும்.\n\n"
-                    "தொடர்ந்து 2 மாதங்கள் வேலையின்றி இருந்தால் Form 19 மூலம் முழு PF பணத்தையும் எடுக்கலாம். உங்கள் மொத்த பணிக்காலம் 6 மாதங்களுக்கு மேலும் 9.5 ஆண்டுகளுக்குக் கீழும் இருந்தால் Form 10C மூலம் EPS பென்ஷன் தொகையையும் எடுக்கலாம்."
+                    "EPF Scheme, 2026 விதிப்படி தொடர்ந்து 1 மாதம் வேலையின்றி இருந்தால் Form 31 மூலம் உங்கள் PF இருப்பில் 75% வரை முன்பணமாக எடுக்கலாம்; 25% குறைந்தபட்ச இருப்பு கணக்கில் தங்கும், இதனால் உறுப்பினர் நிலையும் 8.25% வட்டியும் தொடர்ந்து செயல்படும்.\n\n"
+                    "முழு 100% PF எடுப்பிற்கான (Form 19) காத்திருப்பு 12 மாதங்களாகவும், EPS பென்ஷன் எடுப்பிற்கான (Form 10C) காத்திருப்பு 36 மாதங்களாகவும் மாற்றப்பட்டுள்ளது. (குறிப்பு: 2026 இறுதியில் முழு PF காத்திருப்பை மீண்டும் 2 மாதமாகவும் குறைந்தபட்ச இருப்பை 10%-ஆகவும் குறைக்க EPFO வாரியம் ஒப்புதல் அளித்துள்ளது — அரசிதழ் அறிவிப்பு வெளியான பிறகே போர்டலில் அமலாகும்.)"
                 ),
             },
             {
-                "h_en": "How to mark Date of Exit yourself if HR stops responding",
-                "h_ta": "HR தாமதித்தால் Date of Exit-ஐ நீங்களே பதிவு செய்வது எப்படி?",
+                "h_en": "September 2026 ₹25,000 wage ceiling (S.O. 5109(E)) & marking Date of Exit",
+                "h_ta": "செப்டம்பர் 2026 ₹25,000 EPFO ஊதிய வரம்பு & Date of Exit சேர்ப்பது",
                 "p_en": (
-                    "Neither PF withdrawal nor PF transfer can proceed until your Date of Exit is recorded against your previous Member ID. If an unresponsive former employer delays updating it, you do not have to chase them forever.\n\n"
-                    "Once two months pass after your employer's last PF contribution, log into the official EPFO Unified Member Portal (unifiedportal-mem.epfindia.gov.in), go to Manage → Mark Exit, select your previous employer, pick the exit date and reason, and confirm via Aadhaar OTP."
+                    "In a major social-security milestone, Ministry of Labour Gazette Notification S.O. 5109(E) (effective September 17, 2026 under the Code on Social Security, 2020) hiked the statutory EPF/EPS/EDLI wage ceiling from ₹15,000 to ₹25,000 per month — raising maximum mandatory monthly PF contribution to ₹3,000 and bringing millions more Tamil Nadu salaried workers under formal PF coverage. EPFO's notified interest rate stands at 8.25% p.a. for both FY 2024–25 and FY 2025–26.\n\n"
+                    "To claim or transfer PF smoothly after a layoff, your Date of Exit must be recorded. If a former HR stops responding, once two months pass after your employer's last PF contribution you can log into unifiedportal-mem.epfindia.gov.in → Manage → Mark Exit and update it yourself using Aadhaar OTP."
                 ),
                 "p_ta": (
-                    "முந்தைய நிறுவனத்தின் வெளியேற்றத் தேதி (Date of Exit) பதிவு செய்யப்படாமல் PF பணத்தை எடுக்கவோ மாற்றவோ முடியாது. பழைய HR தாமதித்தால் காலவரையின்றி காத்திருக்கத் தேவையில்லை.\n\n"
-                    "நிறுவனத்தின் கடைசி PF பங்களிப்பு முடிந்து 2 மாதங்கள் கழித்து, அதிகாரப்பூர்வ EPFO தளத்தில் (unifiedportal-mem.epfindia.gov.in) உள்நுழைந்து Manage → Mark Exit சென்று ஆதார் OTP மூலம் நீங்களே வெளியேற்றத் தேதியைச் சேர்க்கலாம்."
+                    "செப்டம்பர் 17, 2026 முதல் அமலான மத்திய அரசிதழ் அறிவிப்பு S.O. 5109(E) படி கட்டாய EPF/EPS ஊதிய வரம்பு ₹15,000-லிருந்து ₹25,000 ஆக உயர்த்தப்பட்டுள்ளது (மாத அதிகபட்ச கட்டாய PF ₹3,000). FY 2024–25 மற்றும் FY 2025–26 ஆண்டுகளுக்கான EPFO வட்டி விகிதம் 8.25% ஆகும்.\n\n"
+                    "PF பணத்தை எடுக்கவோ மாற்றவோ முந்தைய நிறுவனத்தின் Date of Exit அவசியம். பழைய HR தாமதித்தால் கடைசி PF பங்களிப்பு முடிந்து 2 மாதங்கள் கழித்து unifiedportal-mem.epfindia.gov.in → Manage → Mark Exit சென்று ஆதார் OTP மூலம் நீங்களே சேர்க்கலாம்."
                 ),
             },
             {
-                "h_en": "Avoiding the 10% TDS trap (Section 192A) and top claim rejections",
-                "h_ta": "10% TDS வரி மற்றும் PF நிராகரிப்பைத் தவிர்க்க 3 சரிபார்ப்புகள்",
+                "h_en": "Avoiding Section 192A TDS (10% with PAN / 20% without PAN) & claim rejections",
+                "h_ta": "பிரிவு 192A TDS (10% / 20%) மற்றும் PF நிராகரிப்பைத் தவிர்க்கும் வழிகள்",
                 "p_en": (
-                    "First, understand the 5-year continuous service rule under Section 192A of the Income Tax Act: it counts combined continuous service across ALL transferred PF accounts under your UAN, not just your last employer. If combined continuous service is under five years and withdrawal exceeds ₹50,000, EPFO deducts 10% TDS (with PAN linked) unless you upload Form 15G when your total annual income is below the taxable limit.\n\n"
-                    "Second, prevent automatic rejections by confirming your name, father's name, and Date of Birth match identically across UAN, Aadhaar, and PAN, and that your active bank account and IFSC are KYC-verified under Manage → KYC."
+                    "First, check the 5-year continuous service rule under Section 192A of the Income Tax Act: it counts combined continuous service across ALL transferred PF accounts under your UAN, not just your last employer. If combined continuous service is under five years and withdrawal exceeds ₹50,000, EPFO deducts 10% TDS when PAN is linked — or 20% TDS if PAN is not linked (reduced from the older 30%/MMR rate by Finance Act 2023). If your total annual income stays below the basic exemption limit, upload Form 15G with linked PAN for ₹0 TDS.\n\n"
+                    "Second, prevent automatic claim rejections by ensuring your name, father's name, and Date of Birth match identically across UAN, Aadhaar, and PAN, and that your active bank account and IFSC are KYC-verified under Manage → KYC."
                 ),
                 "p_ta": (
-                    "முதலாவதாக, வருமான வரிச் சட்டம் பிரிவு 192A-இன் படி 5 ஆண்டு தொடர் பணிக்காலம் என்பது முந்தைய நிறுவனங்களிலிருந்து மாற்றப்பட்ட அனைத்து PF கணக்குகளையும் சேர்த்துக் கணக்கிடப்படும். மொத்த பணிக்காலம் 5 ஆண்டுகளுக்குள் இருந்து ₹50,000-க்கு மேல் எடுத்தால் 10% TDS பிடிக்கப்படும்; மொத்த ஆண்டு வருமானம் வரி வரம்புக்குக் கீழ் இருந்தால் Form 15G இணைத்து TDS-ஐத் தவிர்க்கலாம்.\n\n"
-                    "இரண்டாவதாக, UAN, ஆதார், PAN ஆகியவற்றில் பெயர் மற்றும் பிறந்த தேதி ஒரே மாதிரியாகவும், வங்கி கணக்கு–IFSC KYC அங்கீகரிக்கப்பட்டதாகவும் உள்ளதா என விண்ணப்பிக்கும் முன் சரிபாருங்கள்."
+                    "முதலாவதாக, வருமான வரிச் சட்டம் பிரிவு 192A-இன் படி 5 ஆண்டு தொடர் பணிக்காலம் என்பது ஒரே UAN-இல் மாற்றப்பட்ட அனைத்து முந்தைய PF கணக்குகளையும் சேர்த்துக் கணக்கிடப்படும். மொத்த சேவை 5 ஆண்டுகளுக்குள் இருந்து ₹50,000-க்கு மேல் எடுத்தால் PAN இணைத்திருந்தால் 10% TDS, PAN இணைக்காவிட்டால் 20% TDS (Finance Act 2023-இன் கீழ் பழைய 30%-லிருந்து குறைக்கப்பட்டது) பிடிக்கப்படும். மொத்த ஆண்டு வருமானம் வரி வரம்புக்குக் கீழ் இருந்தால் Form 15G இணைத்து TDS-ஐத் தவிர்க்கலாம்.\n\n"
+                    "இரண்டாவதாக, UAN, ஆதார், PAN ஆகியவற்றில் பெயர் மற்றும் பிறந்த தேதி ஒரே மாதிரியாகவும், வங்கி கணக்கு–IFSC KYC அங்கீகரிக்கப்பட்டதாகவும் உள்ளதா எனச் சரிபாருங்கள்."
                 ),
             },
         ),
         "checklist_en": (
             "Transfer older PF accounts into your latest UAN before withdrawing so combined 5-year service counts accurately.",
-            "Use the 1-month 75% Form 31 advance if you expect a new offer soon, instead of closing your account early.",
+            "After 1 month unemployed, use Form 31 (up to 75% advance) rather than closing your account — check if the CBT 2-month full-claim rollback has been Gazette-notified before filing Form 19.",
             "Mark Date of Exit yourself via unifiedportal-mem.epfindia.gov.in if 2 months pass after the last employer contribution.",
-            "Verify Aadhaar, PAN, and bank IFSC KYC alignment — and attach Form 15G if eligible — before submitting Form 19.",
+            "Link PAN KYC (avoids 20% non-PAN TDS) and verify Aadhaar/bank IFSC alignment — attach Form 15G if eligible.",
         ),
         "checklist_ta": (
             "பழைய நிறுவன PF கணக்குகளை ஒரே UAN-இல் இணைத்த பின்னரே விண்ணப்பியுங்கள்; அப்போதுதான் 5 ஆண்டு தொடர் சேவை கணக்கில் வரும்.",
-            "விரைவில் புதிய வேலை கிடைக்கும் நம்பிக்கை இருந்தால் கணக்கை முழுமையாக மூடாமல் 1 மாத 75% முன்பணத்தை (Form 31) மட்டும் பயன்படுத்தலாம்.",
+            "1 மாத வேலையின்மைக்குப் பின் Form 31 மூலம் 75% முன்பணம் எடுக்கலாம்; Form 19 முழு எடுப்பிற்கு 2 மாத மாற்றம் அரசிதழில் அறிவிக்கப்பட்டுள்ளதா எனச் சரிபாருங்கள்.",
             "கடைசி PF பங்களிப்பு முடிந்து 2 மாதங்கள் ஆன பின்னும் HR சேர்க்காவிட்டால் EPFO தளத்தில் நீங்களே Mark Exit செய்யுங்கள்.",
-            "விண்ணப்பிக்கும் முன் ஆதார், PAN, வங்கி IFSC KYC பொருத்தத்தைச் சரிபார்த்து, தகுதி இருந்தால் Form 15G இணைக்கவும்.",
+            "20% வரி பிடித்தத்தைத் தவிர்க்க PAN KYC மற்றும் ஆதார்–வங்கி IFSC பொருத்தத்தை உறுதி செய்து, தகுதி இருந்தால் Form 15G இணைக்கவும்.",
         ),
         "sources": (
             {
