@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}இந்தியா &amp; தமிழ்நாடு பணிநீக்கம் மற்றும் ஆளெடுப்பு நிலை — வேலைPechu{% else %}India &amp; Tamil Nadu Layoff &amp; Hiring Shift Tracker — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}இந்தியா &amp; தமிழ்நாடு பணிநீக்கம் &amp; ஆளெடுப்பு டிராக்கர்{% else %}India &amp; Tamil Nadu Layoff &amp; Hiring Shift Tracker{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}தமிழ்நாடு பணிநீக்கம் &amp; ஆளெடுப்பு டிராக்கர்{% else %}India &amp; TN Layoff &amp; Hiring Tracker{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}TCS, Infosys, Wipro, Cognizant, Amazon, ஸ்டார்ட்அப் மாற்றங்கள் மற்றும் சென்னை GCC, ஓசூர் EV ஆலைகளின் ஆளெடுப்பு நிலவரத்தை ஒரே இடத்தில் பாருங்கள்.{% else %}Live desk index tracking IT bench tightening, corporate restructuring, and actively hiring GCC / EV / electronics hubs across Chennai OMR, Coimbatore, Madurai, Hosur, and Tiruppur.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}நிறுவனப் பணிநீக்கப் போக்கு &amp; தொடர்ந்து ஆளெடுக்கும் தமிழ்நாடு மையங்களின் தொகுப்பு.{% else %}Company-by-company restructuring trends alongside actively hiring Tamil Nadu GCC &amp; manufacturing hubs.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}நிறுவனப் பணிநீக்கப் போக்கு &amp; தமிழ்நாடு ஆளெடுப்பு நிலவரம்.{% else %}Track restructuring trends and actively hiring Tamil Nadu hubs in one place.{% endif %}{% endblock %}
+{% block og_image %}{{ page_og_image }}{% endblock %}
+{% block og_image_width %}1200{% endblock %}
+{% block og_image_height %}630{% endblock %}
+{% block og_image_alt %}India and Tamil Nadu Layoff and Hiring Shift Tracker — வேலைPechu{% endblock %}
+{% block twitter_image %}{{ page_og_image }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/layoff.js' %}" defer></script>
+<script src="{% static 'js/share.js' %}" defer></script>
+{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    {% include "partials/layoff_nav.html" %}
+    <div class="vp-banner-top">
+      <div>
+        <p class="section-kicker">{% if ui_lang == "ta" %}நிறுவன &amp; துறை நிலவரப் பட்டியல்{% else %}INDIA &amp; TAMIL NADU SECTOR INDEX{% endif %}</p>
+        <h1>{% if ui_lang == "ta" %}பணிநீக்கம் &amp; ஆளெடுப்பு மாற்ற டிராக்கர்{% else %}Layoff &amp; Hiring Shift Tracker{% endif %}</h1>
+        <p class="page-lead">
+          {% if ui_lang == "ta" %}
+          பெரிய IT நிறுவனங்கள், ஸ்டார்ட்அப்கள் மற்றும் தமிழ்நாடு தொழிற்சாலைகளில் எங்கே ஆள்குறைப்பு அழுத்தம் உள்ளது, எங்கே தொடர்ந்து ஆளெடுப்பு நடக்கிறது என்பதை ஒரே பார்வையில் பாருங்கள்.
+          {% else %}
+          One quick index of where bench pressure and restructuring are happening — and which Chennai GCCs, SaaS teams, and Hosur/Coimbatore plants are still actively hiring immediate joiners.
+          {% endif %}
+        </p>
+      </div>
+      <div class="section-actions">
+        <a class="btn-hero-primary" href="{% lang_url 'stories:create' %}">{% icon "pen-line" %} <span>{% if ui_lang == "ta" %}உங்கள் அனுபவத்தைப் பகிர்{% else %}Share Your Story{% endif %}</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="lo-decoder-controls">
+  <div class="lo-search-wrap">
+    {% icon "search" %}
+    <label class="visually-hidden" for="tracker-search">{% if ui_lang == "ta" %}நிறுவனம் அல்லது ஊரைத் தேடு{% else %}Search company, sector, or city{% endif %}</label>
+    <input
+      type="search"
+      id="tracker-search"
+      class="control"
+      autocomplete="off"
+      placeholder="{% if ui_lang == 'ta' %}நிறுவனம் அல்லது ஊர் தேடு (எ.கா. TCS, Hosur, Coimbatore, GCC)...{% else %}Search company, sector, or city (e.g. TCS, Hosur, Coimbatore, GCC)...{% endif %}"
+      data-decoder-search
+    >
+  </div>
+  <div class="lo-filter-pills" role="group" aria-label="{% if ui_lang == 'ta' %}துறை வடிகட்டி{% else %}Sector filter{% endif %}">
+    {% for slug, label_en, label_ta in tracker_filters %}
+    <button type="button" class="lo-pill-btn{% if forloop.first %} is-active{% endif %}" data-decoder-filter="{{ slug }}">
+      {% if ui_lang == "ta" %}{{ label_ta }}{% else %}{{ label_en }}{% endif %}
+    </button>
+    {% endfor %}
+  </div>
+</div>
+
+<section class="lo-tracker-grid" aria-label="{% if ui_lang == 'ta' %}நிறுவன நிலவரப் பட்டியல்{% else %}Tracked employers and Tamil Nadu hubs{% endif %}">
+  {% for row in tracker_rows %}
+  <article class="card lo-tracker-card" data-decoder-card data-tag="{{ row.group }}" data-search="{{ row.search }}">
+    <div class="lo-news-top">
+      <h2 class="lo-tracker-title">{{ row.company }}</h2>
+      <span class="lo-status-pill lo-status--{{ row.status }}">{{ row.status_label }}</span>
+    </div>
+    <p class="lo-tracker-loc">{% icon "map-pin" %} <span>{{ row.tn_hubs }}</span></p>
+    <p class="lo-news-summary">{{ row.impact }}</p>
+    <footer class="lo-news-foot">
+      <a class="lo-guide-more" href="{% lang_url 'pages:layoff-news-detail' slug=row.news_slug %}">{% if ui_lang == "ta" %}முழு செய்தி{% else %}Full briefing{% endif %} {% icon "arrow-right" %}</a>
+      <a class="lo-tracker-dist" href="{% lang_url 'pages:district-detail' district=row.district_slug %}">{% if ui_lang == "ta" %}மாவட்டப் பக்கம்{% else %}District hub{% endif %}</a>
+    </footer>
+  </article>
+  {% endfor %}
+</section>
+<p class="empty-state" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் விவரம் இல்லை.{% else %}No matching companies or hubs found.{% endif %}</p>
+
+<section class="panel">
+  {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
+</section>
+
+<p class="meta-line" style="margin-top: 0.5rem;">
+  {% if ui_lang == "ta" %}
+  குறிப்பு: பொதுவெளியில் வெளியான காலாண்டு அறிக்கைகள், முன்னணி இந்திய வணிக ஊடகச் செய்திகள் மற்றும் தமிழ்நாடு தொழில்துறைத் தகவல்களின் அடிப்படையில் தொகுக்கப்பட்டது — எந்த நிறுவனத்தின் அதிகாரப்பூர்வ அறிவிப்பும் அல்ல.
+  {% else %}
+  Editorial note: Compiled by the வேலைPechu Career Desk from public company disclosures, major Indian business press reporting, and Tamil Nadu industrial updates — not official company statements.
+  {% endif %}
+</p>
+
+<section class="panel card lo-cta-strip">
+  <div>
+    <h2>{% if ui_lang == "ta" %}பணிநீக்கத்தால் பாதிக்கப்பட்டீர்களா?{% else %}Impacted by a layoff or hiring in Tamil Nadu?{% endif %}</h2>
+    <p>{% if ui_lang == "ta" %}உங்கள் செட்டில்மென்ட், PF வரி, நோட்டீஸ் பைஅவுட் ஆகியவற்றை இலவசமாகக் கணக்கிட்டு, உடனே சேரத் தயார் எனப் பதிவிடுங்கள்.{% else %}Estimate your settlement, PF tax, or notice buyout privately, share your story, or post a public immediate-joiner request.{% endif %}</p>
+  </div>
+  <div class="lo-hero-actions">
+    <a class="btn-primary" href="{% lang_url 'pages:layoff-pf-calc' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}PF &amp; TDS கணக்கீடு{% else %}PF &amp; TDS Calculator{% endif %}</span></a>
+    <a class="btn-external" href="{% lang_url 'pages:layoff-notice-buyout' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}நோட்டீஸ் பைஅவுட்{% else %}Notice Buyout{% endif %}</span></a>
+    <a class="btn-external" href="{{ '/requests/new/?situation=immediate'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}வேலைத் தேவை பதிவு{% else %}Post Job Request{% endif %}</span></a>
+  </div>
+</section>
+
+<section class="panel">
+  {% include "partials/share_bar.html" %}
+</section>
+{% endblock %}

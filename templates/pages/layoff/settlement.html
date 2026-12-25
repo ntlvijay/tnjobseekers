@@ -205,6 +205,7 @@
       </p>
     </div>
     {% endif %}
+    {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
     {% else %}
     <div class="card lo-empty-preview">
       <div class="lo-tool-icon">{% icon "calculator" %}</div>
@@ -220,6 +221,15 @@
     {% endif %}
   </div>
 </div>
+
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}மேலும் கணக்கீட்டுக் கருவிகள்{% else %}More exit calculators{% endif %}">
+  <div class="district-pills">
+    <a class="district-pill" href="{% lang_url 'pages:layoff-pf-calc' %}">{% if ui_lang == "ta" %}PF &amp; TDS கணக்கீடு{% else %}PF Withdrawal &amp; TDS Calculator{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-notice-buyout' %}">{% if ui_lang == "ta" %}நோட்டீஸ் பைஅவுட் கணக்கீடு{% else %}Notice Period Buyout Calculator{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-tracker' %}">{% if ui_lang == "ta" %}பணிநீக்க டிராக்கர்{% else %}Layoff &amp; Hiring Tracker{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:ctc' %}">{% if ui_lang == "ta" %}ஆண்டு CTC கணக்கீடு{% else %}Annual CTC Calculator{% endif %}</a>
+  </div>
+</section>
 
 <section class="panel info-stack">
   <div class="info-card">

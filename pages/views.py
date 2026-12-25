@@ -31,6 +31,9 @@ from pages.layoff_news_data import (
     format_news_date,
     get_layoff_news,
 )
+from pages.layoff_tracker_data import TRACKER_FILTERS, TRACKER_ROWS, news_for_district
+from pages.notice_buyout import estimate_notice_buyout
+from pages.pf_calculator import estimate_pf_withdrawal
 from pages.scam_check import SAMPLE_SCAMS, analyze_message
 from pages.seo import breadcrumb_ld, dumps_ld, faq_ld, tool_ld
 from pages.settlement import estimate_settlement, parse_decimal_field
@@ -275,6 +278,13 @@ def district_detail(request, district):
         .order_by("-created_at", "-pk")[:12]
     )
     post_count = JobRequest.objects.filter(district=district).count()
+    district_news = news_for_district(district, lang)
+    district_stories = list(
+        LayoffStory.objects.select_related("author")
+        .annotate(comment_count=Count("comments", distinct=True))
+        .filter(district=district)
+        .order_by("-created_at", "-pk")[:3]
+    )
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {
@@ -336,6 +346,8 @@ def district_detail(request, district):
             "district": info,
             "posts": district_posts,
             "post_count": post_count,
+            "district_news": district_news,
+            "district_stories": district_stories,
             "faq_pairs": faq_pairs,
             "categories": Category.choices,
             "crumbs": crumbs,
@@ -530,6 +542,7 @@ def layoff_news_detail(request, slug):
         + [sec["h_en"] + " " + sec["p_en"] for sec in item["sections"]]
         + list(item.get("checklist_en", ()))
     ).split()
+    page_og_image = request.build_absolute_uri(f"/static/og/news/{item['slug']}.jpg")
     article_ld = {
         "@context": "https://schema.org",
         "@type": "NewsArticle",
@@ -542,6 +555,14 @@ def layoff_news_detail(request, slug):
         "dateModified": item["published"],
         "mainEntityOfPage": request.build_absolute_uri(request.path),
         "url": request.build_absolute_uri(request.path),
+        "image": [
+            {
+                "@type": "ImageObject",
+                "url": page_og_image,
+                "width": 1200,
+                "height": 630,
+            }
+        ],
         "inLanguage": ["en", "ta"],
         "citation": [src["url"] for src in item.get("sources", ())],
         "author": {"@type": "Organization", "name": "வேலைPechu Career Desk"},
@@ -564,12 +585,266 @@ def layoff_news_detail(request, slug):
             "article_cat": cat,
             "article_dateline": dateline,
             "article_date": published_display,
+            "page_og_image": page_og_image,
             "sections": sections,
             "checklist": checklist,
             "sources": sources,
             "related_news": related,
             "crumbs": crumbs,
             "page_ld": page_ld,
+            "share": share_payload(lang),
+        },
+    )
+
+
+def layoff_pf_calculator(request):
+    lang = current_lang(request)
+    crumbs = _layoff_crumbs(
+        request,
+        lang,
+        "PF எடுப்பு & வரி கணக்கீடு" if lang == "ta" else "PF Withdrawal & TDS Calculator",
+    )
+    if lang == "ta":
+        faq_pairs = [
+            (
+                "பணிநீக்கத்திற்குப் பின் எப்போது PF பணத்தை எடுக்கலாம்?",
+                "தொடர்ந்து 1 மாதம் வேலையின்றி இருந்தால் Form 31 மூலம் 75% வரை முன்பணம் எடுக்கலாம். தொடர்ந்து 2 மாதங்கள் வேலையின்றி இருந்தால் Form 19 மூலம் முழு PF தொகையையும் எடுக்கலாம்.",
+            ),
+            (
+                "5 ஆண்டு தொடர் பணிக்காலம் எப்படி கணக்கிடப்படும்?",
+                "கடைசி நிறுவனம் மட்டுமல்ல — முந்தைய நிறுவனங்களிலிருந்து ஒரே UAN-இல் மாற்றப்பட்ட அனைத்து PF கணக்குகளின் தொடர் பணிக்காலமும் சேர்த்துக் கணக்கிடப்படும்.",
+            ),
+            (
+                "TDS வரி எப்போது பிடிக்கப்படும்?",
+                "மொத்த தொடர் சேவை 5 ஆண்டுகளுக்குள் இருந்து எடுக்கும் தொகை ₹50,000-க்கு மேல் இருந்தால் PAN இணைத்திருந்தால் 10% TDS (PAN இல்லையெனில் 30%) பிடிக்கப்படும். மொத்த ஆண்டு வருமானம் வரி வரம்புக்குக் கீழ் இருந்தால் Form 15G சமர்ப்பித்து தவிர்க்கலாம்.",
+            ),
+        ]
+    else:
+        faq_pairs = [
+            (
+                "When can I withdraw PF after a layoff in India?",
+                "After 1 full month of unemployment you can withdraw up to 75% via Form 31 while keeping your account open. After 2 continuous months without employment you can apply for full final PF withdrawal via Form 19.",
+            ),
+            (
+                "Does the 5-year tax-free rule count previous employers?",
+                "Yes. Under Section 192A, continuous service is counted across all previous employers whose PF balances were transferred into your current UAN — not just your last employer.",
+            ),
+            (
+                "When does EPFO deduct 10% or 30% TDS on PF withdrawal?",
+                "If your combined continuous service is under 5 years and your withdrawal exceeds ₹50,000, EPFO deducts 10% TDS when PAN is linked (or 30% if PAN is not linked). Eligible individuals whose total annual income stays below the basic exemption limit can submit Form 15G for ₹0 TDS.",
+            ),
+        ]
+    page_og_image = request.build_absolute_uri("/static/og/pf-calculator.jpg")
+    page_ld = dumps_ld(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                breadcrumb_ld(request, crumbs),
+                tool_ld(
+                    request,
+                    "India PF Withdrawal & TDS Tax Calculator",
+                    "Free private EPFO calculator for 1-month 75% advance vs 2-month full claim, 5-year service rule, Form 15G, and Section 192A TDS.",
+                ),
+                faq_ld(faq_pairs),
+            ],
+        }
+    )
+    context = {
+        "layoff_tab": "settlement",
+        "crumbs": crumbs,
+        "page_ld": page_ld,
+        "page_og_image": page_og_image,
+        "faq_pairs": faq_pairs,
+        "share": share_payload(lang),
+        "balance_input": "",
+        "years_input": "3",
+        "months_input": "0",
+        "unemployed_input": "2",
+        "pan_linked": True,
+        "form_15g": False,
+        "result": None,
+        "error": "",
+    }
+    if request.method == "POST":
+        context["balance_input"] = (request.POST.get("pf_balance") or "").strip()
+        context["years_input"] = (request.POST.get("service_years") or "0").strip()
+        context["months_input"] = (request.POST.get("service_months") or "0").strip()
+        context["unemployed_input"] = (request.POST.get("unemployed_months") or "2").strip()
+        context["pan_linked"] = request.POST.get("pan_linked") == "1"
+        context["form_15g"] = request.POST.get("form_15g") == "1"
+        try:
+            bal = parse_decimal_field(context["balance_input"])
+            if bal is None:
+                raise ValueError("balance")
+            yrs = parse_decimal_field(context["years_input"]) or Decimal("0")
+            mos = parse_decimal_field(context["months_input"]) or Decimal("0")
+            unemp = int(context["unemployed_input"])
+            context["result"] = estimate_pf_withdrawal(
+                pf_balance=bal,
+                service_years=yrs,
+                service_months=mos,
+                unemployed_months=unemp,
+                pan_linked=context["pan_linked"],
+                form_15g=context["form_15g"],
+            )
+        except (InvalidOperation, ValueError):
+            context["error"] = (
+                "சரியான PF தொகை மற்றும் பணிக்காலத்தை உள்ளிடவும்."
+                if lang == "ta"
+                else "Please enter a valid PF balance, years (0–45), and months (0–11)."
+            )
+    return render(request, "pages/layoff/pf_calculator.html", context)
+
+
+def layoff_notice_buyout(request):
+    lang = current_lang(request)
+    crumbs = _layoff_crumbs(
+        request,
+        lang,
+        "நோட்டீஸ் பைஅவுட் கணக்கீடு" if lang == "ta" else "Notice Period Buyout Calculator",
+    )
+    if lang == "ta":
+        faq_pairs = [
+            (
+                "நோட்டீஸ் பைஅவுட் Basic சம்பளத்தில் கணக்கிடப்படுமா அல்லது Gross-இல் கணக்கிடப்படுமா?",
+                "பல பெரிய இந்திய IT நிறுவனங்கள் Basic சம்பளத்தின் அடிப்படையிலும், சில ஸ்டார்ட்அப்/GCC நிறுவனங்கள் Gross சம்பளத்தின் அடிப்படையிலும் கணக்கிடுகின்றன. உங்கள் ஆஃபர் கடிதத்தின் Notice Period பிரிவைச் சரிபாருங்கள்.",
+            ),
+            (
+                "நோட்டீஸ் பைஅவுட்டுக்கு 18% GST கட்ட வேண்டுமா?",
+                "இல்லை. மத்திய வரி வாரியத்தின் CBIC சுற்றறிக்கை 178/10/2022-GST படி ஊழியர்களிடம் பிடிக்கப்படும் நோட்டீஸ் பைஅவுட்டுக்கு GST விதிக்கக் கூடாது.",
+            ),
+            (
+                "பைஅவுட் தொகைக்கு வருமான வரி விலக்கு உண்டா?",
+                "பொதுவாக இந்திய வரித் தீர்ப்புகளின்படி பழைய நிறுவனத்திற்குக் கட்டும் பைஅவுட் தொகையை வரி வருமானத்திலிருந்து கழிக்க முடியாது; எனவே புதிய நிறுவனத்தில் பைஅவுட் ரீஇம்பர்ஸ்மென்ட் அல்லது ஜாயினிங் போனஸ் கேட்பது சிறந்தது.",
+            ),
+        ]
+    else:
+        faq_pairs = [
+            (
+                "Is notice period buyout calculated on Basic or Gross salary in India?",
+                "Most tier-1 Indian IT services firms calculate notice recovery on Basic salary, whereas several startups and GCCs calculate it on Gross salary. Always check the exact separation clause in your offer letter.",
+            ),
+            (
+                "Can an employer charge 18% GST on notice period buyout?",
+                "No. CBIC Circular No. 178/10/2022-GST explicitly clarified that notice pay recovered from employees for early exit is not subject to 18% GST.",
+            ),
+            (
+                "Can I claim income tax deduction on notice buyout paid to my old employer?",
+                "Under established Indian ITAT rulings, notice recovery paid to an ex-employer is generally not deductible from taxable salary unless your employer reduces gross salary directly in Form 16. If your new employer reimburses the buyout, it is normally taxed as part of salary.",
+            ),
+        ]
+    page_og_image = request.build_absolute_uri("/static/og/notice-buyout.jpg")
+    page_ld = dumps_ld(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                breadcrumb_ld(request, crumbs),
+                tool_ld(
+                    request,
+                    "India Notice Period Buyout & Tax Calculator",
+                    "Free private calculator comparing Basic vs Gross notice period buyout, CBIC no-GST circular, Form 16 tax impact, and HR email script.",
+                ),
+                faq_ld(faq_pairs),
+            ],
+        }
+    )
+    context = {
+        "layoff_tab": "settlement",
+        "crumbs": crumbs,
+        "page_ld": page_ld,
+        "page_og_image": page_og_image,
+        "faq_pairs": faq_pairs,
+        "share": share_payload(lang),
+        "gross_input": "",
+        "basic_input": "",
+        "contract_input": "90",
+        "served_input": "30",
+        "basis_input": "basic",
+        "divisor_input": "30",
+        "result": None,
+        "error": "",
+    }
+    if request.method == "POST":
+        context["gross_input"] = (request.POST.get("gross") or "").strip()
+        context["basic_input"] = (request.POST.get("basic") or "").strip()
+        context["contract_input"] = (request.POST.get("contract_days") or "90").strip()
+        context["served_input"] = (request.POST.get("served_days") or "0").strip()
+        context["basis_input"] = (request.POST.get("calc_basis") or "basic").strip()
+        context["divisor_input"] = (request.POST.get("divisor") or "30").strip()
+        try:
+            gross = parse_decimal_field(context["gross_input"])
+            if gross is None:
+                raise ValueError("gross")
+            basic = parse_decimal_field(context["basic_input"])
+            c_days = parse_decimal_field(context["contract_input"])
+            if c_days is None:
+                raise ValueError("contract_days")
+            s_days = parse_decimal_field(context["served_input"]) or Decimal("0")
+            div = int(context["divisor_input"])
+            context["result"] = estimate_notice_buyout(
+                monthly_gross=gross,
+                monthly_basic=basic,
+                contract_days=c_days,
+                served_days=s_days,
+                calc_basis=context["basis_input"],
+                divisor=div,
+            )
+        except (InvalidOperation, ValueError):
+            context["error"] = (
+                "சரியான சம்பளம் மற்றும் நோட்டீஸ் நாட்களை உள்ளிடவும் (வேலை செய்யும் நாட்கள் ஒப்பந்த நாட்களை விட அதிகமாக இருக்கக் கூடாது)."
+                if lang == "ta"
+                else "Please enter valid salary and notice days (days served cannot exceed contract notice period)."
+            )
+    return render(request, "pages/layoff/notice_buyout.html", context)
+
+
+def layoff_tracker(request):
+    lang = current_lang(request)
+    crumbs = _layoff_crumbs(
+        request,
+        lang,
+        "பணிநீக்கம் & ஆளெடுப்பு டிராக்கர்" if lang == "ta" else "Layoff & Hiring Tracker",
+    )
+    rows = [
+        {
+            "company": r["company"],
+            "group": r["group"],
+            "status": r["status"],
+            "status_label": r["status_ta"] if lang == "ta" else r["status_en"],
+            "tn_hubs": r["tn_hubs_ta"] if lang == "ta" else r["tn_hubs_en"],
+            "impact": r["impact_ta"] if lang == "ta" else r["impact_en"],
+            "news_slug": r["news_slug"],
+            "district_slug": r["district_slug"],
+            "search": f"{r['company']} {r['tn_hubs_en']} {r['tn_hubs_ta']} {r['impact_en']} {r['status_en']}".lower(),
+        }
+        for r in TRACKER_ROWS
+    ]
+    page_og_image = request.build_absolute_uri("/static/og/layoff-tracker.jpg")
+    page_ld = dumps_ld(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@context": "https://schema.org",
+                    "@type": "CollectionPage",
+                    "name": "India & Tamil Nadu Layoff & Hiring Shift Tracker",
+                    "url": request.build_absolute_uri(request.path),
+                    "inLanguage": ["en", "ta"],
+                },
+                breadcrumb_ld(request, crumbs),
+            ],
+        }
+    )
+    return render(
+        request,
+        "pages/layoff/tracker.html",
+        {
+            "layoff_tab": "news",
+            "crumbs": crumbs,
+            "page_ld": page_ld,
+            "page_og_image": page_og_image,
+            "tracker_filters": TRACKER_FILTERS,
+            "tracker_rows": rows,
             "share": share_payload(lang),
         },
     )
@@ -895,6 +1170,7 @@ def ads_txt(request):
 
 def robots_txt(request):
     sitemap_url = request.build_absolute_uri(reverse("sitemap"))
+    news_sitemap_url = request.build_absolute_uri(reverse("news-sitemap"))
     body = "\n".join(
         [
             "User-agent: *",
@@ -913,10 +1189,47 @@ def robots_txt(request):
             "Disallow: /health/",
             "Disallow: /lang/",
             f"Sitemap: {sitemap_url}",
+            f"Sitemap: {news_sitemap_url}",
             "",
         ]
     )
     return HttpResponse(body, content_type="text/plain; charset=utf-8")
+
+
+def news_sitemap_xml(request):
+    """Google News & Discover XML sitemap covering bilingual Layoff News briefings."""
+    parts = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" '
+        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ]
+    for item in LAYOFF_NEWS:
+        path = reverse("pages:layoff-news-detail", kwargs={"slug": item["slug"]})
+        loc_en = request.build_absolute_uri(path)
+        loc_ta = f"{loc_en}?lang=ta"
+        img = request.build_absolute_uri(f"/static/og/news/{item['slug']}.jpg")
+        pub_dt = f"{item['published']}T09:00:00+05:30"
+        for loc, lang_code, headline in (
+            (loc_en, "en", item["title_en"]),
+            (loc_ta, "ta", item["title_ta"]),
+        ):
+            parts.append("<url>")
+            parts.append(f"<loc>{escape(loc)}</loc>")
+            parts.append("<news:news>")
+            parts.append("<news:publication>")
+            parts.append("<news:name>வேலைPechu</news:name>")
+            parts.append(f"<news:language>{lang_code}</news:language>")
+            parts.append("</news:publication>")
+            parts.append(f"<news:publication_date>{escape(pub_dt)}</news:publication_date>")
+            parts.append(f"<news:title>{escape(headline)}</news:title>")
+            parts.append("</news:news>")
+            parts.append(f"<image:image><image:loc>{escape(img)}</image:loc></image:image>")
+            parts.append("</url>")
+    parts.append("</urlset>")
+    response = HttpResponse("\n".join(parts) + "\n", content_type="application/xml; charset=utf-8")
+    response["Cache-Control"] = "public, max-age=300"
+    return response
 
 
 def sitemap_xml(request):

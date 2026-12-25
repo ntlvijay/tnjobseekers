@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}PF பணம் எடுப்பு &amp; வரி (TDS) கணக்கீடு — வேலைPechu{% else %}PF Withdrawal &amp; TDS Tax Calculator After Layoff (India) — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}PF பணம் எடுப்பு &amp; வரி (TDS) கணக்கீடு{% else %}India PF Withdrawal &amp; TDS Tax Calculator After Layoff{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}PF பணம் எடுப்பு &amp; வரி (TDS) கணக்கீடு{% else %}PF Withdrawal &amp; TDS Tax Calculator — India{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}வேலை போன பிறகு 1 மாத 75% PF முன்பணம் (Form 31) vs 2 மாத முழு PF எடுப்பு (Form 19), 5 ஆண்டு தொடர் சேவை வரி விதி மற்றும் 10% TDS தொகையை இலவசமாகக் கணக்கிடுங்கள்.{% else %}Free India EPFO PF withdrawal calculator after a layoff: check 1-month 75% advance (Form 31) vs 2-month full claim (Form 19), 5-year service rule, Form 15G, and Section 192A TDS.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}1 மாத 75% முன்பணம், 2 மாத முழு PF எடுப்பு &amp; 10% TDS கணக்கீடு.{% else %}Check 75% advance vs 100% PF claim, 5-year tax rule, and exact TDS before withdrawing EPF.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}1 மாத 75% முன்பணம், 2 மாத முழு PF எடுப்பு &amp; 10% TDS கணக்கீடு.{% else %}Check 75% advance vs 100% PF claim, 5-year tax rule, and exact TDS before withdrawing EPF.{% endif %}{% endblock %}
+{% block og_image %}{{ page_og_image }}{% endblock %}
+{% block og_image_width %}1200{% endblock %}
+{% block og_image_height %}630{% endblock %}
+{% block og_image_alt %}PF Withdrawal and TDS Tax Calculator After Layoff — வேலைPechu{% endblock %}
+{% block twitter_image %}{{ page_og_image }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/share.js' %}" defer></script>
+{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    {% include "partials/layoff_nav.html" %}
+    <p class="section-kicker">{% if ui_lang == "ta" %}இலவசம் · நீங்கள் உள்ளிடும் விவரம் சேமிக்கப்படாது{% else %}FREE &amp; PRIVATE · EPFO &amp; SECTION 192A{% endif %}</p>
+    <h1>{% if ui_lang == "ta" %}PF பணம் எடுப்பு &amp; வரி (TDS) கணக்கீடு{% else %}PF Withdrawal &amp; TDS Tax Calculator{% endif %}</h1>
+    <p class="page-lead">
+      {% if ui_lang == "ta" %}
+      பணிநீக்கத்திற்குப் பின் உங்கள் EPF பணத்தில் எவ்வளவு எடுக்கலாம் (Form 31 vs Form 19), 5 ஆண்டு விதிப்படி TDS வரி பிடிக்கப்படுமா, மற்றும் பணத்தை எடுக்காமல் மாற்றினால் 5 ஆண்டுகளில் எவ்வளவு வட்டி வளரும் என உடனே பாருங்கள்.
+      {% else %}
+      Check how much EPF you can withdraw after a layoff (1-month 75% Form 31 vs 2-month 100% Form 19), whether Section 192A TDS applies, and how much tax-free interest you keep if you transfer PF instead.
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="lo-calc-layout{% if result or error %} has-result{% endif %}">
+  <form method="post" action="{% url 'pages:layoff-pf-calc' %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}#result" class="card lo-calc-form stack">
+    {% csrf_token %}
+    {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
+
+    <div class="lo-form-section-title">{% if ui_lang == "ta" %}1. உங்கள் PF இருப்பு &amp; மொத்த பணிக்காலம்{% else %}1. Your PF Balance &amp; Combined Service{% endif %}</div>
+    <div>
+      <label class="field-label" for="pf_balance">{% if ui_lang == "ta" %}தற்போதைய மொத்த PF இருப்பு (₹){% else %}Current Total PF Balance (₹){% endif %}</label>
+      <input class="control" id="pf_balance" name="pf_balance" inputmode="decimal" required placeholder="{% if ui_lang == 'ta' %}எ.கா. 350000{% else %}e.g. 350000{% endif %}" value="{{ balance_input }}">
+      <p class="help-text">{% if ui_lang == "ta" %}EPFO Member Passbook-இல் உள்ள ஊழியர் + நிறுவனப் பங்கு மொத்தத் தொகை.{% else %}Employee + Employer PF share shown in your EPFO Member Passbook (excluding EPS pension).{% endif %}</p>
+    </div>
+
+    <div class="tool-form-pair">
+      <div>
+        <label class="field-label" for="service_years">{% if ui_lang == "ta" %}மொத்த PF பணிக்காலம் (ஆண்டுகள்){% else %}Combined PF Service (Years){% endif %}</label>
+        <input class="control" id="service_years" name="service_years" inputmode="numeric" placeholder="e.g. 3" value="{{ years_input }}">
+      </div>
+      <div>
+        <label class="field-label" for="service_months">{% if ui_lang == "ta" %}கூடுதல் மாதங்கள் (0–11){% else %}Extra Months (0–11){% endif %}</label>
+        <input class="control" id="service_months" name="service_months" inputmode="numeric" placeholder="e.g. 6" value="{{ months_input }}">
+      </div>
+    </div>
+    <p class="help-text">{% if ui_lang == "ta" %}குறிப்பு: முந்தைய நிறுவனங்களிலிருந்து ஒரே UAN-இல் மாற்றப்பட்ட அனைத்து PF பணிக்காலத்தையும் சேர்த்து உள்ளிடவும்.{% else %}Tip: Count continuous service across ALL employers whose PF you transferred into your UAN.{% endif %}</p>
+
+    <div class="lo-form-section-title">{% if ui_lang == "ta" %}2. வேலையின்மை காலம் &amp; KYC விவரம்{% else %}2. Unemployment Period &amp; KYC{% endif %}</div>
+    <div>
+      <label class="field-label" for="unemployed_months">{% if ui_lang == "ta" %}வேலையின்றி எத்தனை காலம் ஆகிறது?{% else %}How long have you been unemployed?{% endif %}</label>
+      <select class="control" id="unemployed_months" name="unemployed_months">
+        <option value="2" {% if unemployed_input == "2" %}selected{% endif %}>{% if ui_lang == "ta" %}2 மாதங்கள் அல்லது அதற்கு மேல் (முழு PF — Form 19){% else %}2+ continuous months (Full PF — Form 19){% endif %}</option>
+        <option value="1" {% if unemployed_input == "1" %}selected{% endif %}>{% if ui_lang == "ta" %}1 மாதம் முடிந்துள்ளது (75% முன்பணம் — Form 31){% else %}1 full month (75% Advance — Form 31){% endif %}</option>
+        <option value="0" {% if unemployed_input == "0" %}selected{% endif %}>{% if ui_lang == "ta" %}1 மாதத்திற்குள் (தற்போது தான் வெளியேறினேன்){% else %}Under 1 month (just exited){% endif %}</option>
+      </select>
+    </div>
+
+    <label class="lo-checkbox-inline">
+      <input type="checkbox" name="pan_linked" value="1" {% if pan_linked %}checked{% endif %}>
+      <span>{% if ui_lang == "ta" %}எனது PAN எண் UAN-உடன் இணைக்கப்பட்டுள்ளது (KYC Approved){% else %}My PAN is linked &amp; KYC-approved on UAN{% endif %}</span>
+    </label>
+
+    <label class="lo-checkbox-inline">
+      <input type="checkbox" name="form_15g" value="1" {% if form_15g %}checked{% endif %}>
+      <span>{% if ui_lang == "ta" %}எனது மொத்த ஆண்டு வருமானம் வரி வரம்புக்குக் கீழ் உள்ளது (Form 15G சமர்ப்பிப்பேன்){% else %}Total annual income is below basic tax exemption (I will attach Form 15G){% endif %}</span>
+    </label>
+
+    <button class="btn-primary" type="submit">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}PF &amp; TDS கணக்கிடு{% else %}Calculate PF &amp; TDS{% endif %}</span></button>
+  </form>
+
+  <div class="lo-calc-output" id="result">
+    {% if error %}
+    <div class="card lo-alert-card" role="alert"><p>{{ error }}</p></div>
+    {% endif %}
+
+    {% if result %}
+    <div class="card lo-result-hero">
+      {% if result.claim_type == "wait" %}
+        <p class="kicker">{% if ui_lang == "ta" %}தற்போது எடுப்புத் தகுதி இல்லை{% else %}WAIT 1 MONTH FOR UNEMPLOYMENT CLAIM{% endif %}</p>
+        <div class="lo-big-number">₹0</div>
+        <p class="lo-callout lo-callout--warn">
+          {% if ui_lang == "ta" %}
+          வேலை விட்டு 1 முழு மாதம் ஆன பிறகு Form 31 மூலம் 75% (தோராயமாக <strong>₹{{ result.advance_preview }}</strong>) முன்பணம் எடுக்கலாம். 2 மாதங்களுக்குப் பின் முழு PF (₹{{ result.pf_balance }}) எடுக்கலாம்.
+          {% else %}
+          After 1 full month without employment, you can claim up to 75% (<strong>₹{{ result.advance_preview }}</strong>) via Form 31. After 2 continuous months, you can claim 100% (₹{{ result.pf_balance }}) via Form 19.
+          {% endif %}
+        </p>
+      {% else %}
+        <p class="kicker">
+          {% if result.claim_type == "form31" %}
+            {% if ui_lang == "ta" %}கையில் கிடைக்கும் தோராயத் தொகை (FORM 31 · 75% முன்பணம்){% else %}ESTIMATED IN-HAND PAYOUT (FORM 31 · 75% ADVANCE){% endif %}
+          {% else %}
+            {% if ui_lang == "ta" %}கையில் கிடைக்கும் தோராயத் தொகை (FORM 19 · முழு PF){% else %}ESTIMATED IN-HAND PAYOUT (FORM 19 · FULL PF){% endif %}
+          {% endif %}
+        </p>
+        <div class="lo-big-number">₹{{ result.net_payout }}</div>
+        <p class="meta-line">
+          {% if ui_lang == "ta" %}
+          மொத்த பணிக்காலம்: {{ result.total_service_years }} ஆண்டு {{ result.total_service_months_rem }} மாதம் · TDS விகிதம்: {{ result.tds_rate }}%
+          {% else %}
+          Combined PF Service: {{ result.total_service_years }} yrs {{ result.total_service_months_rem }} mos · TDS Rate: {{ result.tds_rate }}%
+          {% endif %}
+        </p>
+
+        <dl class="lo-breakdown">
+          <div>
+            <dt>{% if ui_lang == "ta" %}விண்ணப்பிக்கக் கூடிய PF தொகை{% else %}Eligible Gross Withdrawal{% endif %}</dt>
+            <dd>₹{{ result.gross_withdrawal }}</dd>
+          </div>
+          <div>
+            <dt>{% if ui_lang == "ta" %}மதிப்பிடப்பட்ட TDS வரி பிடித்தம் ({{ result.tds_rate }}%){% else %}Estimated Section 192A TDS ({{ result.tds_rate }}%){% endif %}</dt>
+            <dd>- ₹{{ result.tds_amount }}</dd>
+          </div>
+          <div>
+            <dt>{% if ui_lang == "ta" %}வங்கி கணக்கில் வரும் தொகை{% else %}Estimated Net Bank Credit{% endif %}</dt>
+            <dd>₹{{ result.net_payout }}</dd>
+          </div>
+          {% if result.claim_type == "form31" %}
+          <div>
+            <dt>{% if ui_lang == "ta" %}PF கணக்கில் மீதமிருக்கும் இருப்பு{% else %}Remaining Balance in EPF Account{% endif %}</dt>
+            <dd>₹{{ result.remaining_balance }}</dd>
+          </div>
+          {% endif %}
+        </dl>
+
+        {% if result.tds_reason == "five_years" %}
+        <p class="lo-callout lo-callout--ok">
+          {% if ui_lang == "ta" %}நல்ல செய்தி: உங்கள் தொடர் PF பணிக்காலம் 5 ஆண்டுகளைத் தாண்டியதால், PF எடுப்பு 100% வரி விலக்கு (₹0 TDS) பெறுகிறது.{% else %}Tax-free withdrawal: Because your combined continuous PF service is 5+ years, ₹0 TDS applies under Section 192A.{% endif %}
+        </p>
+        {% elif result.tds_reason == "under_50k" %}
+        <p class="lo-callout lo-callout--ok">
+          {% if ui_lang == "ta" %}₹50,000 அல்லது அதற்குக் கீழ் எடுப்பதால் TDS வரி பிடிக்கப்படாது.{% else %}No TDS applies because the withdrawal amount is ₹50,000 or less.{% endif %}
+        </p>
+        {% elif result.tds_reason == "form_15g" %}
+        <p class="lo-callout lo-callout--info">
+          {% if ui_lang == "ta" %}PAN இணைக்கப்பட்டு Form 15G சமர்ப்பிப்பதால் EPFO TDS பிடிக்காது (ஆண்டு வருமானம் வரி வரம்புக்குக் கீழ் இருக்க வேண்டும்).{% else %}With PAN linked and valid Form 15G attached, EPFO deducts ₹0 TDS (ensure your total taxable income for the year stays below the exemption limit).{% endif %}
+        </p>
+        {% elif result.tds_reason == "pan_10" %}
+        <p class="lo-callout lo-callout--warn">
+          {% if ui_lang == "ta" %}5 ஆண்டுக்குக் கீழ் பணிக்காலம் மற்றும் ₹50,000-க்கு மேல் எடுப்பதால் 10% TDS (₹{{ result.tds_amount }}) பிடிக்கப்படும். பழைய நிறுவன PF கணக்குகளை இன்னும் இணைக்கவில்லை என்றால் முதலில் Transfer செய்யுங்கள்!{% else %}10% TDS (₹{{ result.tds_amount }}) applies under Section 192A because service is under 5 years and withdrawal exceeds ₹50,000. If you have older un-transferred PF accounts that push you past 5 years, transfer them first!{% endif %}
+        </p>
+        {% elif result.tds_reason == "no_pan_30" %}
+        <p class="lo-callout lo-callout--warn">
+          {% if ui_lang == "ta" %}கவனம்: PAN இணைக்கப்படாததால் 30% TDS (₹{{ result.tds_amount }}) பிடிக்கப்படும்! விண்ணப்பிக்கும் முன் UAN போர்டலில் PAN KYC-ஐக் கட்டாயம் இணையுங்கள்.{% else %}Warning: Without PAN linked on UAN, EPFO deducts 30% TDS (₹{{ result.tds_amount }}). Link and verify PAN KYC first to cut this to 10% (or 0% with Form 15G).{% endif %}
+        </p>
+        {% endif %}
+
+        {% if result.eps_10c_eligible %}
+        <div class="lo-benchmark-box">
+          <strong>{% if ui_lang == "ta" %}EPS பென்ஷன் எடுப்பு (Form 10C) தகுதி உண்டு{% else %}EPS Pension Withdrawal (Form 10C) Also Available{% endif %}</strong>
+          <p>{% if ui_lang == "ta" %}உங்கள் பணிக்காலம் 6 மாதம் முதல் 9.5 ஆண்டுக்குள் உள்ளதால் Form 10C மூலம் பென்ஷன் தொகையையும் எடுக்கலாம். ஆனால் விரைவில் புதிய வேலையில் சேரப் போகிறீர்கள் என்றால் Form 10C எடுக்காமல் Scheme Certificate வைத்துக்கொள்வது நல்லது.{% else %}Since your service is between 6 months and 9.5 years, you can also withdraw EPS pension via Form 10C — though keeping pension service intact helps if you plan to rejoin salaried work soon.{% endif %}</p>
+        </div>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="card lo-benchmark-box" style="margin-top: 0;">
+      <strong>{% if ui_lang == "ta" %}எடுக்காமல் அடுத்த நிறுவனத்திற்கு மாற்றினால் என்ன நடக்கும்?{% else %}What if you transfer PF instead of withdrawing?{% endif %}</strong>
+      <p>
+        {% if ui_lang == "ta" %}
+        அவசர வாடகை/EMI தேவை இல்லை என்றால் உங்கள் ₹{{ result.pf_balance }} PF பணத்தை புதிய நிறுவனத்திற்கு மாற்றினால், ~8.25% வட்டி விகிதத்தில் 5 ஆண்டுகளில் அது தோராயமாக <strong>₹{{ result.projected_5yr }}</strong> ஆக (+₹{{ result.extra_interest_5yr }} வரியில்லா வளர்ச்சி) உயரும்.
+        {% else %}
+        If you do not urgently need cash for rent or EMIs, transferring ₹{{ result.pf_balance }} to your next employer lets it compound tax-free — growing to roughly <strong>₹{{ result.projected_5yr }}</strong> in 5 years at ~8.25% EPFO interest (+₹{{ result.extra_interest_5yr }} extra).
+        {% endif %}
+      </p>
+    </div>
+
+    {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
+    {% else %}
+    <div class="card lo-empty-preview">
+      <p class="kicker">{% if ui_lang == "ta" %}நீங்கள் அறியக்கூடியவை{% else %}WHAT THIS CALCULATOR CHECKS{% endif %}</p>
+      <ul>
+        <li>{% if ui_lang == "ta" %}1 மாத வேலையின்மை (Form 31 · 75%) vs 2 மாத முழு எடுப்பு (Form 19 · 100%){% else %}1-month unemployment advance (Form 31 · 75%) vs 2-month full claim (Form 19 · 100%){% endif %}</li>
+        <li>{% if ui_lang == "ta" %}பிரிவு 192A TDS வரி: 0%, 10% (PAN உடன்) அல்லது 30% (PAN இன்றி){% else %}Section 192A TDS check: 0%, 10% (with PAN), or 30% (without PAN){% endif %}</li>
+        <li>{% if ui_lang == "ta" %}Form 10C பென்ஷன் தகுதி &amp; 5 ஆண்டு வட்டி வளர்ச்சி ஒப்பீடு{% else %}Form 10C EPS pension eligibility &amp; 5-year tax-free compounding comparison{% endif %}</li>
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}தொடர்புடைய கருவிகள்{% else %}Related money tools{% endif %}">
+  <div class="district-pills">
+    <a class="district-pill" href="{% lang_url 'pages:layoff-settlement' %}">{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் கணக்கீடு{% else %}Final Settlement Calculator{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-notice-buyout' %}">{% if ui_lang == "ta" %}நோட்டீஸ் பைஅவுட் கணக்கீடு{% else %}Notice Period Buyout Calculator{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-news-detail' slug='epfo-pf-withdrawal-date-of-exit-after-layoff-news' %}">{% if ui_lang == "ta" %}EPFO Date of Exit வழிகாட்டி{% else %}Read Full EPFO &amp; Date of Exit Guide{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:ctc' %}">{% if ui_lang == "ta" %}ஆண்டு CTC கணக்கீடு{% else %}Annual CTC Calculator{% endif %}</a>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="pf-faq-heading">
+  <header class="section-head">
+    <h2 id="pf-faq-heading">{% if ui_lang == "ta" %}PF எடுப்பு குறித்த முக்கிய கேள்விகள்{% else %}Common PF Withdrawal &amp; TDS Questions{% endif %}</h2>
+  </header>
+  <div class="info-stack">
+    {% for question, answer in faq_pairs %}
+    <section class="info-card">
+      <h3>{{ question }}</h3>
+      <p>{{ answer }}</p>
+    </section>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  {% include "partials/share_bar.html" %}
+</section>
+{% endblock %}

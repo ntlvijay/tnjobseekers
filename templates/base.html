@@ -24,15 +24,15 @@
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:locale" content="{{ og_locale }}">
   <meta property="og:locale:alternate" content="{{ og_locale_alt }}">
-  <meta property="og:image" content="{{ og_image_url }}">
-  <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="720">
+  <meta property="og:image" content="{% block og_image %}{{ og_image_url }}{% endblock %}">
+  <meta property="og:image:width" content="{% block og_image_width %}1280{% endblock %}">
+  <meta property="og:image:height" content="{% block og_image_height %}720{% endblock %}">
   <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:alt" content="வேலைPechu — Tamil Nadu Job Requests & Career Help">
+  <meta property="og:image:alt" content="{% block og_image_alt %}வேலைPechu — Tamil Nadu Job Requests &amp; Career Help{% endblock %}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{% block twitter_title %}{% if ui_lang == 'ta' %}வேலைPechu — தமிழ்நாடு வேலைத் தேவைகள் &amp; வழிகாட்டி{% else %}வேலைPechu — Tamil Nadu Job Requests &amp; Career Help{% endif %}{% endblock %}">
   <meta name="twitter:description" content="{% block twitter_description %}{% if ui_lang == 'ta' %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.{% else %}Free public job requests, salary tools, and career help for Tamil Nadu.{% endif %}{% endblock %}">
-  <meta name="twitter:image" content="{{ og_image_url }}">
+  <meta name="twitter:image" content="{% block twitter_image %}{{ og_image_url }}{% endblock %}">
   <script type="application/ld+json">{{ site_ld|safe }}</script>
   {% block structured_data %}{% endblock %}
   <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
@@ -130,6 +130,7 @@
           <a href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்டங்கள்{% else %}Districts{% endif %}</a>
           <a href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff support{% endif %}</a>
           <a href="{% lang_url 'pages:layoff-news-index' %}">{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள்{% else %}Layoff news{% endif %}</a>
+          <a href="{% lang_url 'pages:layoff-tracker' %}">{% if ui_lang == "ta" %}பணிநீக்க டிராக்கர்{% else %}Layoff tracker{% endif %}</a>
           <a href="{% lang_url 'stories:list' %}">{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள்{% else %}Layoff stories{% endif %}</a>
           <a href="{% lang_url 'pages:guide-index' %}">{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</a>
         </div>
@@ -138,6 +139,8 @@
         <p class="footer-heading">{% if ui_lang == "ta" %}கருவிகள் &amp; தகவல்{% else %}Tools &amp; Info{% endif %}</p>
         <div class="footer-links">
           <a href="{% lang_url 'pages:ctc' %}">{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC Calculator{% endif %}</a>
+          <a href="{% lang_url 'pages:layoff-pf-calc' %}">{% if ui_lang == "ta" %}PF &amp; TDS கணக்கீடு{% else %}PF &amp; TDS Calculator{% endif %}</a>
+          <a href="{% lang_url 'pages:layoff-notice-buyout' %}">{% if ui_lang == "ta" %}நோட்டீஸ் பைஅவுட்{% else %}Notice Buyout{% endif %}</a>
           <a href="{% lang_url 'pages:resume' %}">{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume Checklist{% endif %}</a>
           <a href="{% lang_url 'pages:about' %}">{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</a>
           <a href="{% lang_url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Disclaimer{% endif %}</a>

@@ -405,3 +405,120 @@ class LayoffNewsAndStoriesTests(TestCase):
         del_res = self.client.post(reverse("stories:delete", args=[story.slug]))
         self.assertRedirects(del_res, reverse("stories:list"))
         self.assertFalse(LayoffStory.objects.filter(pk=story.pk).exists())
+
+
+class GrowthCalculatorsTrackerAndNewsSitemapTests(TestCase):
+    def test_pf_calculator_rules_and_bilingual(self):
+        url = reverse("pages:layoff-pf-calc")
+        for qs in ("", "?lang=ta"):
+            r = self.client.get(url + qs)
+            self.assertEqual(r.status_code, 200)
+            self.assertContains(r, "/static/og/pf-calculator.jpg")
+            self.assertContains(r, '"@type":"WebApplication"')
+
+        # Under 5 years, PAN linked, no 15G -> 10% TDS on 2,00,000 = 20,000 -> net 1,80,000
+        res10 = self.client.post(
+            url,
+            {
+                "pf_balance": "200000",
+                "service_years": "3",
+                "service_months": "6",
+                "unemployed_months": "2",
+                "pan_linked": "1",
+            },
+        )
+        self.assertEqual(res10.status_code, 200)
+        self.assertContains(res10, "1,80,000")
+        self.assertContains(res10, "20,000")
+
+        # 5+ years -> 0% TDS -> full 2,00,000
+        res0 = self.client.post(
+            url + "?lang=en",
+            {
+                "pf_balance": "200000",
+                "service_years": "5",
+                "service_months": "0",
+                "unemployed_months": "2",
+                "pan_linked": "1",
+            },
+        )
+        self.assertEqual(res0.status_code, 200)
+        self.assertContains(res0, "Tax-free withdrawal")
+
+        # 1 month unemployed -> 75% Form 31 advance (1,50,000)
+        res31 = self.client.post(
+            url,
+            {
+                "pf_balance": "200000",
+                "service_years": "6",
+                "service_months": "0",
+                "unemployed_months": "1",
+                "pan_linked": "1",
+            },
+        )
+        self.assertEqual(res31.status_code, 200)
+        self.assertContains(res31, "1,50,000")
+
+    def test_notice_buyout_calculator_and_cbic_rule(self):
+        url = reverse("pages:layoff-notice-buyout")
+        for qs in ("", "?lang=ta"):
+            r = self.client.get(url + qs)
+            self.assertEqual(r.status_code, 200)
+            self.assertContains(r, "/static/og/notice-buyout.jpg")
+
+        # Gross 90,000, Basic 36,000, 90 days contract, 30 served -> 60 shortfall
+        # Basic buyout (30 divisor) = 72,000; Gross buyout = 1,80,000
+        res = self.client.post(
+            url,
+            {
+                "gross": "90000",
+                "basic": "36000",
+                "contract_days": "90",
+                "served_days": "30",
+                "calc_basis": "basic",
+                "divisor": "30",
+            },
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "72,000")
+        self.assertContains(res, "1,80,000")
+        self.assertContains(res, "178/10/2022-GST")
+
+    def test_tracker_district_crosslinks_and_news_sitemap(self):
+        import xml.etree.ElementTree as ET
+
+        tracker_en = self.client.get(reverse("pages:layoff-tracker"))
+        self.assertEqual(tracker_en.status_code, 200)
+        self.assertContains(tracker_en, "/static/og/layoff-tracker.jpg")
+        self.assertContains(tracker_en, "Chennai Banking &amp; Insurance GCCs")
+
+        tracker_ta = self.client.get(reverse("pages:layoff-tracker") + "?lang=ta")
+        self.assertEqual(tracker_ta.status_code, 200)
+
+        chennai = self.client.get(reverse("pages:district-detail", kwargs={"district": "chennai"}) + "?lang=en")
+        self.assertEqual(chennai.status_code, 200)
+        self.assertContains(chennai, "Relevant Hiring &amp; Layoff Briefings for Chennai")
+        self.assertContains(chennai, "tcs-bench-restructuring-employee-guide")
+
+        # News detail includes 1200x630 OG image and NewsArticle image schema
+        art = self.client.get(
+            reverse("pages:layoff-news-detail", kwargs={"slug": "tcs-bench-restructuring-employee-guide"})
+        )
+        self.assertEqual(art.status_code, 200)
+        self.assertContains(art, "/static/og/news/tcs-bench-restructuring-employee-guide.jpg")
+        self.assertContains(art, '"width":1200')
+
+        # Google News sitemap is valid XML and listed in robots.txt
+        ns = self.client.get(reverse("news-sitemap"))
+        self.assertEqual(ns.status_code, 200)
+        root = ET.fromstring(ns.content)
+        urls = list(root)
+        self.assertEqual(len(urls), 28)
+
+        robots = self.client.get(reverse("robots"))
+        self.assertContains(robots, "/news-sitemap.xml")
+
+        sitemap = self.client.get(reverse("sitemap"))
+        self.assertContains(sitemap, "/layoff/pf-calculator/")
+        self.assertContains(sitemap, "/layoff/notice-buyout/")
+        self.assertContains(sitemap, "/layoff/tracker/")

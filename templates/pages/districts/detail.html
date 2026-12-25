@@ -7,6 +7,9 @@
 {% block description %}{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தில் ({{ district.hubs }}) வேலை தேடுகிறீர்களா? {{ district.sectors }} ஆகிய துறைகளில் உங்கள் வேலைத் தேவையைப் பதிவிட்டு பொதுவில் பதில்களைப் பெறுங்கள்.{% else %}Looking for a job in {{ district.name_en }} ({{ district.hubs_en }})? Post what work you need in {{ district.sectors_en|lower }} and get public replies for free on வேலைPechu.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தில் ({{ district.hubs }}) பொது வேலைத் தேவைகள் &amp; முக்கிய தொழில் பகுதிகள்.{% else %}Local hiring hubs ({{ district.hubs_en }}) and free public job requests in {{ district.name_en }}, Tamil Nadu.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தின் முக்கிய வேலைப் பகுதிகள் மற்றும் பொது வேலைத் தேவைகள்.{% else %}Local hiring hubs, tips, and free public job requests in {{ district.name_en }}, Tamil Nadu.{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
 {% block structured_data %}
 <script type="application/ld+json">{{ page_ld|safe }}</script>
 {% endblock %}
@@ -98,6 +101,65 @@
   </div>
 </section>
 
+{% if district_news %}
+<section class="panel" aria-labelledby="district-news-heading">
+  <header class="section-head">
+    <div>
+      <h2 id="district-news-heading">{% icon "newspaper" %} {% if ui_lang == "ta" %}{{ district.name }} &amp; தமிழ்நாடு பணிச் செய்திகள்{% else %}Relevant Hiring &amp; Layoff Briefings for {{ district.name_en }}{% endif %}</h2>
+      <p class="section-note">{% if ui_lang == "ta" %}உங்கள் பகுதிக்கான நிறுவன மாற்றங்கள், ஊதிய &amp; PF வழிகாட்டிகள்.{% else %}Company shifts, salary settlement rights, and EPFO guides relevant to workers here.{% endif %}</p>
+    </div>
+    <a class="section-link" href="{% lang_url 'pages:layoff-news-index' %}">{% if ui_lang == "ta" %}அனைத்துச் செய்திகள்{% else %}All news{% endif %} {% icon "arrow-right" %}</a>
+  </header>
+  <div class="lo-news-grid">
+    {% for item in district_news %}
+    <article class="card lo-news-card">
+      <div class="lo-news-top">
+        <span class="lo-company-tag">{{ item.company }}</span>
+        <span class="lo-news-cat">{{ item.cat }}</span>
+      </div>
+      <h2><a href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">{{ item.title }}</a></h2>
+      <p class="lo-news-summary">{{ item.summary|truncatechars:125 }}</p>
+      <footer class="lo-news-foot">
+        <span class="lo-news-meta">{{ item.published_display }} · {{ item.read_mins }} {% if ui_lang == "ta" %}நிமிடம்{% else %}min{% endif %}</span>
+        <a class="lo-guide-more" href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">{% if ui_lang == "ta" %}வாசிக்க{% else %}Read{% endif %} {% icon "arrow-right" %}</a>
+      </footer>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if district_stories %}
+<section class="panel" aria-labelledby="district-stories-heading">
+  <header class="section-head">
+    <div>
+      <h2 id="district-stories-heading">{% icon "pen-line" %} {% if ui_lang == "ta" %}{{ district.name }} பகுதி பணிநீக்கக் கதைகள்{% else %}Community Layoff Stories from {{ district.name_en }}{% endif %}</h2>
+    </div>
+    <a class="section-link" href="{% lang_url 'stories:list' %}">{% if ui_lang == "ta" %}அனைத்து கதைகள்{% else %}All stories{% endif %} {% icon "arrow-right" %}</a>
+  </header>
+  <div class="feed-surface">
+    <div class="feed-stream">
+      {% for story in district_stories %}
+      <article class="post-card">
+        <span class="post-avatar" aria-hidden="true" style="--av: {{ story.avatar_hex }}">{{ story.initials }}</span>
+        <div class="post-body">
+          <div class="post-title-row">
+            <h2><a href="{{ story.get_absolute_url|localized:ui_lang }}">{{ story.public_title }}</a></h2>
+            <span class="chip chip--story-{{ story.stage }}">{{ story.get_stage_display|in_lang:ui_lang }}</span>
+          </div>
+          <p class="post-excerpt">{{ story.public_body|truncatechars:140 }}</p>
+        </div>
+        <a class="post-reply-box{% if story.comment_count %} has-replies{% endif %}" href="{{ story.get_absolute_url|localized:ui_lang }}#story-comments">
+          <span class="post-reply-top">{% icon "message-square" %}{% if story.comment_count %}<strong>{{ story.comment_count }}</strong>{% endif %}</span>
+          <span class="post-reply-label">{% if ui_lang == "ta" %}கருத்து{% else %}Read{% endif %}</span>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <section class="panel" aria-labelledby="district-faq-heading">
   <header class="section-head">
     <h2 id="district-faq-heading">{% if ui_lang == "ta" %}அடிக்கடி கேட்கப்படும் கேள்விகள்{% else %}Common questions{% endif %}</h2>
@@ -122,6 +184,9 @@
     <a class="district-pill" href="{% lang_url 'pages:district-detail' district=nb.slug %}">{{ nb.name }}</a>
     {% endfor %}
     <a class="district-pill" href="{% lang_url 'pages:ctc' %}">{% if ui_lang == "ta" %}சம்பளக் கணக்கீடு (CTC){% else %}CTC Calculator{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-pf-calc' %}">{% if ui_lang == "ta" %}PF &amp; TDS கணக்கீடு{% else %}PF &amp; TDS Calculator{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-notice-buyout' %}">{% if ui_lang == "ta" %}நோட்டீஸ் பைஅவுட்{% else %}Notice Buyout{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-tracker' %}">{% if ui_lang == "ta" %}பணிநீக்க டிராக்கர்{% else %}Layoff Tracker{% endif %}</a>
     <a class="district-pill" href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Support{% endif %}</a>
   </div>
 </section>

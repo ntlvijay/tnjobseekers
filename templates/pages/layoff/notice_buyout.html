@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}நோட்டீஸ் காலம் பைஅவுட் &amp; வரி கணக்கீடு — வேலைPechu{% else %}Notice Period Buyout &amp; Tax Calculator (Basic vs Gross, India) — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}நோட்டீஸ் காலம் பைஅவுட் கணக்கீடு (Basic vs Gross){% else %}India Notice Period Buyout &amp; Tax Calculator (Basic vs Gross){% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}நோட்டீஸ் காலம் பைஅவுட் கணக்கீடு{% else %}Notice Period Buyout Calculator — India{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}90 நாள் அல்லது 60 நாள் நோட்டீஸ் காலத்தில் முன்கூட்டியே வெளியேறினால் எவ்வளவு பைஅவுட் தொகை (Basic vs Gross), GST விதி மற்றும் வரி (Form 16) விவரத்தை இலவசமாகக் கணக்கிடுங்கள்.{% else %}Free India notice period buyout calculator: compare recovery on Basic vs Gross salary, check the CBIC no-GST rule and Form 16 tax impact, and copy an HR waiver email.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}Basic vs Gross நோட்டீஸ் பைஅவுட் தொகை, GST விலக்கு &amp; HR மாதிரி மின்னஞ்சல்.{% else %}Compare notice period buyout on Basic vs Gross salary, check tax rules, and copy an HR waiver script.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}Basic vs Gross நோட்டீஸ் பைஅவுட் தொகை &amp; வரி விவரம்.{% else %}Compare notice period buyout on Basic vs Gross salary &amp; check Form 16 tax rules.{% endif %}{% endblock %}
+{% block og_image %}{{ page_og_image }}{% endblock %}
+{% block og_image_width %}1200{% endblock %}
+{% block og_image_height %}630{% endblock %}
+{% block og_image_alt %}Notice Period Buyout and Tax Calculator India — வேலைPechu{% endblock %}
+{% block twitter_image %}{{ page_og_image }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/layoff.js' %}" defer></script>
+<script src="{% static 'js/share.js' %}" defer></script>
+{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    {% include "partials/layoff_nav.html" %}
+    <p class="section-kicker">{% if ui_lang == "ta" %}இலவசம் · நீங்கள் உள்ளிடும் விவரம் சேமிக்கப்படாது{% else %}FREE &amp; PRIVATE · BASIC VS GROSS COMPARISON{% endif %}</p>
+    <h1>{% if ui_lang == "ta" %}நோட்டீஸ் காலம் பைஅவுட் &amp; வரி கணக்கீடு{% else %}Notice Period Buyout &amp; Tax Calculator{% endif %}</h1>
+    <p class="page-lead">
+      {% if ui_lang == "ta" %}
+      60 அல்லது 90 நாள் நோட்டீஸ் காலத்தை முழுமையாக முடிக்காமல் புதிய வேலையில் விரைவாகச் சேர விரும்புகிறீர்களா? Basic vs Gross கணக்கீடு, GST விதி மற்றும் Form 16 வரித் தாக்கத்தை இங்கே சரிபாருங்கள்.
+      {% else %}
+      Leaving early from a 60- or 90-day notice period to join a better offer? Compare what your employer may recover on Basic vs Gross salary, check India's no-GST rule, and understand the Form 16 tax catch.
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="lo-calc-layout{% if result or error %} has-result{% endif %}">
+  <form method="post" action="{% url 'pages:layoff-notice-buyout' %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}#result" class="card lo-calc-form stack">
+    {% csrf_token %}
+    {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
+
+    <div class="lo-form-section-title">{% if ui_lang == "ta" %}1. சம்பளம் &amp; நோட்டீஸ் நாட்கள்{% else %}1. Salary &amp; Notice Days{% endif %}</div>
+    <div class="tool-form-pair">
+      <div>
+        <label class="field-label" for="gross">{% if ui_lang == "ta" %}மாத மொத்த சம்பளம் / Gross (₹){% else %}Monthly Gross Salary (₹){% endif %}</label>
+        <input class="control" id="gross" name="gross" inputmode="decimal" required placeholder="e.g. 75000" value="{{ gross_input }}">
+      </div>
+      <div>
+        <label class="field-label" for="basic">{% if ui_lang == "ta" %}மாத Basic சம்பளம் (₹, விருப்பம்){% else %}Monthly Basic Salary (₹, optional){% endif %}</label>
+        <input class="control" id="basic" name="basic" inputmode="decimal" placeholder="{% if ui_lang == 'ta' %}காலியாக விட்டால் 40% எடுத்துக்கொள்ளும்{% else %}Leave blank for 40% estimate{% endif %}" value="{{ basic_input }}">
+      </div>
+    </div>
+
+    <div class="tool-form-pair">
+      <div>
+        <label class="field-label" for="contract_days">{% if ui_lang == "ta" %}ஒப்பந்த நோட்டீஸ் நாட்கள்{% else %}Contract Notice Period (Days){% endif %}</label>
+        <input class="control" id="contract_days" name="contract_days" inputmode="numeric" required placeholder="90" value="{{ contract_input }}">
+      </div>
+      <div>
+        <label class="field-label" for="served_days">{% if ui_lang == "ta" %}நீங்கள் வேலை செய்யும் நாட்கள்{% else %}Notice Days You Will Serve{% endif %}</label>
+        <input class="control" id="served_days" name="served_days" inputmode="numeric" required placeholder="30" value="{{ served_input }}">
+      </div>
+    </div>
+
+    <div class="lo-form-section-title">{% if ui_lang == "ta" %}2. நிறுவனக் கணக்கீட்டு முறை{% else %}2. Employer Calculation Basis{% endif %}</div>
+    <div class="tool-form-pair">
+      <div>
+        <label class="field-label" for="calc_basis">{% if ui_lang == "ta" %}எதன் அடிப்படையில் கணக்கிடுகிறார்கள்?{% else %}Calculated on{% endif %}</label>
+        <select class="control" id="calc_basis" name="calc_basis">
+          <option value="basic" {% if basis_input == "basic" %}selected{% endif %}>{% if ui_lang == "ta" %}Basic சம்பளம் (பல பெரிய IT நிறுவனங்கள்){% else %}Basic Salary (most tier-1 IT MNCs){% endif %}</option>
+          <option value="gross" {% if basis_input == "gross" %}selected{% endif %}>{% if ui_lang == "ta" %}Gross சம்பளம் (சில ஸ்டார்ட்அப் / GCC){% else %}Gross Salary (some startups / GCCs){% endif %}</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="divisor">{% if ui_lang == "ta" %}மாத நாள் கணக்கு{% else %}Monthly Divisor{% endif %}</label>
+        <select class="control" id="divisor" name="divisor">
+          <option value="30" {% if divisor_input == "30" %}selected{% endif %}>{% if ui_lang == "ta" %}30 காலண்டர் நாட்கள் (இயல்பு){% else %}30 calendar days (standard){% endif %}</option>
+          <option value="26" {% if divisor_input == "26" %}selected{% endif %}>{% if ui_lang == "ta" %}26 வேலை நாட்கள்{% else %}26 working days{% endif %}</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-primary" type="submit">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}பைஅவுட் கணக்கிடு{% else %}Calculate Buyout{% endif %}</span></button>
+  </form>
+
+  <div class="lo-calc-output" id="result">
+    {% if error %}
+    <div class="card lo-alert-card" role="alert"><p>{{ error }}</p></div>
+    {% endif %}
+
+    {% if result %}
+    <div class="card lo-result-hero">
+      <p class="kicker">
+        {% if result.calc_basis == "basic" %}
+          {% if ui_lang == "ta" %}மதிப்பிடப்பட்ட பைஅவுட் தொகை (BASIC அடிப்படையில்){% else %}ESTIMATED BUYOUT (BASIC SALARY BASIS){% endif %}
+        {% else %}
+          {% if ui_lang == "ta" %}மதிப்பிடப்பட்ட பைஅவுட் தொகை (GROSS அடிப்படையில்){% else %}ESTIMATED BUYOUT (GROSS SALARY BASIS){% endif %}
+        {% endif %}
+      </p>
+      <div class="lo-big-number">₹{{ result.selected_buyout }}</div>
+      <p class="meta-line">
+        {% if ui_lang == "ta" %}
+        குறைபாடு நாட்கள்: {{ result.shortfall_days }} நாட்கள் ({{ result.contract_days }} − {{ result.served_days }}) · நாள் ஒன்றுக்கு: ₹{{ result.per_day_selected }}
+        {% else %}
+        Shortfall: {{ result.shortfall_days }} days ({{ result.contract_days }} − {{ result.served_days }}) · Daily rate: ₹{{ result.per_day_selected }} (÷ {{ result.divisor }})
+        {% endif %}
+      </p>
+
+      <dl class="lo-breakdown">
+        <div>
+          <dt>{% if ui_lang == "ta" %}Basic சம்பள அடிப்படையில் (₹{{ result.monthly_basic }}/மாதம்){% else %}If recovered on Basic (₹{{ result.monthly_basic }}/mo){% endif %}</dt>
+          <dd>₹{{ result.basic_buyout }}</dd>
+        </div>
+        <div>
+          <dt>{% if ui_lang == "ta" %}Gross சம்பள அடிப்படையில் (₹{{ result.monthly_gross }}/மாதம்){% else %}If recovered on Gross (₹{{ result.monthly_gross }}/mo){% endif %}</dt>
+          <dd>₹{{ result.gross_buyout }}</dd>
+        </div>
+        <div>
+          <dt>{% if ui_lang == "ta" %}Basic vs Gross வித்தியாசம்{% else %}Difference (Gross vs Basic){% endif %}</dt>
+          <dd>₹{{ result.difference }}</dd>
+        </div>
+      </dl>
+
+      <p class="lo-callout lo-callout--ok">
+        {% if ui_lang == "ta" %}
+        <strong>GST விதி (CBIC சுற்றறிக்கை 178/10/2022):</strong> நோட்டீஸ் பைஅவுட் தொகைக்கு 18% GST வசூலிக்கக் கூடாது என மத்திய வரி வாரியம் (CBIC) தெளிவுபடுத்தியுள்ளது. HR 18% GST சேர்த்தால் சுற்றறிக்கையைச் சுட்டிக்காட்டி மெயிலில் கேளுங்கள்.
+        {% else %}
+        <strong>No 18% GST on Notice Buyout:</strong> CBIC Circular No. 178/10/2022-GST clarifies that notice pay recovery from employees is NOT liable to 18% GST. Politely cite this circular if HR adds GST to your buyout invoice.
+        {% endif %}
+      </p>
+
+      <p class="lo-callout lo-callout--warn">
+        {% if ui_lang == "ta" %}
+        <strong>வருமான வரி (Form 16) எச்சரிக்கை:</strong> இந்திய வரித் தீர்ப்புகளின்படி, பழைய நிறுவனம் பிடிக்கும் நோட்டீஸ் பைஅவுட் தொகையை வரி வருமானத்திலிருந்து கழிக்க முடியாது — மேலும் புதிய நிறுவனம் பைஅவுட் தொகையைத் திரும்பத் தந்தால் அதுவும் சம்பளமாகக் கருதப்பட்டு வரி விதிக்கப்படலாம். எனவே புதிய நிறுவனத்தில் <strong>Joining Bonus / Gross-up Buyout</strong> எனக் கேட்பது சிறந்தது.
+        {% else %}
+        <strong>Form 16 Income Tax Catch:</strong> Under Indian tax rulings, employees generally cannot deduct notice recovery paid to an ex-employer from taxable income, and buyout reimbursement from your new employer is usually taxed as salary. Always ask your new HR if they cover buyout reimbursement or a joining bonus.
+        {% endif %}
+      </p>
+    </div>
+
+    {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
+    {% else %}
+    <div class="card lo-empty-preview">
+      <p class="kicker">{% if ui_lang == "ta" %}நீங்கள் அறியக்கூடியவை{% else %}WHAT THIS CALCULATOR SHOWS{% endif %}</p>
+      <ul>
+        <li>{% if ui_lang == "ta" %}Basic vs Gross கணக்கீட்டில் ஏற்படும் பண வித்தியாசம்{% else %}Side-by-side Basic vs Gross notice buyout cost{% endif %}</li>
+        <li>{% if ui_lang == "ta" %}CBIC சுற்றறிக்கை 178/10/2022 — நோட்டீஸ் பைஅவுட்டுக்கு 18% GST இல்லை{% else %}CBIC Circular 178/10/2022 — why 18% GST should not be charged{% endif %}</li>
+        <li>{% if ui_lang == "ta" %}Form 16 வருமான வரித் தாக்கம் &amp; மாதிரி HR மின்னஞ்சல்{% else %}Form 16 income tax warning &amp; ready HR waiver / reimbursement email{% endif %}</li>
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="panel card lo-script-card">
+  <div class="lo-script-head">
+    <div>
+      <p class="section-kicker">{% if ui_lang == "ta" %}நகலெடுத்து அனுப்பும் மின்னஞ்சல்{% else %}COPY-PASTE EMAIL SCRIPT{% endif %}</p>
+      <h3>{% if ui_lang == "ta" %}நோட்டீஸ் குறைப்பு / புதிய நிறுவன பைஅவுட் கோரிக்கை{% else %}Request Early Release or Buyout Offset Against Unused Leave{% endif %}</h3>
+    </div>
+    <button type="button" class="btn-primary" data-copy-script="buyout-script">{% icon "copy" %} <span>{% if ui_lang == "ta" %}நகலெடு{% else %}Copy email{% endif %}</span></button>
+  </div>
+  <pre class="lo-script-pre" id="buyout-script">Subject: Request for early release / adjustment of earned leave against notice period — [Your Name, Emp ID]
+
+Dear [Manager / HR Name],
+
+Thank you for your support during my tenure with [Company Name]. I have completed full handover documentation for my current responsibilities and am committed to ensuring a smooth transition.
+
+I kindly request approval for an early Last Working Day of [Preferred Date]. Could we please adjust my accumulated Earned Leave balance ([X] days) against the remaining notice period, and confirm in writing the exact net buyout amount (calculated on Basic salary as per policy, without GST per CBIC Circular 178/10/2022-GST) so I can settle any balance smoothly?
+
+Thank you for considering my request.
+
+Warm regards,
+[Your Name]
+[Employee ID]</pre>
+</section>
+
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}தொடர்புடைய கருவிகள்{% else %}Related money tools{% endif %}">
+  <div class="district-pills">
+    <a class="district-pill" href="{% lang_url 'pages:layoff-settlement' %}">{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் கணக்கீடு{% else %}Final Settlement Calculator{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-pf-calc' %}">{% if ui_lang == "ta" %}PF &amp; TDS கணக்கீடு{% else %}PF Withdrawal &amp; TDS Calculator{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-decoder' %}">{% if ui_lang == "ta" %}மேலும் HR மாதிரி மின்னஞ்சல்கள்{% else %}More HR Email Scripts{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:ctc' %}">{% if ui_lang == "ta" %}ஆண்டு CTC கணக்கீடு{% else %}Annual CTC Calculator{% endif %}</a>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="buyout-faq-heading">
+  <header class="section-head">
+    <h2 id="buyout-faq-heading">{% if ui_lang == "ta" %}நோட்டீஸ் பைஅவுட் குறித்த கேள்விகள்{% else %}Common Notice Period Buyout Questions{% endif %}</h2>
+  </header>
+  <div class="info-stack">
+    {% for question, answer in faq_pairs %}
+    <section class="info-card">
+      <h3>{{ question }}</h3>
+      <p>{{ answer }}</p>
+    </section>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  {% include "partials/share_bar.html" %}
+</section>
+{% endblock %}

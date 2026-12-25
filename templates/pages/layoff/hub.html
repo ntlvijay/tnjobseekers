@@ -72,6 +72,36 @@
     </div>
     <span class="lo-tool-go">{% icon "arrow-right" %}</span>
   </a>
+
+  <a class="lo-tool-card lo-tool-card--teal" href="{% lang_url 'pages:layoff-pf-calc' %}">
+    <div class="lo-tool-icon">{% icon "calculator" %}</div>
+    <div class="lo-tool-body">
+      <span class="lo-kicker">04 · {% if ui_lang == "ta" %}EPFO &amp; வரி{% else %}EPFO &amp; TDS{% endif %}</span>
+      <h2>{% if ui_lang == "ta" %}PF பணம் எடுப்பு &amp; வரி (TDS) கணக்கீடு{% else %}PF Withdrawal &amp; TDS Tax Calculator{% endif %}</h2>
+      <p>{% if ui_lang == "ta" %}1 மாத 75% முன்பணம் (Form 31) vs 2 மாத முழு PF (Form 19), 5 ஆண்டு விதி மற்றும் 10% TDS பிடித்தத்தை உடனே சரிபாருங்கள்.{% else %}Check 1-month 75% advance vs 2-month full claim, 5-year service rule, Form 15G, and Section 192A TDS before withdrawing.{% endif %}</p>
+    </div>
+    <span class="lo-tool-go">{% icon "arrow-right" %}</span>
+  </a>
+
+  <a class="lo-tool-card lo-tool-card--emerald" href="{% lang_url 'pages:layoff-notice-buyout' %}">
+    <div class="lo-tool-icon">{% icon "file-text" %}</div>
+    <div class="lo-tool-body">
+      <span class="lo-kicker">05 · {% if ui_lang == "ta" %}நோட்டீஸ் காலம்{% else %}NOTICE BUYOUT{% endif %}</span>
+      <h2>{% if ui_lang == "ta" %}நோட்டீஸ் பைஅவுட் &amp; GST/வரி கணக்கீடு{% else %}Notice Period Buyout &amp; Tax Calculator{% endif %}</h2>
+      <p>{% if ui_lang == "ta" %}Basic vs Gross பைஅவுட் வித்தியாசம், 18% GST விலக்கு சுற்றறிக்கை மற்றும் HR மாதிரி மின்னஞ்சல்.{% else %}Compare notice recovery on Basic vs Gross salary, check the CBIC no-GST circular, and copy an early-release email.{% endif %}</p>
+    </div>
+    <span class="lo-tool-go">{% icon "arrow-right" %}</span>
+  </a>
+
+  <a class="lo-tool-card lo-tool-card--rose" href="{% lang_url 'pages:layoff-tracker' %}">
+    <div class="lo-tool-icon">{% icon "newspaper" %}</div>
+    <div class="lo-tool-body">
+      <span class="lo-kicker">06 · {% if ui_lang == "ta" %}துறை நிலவரம்{% else %}LIVE INDEX{% endif %}</span>
+      <h2>{% if ui_lang == "ta" %}பணிநீக்கம் &amp; ஆளெடுப்பு டிராக்கர்{% else %}Layoff &amp; Hiring Shift Tracker{% endif %}</h2>
+      <p>{% if ui_lang == "ta" %}IT, ஸ்டார்ட்அப் மாற்றங்கள் மற்றும் தொடர்ந்து ஆளெடுக்கும் சென்னை GCC, ஓசூர் EV ஆலைகளின் ஒரே பார்வைப் பட்டியல்.{% else %}One filterable index of company restructuring alongside Chennai GCCs and Hosur/Coimbatore plants actively hiring.{% endif %}</p>
+    </div>
+    <span class="lo-tool-go">{% icon "arrow-right" %}</span>
+  </a>
 </section>
 
 <!-- Interactive 48-Hour Checklist & 1-Page Printable PDF -->

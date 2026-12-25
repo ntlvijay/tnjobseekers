@@ -209,10 +209,12 @@
       <p>{% if ui_lang == "ta" %}நிறுவனப் பணிநீக்கச் செய்திகள், அனுபவக் கதைகள், செட்டில்மென்ட் கணக்கீடு, போலி HR சோதனை மற்றும் HR மாதிரி மின்னஞ்சல்கள்.{% else %}Company layoff briefings, community stories, final settlement calculator, fake HR check, and copy-paste HR emails.{% endif %}</p>
       <div class="rail-mini-links">
         <a href="{% lang_url 'pages:layoff-news-index' %}"><span>{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள்{% else %}Layoff News &amp; Briefings{% endif %}</span>{% icon "arrow-right" %}</a>
+        <a href="{% lang_url 'pages:layoff-tracker' %}"><span>{% if ui_lang == "ta" %}பணிநீக்கம் &amp; ஆளெடுப்பு டிராக்கர்{% else %}Layoff &amp; Hiring Tracker{% endif %}</span>{% icon "arrow-right" %}</a>
         <a href="{% lang_url 'stories:list' %}"><span>{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள்{% else %}Layoff Stories &amp; Comments{% endif %}</span>{% icon "arrow-right" %}</a>
         <a href="{% lang_url 'pages:layoff-settlement' %}"><span>{% if ui_lang == "ta" %}செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு{% else %}Settlement &amp; Savings Calculator{% endif %}</span>{% icon "arrow-right" %}</a>
+        <a href="{% lang_url 'pages:layoff-pf-calc' %}"><span>{% if ui_lang == "ta" %}PF எடுப்பு &amp; TDS கணக்கீடு{% else %}PF Withdrawal &amp; TDS Calculator{% endif %}</span>{% icon "arrow-right" %}</a>
+        <a href="{% lang_url 'pages:layoff-notice-buyout' %}"><span>{% if ui_lang == "ta" %}நோட்டீஸ் பைஅவுட் கணக்கீடு{% else %}Notice Period Buyout Calculator{% endif %}</span>{% icon "arrow-right" %}</a>
         <a href="{% lang_url 'pages:layoff-scam-check' %}"><span>{% if ui_lang == "ta" %}போலி வேலை / HR சோதனை{% else %}Fake Job / HR Check{% endif %}</span>{% icon "arrow-right" %}</a>
-        <a href="{% lang_url 'pages:layoff-decoder' %}"><span>{% if ui_lang == "ta" %}HR வார்த்தைகள் &amp; மாதிரி மெயில்{% else %}HR Words &amp; Sample Emails{% endif %}</span>{% icon "arrow-right" %}</a>
       </div>
       <a class="btn-hero-primary" href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவிக்குச் செல்க{% else %}Open Layoff Support{% endif %}</a>
     </section>

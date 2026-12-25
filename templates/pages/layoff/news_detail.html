@@ -8,6 +8,11 @@
 {% block og_description %}{{ article_summary }}{% endblock %}
 {% block twitter_description %}{{ article_summary }}{% endblock %}
 {% block og_type %}article{% endblock %}
+{% block og_image %}{{ page_og_image }}{% endblock %}
+{% block og_image_width %}1200{% endblock %}
+{% block og_image_height %}630{% endblock %}
+{% block og_image_alt %}{{ article_title }}{% endblock %}
+{% block twitter_image %}{{ page_og_image }}{% endblock %}
 {% block extra_head %}
 <meta property="article:published_time" content="{{ article.published }}">
 <meta property="article:section" content="{{ article.cat_en }}">
@@ -62,6 +67,9 @@
       <p>{{ para }}</p>
       {% endfor %}
     </section>
+    {% if forloop.counter == 2 %}
+      {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+    {% endif %}
     {% endfor %}
 
     {% if checklist %}
@@ -114,8 +122,8 @@
       </div>
       <div class="lo-hero-actions">
         <a class="btn-primary" href="{% lang_url 'stories:create' %}">{% icon "pen-line" %} <span>{% if ui_lang == "ta" %}உங்கள் கதையைப் பகிர்{% else %}Share Your Story{% endif %}</span></a>
-        <a class="btn-external" href="{% lang_url 'pages:layoff-settlement' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}செட்டில்மென்ட் கணக்கீடு{% else %}Settlement Calculator{% endif %}</span></a>
-        <a class="btn-external" href="{{ '/requests/new/?situation=immediate'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}வேலைத் தேவை பதிவு{% else %}Post Job Request{% endif %}</span></a>
+        <a class="btn-external" href="{% lang_url 'pages:layoff-pf-calc' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}PF &amp; TDS கணக்கீடு{% else %}PF &amp; TDS Calculator{% endif %}</span></a>
+        <a class="btn-external" href="{% lang_url 'pages:layoff-tracker' %}">{% icon "newspaper" %} <span>{% if ui_lang == "ta" %}பணிநீக்க டிராக்கர்{% else %}Layoff Tracker{% endif %}</span></a>
       </div>
     </section>
   </div>
