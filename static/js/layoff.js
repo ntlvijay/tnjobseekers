@@ -141,10 +141,13 @@
     });
   });
 
-  // 6. One-click copy scripts on /layoff/decoder/
+  // 6. One-click copy scripts on /layoff/decoder/ and /layoff/notice-buyout/
   document.querySelectorAll("[data-copy-script]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const text = btn.getAttribute("data-copy-script") || "";
+      const raw = btn.getAttribute("data-copy-script") || "";
+      const targetEl = raw && !/\s/.test(raw) ? document.getElementById(raw) : null;
+      const text = targetEl ? (targetEl.textContent || "").trim() : raw;
+      if (!text) return;
       const done = btn.getAttribute("data-copied") || "Copied ✓";
       const label = btn.querySelector("span") || btn;
       const prev = label.textContent;
@@ -154,21 +157,27 @@
           label.textContent = prev;
         }, 2000);
       };
+      const fallbackCopy = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          mark();
+        } catch (err) {
+          /* ignore */
+        }
+        ta.remove();
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(mark).catch(() => {});
+        navigator.clipboard.writeText(text).then(mark).catch(fallbackCopy);
         return;
       }
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        mark();
-      } catch (err) {
-        /* ignore */
-      }
-      ta.remove();
+      fallbackCopy();
     });
   });
 

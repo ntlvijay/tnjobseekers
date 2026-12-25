@@ -71,13 +71,13 @@ class PublicPageTests(TestCase):
         self.assertContains(home, 'aria-label="Menu"')
         self.assertContains(home, 'class="nav-drawer"')
         self.assertContains(home, 'class="nav-desktop"')
-        self.assertContains(home, "Post “I want a job”")
+        self.assertContains(home, "Post a Job Request")
         self.client.get("/lang/ta/?next=/")
         tamil = self.client.get("/")
         self.assertContains(tamil, 'aria-label="மொழி"')
         self.assertContains(tamil, 'aria-label="மெனு"')
         self.assertContains(tamil, 'data-lucide="menu"')
-        self.assertContains(tamil, "பதிவிடுக")
+        self.assertContains(tamil, "வேலைத் தேவை பதிவிடு")
         self.assertNotContains(tamil, 'aria-label="Language"')
 
     def test_tamil_switch(self):
@@ -96,7 +96,7 @@ class PublicPageTests(TestCase):
         self.assertEqual(back.status_code, 302)
         self.assertEqual(back["Location"], "/about/")
         about = self.client.get("/about/")
-        self.assertContains(about, "What this site is")
+        self.assertContains(about, "About வேலைPechu")
         self.assertContains(about, 'lang="en"')
         blocked = self.client.get("/lang/ta/?next=https://evil.example/")
         self.assertEqual(blocked.status_code, 302)
@@ -111,7 +111,7 @@ class PublicPageTests(TestCase):
         self.assertNotContains(about, "Job Search in TN")
         self.assertNotContains(about, "no public registration")
         privacy = self.client.get("/privacy/")
-        self.assertContains(privacy, "An account stores your name")
+        self.assertContains(privacy, "we store only your display name and email address")
         self.assertNotContains(privacy, "stores no job-seeker")
         self.client.get("/lang/ta/?next=/about/")
         tamil = self.client.get("/about/")
@@ -127,8 +127,8 @@ class PublicPageTests(TestCase):
 
         cache.clear()
         about = self.client.get("/about/")
-        self.assertContains(about, "Write to us")
-        self.assertContains(about, "Staff read this")
+        self.assertContains(about, "Contact Us")
+        self.assertContains(about, "only our team reads it")
         sent = self.client.post(
             "/about/",
             {
@@ -308,7 +308,7 @@ class ToolTests(TestCase):
         response = self.client.get(reverse("pages:ctc"), {"ctc": "360000", "pf": "12"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Annual CTC")
-        self.assertContains(response, "Estimate only, not advice")
+        self.assertContains(response, "Indicative estimate only")
         self.assertContains(response, "employer PF")
         self.assertContains(response, "28,560")
         self.assertNotContains(response, "Monthly CTC (INR)")
@@ -322,7 +322,7 @@ class ToolTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "38,200")
-        self.assertContains(response, "If variable is paid in full")
+        self.assertContains(response, "If variable bonus is paid in full")
         self.assertContains(response, "4,58,400")
         self.assertContains(response, "5,78,400")
         self.assertContains(response, "Variable: ₹1,20,000")

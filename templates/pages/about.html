@@ -13,12 +13,12 @@
   <div class="wrap">
     {% if ui_lang == "ta" %}
     <p class="section-kicker">வேலைPechu பற்றி</p>
-    <h1>இத்தளத்தின் நோக்கம் என்ன?</h1>
-    <p class="page-lead">வேலைப்பேச்சு என்பது தமிழ்நாட்டில் வேலை தேடும் இளைஞர்களுக்கான ஒரு சுயாதீன வழிகாட்டி தளம். அரசு இணையதளமோ வேலைவாய்ப்பு முகமையோ அல்ல.</p>
+    <h1>வேலைPechu பற்றி</h1>
+    <p class="page-lead">வேலைPechu என்பது தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வேலை சமூகம், பணிநீக்க உதவி மற்றும் வழிகாட்டி தளம் — அரசு இணையதளமோ வேலைவாய்ப்பு முகமையோ அல்ல.</p>
     {% else %}
     <p class="section-kicker">ABOUT VELAIPECHU</p>
-    <h1>What this site is</h1>
-    <p class="page-lead">Velaipechu is an independent job community and guide for people looking for work across Tamil Nadu — not a government site or placement agency.</p>
+    <h1>About வேலைPechu</h1>
+    <p class="page-lead">Velaipechu is an independent job community, layoff support hub, and free career tools platform for Tamil Nadu — not a government site or placement agency.</p>
     {% endif %}
   </div>
 </section>
@@ -38,6 +38,10 @@
         <p>வேலை தேடுபவர்கள் எளிய முறையில் கணக்கு தொடங்கி, தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டம் குறித்த விவரங்களைப் பொதுப்பார்வைக்கு பதிவிடலாம். பிற பயனர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>
       </section>
       <section class="info-card">
+        <h2>பணிநீக்க உதவி &amp; இலவச கருவிகள்</h2>
+        <p>நிறுவனப் பணிநீக்கச் செய்திகள், அனுபவக் கதைகள் (பெயர் மறைத்தும் பகிரலாம்), இறுதி செட்டில்மென்ட், PF &amp; TDS, நோட்டீஸ் பைஅவுட், CTC கணக்கீடு மற்றும் போலி வேலை சோதனை ஆகியவை முற்றிலும் இலவசமாகக் கிடைக்கின்றன.</p>
+      </section>
+      <section class="info-card">
         <h2>பயனர்கள் கவனிக்க வேண்டியவை</h2>
         <p>மாவட்டம் மற்றும் பணித்துறை வாரியாகத் தேடுங்கள். பதில்களைப் பொதுவில் எழுதுங்கள். பதிவில் தனிப்பட்ட விவரங்களைப் பகிர வேண்டாம். இந்தத் தளம் விண்ணப்பங்களை ஏற்பதோ அல்லது ரெஸ்யூம் கோப்புகளை சேமிப்பதோ இல்லை.</p>
         <p><a href="{% lang_url 'pages:disclaimer' %}">முழுப் பொறுப்புத் துறப்பு அறிக்கை →</a></p>
@@ -50,6 +54,10 @@
       <section class="info-card">
         <h2>Public job requests</h2>
         <p>Job seekers can create an account in a minute, post the kind of work they are looking for, and connect with helpful replies in public.</p>
+      </section>
+      <section class="info-card">
+        <h2>Layoff Support, News &amp; Free Calculators</h2>
+        <p>Alongside open job requests, we publish sourced company layoff briefings, host real Tamil Nadu layoff stories (with optional anonymous posting), and provide private calculators for final settlement, EPF/TDS, notice period buyout, CTC, and scam checks.</p>
       </section>
       <section class="info-card">
         <h2>How to stay safe here</h2>
@@ -65,8 +73,8 @@
       {% csrf_token %}
       {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
       <div>
-        <h2 id="write-to-us-title">{% if ui_lang == "ta" %}எங்களுக்கு எழுதுங்கள்{% else %}Write to us{% endif %}</h2>
-        <p class="section-note">{% if ui_lang == "ta" %}கருத்து அல்லது பரிந்துரை. பணியாளர்கள் மட்டும் இதைப் பார்ப்பார்கள். பொதுவில் இது தெரியாது.{% else %}Feedback or a suggestion. Staff read this. It does not appear on the public site.{% endif %}</p>
+        <h2 id="write-to-us-title">{% if ui_lang == "ta" %}எங்களுக்கு எழுதுங்கள்{% else %}Contact Us{% endif %}</h2>
+        <p class="section-note">{% if ui_lang == "ta" %}பரிந்துரை, திருத்தம் அல்லது புகார் உள்ளதா? தனிப்பட்ட செய்தியாக அனுப்புங்கள் — எங்கள் குழு மட்டுமே இதைப் பார்க்கும்.{% else %}Have a suggestion, correction, or issue to report? Send us a private note — only our team reads it.{% endif %}</p>
       </div>
       {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% endif %}
       <div>

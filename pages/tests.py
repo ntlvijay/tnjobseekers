@@ -55,7 +55,7 @@ class GuideTests(TestCase):
         self.assertContains(ctc, "Monthly vs annual CTC")
         self.assertContains(ctc, "ESI and tax")
         resume = self.client.get(reverse("pages:resume"))
-        self.assertContains(resume, "Walk-in vs email CV")
+        self.assertContains(resume, "Walk-in Interviews vs Email Applications")
         self.assertContains(resume, "No photo unless the employer asks")
 
 
@@ -578,6 +578,10 @@ class GoogleAuthAndRealisticSeedTests(TestCase):
                 u = User.objects.get(email="new.member@gmail.com")
                 self.assertEqual(u.first_name, "Surya")
                 self.assertFalse(u.has_usable_password())
+                # Google-only user should not be shown the local Password change nav link
+                stories_pg = self.client.get(reverse("stories:list"))
+                self.assertNotContains(stories_pg, reverse("password_change"))
+                self.assertContains(stories_pg, "/static/og/layoff-stories.jpg")
 
             self.client.logout()
 

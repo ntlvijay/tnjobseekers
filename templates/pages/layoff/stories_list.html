@@ -7,6 +7,11 @@
 {% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் பணிநீக்கத்தை எதிர்கொண்டவர்களின் உண்மை அனுபவங்கள், மீண்டு வந்த கதைகள் மற்றும் பொது ஆதரவுக் கருத்துகள். பெயரை மறைத்தும் பகிரலாம்.{% else %}Read real layoff stories, PIP experiences, and bounce-back journeys shared by people across Tamil Nadu. Post your story (anonymously if you prefer) and support others in the comments.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு ஊழியர்களின் உண்மை பணிநீக்க அனுபவங்கள் &amp; மீண்டு வந்த கதைகள்.{% else %}Real layoff stories, advice, and supportive public comments from Tamil Nadu job seekers.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு ஊழியர்களின் உண்மை பணிநீக்கக் கதைகள் &amp; பொது ஆதரவு.{% else %}Real layoff stories, advice, and supportive public comments from Tamil Nadu.{% endif %}{% endblock %}
+{% block og_image %}{{ page_og_image }}{% endblock %}
+{% block og_image_width %}1200{% endblock %}
+{% block og_image_height %}630{% endblock %}
+{% block og_image_alt %}Tamil Nadu Layoff Stories and Community Support — வேலைPechu{% endblock %}
+{% block twitter_image %}{{ page_og_image }}{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/layoff.css' %}">
 {% endblock %}

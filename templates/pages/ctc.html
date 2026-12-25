@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% load langlabel %}
 
-{% block title %}{% if ui_lang == "ta" %}ஆண்டு CTC கணக்கீடு — வேலைPechu{% else %}Annual CTC estimate — வேலைPechu{% endif %}{% endblock %}
-{% block og_title %}{% if ui_lang == "ta" %}ஆண்டு சம்பள (CTC) கணக்கீடு{% else %}Annual CTC estimate{% endif %}{% endblock %}
-{% block twitter_title %}{% if ui_lang == "ta" %}ஆண்டு சம்பள (CTC) கணக்கீடு{% else %}Annual CTC estimate{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}ஆண்டு CTC, நிலையான ஊதியம் மற்றும் மாறும் ஊதியத்திலிருந்து கையில் கிடைக்கும் தொகை. தோராய மதிப்பீடு மட்டுமே.{% else %}Rough in-hand from annual CTC, with fixed and variable pay. Estimate only, not advice.{% endif %}{% endblock %}
-{% block og_description %}{% if ui_lang == "ta" %}ஆண்டு CTC, நிலையான ஊதியம் மற்றும் மாறும் ஊதியத்திலிருந்து கையில் கிடைக்கும் தோராய சம்பளம்.{% else %}Rough monthly in-hand salary estimator from annual CTC, with fixed, variable, and PF breakdown.{% endif %}{% endblock %}
-{% block twitter_description %}{% if ui_lang == "ta" %}ஆண்டு CTC, நிலையான ஊதியம் மற்றும் மாறும் ஊதியத்திலிருந்து கையில் கிடைக்கும் தொகை.{% else %}Rough in-hand from annual CTC, with fixed and variable pay.{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}ஆண்டு CTC &amp; மாத சம்பள கணக்கீடு — வேலைPechu{% else %}Annual CTC to In-Hand Salary Calculator — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}ஆண்டு CTC &amp; மாத சம்பள கணக்கீடு{% else %}Annual CTC to In-Hand Salary Calculator{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}ஆண்டு CTC &amp; மாத சம்பள கணக்கீடு{% else %}Annual CTC to In-Hand Salary Calculator{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}ஆண்டு CTC, நிலையான ஊதியம் மற்றும் மாறும் ஊதியத்திலிருந்து மாதக் கைச் சம்பளத்தை இலவசமாகக் கணக்கிடுங்கள்.{% else %}Free India CTC to in-hand salary calculator showing monthly fixed pay, variable bonus, and employee PF estimate.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}ஆண்டு CTC-யிலிருந்து மாதம் கையில் கிடைக்கும் தோராய சம்பளத்தை உடனே கணக்கிடுங்கள்.{% else %}Estimate monthly in-hand salary from annual CTC with fixed pay, variable bonus, and employee PF breakdown.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}ஆண்டு CTC-யிலிருந்து மாதம் கையில் கிடைக்கும் தோராய சம்பளம்.{% else %}Estimate monthly in-hand salary from annual CTC with fixed, variable, and PF breakdown.{% endif %}{% endblock %}
 {% block structured_data %}
 {% if page_ld %}<script type="application/ld+json">{{ page_ld|safe }}</script>{% endif %}
 {% endblock %}
@@ -15,13 +15,13 @@
 <section class="vp-page-banner">
   <div class="wrap">
     {% if ui_lang == "ta" %}
-    <p class="section-kicker">இலவச சம்பளக் கருவி</p>
-    <h1>ஆண்டு சம்பள (CTC) கணக்கீடு</h1>
-    <p class="page-lead">இது தோராய மதிப்பீடு மட்டுமே; நிதி ஆலோசனையல்ல. வருமான வரி, தொழில் வரி, முதலாளர் PF மற்றும் பணிக்கொடை இதில் கழிக்கப்படவில்லை. மாதத்தில் கையில் கிடைக்கும் தொகை நிலையான ஊதியத்திலிருந்து ஊழியர் PF மட்டுமே கழித்துக் கணக்கிடப்படும். மாறும் ஊதியம் (போனஸ்/ஊக்கத்தொகை) வருடாந்திர மதிப்பீட்டில் தனியாகக் காட்டப்படும். ஊழியர் PF மாத நிலையான ஊதியத்தின் 40%-ஐ அடிப்படையாகக் கொண்டு கணக்கிடப்படும் (அதிகபட்ச வரம்பு ₹15,000).</p>
+    <p class="section-kicker">இலவச சம்பளக் கருவி · விவரங்கள் சேமிக்கப்படாது</p>
+    <h1>ஆண்டு CTC &amp; மாத சம்பள கணக்கீடு</h1>
+    <p class="page-lead">உங்கள் ஆண்டு CTC-யிலிருந்து மாதம் கையில் கிடைக்கும் தோராய சம்பளத்தையும் ஊழியர் PF பிடித்தத்தையும் (40% அடிப்படை, அதிகபட்சம் ₹15,000) கணக்கிடுங்கள். வருமான வரி, தொழில் வரி மற்றும் முதலாளர் PF இதில் கழிக்கப்படவில்லை.</p>
     {% else %}
-    <p class="section-kicker">FREE SALARY ESTIMATOR</p>
-    <h1>Annual CTC estimate</h1>
-    <p class="page-lead">Estimate only, not advice. Income tax, professional tax, employer PF, and gratuity are not deducted. Monthly in-hand is fixed pay minus employee PF only. Variable (bonus or incentive) is shown on the annual figure when you include it. Employee PF is estimated on 40% of monthly fixed pay, capped at ₹15,000.</p>
+    <p class="section-kicker">FREE SALARY CALCULATOR · NOTHING SAVED</p>
+    <h1>Annual CTC to In-Hand Salary Calculator</h1>
+    <p class="page-lead">Estimate monthly take-home pay from your annual CTC, including fixed pay, variable bonus, and employee PF (estimated on 40% of fixed pay, capped at ₹15,000/month). Indicative estimate only — excludes income tax, professional tax, employer PF, and gratuity.</p>
     {% endif %}
   </div>
 </section>
@@ -88,12 +88,12 @@
     {% endif %}
     <p class="meta-line">PF wage base: ₹{{ result.basic_guess }} at {{ result.pf_percent }}%</p>
     <p class="meta-line">Employee PF (monthly): ₹{{ result.employee_pf }}</p>
-    <p class="verified"><span>Rough monthly in-hand</span> <strong>₹{{ result.monthly_in_hand }}</strong></p>
-    <p class="meta-line">Rough annual in-hand from fixed: ₹{{ result.annual_in_hand }}</p>
+    <p class="verified"><span>Estimated monthly in-hand</span> <strong>₹{{ result.monthly_in_hand }}</strong></p>
+    <p class="meta-line">Estimated annual in-hand (fixed pay): ₹{{ result.annual_in_hand }}</p>
     {% if result.has_variable %}
-    <p class="meta-line">If variable is paid in full: ₹{{ result.annual_in_hand_with_variable }} a year</p>
+    <p class="meta-line">If variable bonus is paid in full: ₹{{ result.annual_in_hand_with_variable }} a year</p>
     {% endif %}
-    <p class="meta-line">Estimate only, not advice. Employer PF and gratuity in CTC are not cash in hand.</p>
+    <p class="meta-line">Indicative estimate only — employer PF and gratuity inside CTC are not paid as monthly cash.</p>
     {% endif %}
   </div>
   {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}

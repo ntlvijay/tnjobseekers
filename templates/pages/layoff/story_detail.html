@@ -8,6 +8,11 @@
 {% block og_description %}{{ meta_summary }}{% endblock %}
 {% block twitter_description %}{{ meta_summary }}{% endblock %}
 {% block og_type %}article{% endblock %}
+{% block og_image %}{{ page_og_image }}{% endblock %}
+{% block og_image_width %}1200{% endblock %}
+{% block og_image_height %}630{% endblock %}
+{% block og_image_alt %}{{ story.public_title }}{% endblock %}
+{% block twitter_image %}{{ page_og_image }}{% endblock %}
 {% block extra_head %}
 <meta property="article:published_time" content="{{ story.created_at|date:'c' }}">
 <meta property="article:modified_time" content="{{ story.updated_at|date:'c' }}">

@@ -74,7 +74,7 @@
         </nav>
         <a class="btn-primary header-post" href="{% lang_url 'seekers:create' %}">
           {% icon "plus-circle" %}
-          <span class="header-post-full">{% if ui_lang == "ta" %}பதிவிடுக{% else %}Post “I want a job”{% endif %}</span>
+          <span class="header-post-full">{% if ui_lang == "ta" %}வேலைத் தேவை பதிவிடு{% else %}Post a Job Request{% endif %}</span>
           <span class="header-post-short" aria-hidden="true">{% if ui_lang == "ta" %}பதிவிடு{% else %}Post{% endif %}</span>
         </a>
         <details class="nav-drawer">
@@ -126,13 +126,13 @@
       <nav class="footer-col" aria-label="{% if ui_lang == 'ta' %}பிரிவுகள்{% else %}Explore{% endif %}">
         <p class="footer-heading">{% if ui_lang == "ta" %}பிரிவுகள்{% else %}Explore{% endif %}</p>
         <div class="footer-links">
-          <a href="{% lang_url 'seekers:list' %}">{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job requests{% endif %}</a>
+          <a href="{% lang_url 'seekers:list' %}">{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job Requests{% endif %}</a>
           <a href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்டங்கள்{% else %}Districts{% endif %}</a>
-          <a href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff support{% endif %}</a>
-          <a href="{% lang_url 'pages:layoff-news-index' %}">{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள்{% else %}Layoff news{% endif %}</a>
-          <a href="{% lang_url 'pages:layoff-tracker' %}">{% if ui_lang == "ta" %}பணிநீக்க டிராக்கர்{% else %}Layoff tracker{% endif %}</a>
-          <a href="{% lang_url 'stories:list' %}">{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள்{% else %}Layoff stories{% endif %}</a>
-          <a href="{% lang_url 'pages:guide-index' %}">{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</a>
+          <a href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Support{% endif %}</a>
+          <a href="{% lang_url 'pages:layoff-news-index' %}">{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள்{% else %}Layoff News{% endif %}</a>
+          <a href="{% lang_url 'pages:layoff-tracker' %}">{% if ui_lang == "ta" %}பணிநீக்க டிராக்கர்{% else %}Layoff Tracker{% endif %}</a>
+          <a href="{% lang_url 'stories:list' %}">{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள்{% else %}Layoff Stories{% endif %}</a>
+          <a href="{% lang_url 'pages:guide-index' %}">{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Career Guides{% endif %}</a>
         </div>
       </nav>
       <nav class="footer-col" aria-label="{% if ui_lang == 'ta' %}கருவிகள் &amp; விதிகள்{% else %}Tools and Info{% endif %}">
@@ -144,8 +144,8 @@
           <a href="{% lang_url 'pages:resume' %}">{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume Checklist{% endif %}</a>
           <a href="{% lang_url 'pages:about' %}">{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</a>
           <a href="{% lang_url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Disclaimer{% endif %}</a>
-          <a href="{% lang_url 'pages:privacy' %}">{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை{% else %}Privacy{% endif %}</a>
-          <a href="{{ "/feed/"|localized:ui_lang }}">RSS</a>
+          <a href="{% lang_url 'pages:privacy' %}">{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை{% else %}Privacy Policy{% endif %}</a>
+          <a href="{{ "/feed/"|localized:ui_lang }}">{% if ui_lang == "ta" %}RSS ஊட்டம்{% else %}RSS Feed{% endif %}</a>
         </div>
       </nav>
     </div>

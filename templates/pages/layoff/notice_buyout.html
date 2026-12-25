@@ -166,7 +166,12 @@
       <p class="section-kicker">{% if ui_lang == "ta" %}நகலெடுத்து அனுப்பும் மின்னஞ்சல்{% else %}COPY-PASTE EMAIL SCRIPT{% endif %}</p>
       <h3>{% if ui_lang == "ta" %}நோட்டீஸ் குறைப்பு / புதிய நிறுவன பைஅவுட் கோரிக்கை{% else %}Request Early Release or Buyout Offset Against Unused Leave{% endif %}</h3>
     </div>
-    <button type="button" class="btn-primary" data-copy-script="buyout-script">{% icon "copy" %} <span>{% if ui_lang == "ta" %}நகலெடு{% else %}Copy email{% endif %}</span></button>
+    <button
+      type="button"
+      class="btn-primary"
+      data-copy-script="buyout-script"
+      data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது ✓{% else %}Copied ✓{% endif %}"
+    >{% icon "copy" %} <span>{% if ui_lang == "ta" %}நகலெடு{% else %}Copy email{% endif %}</span></button>
   </div>
   <pre class="lo-script-pre" id="buyout-script">Subject: Request for early release / adjustment of earned leave against notice period — [Your Name, Emp ID]
 

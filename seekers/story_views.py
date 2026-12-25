@@ -166,6 +166,7 @@ def story_list(request):
             "query_no_page": params.urlencode(),
             "crumbs": crumbs,
             "page_ld": page_ld,
+            "page_og_image": request.build_absolute_uri("/static/og/layoff-stories.jpg"),
         },
     )
 
@@ -194,7 +195,13 @@ def story_detail(request, slug):
             comment = form.save(commit=False)
             comment.story = story
             comment.author = request.user
-            comment.parent_id = form.cleaned_data.get("parent")
+            parent_id = form.cleaned_data.get("parent")
+            if parent_id and StoryComment.objects.filter(
+                pk=parent_id, story=story, parent__isnull=True
+            ).exists():
+                comment.parent_id = parent_id
+            else:
+                comment.parent_id = None
             try:
                 comment.save()
             except Exception as exc:
@@ -280,6 +287,7 @@ def story_detail(request, slug):
             "story_share": _story_share_payload(request, story, lang),
             "crumbs": crumbs,
             "page_ld": page_ld,
+            "page_og_image": request.build_absolute_uri("/static/og/layoff-stories.jpg"),
             "meta_summary": " ".join(story.public_body.split())[:155],
         },
     )

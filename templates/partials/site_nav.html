@@ -1,17 +1,19 @@
 {% load langlabel %}
 <nav class="nav-links" aria-label="{% if ui_lang == 'ta' %}முதன்மை வழிசெலுத்தல்{% else %}Main{% endif %}">
-  <a href="{% lang_url 'seekers:list' %}" {% if request.resolver_match and request.resolver_match.namespace == "seekers" and request.resolver_match.url_name == "list" %}aria-current="page"{% endif %}>{% icon "user-search" %}<span>{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job requests{% endif %}</span></a>
+  <a href="{% lang_url 'seekers:list' %}" {% if request.resolver_match and request.resolver_match.namespace == "seekers" and request.resolver_match.url_name == "list" %}aria-current="page"{% endif %}>{% icon "user-search" %}<span>{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job Requests{% endif %}</span></a>
   <a href="{% lang_url 'pages:district-index' %}" {% if request.resolver_match and request.resolver_match.url_name and "district" in request.resolver_match.url_name %}aria-current="page"{% endif %}>{% icon "map-pin" %}<span>{% if ui_lang == "ta" %}மாவட்டங்கள்{% else %}Districts{% endif %}</span></a>
-  <a href="{% lang_url 'pages:layoff-hub' %}" {% if request.resolver_match and request.resolver_match.namespace == "stories" or request.resolver_match and request.resolver_match.url_name and "layoff" in request.resolver_match.url_name %}aria-current="page"{% endif %}>{% icon "life-buoy" %}<span>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff support{% endif %}</span></a>
+  <a href="{% lang_url 'pages:layoff-hub' %}" {% if request.resolver_match and request.resolver_match.namespace == "stories" or request.resolver_match and request.resolver_match.url_name and "layoff" in request.resolver_match.url_name %}aria-current="page"{% endif %}>{% icon "life-buoy" %}<span>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Support{% endif %}</span></a>
   <a href="{% lang_url 'pages:guide-index' %}" {% if request.resolver_match and request.resolver_match.url_name == "guide-index" or request.resolver_match and request.resolver_match.url_name == "guide-detail" %}aria-current="page"{% endif %}>{% icon "book-open" %}<span>{% if ui_lang == "ta" %}வழிகாட்டிகள்{% else %}Guides{% endif %}</span></a>
   <a href="{% lang_url 'pages:ctc' %}" {% if request.resolver_match and request.resolver_match.url_name == "ctc" %}aria-current="page"{% endif %}>{% icon "calculator" %}<span>CTC</span></a>
   <a href="{% lang_url 'pages:resume' %}" {% if request.resolver_match and request.resolver_match.url_name == "resume" %}aria-current="page"{% endif %}>{% icon "file-text" %}<span>{% if ui_lang == "ta" %}ரெஸ்யூம்{% else %}Resume{% endif %}</span></a>
   <a class="nav-drawer-only" href="{% lang_url 'pages:about' %}" {% if request.resolver_match and request.resolver_match.url_name == "about" %}aria-current="page"{% endif %}>{% icon "info" %}<span>{% if ui_lang == "ta" %}எங்களைப் பற்றி{% else %}About{% endif %}</span></a>
-  <a class="nav-drawer-only nav-drawer-cta" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %}<span>{% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</span></a>
+  <a class="nav-drawer-only nav-drawer-cta" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %}<span>{% if ui_lang == "ta" %}வேலைத் தேவை பதிவிடு{% else %}Post a Job Request{% endif %}</span></a>
 </nav>
 <nav class="nav-links nav-account" aria-label="{% if ui_lang == 'ta' %}கணக்கு நிர்வாகம்{% else %}Account{% endif %}">
   {% if user.is_authenticated %}
+  {% if user.has_usable_password %}
   <a href="{% url 'password_change' %}">{% if ui_lang == "ta" %}கடவுச்சொல்{% else %}Password{% endif %}</a>
+  {% endif %}
   <form method="post" action="{% url 'logout' %}" class="logout-form">
     {% csrf_token %}
     <button type="submit" class="link-button">{% if ui_lang == "ta" %}வெளியேறுக{% else %}Log out{% endif %}</button>

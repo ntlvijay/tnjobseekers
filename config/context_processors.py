@@ -19,7 +19,7 @@ def show_ad_slots(request):
     path = request.path
     if path.startswith("/accounts/") or path.startswith("/admin/") or path.startswith("/health/"):
         return False
-    if path in {"/disclaimer/", "/privacy/", "/requests/new/"}:
+    if path in {"/disclaimer/", "/privacy/", "/requests/new/", "/layoff/stories/new/"}:
         return False
     if path.endswith("/report/") or path.endswith("/edit/") or path.endswith("/delete/"):
         return False

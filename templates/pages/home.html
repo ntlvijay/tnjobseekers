@@ -22,7 +22,7 @@
         <p class="lede">Post the work you need, track company layoffs and GCC hiring, read real Tamil Nadu stories, and use free PF, settlement &amp; salary tools — zero agency fees, built for <strong lang="ta">நம்ம தமிழ் மக்கள்</strong>.</p>
         {% endif %}
         <div class="hero-actions">
-          <a class="btn-hero-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</span></a>
+          <a class="btn-hero-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}வேலைத் தேவை பதிவிடு{% else %}Post a Job Request{% endif %}</span></a>
           <a class="btn-hero-ghost" href="{% lang_url 'pages:layoff-hub' %}">{% icon "life-buoy" %} <span>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Support{% endif %}</span></a>
         </div>
       </div>
@@ -83,8 +83,8 @@
     <section aria-label="{% if ui_lang == 'ta' %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent job requests{% endif %}">
       <header class="section-head">
         <div>
-          <h2>{% if ui_lang == "ta" %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent job requests{% endif %}</h2>
-          <p class="section-note">{% if ui_lang == "ta" %}பொதுப் பதிவுகள். பதில்களும் பொதுவில் இருக்கும்.{% else %}Public posts from Tamil Nadu job seekers. Replies stay public.{% endif %}</p>
+          <h2>{% if ui_lang == "ta" %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent Job Requests{% endif %}</h2>
+          <p class="section-note">{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் பொதுப் பதிவுகள் — தெரிந்த வாய்ப்பைப் பொதுவில் பகிரலாம்.{% else %}Open job requests across Tamil Nadu — reply publicly to share a lead.{% endif %}</p>
         </div>
         <a class="section-link" href="{% lang_url 'seekers:list' %}">{% if ui_lang == "ta" %}அனைத்தும்{% else %}See all{% endif %} {% icon "arrow-right" %}</a>
       </header>
@@ -182,7 +182,7 @@
 
     <section class="panel">
       <header class="section-head">
-        <h2>{% if ui_lang == "ta" %}இத்தளத்தை எவ்வாறு பயன்படுத்துவது?{% else %}How to use this guide{% endif %}</h2>
+        <h2>{% if ui_lang == "ta" %}வேலைPechu எவ்வாறு செயல்படுகிறது?{% else %}How வேலைPechu Works{% endif %}</h2>
       </header>
       <ol class="step-grid">
         {% if ui_lang == "ta" %}

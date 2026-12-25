@@ -32,7 +32,9 @@ def client_ip(request):
 
 
 def _identity(request, action):
-    if action in {"post", "comment"} and getattr(request.user, "is_authenticated", False):
+    if action in {"post", "comment", "story", "story_comment", "story_react"} and getattr(
+        request.user, "is_authenticated", False
+    ):
         return f"{action}:u{request.user.pk}"
     return f"{action}:ip{client_ip(request)}"
 
