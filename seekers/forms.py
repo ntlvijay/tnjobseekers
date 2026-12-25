@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 
 from moderation.models import ContentReport
 from pages.language import phrase
-from seekers.models import Comment, JobRequest
+from seekers.models import Comment, JobRequest, LayoffStory, StoryComment
 
 
 class RegisterForm(UserCreationForm):
@@ -127,4 +127,62 @@ class ReportForm(forms.Form):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs.setdefault("class", "control")
+
+
+class LayoffStoryForm(forms.ModelForm):
+    class Meta:
+        model = LayoffStory
+        fields = ("title", "sector", "district", "stage", "company_or_sector", "body", "is_anonymous")
+        widgets = {
+            "title": forms.TextInput(attrs={"class": "control", "maxlength": 160}),
+            "sector": forms.Select(attrs={"class": "control"}),
+            "district": forms.Select(attrs={"class": "control"}),
+            "stage": forms.Select(attrs={"class": "control"}),
+            "company_or_sector": forms.TextInput(attrs={"class": "control", "maxlength": 80}),
+            "body": forms.Textarea(attrs={"class": "control", "rows": 8, "maxlength": 6000}),
+        }
+
+    def clean_title(self):
+        val = (self.cleaned_data.get("title") or "").strip()
+        if len(val) < 10:
+            raise forms.ValidationError(
+                phrase("Write a clear headline (at least 10 characters).", "தெளிவான தலைப்பை எழுதுங்கள் (குறைந்தது 10 எழுத்துகள்).")
+            )
+        return val
+
+    def clean_body(self):
+        val = (self.cleaned_data.get("body") or "").strip()
+        if len(val) < 40:
+            raise forms.ValidationError(
+                phrase("Share a bit more detail (at least 40 characters) so others can learn or help.", "மற்றவர்களுக்குப் பயன்படும் வகையில் குறைந்தது 40 எழுத்துகளில் உங்கள் அனுபவத்தைப் பகிருங்கள்.")
+            )
+        return val
+
+
+class StoryCommentForm(forms.ModelForm):
+    parent = forms.IntegerField(required=False, widget=forms.HiddenInput)
+
+    class Meta:
+        model = StoryComment
+        fields = ("body",)
+        widgets = {
+            "body": forms.Textarea(
+                attrs={
+                    "class": "control thread-input",
+                    "rows": 2,
+                    "maxlength": 2000,
+                    "autocomplete": "off",
+                    "required": True,
+                }
+            )
+        }
+
+    def clean_body(self):
+        body = (self.cleaned_data.get("body") or "").strip()
+        if not body:
+            raise forms.ValidationError(phrase("Write a comment first.", "முதலில் ஒரு கருத்தை எழுதுங்கள்."))
+        return body
+
+    def clean_parent(self):
+        return self.cleaned_data.get("parent") or None
 

@@ -1,10 +1,24 @@
 from django.contrib import admin
 
-from seekers.models import Comment, CommentReaction, JobRequest, ThreadTyping
+from seekers.models import (
+    Comment,
+    CommentReaction,
+    JobRequest,
+    LayoffStory,
+    StoryComment,
+    StoryReaction,
+    ThreadTyping,
+)
 
 
 class CommentInline(admin.TabularInline):
     model = Comment
+    extra = 0
+    readonly_fields = ("author", "parent", "body", "created_at")
+
+
+class StoryCommentInline(admin.TabularInline):
+    model = StoryComment
     extra = 0
     readonly_fields = ("author", "parent", "body", "created_at")
 
@@ -32,3 +46,23 @@ class CommentReactionAdmin(admin.ModelAdmin):
 @admin.register(ThreadTyping)
 class ThreadTypingAdmin(admin.ModelAdmin):
     list_display = ("job_request", "user", "updated_at")
+
+
+@admin.register(LayoffStory)
+class LayoffStoryAdmin(admin.ModelAdmin):
+    list_display = ("title", "author", "district", "sector", "stage", "is_anonymous", "created_at")
+    list_filter = ("sector", "stage", "district", "is_anonymous")
+    search_fields = ("title", "company_or_sector", "body", "author__email")
+    readonly_fields = ("slug", "created_at", "updated_at")
+    inlines = [StoryCommentInline]
+
+
+@admin.register(StoryComment)
+class StoryCommentAdmin(admin.ModelAdmin):
+    list_display = ("story", "author", "parent", "created_at")
+    search_fields = ("body", "author__email")
+
+
+@admin.register(StoryReaction)
+class StoryReactionAdmin(admin.ModelAdmin):
+    list_display = ("story", "user", "emoji", "created_at")

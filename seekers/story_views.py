@@ -1,0 +1,412 @@
+"""Views for user-submitted Layoff Stories + public comments & supportive reactions."""
+
+from urllib.parse import quote
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Count, Prefetch, Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.cache import patch_vary_headers
+from django.views.decorators.http import require_POST
+
+from listings.choices import District
+from moderation.ratelimit import allow_rate
+from pages.language import current_lang
+from pages.seo import (
+    SITE_NAME,
+    breadcrumb_ld,
+    choice_label,
+    dumps_ld,
+    localize_path,
+    origin,
+)
+from seekers.forms import LayoffStoryForm, StoryCommentForm
+from seekers.models import (
+    STORY_REACTION_EMOJIS,
+    LayoffStory,
+    StoryComment,
+    StoryReaction,
+)
+from seekers.thread import relative_time
+
+
+def _say(request, en, ta):
+    return ta if current_lang(request) == "ta" else en
+
+
+def _story_crumbs(request, lang, current_name=None):
+    crumbs = [
+        {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
+        {
+            "name": "பணிநீக்க உதவி" if lang == "ta" else "Layoff Support",
+            "url": request.build_absolute_uri(reverse("pages:layoff-hub")),
+        },
+        {
+            "name": "பணிநீக்கக் கதைகள்" if lang == "ta" else "Layoff Stories",
+            "url": request.build_absolute_uri(reverse("stories:list")),
+        },
+    ]
+    if current_name:
+        crumbs.append({"name": current_name, "url": request.build_absolute_uri(request.path)})
+    return crumbs
+
+
+def _story_share_payload(request, story, lang):
+    url = request.build_absolute_uri(localize_path(story.get_absolute_url(), lang))
+    place = choice_label(story.get_district_display(), lang)
+    if lang == "ta":
+        text = f"{story.public_title} ({place}) — வேலைPechu பணிநீக்கக் கதை: {url}"
+    else:
+        text = f"{story.public_title} ({place}) — Read & support on வேலைPechu: {url}"
+    return {
+        "url": url,
+        "title": story.public_title,
+        "text": text,
+        "social": text,
+        "whatsapp": "https://api.whatsapp.com/send?text=" + quote(text),
+        "linkedin": "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(url, safe=""),
+    }
+
+
+def _story_reactions_summary(story, user):
+    counts = {emoji: 0 for emoji in STORY_REACTION_EMOJIS}
+    mine = set()
+    for row in story.reactions.all():
+        if row.emoji in counts:
+            counts[row.emoji] += 1
+            if user.is_authenticated and row.user_id == user.id:
+                mine.add(row.emoji)
+    labels = {
+        "🤝": ("Stay strong", "உறுதியாக இருங்கள்"),
+        "❤️": ("Support", "ஆதரவு"),
+        "🙏": ("Helpful", "பயனுள்ளது"),
+    }
+    return [
+        {
+            "emoji": emoji,
+            "count": counts[emoji],
+            "mine": emoji in mine,
+            "label_en": labels[emoji][0],
+            "label_ta": labels[emoji][1],
+        }
+        for emoji in STORY_REACTION_EMOJIS
+    ]
+
+
+def story_list(request):
+    lang = current_lang(request)
+    stage = (request.GET.get("stage") or "").strip()
+    sector = (request.GET.get("sector") or "").strip()
+    district = (request.GET.get("district") or "").strip()
+    q = (request.GET.get("q") or "").strip()[:80]
+
+    valid_stages = {val for val, _ in LayoffStory.Stage.choices}
+    valid_sectors = {val for val, _ in LayoffStory.Sector.choices}
+    valid_districts = {val for val, _ in District.choices}
+    if stage not in valid_stages:
+        stage = ""
+    if sector not in valid_sectors:
+        sector = ""
+    if district not in valid_districts:
+        district = ""
+
+    qs = (
+        LayoffStory.objects.select_related("author")
+        .annotate(
+            comment_count=Count("comments", distinct=True),
+            reaction_count=Count("reactions", distinct=True),
+        )
+        .order_by("-created_at", "-pk")
+    )
+    if stage:
+        qs = qs.filter(stage=stage)
+    if sector:
+        qs = qs.filter(sector=sector)
+    if district:
+        qs = qs.filter(district=district)
+    if q:
+        for token in q.split()[:6]:
+            qs = qs.filter(
+                Q(title__icontains=token)
+                | Q(body__icontains=token)
+                | Q(company_or_sector__icontains=token)
+            )
+
+    paginator = Paginator(qs, 12)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
+
+    crumbs = _story_crumbs(request, lang)
+    collection_ld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Tamil Nadu Layoff Stories & Community Support",
+        "url": request.build_absolute_uri(request.path),
+        "inLanguage": ["en", "ta"],
+    }
+    page_ld = dumps_ld({"@context": "https://schema.org", "@graph": [collection_ld, breadcrumb_ld(request, crumbs)]})
+
+    return render(
+        request,
+        "pages/layoff/stories_list.html",
+        {
+            "layoff_tab": "stories",
+            "page_obj": page_obj,
+            "stages": LayoffStory.Stage.choices,
+            "sectors": LayoffStory.Sector.choices,
+            "districts": District.choices,
+            "selected_stage": stage,
+            "selected_sector": sector,
+            "selected_district": district,
+            "search_q": q,
+            "query_no_page": params.urlencode(),
+            "crumbs": crumbs,
+            "page_ld": page_ld,
+        },
+    )
+
+
+def story_detail(request, slug):
+    lang = current_lang(request)
+    story = get_object_or_404(
+        LayoffStory.objects.select_related("author").prefetch_related("reactions"),
+        slug=slug,
+    )
+    form = StoryCommentForm(request.POST or None)
+
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect(f"{reverse('login')}?next={request.path}")
+        if not allow_rate(request, "story_comment"):
+            form.add_error(
+                None,
+                _say(
+                    request,
+                    "Too many replies right now. Wait a minute and try again.",
+                    "அதிக பதில்கள் அனுப்பப்பட்டுவிட்டன. ஒரு நிமிடம் கழித்து மீண்டும் முயலவும்.",
+                ),
+            )
+        elif form.is_valid():
+            comment = form.save(commit=False)
+            comment.story = story
+            comment.author = request.user
+            comment.parent_id = form.cleaned_data.get("parent")
+            try:
+                comment.save()
+            except Exception as exc:
+                if hasattr(exc, "message_dict"):
+                    for field, errs in exc.message_dict.items():
+                        for msg in errs:
+                            form.add_error(field if field in form.fields else None, msg)
+                else:
+                    form.add_error(None, str(exc))
+            else:
+                messages.success(
+                    request,
+                    _say(request, "Your comment has been posted.", "உங்கள் கருத்து பதிவிடப்பட்டது."),
+                )
+                return redirect(localize_path(story.get_absolute_url(), lang) + f"#story-comment-{comment.pk}")
+
+    top_comments = list(
+        story.comments.filter(parent__isnull=True)
+        .select_related("author")
+        .prefetch_related(
+            Prefetch(
+                "replies",
+                queryset=StoryComment.objects.select_related("author").order_by("created_at"),
+            )
+        )
+        .order_by("created_at")
+    )
+    total_comments = sum(1 + len(c.replies.all()) for c in top_comments)
+
+    def _pack(c):
+        return {
+            "id": c.pk,
+            "author_name": c.author_name,
+            "initials": c.initials,
+            "avatar": c.avatar_hex,
+            "body": c.public_body,
+            "created_iso": c.created_at.isoformat(),
+            "created_label": relative_time(c.created_at, lang),
+            "mine": request.user.is_authenticated and c.author_id == request.user.id,
+            "delete_url": reverse("stories:comment-delete", args=[c.pk])
+            if request.user.is_authenticated and c.author_id == request.user.id
+            else "",
+            "replies": [_pack(r) for r in c.replies.all()] if c.parent_id is None else [],
+        }
+
+    comment_nodes = [_pack(c) for c in top_comments]
+    related_stories = list(
+        LayoffStory.objects.select_related("author")
+        .annotate(comment_count=Count("comments", distinct=True))
+        .exclude(pk=story.pk)
+        .order_by("-created_at")[:3]
+    )
+
+    crumbs = _story_crumbs(request, lang, story.public_title)
+    url = request.build_absolute_uri(story.get_absolute_url())
+    forum_ld = {
+        "@context": "https://schema.org",
+        "@type": "DiscussionForumPosting",
+        "headline": story.public_title,
+        "text": " ".join(story.public_body.split()),
+        "url": url,
+        "mainEntityOfPage": url,
+        "datePublished": story.created_at.isoformat(),
+        "dateModified": story.updated_at.isoformat(),
+        "author": {"@type": "Person", "name": story.author_name},
+        "commentCount": total_comments,
+        "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{origin(request)}/"},
+        "inLanguage": ["en", "ta"],
+    }
+    page_ld = dumps_ld({"@context": "https://schema.org", "@graph": [forum_ld, breadcrumb_ld(request, crumbs)]})
+
+    response = render(
+        request,
+        "pages/layoff/story_detail.html",
+        {
+            "layoff_tab": "stories",
+            "story": story,
+            "form": form,
+            "comments": comment_nodes,
+            "total_comments": total_comments,
+            "reactions": _story_reactions_summary(story, request.user),
+            "related_stories": related_stories,
+            "story_share": _story_share_payload(request, story, lang),
+            "crumbs": crumbs,
+            "page_ld": page_ld,
+            "meta_summary": " ".join(story.public_body.split())[:155],
+        },
+    )
+    response["Cache-Control"] = "private, no-cache"
+    patch_vary_headers(response, ("Cookie",))
+    return response
+
+
+@login_required
+def story_create(request):
+    lang = current_lang(request)
+    form = LayoffStoryForm(request.POST or None)
+    if request.method == "POST":
+        if not allow_rate(request, "story"):
+            form.add_error(
+                None,
+                _say(
+                    request,
+                    "Too many stories posted right now. Please try again later.",
+                    "அதிக பதிவுகள் அனுப்பப்பட்டுவிட்டன. சிறிது நேரம் கழித்து முயலவும்.",
+                ),
+            )
+        elif form.is_valid():
+            story = form.save(commit=False)
+            story.author = request.user
+            story.save()
+            messages.success(
+                request,
+                _say(request, "Your layoff story is now live.", "உங்கள் பணிநீக்கக் கதை பதிவிடப்பட்டது."),
+            )
+            return redirect(localize_path(story.get_absolute_url(), lang))
+    crumbs = _story_crumbs(request, lang, "கதையைப் பகிர்" if lang == "ta" else "Share Your Story")
+    return render(
+        request,
+        "pages/layoff/story_form.html",
+        {"layoff_tab": "stories", "form": form, "editing": False, "crumbs": crumbs},
+    )
+
+
+@login_required
+def story_edit(request, slug):
+    lang = current_lang(request)
+    story = get_object_or_404(LayoffStory, slug=slug, author=request.user)
+    form = LayoffStoryForm(request.POST or None, instance=story)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(
+            request,
+            _say(request, "Your story has been updated.", "உங்கள் கதை புதுப்பிக்கப்பட்டது."),
+        )
+        return redirect(localize_path(story.get_absolute_url(), lang))
+    crumbs = _story_crumbs(request, lang, "கதையைத் திருத்துக" if lang == "ta" else "Edit Story")
+    return render(
+        request,
+        "pages/layoff/story_form.html",
+        {"layoff_tab": "stories", "form": form, "editing": True, "story": story, "crumbs": crumbs},
+    )
+
+
+@login_required
+def story_delete(request, slug):
+    lang = current_lang(request)
+    story = get_object_or_404(LayoffStory, slug=slug, author=request.user)
+    if request.method == "POST":
+        story.delete()
+        messages.success(
+            request,
+            _say(request, "Your story has been deleted.", "உங்கள் கதை நீக்கப்பட்டது."),
+        )
+        return redirect(localize_path(reverse("stories:list"), lang))
+    return render(
+        request,
+        "requests/confirm_delete.html",
+        {
+            "heading_en": "Delete this layoff story?",
+            "heading_ta": "இந்தப் பணிநீக்கக் கதையை நீக்கவா?",
+            "label": story.public_title,
+            "action": reverse("stories:delete", args=[story.slug]),
+            "cancel": localize_path(story.get_absolute_url(), lang),
+        },
+    )
+
+
+@require_POST
+def story_react(request, slug):
+    lang = current_lang(request)
+    if not request.user.is_authenticated:
+        if "application/json" in (request.headers.get("Accept") or ""):
+            return JsonResponse({"error": "login_required"}, status=401)
+        return redirect(f"{reverse('login')}?next={reverse('stories:detail', args=[slug])}")
+    story = get_object_or_404(LayoffStory, slug=slug)
+    if not allow_rate(request, "story_react"):
+        return JsonResponse({"error": "rate_limited"}, status=429)
+    emoji = (request.POST.get("emoji") or "").strip()
+    if emoji not in STORY_REACTION_EMOJIS:
+        return redirect(localize_path(story.get_absolute_url(), lang))
+    existing = StoryReaction.objects.filter(story=story, user=request.user, emoji=emoji).first()
+    if existing:
+        existing.delete()
+    else:
+        StoryReaction.objects.create(story=story, user=request.user, emoji=emoji)
+    if "application/json" in (request.headers.get("Accept") or ""):
+        story = LayoffStory.objects.prefetch_related("reactions").get(pk=story.pk)
+        return JsonResponse({"ok": True, "reactions": _story_reactions_summary(story, request.user)})
+    return redirect(localize_path(story.get_absolute_url(), lang) + "#story-reactions")
+
+
+@login_required
+def story_comment_delete(request, pk):
+    lang = current_lang(request)
+    comment = get_object_or_404(StoryComment.objects.select_related("story"), pk=pk, author=request.user)
+    story_url = localize_path(comment.story.get_absolute_url(), lang)
+    if request.method == "POST":
+        comment.delete()
+        messages.success(
+            request,
+            _say(request, "Comment deleted.", "கருத்து நீக்கப்பட்டது."),
+        )
+        return redirect(story_url + "#story-comments")
+    return render(
+        request,
+        "requests/confirm_delete.html",
+        {
+            "heading_en": "Delete this comment?",
+            "heading_ta": "இந்தக் கருத்தை நீக்கவா?",
+            "label": comment.public_body[:160],
+            "action": reverse("stories:comment-delete", args=[comment.pk]),
+            "cancel": story_url + "#story-comments",
+        },
+    )

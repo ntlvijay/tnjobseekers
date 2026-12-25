@@ -47,6 +47,7 @@ urlpatterns = [
         name="password_change_done",
     ),
     path("requests/", include("seekers.urls")),
+    path("layoff/stories/", include("seekers.story_urls")),
     path("listings/", include("listings.urls")),
     path("", include("pages.urls")),
     path("", page_views.home, name="home"),

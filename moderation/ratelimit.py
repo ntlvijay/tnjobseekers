@@ -16,6 +16,9 @@ LIMITS = {
     "report": (12, 3600),
     "typing": (30, 60),
     "scam": (20, 600),
+    "story": (5, 3600),
+    "story_comment": (20, 600),
+    "story_react": (40, 60),
 }
 
 

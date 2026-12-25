@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% load langlabel static %}
 
-{% block title %}வேலைPechu — Tamil Nadu Jobs &amp; Job Requests{% endblock %}
-{% block og_title %}வேலைPechu — Tamil Nadu Jobs &amp; Career Discussion{% endblock %}
-{% block twitter_title %}வேலைPechu — Tamil Nadu Jobs &amp; Career Discussion{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}சென்னை, கோவை, மதுரை, திருச்சி, சேலம் உட்பட தமிழ்நாடு முழுவதும் வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணியைப் பதிவிடலாம். பதில்கள் பொதுவில் இருக்கும்.{% else %}Looking for a job in Chennai, Coimbatore, Madurai, Trichy, Salem, or anywhere in Tamil Nadu? Post what you need and get public replies for free.{% endif %}{% endblock %}
-{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் வேலை தேடுபவர்களின் பொது வேலைத் தேவைகள் மற்றும் பதில்கள்.{% else %}Free public job requests, salary tools, and career help across Tamil Nadu.{% endif %}{% endblock %}
-{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் வேலை தேடுபவர்களுக்கான பொதுப் பலகை &amp; வழிகாட்டி.{% else %}Free public job requests, salary tools, and layoff help across Tamil Nadu.{% endif %}{% endblock %}
+{% block title %}வேலைPechu — Tamil Nadu Jobs, Job Requests &amp; Layoff Support{% endblock %}
+{% block og_title %}வேலைPechu — Tamil Nadu Jobs, Layoff News &amp; Career Discussion{% endblock %}
+{% block twitter_title %}வேலைPechu — Tamil Nadu Jobs &amp; Layoff Support{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}சென்னை, கோவை, மதுரை, திருச்சி, சேலம் உட்பட தமிழ்நாடு முழுவதும் வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணியைப் பதிவிடலாம். பணிநீக்கச் செய்திகள், அனுபவக் கதைகள் மற்றும் இலவச கருவிகள்.{% else %}Looking for a job in Chennai, Coimbatore, Madurai, Trichy, Salem, or anywhere in Tamil Nadu? Post what you need, read layoff news &amp; stories, and use free salary and settlement tools.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் வேலைத் தேவைகள், பணிநீக்கச் செய்திகள், அனுபவக் கதைகள் மற்றும் பொதுப் பதில்கள்.{% else %}Free public job requests, layoff news &amp; community stories, and salary tools across Tamil Nadu.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாடு வேலைத் தேவைகள், பணிநீக்கச் செய்திகள் &amp; ஆதரவு.{% else %}Free public job requests, layoff news, community stories, and salary tools across Tamil Nadu.{% endif %}{% endblock %}
 
 {% block page_hero %}
 <section class="vp-hero">
@@ -19,11 +19,11 @@
         <p class="lede">வேலை தேடுவோர் தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டத்தைப் பகிரலாம். நிறுவன விவரம் தெரிந்தவர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>
         {% else %}
         <h1>Looking for a job in Tamil Nadu?<br><span class="hero-em">Post what you need.</span></h1>
-        <p class="lede">A free, open job board and career guide for <strong lang="ta">நம்ம தமிழ் மக்கள்</strong> across Tamil Nadu — zero agency fees, public replies only.</p>
+        <p class="lede">A free, open job board, layoff support hub, and career guide for <strong lang="ta">நம்ம தமிழ் மக்கள்</strong> across Tamil Nadu — zero agency fees, public replies only.</p>
         {% endif %}
         <div class="hero-actions">
           <a class="btn-hero-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}வேலைத் தேவையைப் பதிவிடுக{% else %}Post “I want a job”{% endif %}</span></a>
-          <a class="btn-hero-ghost" href="{% lang_url 'pages:layoff-hub' %}">{% icon "life-buoy" %} <span>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Help &amp; Tools{% endif %}</span></a>
+          <a class="btn-hero-ghost" href="{% lang_url 'pages:layoff-hub' %}">{% icon "life-buoy" %} <span>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Support{% endif %}</span></a>
         </div>
       </div>
 
@@ -34,27 +34,27 @@
           <span class="vp-pillar"><span class="vp-pillar-dot" aria-hidden="true"></span> {% if ui_lang == "ta" %}ரெஸ்யூம் ஏற்றம் இல்லை{% else %}No CV Uploads{% endif %}</span>
         </div>
         <div class="vp-hero-shortcuts">
-          <a class="vp-shortcut vp-shortcut--warm" href="{% lang_url 'pages:layoff-settlement' %}">
-            <span class="vp-shortcut-icon">{% icon "calculator" %}</span>
+          <a class="vp-shortcut vp-shortcut--warm" href="{% lang_url 'pages:layoff-news-index' %}">
+            <span class="vp-shortcut-icon">{% icon "newspaper" %}</span>
             <span class="vp-shortcut-copy">
-              <strong>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; கிராஜுவிட்டி{% else %}Final Settlement &amp; Gratuity{% endif %}</strong>
-              <span>{% if ui_lang == "ta" %}நோட்டீஸ் சம்பளம், விடுப்புப் பணம் &amp; சேமிப்பு கணக்கீடு{% else %}Notice pay, unused leave cash &amp; monthly savings{% endif %}</span>
+              <strong>{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் &amp; நிறுவனங்கள்{% else %}Layoff News &amp; Company Briefings{% endif %}</strong>
+              <span>{% if ui_lang == "ta" %}TCS, Infosys, Wipro, Amazon, OMR &amp; PF விதிகள்{% else %}TCS, Infosys, Wipro, Amazon, startups &amp; PF rules{% endif %}</span>
             </span>
             <span class="vp-shortcut-arrow">{% icon "arrow-right" %}</span>
           </a>
-          <a class="vp-shortcut vp-shortcut--rose" href="{% lang_url 'pages:layoff-scam-check' %}">
-            <span class="vp-shortcut-icon">{% icon "shield-alert" %}</span>
+          <a class="vp-shortcut" href="{% lang_url 'stories:list' %}">
+            <span class="vp-shortcut-icon">{% icon "pen-line" %}</span>
             <span class="vp-shortcut-copy">
-              <strong>{% if ui_lang == "ta" %}போலி வேலை / HR சோதனை{% else %}Fake Job / HR Check{% endif %}</strong>
-              <span>{% if ui_lang == "ta" %}WhatsApp அல்லது மெயில் வேலை செய்தியை உடனே சோதி{% else %}Spot fee traps &amp; fake Gmail HR messages fast{% endif %}</span>
+              <strong>{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள் &amp; ஆதரவு{% else %}Layoff Stories &amp; Support{% endif %}</strong>
+              <span>{% if ui_lang == "ta" %}உண்மை அனுபவங்களைப் படியுங்கள், பெயரை மறைத்தும் பகிரலாம்{% else %}Read real journeys, comment, or share anonymously{% endif %}</span>
             </span>
             <span class="vp-shortcut-arrow">{% icon "arrow-right" %}</span>
           </a>
-          <a class="vp-shortcut" href="{% lang_url 'pages:ctc' %}">
+          <a class="vp-shortcut vp-shortcut--rose" href="{% lang_url 'pages:layoff-settlement' %}">
             <span class="vp-shortcut-icon">{% icon "calculator" %}</span>
             <span class="vp-shortcut-copy">
-              <strong>{% if ui_lang == "ta" %}ஆண்டு CTC கையில் கிடைக்கும் சம்பளம்{% else %}Annual CTC In-Hand Estimator{% endif %}</strong>
-              <span>{% if ui_lang == "ta" %}ஆண்டு CTC-இலிருந்து மாத சம்பளம் தோராயக் கணக்கீடு{% else %}Estimate monthly take-home pay from your CTC{% endif %}</span>
+              <strong>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; போலி HR சோதனை{% else %}Settlement Calculator &amp; Scam Check{% endif %}</strong>
+              <span>{% if ui_lang == "ta" %}நோட்டீஸ் சம்பளம், கிராஜுவிட்டி &amp; சேமிப்பு கணக்கீடு{% else %}Check notice pay, gratuity &amp; verify HR messages{% endif %}</span>
             </span>
             <span class="vp-shortcut-arrow">{% icon "arrow-right" %}</span>
           </a>
@@ -112,6 +112,74 @@
       </div>
     </section>
 
+    <!-- Latest Layoff News & Company Briefings -->
+    <section class="panel" aria-label="{% if ui_lang == 'ta' %}பணிநீக்கச் செய்திகள்{% else %}Layoff news and briefings{% endif %}">
+      <header class="section-head">
+        <div>
+          <h2>{% icon "newspaper" %} {% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் &amp; நிறுவன மாற்றங்கள்{% else %}Layoff News &amp; Company Briefings{% endif %}</h2>
+          <p class="section-note">{% if ui_lang == "ta" %}முக்கிய நிறுவனங்களின் பெஞ்ச், மறுசீரமைப்பு &amp; PF/செட்டில்மென்ட் வழிகாட்டிகள்.{% else %}Company-by-company updates, Tamil Nadu hiring shifts, and employee rights briefings.{% endif %}</p>
+        </div>
+        <a class="section-link" href="{% lang_url 'pages:layoff-news-index' %}">{% if ui_lang == "ta" %}அனைத்துச் செய்திகள்{% else %}All news{% endif %} {% icon "arrow-right" %}</a>
+      </header>
+      <div class="home-pulse-grid">
+        {% for item in latest_news %}
+        <a class="home-mini-card" href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">
+          <div class="home-mini-top">
+            <span class="home-company-badge">{{ item.company }}</span>
+            <span class="home-mini-meta">{{ item.read_mins }} {% if ui_lang == "ta" %}நிமிடம்{% else %}min{% endif %}</span>
+          </div>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.summary|truncatechars:120 }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Recent Community Layoff Stories -->
+    {% if latest_stories %}
+    <section class="panel" aria-label="{% if ui_lang == 'ta' %}பணிநீக்கக் கதைகள்{% else %}Community layoff stories{% endif %}">
+      <header class="section-head">
+        <div>
+          <h2>{% icon "pen-line" %} {% if ui_lang == "ta" %}பணிநீக்கக் கதைகள் &amp; சமூக ஆதரவு{% else %}Community Layoff Stories{% endif %}</h2>
+          <p class="section-note">{% if ui_lang == "ta" %}தமிழ்நாட்டு ஊழியர்களின் உண்மை அனுபவங்கள் — படித்து ஆதரவு தெரிவிக்கலாம்.{% else %}Real experiences from Tamil Nadu employees — read, comment, or share your own anonymously.{% endif %}</p>
+        </div>
+        <a class="section-link" href="{% lang_url 'stories:list' %}">{% if ui_lang == "ta" %}அனைத்து கதைகள்{% else %}All stories{% endif %} {% icon "arrow-right" %}</a>
+      </header>
+      <div class="feed-surface">
+        <div class="feed-stream">
+          {% for story in latest_stories %}
+          <article class="post-card">
+            <span class="post-avatar" aria-hidden="true" style="--av: {{ story.avatar_hex }}">{{ story.initials }}</span>
+            <div class="post-body">
+              <div class="post-title-row">
+                <h2><a href="{{ story.get_absolute_url|localized:ui_lang }}">{{ story.public_title }}</a></h2>
+                <span class="chip chip--story-{{ story.stage }}">{{ story.get_stage_display|in_lang:ui_lang }}</span>
+              </div>
+              <p class="post-excerpt">{{ story.public_body|truncatechars:140 }}</p>
+              <div class="post-meta-bar">
+                <span class="post-loc">{% icon "map-pin" %} <span>{{ story.get_district_display|in_lang:ui_lang }}</span></span>
+                <span class="post-tag">{{ story.get_sector_display|in_lang:ui_lang }}</span>
+                <span class="post-byline">{{ story.author_name }} · {{ story.created_at|date:"d M Y" }}</span>
+              </div>
+            </div>
+            <a class="post-reply-box{% if story.comment_count %} has-replies{% endif %}" href="{{ story.get_absolute_url|localized:ui_lang }}#story-comments">
+              <span class="post-reply-top">
+                {% icon "message-square" %}
+                {% if story.comment_count %}<strong>{{ story.comment_count }}</strong>{% endif %}
+              </span>
+              <span class="post-reply-label">{% if ui_lang == "ta" %}கருத்து{% else %}Read{% endif %}</span>
+            </a>
+          </article>
+          {% endfor %}
+        </div>
+        <a class="feed-surface-foot" href="{% lang_url 'stories:create' %}">
+          <span>{% if ui_lang == "ta" %}உங்கள் பணிநீக்கக் கதையைப் பகிருங்கள்{% else %}Share your layoff story (anonymous option available){% endif %}</span>
+          {% icon "arrow-right" %}
+        </a>
+      </div>
+    </section>
+    {% endif %}
+
     <section class="panel">
       <header class="section-head">
         <h2>{% if ui_lang == "ta" %}இத்தளத்தை எவ்வாறு பயன்படுத்துவது?{% else %}How to use this guide{% endif %}</h2>
@@ -136,15 +204,17 @@
 
   <aside class="feed-rail" aria-label="{% if ui_lang == 'ta' %}கருவிகள் மற்றும் மாவட்டங்கள்{% else %}Tools and districts{% endif %}">
     <section class="rail-card rail-card--dark">
-      <span class="rail-badge">{% icon "life-buoy" %} {% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Help{% endif %}</span>
+      <span class="rail-badge">{% icon "life-buoy" %} {% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Support{% endif %}</span>
       <h2>{% if ui_lang == "ta" %}வேலை போனதா அல்லது திடீர் PIP-ஆ?{% else %}Lost your job or put on a PIP?{% endif %}</h2>
-      <p>{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் கணக்கீடு, 48 மணி நேரப் பட்டியல், போலி HR சோதனை மற்றும் HR மாதிரி மின்னஞ்சல்கள் — லாகின் தேவையில்லை.{% else %}Free settlement calculator, 48-hour printable checklist, fake HR check, and ready-to-send emails — no login needed.{% endif %}</p>
+      <p>{% if ui_lang == "ta" %}நிறுவனப் பணிநீக்கச் செய்திகள், அனுபவக் கதைகள், செட்டில்மென்ட் கணக்கீடு, போலி HR சோதனை மற்றும் HR மாதிரி மின்னஞ்சல்கள்.{% else %}Company layoff briefings, community stories, final settlement calculator, fake HR check, and copy-paste HR emails.{% endif %}</p>
       <div class="rail-mini-links">
+        <a href="{% lang_url 'pages:layoff-news-index' %}"><span>{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள்{% else %}Layoff News &amp; Briefings{% endif %}</span>{% icon "arrow-right" %}</a>
+        <a href="{% lang_url 'stories:list' %}"><span>{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள்{% else %}Layoff Stories &amp; Comments{% endif %}</span>{% icon "arrow-right" %}</a>
         <a href="{% lang_url 'pages:layoff-settlement' %}"><span>{% if ui_lang == "ta" %}செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு{% else %}Settlement &amp; Savings Calculator{% endif %}</span>{% icon "arrow-right" %}</a>
         <a href="{% lang_url 'pages:layoff-scam-check' %}"><span>{% if ui_lang == "ta" %}போலி வேலை / HR சோதனை{% else %}Fake Job / HR Check{% endif %}</span>{% icon "arrow-right" %}</a>
         <a href="{% lang_url 'pages:layoff-decoder' %}"><span>{% if ui_lang == "ta" %}HR வார்த்தைகள் &amp; மாதிரி மெயில்{% else %}HR Words &amp; Sample Emails{% endif %}</span>{% icon "arrow-right" %}</a>
       </div>
-      <a class="btn-hero-primary" href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவிக்குச் செல்க{% else %}Open Layoff Help Hub{% endif %}</a>
+      <a class="btn-hero-primary" href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவிக்குச் செல்க{% else %}Open Layoff Support{% endif %}</a>
     </section>
 
     <section class="rail-card">

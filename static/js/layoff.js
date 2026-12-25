@@ -171,4 +171,32 @@
       ta.remove();
     });
   });
+
+  // 7. Reply-to-comment wiring on /layoff/stories/<slug>/
+  const storyParent = document.querySelector("#story-comment-form #id_parent");
+  const storyBody = document.querySelector("#story-comment-form #id_body");
+  const storyReplying = document.querySelector("#story-replying");
+  const storyReplyingLabel = document.querySelector("#story-replying-label");
+  const storyCancel = document.querySelector("#story-reply-cancel");
+  if (storyParent && storyBody && storyReplying) {
+    document.querySelectorAll("[data-story-reply]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        storyParent.value = btn.dataset.storyReply || "";
+        const who = btn.dataset.name || "";
+        if (storyReplyingLabel) {
+          storyReplyingLabel.textContent = document.documentElement.lang === "ta"
+            ? `${who} கருத்திற்குப் பதில்`
+            : `Replying to ${who}`;
+        }
+        storyReplying.hidden = false;
+        storyBody.focus();
+      });
+    });
+    if (storyCancel) {
+      storyCancel.addEventListener("click", () => {
+        storyParent.value = "";
+        storyReplying.hidden = true;
+      });
+    }
+  }
 })();

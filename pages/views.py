@@ -25,11 +25,12 @@ from pages.layoff_data import (
     LAYOFF_GUIDES,
     get_layoff_guide,
 )
+from pages.layoff_news_data import LAYOFF_NEWS, NEWS_CATEGORIES, get_layoff_news
 from pages.scam_check import SAMPLE_SCAMS, analyze_message
 from pages.seo import breadcrumb_ld, dumps_ld, faq_ld, tool_ld
 from pages.settlement import estimate_settlement, parse_decimal_field
 from pages.share import share_payload
-from seekers.models import JobRequest
+from seekers.models import JobRequest, LayoffStory
 from seekers.views import POSTED_CHOICES
 from pages.ctc import estimate_annual_ctc, format_inr, parse_money
 from pages.language import LANG_COOKIE, current_lang, safe_next
@@ -46,6 +47,23 @@ def home(request):
         {"slug": slug, "label": district_label(slug, lang)}
         for slug in FEATURED_DISTRICT_SLUGS
     ]
+    latest_news = [
+        {
+            "slug": item["slug"],
+            "company": item["company"],
+            "cat": item["cat_ta"] if lang == "ta" else item["cat_en"],
+            "title": item["title_ta"] if lang == "ta" else item["title_en"],
+            "summary": item["summary_ta"] if lang == "ta" else item["summary_en"],
+            "published": item["published"],
+            "read_mins": item["read_mins"],
+        }
+        for item in LAYOFF_NEWS[:3]
+    ]
+    latest_stories = list(
+        LayoffStory.objects.select_related("author")
+        .annotate(comment_count=Count("comments", distinct=True))
+        .order_by("-created_at", "-pk")[:3]
+    )
     return render(
         request,
         "pages/home.html",
@@ -61,6 +79,8 @@ def home(request):
             "situations": JobRequest.Situation.choices,
             "search_q": "",
             "featured_districts": featured_districts,
+            "latest_news": latest_news,
+            "latest_stories": latest_stories,
             "share": share_payload(lang),
         },
     )
@@ -323,7 +343,7 @@ def _layoff_crumbs(request, lang, current_name=None):
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {
-            "name": "பணிநீக்க உதவி" if lang == "ta" else "Layoff Help",
+            "name": "பணிநீக்க உதவி" if lang == "ta" else "Layoff Support",
             "url": request.build_absolute_uri(reverse("pages:layoff-hub")),
         },
     ]
@@ -342,6 +362,23 @@ def layoff_hub(request):
         }
         for guide in LAYOFF_GUIDES
     ]
+    latest_news = [
+        {
+            "slug": item["slug"],
+            "company": item["company"],
+            "cat": item["cat_ta"] if lang == "ta" else item["cat_en"],
+            "title": item["title_ta"] if lang == "ta" else item["title_en"],
+            "summary": item["summary_ta"] if lang == "ta" else item["summary_en"],
+            "published": item["published"],
+            "read_mins": item["read_mins"],
+        }
+        for item in LAYOFF_NEWS[:3]
+    ]
+    recent_stories = list(
+        LayoffStory.objects.select_related("author")
+        .annotate(comment_count=Count("comments", distinct=True))
+        .order_by("-created_at", "-pk")[:3]
+    )
     urgent_posts = list(
         JobRequest.objects.select_related("author")
         .annotate(comment_count=Count("comments"))
@@ -358,9 +395,130 @@ def layoff_hub(request):
             "phases": CHECKLIST_PHASES,
             "total_items": total_items,
             "guides": guides,
+            "latest_news": latest_news,
+            "recent_stories": recent_stories,
             "urgent_posts": urgent_posts,
             "crumbs": crumbs,
             "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
+            "share": share_payload(lang),
+        },
+    )
+
+
+def layoff_news_index(request):
+    lang = current_lang(request)
+    articles = [
+        {
+            "slug": item["slug"],
+            "category": item["category"],
+            "cat": item["cat_ta"] if lang == "ta" else item["cat_en"],
+            "company": item["company"],
+            "title": item["title_ta"] if lang == "ta" else item["title_en"],
+            "summary": item["summary_ta"] if lang == "ta" else item["summary_en"],
+            "published": item["published"],
+            "read_mins": item["read_mins"],
+            "search": f"{item['company']} {item['title_en']} {item['title_ta']} {item['summary_en']}".lower(),
+        }
+        for item in LAYOFF_NEWS
+    ]
+    crumbs = _layoff_crumbs(
+        request,
+        lang,
+        "பணிநீக்கச் செய்திகள்" if lang == "ta" else "Layoff News & Updates",
+    )
+    collection_ld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "India & Tamil Nadu Layoff News & Company Briefings",
+        "url": request.build_absolute_uri(request.path),
+        "inLanguage": ["en", "ta"],
+    }
+    page_ld = dumps_ld({"@context": "https://schema.org", "@graph": [collection_ld, breadcrumb_ld(request, crumbs)]})
+    return render(
+        request,
+        "pages/layoff/news_index.html",
+        {
+            "layoff_tab": "news",
+            "articles": articles,
+            "news_categories": NEWS_CATEGORIES,
+            "crumbs": crumbs,
+            "page_ld": page_ld,
+            "share": share_payload(lang),
+        },
+    )
+
+
+def layoff_news_detail(request, slug):
+    item = get_layoff_news(slug)
+    if not item:
+        raise Http404()
+    lang = current_lang(request)
+    title = item["title_ta"] if lang == "ta" else item["title_en"]
+    summary = item["summary_ta"] if lang == "ta" else item["summary_en"]
+    takeaway = item["takeaway_ta"] if lang == "ta" else item["takeaway_en"]
+    cat = item["cat_ta"] if lang == "ta" else item["cat_en"]
+    sections = [
+        {
+            "heading": sec["h_ta"] if lang == "ta" else sec["h_en"],
+            "body": sec["p_ta"] if lang == "ta" else sec["p_en"],
+        }
+        for sec in item["sections"]
+    ]
+    related = [
+        {
+            "slug": other["slug"],
+            "company": other["company"],
+            "cat": other["cat_ta"] if lang == "ta" else other["cat_en"],
+            "title": other["title_ta"] if lang == "ta" else other["title_en"],
+            "published": other["published"],
+            "read_mins": other["read_mins"],
+        }
+        for other in LAYOFF_NEWS
+        if other["slug"] != slug
+    ][:4]
+    crumbs = [
+        {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
+        {
+            "name": "பணிநீக்க உதவி" if lang == "ta" else "Layoff Support",
+            "url": request.build_absolute_uri(reverse("pages:layoff-hub")),
+        },
+        {
+            "name": "பணிநீக்கச் செய்திகள்" if lang == "ta" else "Layoff News",
+            "url": request.build_absolute_uri(reverse("pages:layoff-news-index")),
+        },
+        {"name": title, "url": request.build_absolute_uri(request.path)},
+    ]
+    article_ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": item["title_en"],
+        "description": item["summary_en"],
+        "datePublished": item["published"],
+        "dateModified": item["published"],
+        "url": request.build_absolute_uri(request.path),
+        "inLanguage": ["en", "ta"],
+        "author": {"@type": "Organization", "name": "வேலைPechu"},
+        "publisher": {
+            "@type": "Organization",
+            "name": "வேலைPechu",
+            "logo": {"@type": "ImageObject", "url": request.build_absolute_uri("/static/logo.png")},
+        },
+    }
+    page_ld = dumps_ld({"@context": "https://schema.org", "@graph": [article_ld, breadcrumb_ld(request, crumbs)]})
+    return render(
+        request,
+        "pages/layoff/news_detail.html",
+        {
+            "layoff_tab": "news",
+            "article": item,
+            "article_title": title,
+            "article_summary": summary,
+            "article_takeaway": takeaway,
+            "article_cat": cat,
+            "sections": sections,
+            "related_news": related,
+            "crumbs": crumbs,
+            "page_ld": page_ld,
             "share": share_payload(lang),
         },
     )
@@ -694,6 +852,8 @@ def robots_txt(request):
             "Disallow: /accounts/",
             "Disallow: /requests/new/",
             "Disallow: /requests/comments/",
+            "Disallow: /layoff/stories/new/",
+            "Disallow: /layoff/stories/comments/",
             "Disallow: /*/edit/",
             "Disallow: /*/delete/",
             "Disallow: /*/report/",

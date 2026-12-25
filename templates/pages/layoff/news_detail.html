@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{{ article_title }} — வேலைPechu{% endblock %}
+{% block og_title %}{{ article_title }}{% endblock %}
+{% block twitter_title %}{{ article_title }}{% endblock %}
+{% block description %}{{ article_summary }}{% endblock %}
+{% block og_description %}{{ article_summary }}{% endblock %}
+{% block twitter_description %}{{ article_summary }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block extra_head %}
+<meta property="article:published_time" content="{{ article.published }}">
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/share.js' %}" defer></script>
+{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    {% include "partials/layoff_nav.html" %}
+    <div class="reading-shell">
+      <a class="vp-back-link" href="{% lang_url 'pages:layoff-news-index' %}">← {% if ui_lang == "ta" %}அனைத்து பணிநீக்கச் செய்திகள்{% else %}All Layoff News{% endif %}</a>
+      <div class="chips" style="margin-bottom: 0.7rem;">
+        <span class="chip chip--immediate">{{ article.company }}</span>
+        <span class="chip">{{ article_cat }}</span>
+        <span class="chip">{{ article.published }} · {{ article.read_mins }} {% if ui_lang == "ta" %}நிமிடம்{% else %}min read{% endif %}</span>
+      </div>
+      <h1>{{ article_title }}</h1>
+      <p class="page-lead">{{ article_summary }}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<article class="reading-shell">
+  <div class="lo-takeaway-box">
+    <p class="kicker">{% if ui_lang == "ta" %}முக்கியச் சுருக்கம்{% else %}KEY TAKEAWAY{% endif %}</p>
+    <p>{{ article_takeaway }}</p>
+  </div>
+
+  <div class="info-stack" style="margin-top: 1.1rem;">
+    {% for section in sections %}
+    <section class="info-card">
+      <h2>{{ section.heading }}</h2>
+      <p>{{ section.body }}</p>
+    </section>
+    {% endfor %}
+
+    <p class="meta-line" style="padding: 0 0.25rem;">
+      {% if ui_lang == "ta" %}
+      குறிப்பு: இது வேலை தேடுவோர் மற்றும் ஊழியர்களுக்கான சுயாதீன விழிப்புணர்வு வழிகாட்டி மட்டுமே — எந்த நிறுவனத்தின் அதிகாரப்பூர்வ அறிக்கையோ சட்ட ஆலோசனையோ அல்ல.
+      {% else %}
+      Editorial note: Independent career briefing for employee awareness — not an official company statement or legal advice.
+      {% endif %}
+    </p>
+
+    <section class="card lo-cta-strip">
+      <div>
+        <h2>{% if ui_lang == "ta" %}உடனடி ஆதரவு &amp; கருவிகள்{% else %}Need support or looking for your next role?{% endif %}</h2>
+        <p>{% if ui_lang == "ta" %}உங்கள் பணிநீக்கக் கதையைப் பகிரலாம், இறுதி செட்டில்மென்ட் தொகையைக் கணக்கிடலாம், அல்லது உடனே சேரத் தயார் எனப் பதிவிடலாம்.{% else %}Share your story with the Tamil Nadu community, estimate your final settlement, or post a public job request for free.{% endif %}</p>
+      </div>
+      <div class="lo-hero-actions">
+        <a class="btn-primary" href="{% lang_url 'stories:create' %}">{% icon "pen-line" %} <span>{% if ui_lang == "ta" %}உங்கள் கதையைப் பகிர்{% else %}Share Your Story{% endif %}</span></a>
+        <a class="btn-external" href="{% lang_url 'pages:layoff-settlement' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}செட்டில்மென்ட் கணக்கீடு{% else %}Settlement Calculator{% endif %}</span></a>
+        <a class="btn-external" href="{{ '/requests/new/?situation=immediate'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}வேலைத் தேவை பதிவு{% else %}Post Job Request{% endif %}</span></a>
+      </div>
+    </section>
+  </div>
+</article>
+
+{% if related_news %}
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}மேலும் பணிநீக்கச் செய்திகள்{% else %}More layoff news{% endif %}">
+  <header class="section-head">
+    <h2>{% if ui_lang == "ta" %}மேலும் பணிநீக்கச் செய்திகள்{% else %}More Layoff News &amp; Briefings{% endif %}</h2>
+    <a class="section-link" href="{% lang_url 'pages:layoff-news-index' %}">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All news{% endif %} {% icon "arrow-right" %}</a>
+  </header>
+  <div class="lo-news-grid">
+    {% for item in related_news %}
+    <article class="card lo-news-card">
+      <div class="lo-news-top">
+        <span class="lo-company-tag">{{ item.company }}</span>
+        <span class="lo-news-cat">{{ item.cat }}</span>
+      </div>
+      <h2><a href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">{{ item.title }}</a></h2>
+      <footer class="lo-news-foot">
+        <span class="lo-news-meta">{{ item.published }} · {{ item.read_mins }} {% if ui_lang == "ta" %}நிமிடம்{% else %}min{% endif %}</span>
+        <a class="lo-guide-more" href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">{% if ui_lang == "ta" %}வாசிக்க{% else %}Read{% endif %} {% icon "arrow-right" %}</a>
+      </footer>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="panel">
+  {% include "partials/share_bar.html" %}
+</section>
+{% endblock %}

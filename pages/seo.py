@@ -105,19 +105,23 @@ def hreflang_links(request):
 
 def robots_for_request(request):
     path = request.path
-    if path.endswith("/thread/") or path.endswith("/typing/") or path.endswith("/report/") or "/comments/" in path:
+    if path.endswith("/thread/") or path.endswith("/typing/") or path.endswith("/report/") or path.endswith("/react/") or "/comments/" in path:
         return NOINDEX_DIRECTIVE
     if path.startswith("/accounts/") or path.startswith("/admin/") or path.startswith("/health/"):
         return NOINDEX_DIRECTIVE
-    if path in {"/requests/new/", "/lang/"} or path.endswith("/edit/") or path.endswith("/delete/"):
+    if path in {"/requests/new/", "/layoff/stories/new/", "/lang/"} or path.endswith("/edit/") or path.endswith("/delete/"):
         return NOINDEX_DIRECTIVE
     posted = request.GET.get("posted")
     district = request.GET.get("district")
     category = request.GET.get("category")
     situation = request.GET.get("situation")
+    stage = request.GET.get("stage")
+    sector = request.GET.get("sector")
     query = (request.GET.get("q") or "").strip()
-    active_facets = sum(1 for val in (district, category, situation) if val)
+    active_facets = sum(1 for val in (district, category, situation, stage, sector) if val)
     if posted or query or active_facets > 1:
+        return NOINDEX_DIRECTIVE
+    if path == "/layoff/stories/" and active_facets >= 1:
         return NOINDEX_DIRECTIVE
     return INDEX_DIRECTIVE
 
@@ -225,7 +229,7 @@ def discussion_ld(request, post, comment_count=0):
 def sitemap_pairs(request):
     """Yield dicts with loc, lastmod, and hreflang cluster for each indexable URL."""
     from django.urls import reverse
-    from seekers.models import JobRequest
+    from seekers.models import JobRequest, LayoffStory
 
     static_names = [
         "home",
@@ -233,6 +237,8 @@ def sitemap_pairs(request):
         "pages:resume",
         "pages:district-index",
         "pages:layoff-hub",
+        "pages:layoff-news-index",
+        "stories:list",
         "pages:layoff-settlement",
         "pages:layoff-scam-check",
         "pages:layoff-decoder",
@@ -249,7 +255,8 @@ def sitemap_pairs(request):
         rows.append((request.build_absolute_uri(path), ""))
     from pages.districts_data import DISTRICT_LASTMOD
     from pages.guides import GUIDES
-    from pages.layoff_data import LAYOFF_GUIDES, LAYOFF_LASTMOD
+    from pages.layoff_data import LAYOFF_GUIDES
+    from pages.layoff_news_data import LAYOFF_NEWS
 
     for value, _label in District.choices:
         path = reverse("pages:district-detail", kwargs={"district": value})
@@ -260,6 +267,19 @@ def sitemap_pairs(request):
     for guide in LAYOFF_GUIDES:
         path = reverse("pages:layoff-guide-detail", kwargs={"slug": guide["slug"]})
         rows.append((request.build_absolute_uri(path), guide.get("lastmod", "")))
+    for item in LAYOFF_NEWS:
+        path = reverse("pages:layoff-news-detail", kwargs={"slug": item["slug"]})
+        rows.append((request.build_absolute_uri(path), item.get("published", "")))
+    try:
+        for story in LayoffStory.objects.order_by("-updated_at").only("slug", "updated_at"):
+            rows.append(
+                (
+                    request.build_absolute_uri(story.get_absolute_url()),
+                    story.updated_at.date().isoformat(),
+                )
+            )
+    except Exception:
+        logging.getLogger(__name__).exception("sitemap skipped layoff stories")
     list_path = reverse("seekers:list")
     posts = []
     try:

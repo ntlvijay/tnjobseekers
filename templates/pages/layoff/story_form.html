@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if editing %}{% if ui_lang == "ta" %}கதையைத் திருத்துக{% else %}Edit Layoff Story{% endif %}{% else %}{% if ui_lang == "ta" %}உங்கள் பணிநீக்கக் கதையைப் பகிர்{% else %}Share Your Layoff Story{% endif %}{% endif %} — வேலைPechu{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    {% include "partials/layoff_nav.html" %}
+    <p class="section-kicker">{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள் · பாதுகாப்பான பகிர்வு{% else %}LAYOFF STORIES · SAFE COMMUNITY SHARING{% endif %}</p>
+    <h1>{% if editing %}{% if ui_lang == "ta" %}உங்கள் கதையைத் திருத்துக{% else %}Edit Your Layoff Story{% endif %}{% else %}{% if ui_lang == "ta" %}உங்கள் பணிநீக்க அனுபவத்தைப் பகிருங்கள்{% else %}Share Your Layoff Story{% endif %}{% endif %}</h1>
+    <p class="page-lead">
+      {% if ui_lang == "ta" %}
+      பணிநீக்கம், PIP அல்லது புதிய வேலைக்கு மீண்டு வந்த அனுபவத்தைப் பகிருங்கள் — உங்கள் பெயரை மறைத்து 'பெயர் வெளியிடாத உறுப்பினர்' ஆகவும் பதிவிடலாம்.
+      {% else %}
+      Share what happened, what helped you, or what advice you need. You can hide your name using the anonymous option below.
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="form-shell">
+  <form method="post" class="info-card tool-form stack">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% endif %}
+
+    <div>
+      <label class="field-label" for="id_title">{% if ui_lang == "ta" %}கதையின் தலைப்பு{% else %}Story headline{% endif %}</label>
+      {{ form.title }}
+      {{ form.title.errors }}
+    </div>
+
+    <div class="tool-form-pair">
+      <div>
+        <label class="field-label" for="id_stage">{% if ui_lang == "ta" %}தற்போதைய நிலை{% else %}Current stage{% endif %}</label>
+        {{ form.stage }}
+        {{ form.stage.errors }}
+      </div>
+      <div>
+        <label class="field-label" for="id_sector">{% if ui_lang == "ta" %}துறை{% else %}Sector{% endif %}</label>
+        {{ form.sector }}
+        {{ form.sector.errors }}
+      </div>
+    </div>
+
+    <div class="tool-form-pair">
+      <div>
+        <label class="field-label" for="id_district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>
+        {{ form.district }}
+        {{ form.district.errors }}
+      </div>
+      <div>
+        <label class="field-label" for="id_company_or_sector">{% if ui_lang == "ta" %}நிறுவன வகை / இடம் (விருப்பம்){% else %}Company type or hub (optional){% endif %}</label>
+        {{ form.company_or_sector }}
+        {{ form.company_or_sector.errors }}
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label" for="id_body">{% if ui_lang == "ta" %}உங்கள் அனுபவம் / கதை{% else %}Your story{% endif %}</label>
+      {{ form.body }}
+      {{ form.body.errors }}
+    </div>
+
+    <label class="lo-checkbox-inline">
+      {{ form.is_anonymous }}
+      <span>{% if ui_lang == "ta" %}என் பெயரை மறைத்து "பெயர் வெளியிடாத உறுப்பினர்" எனப் பதிவிடு{% else %}Post anonymously (show "Anonymous Member" instead of my name){% endif %}</span>
+    </label>
+
+    <button class="btn-primary" type="submit">
+      {% icon "pen-line" %}
+      <span>{% if editing %}{% if ui_lang == "ta" %}மாற்றங்களைச் சேமிக்க{% else %}Save changes{% endif %}{% else %}{% if ui_lang == "ta" %}கதையைப் பதிவிடுக{% else %}Publish story{% endif %}{% endif %}</span>
+    </button>
+  </form>
+
+  <aside class="tips-card" aria-label="{% if ui_lang == 'ta' %}பாதுகாப்பான பகிர்வு வழிகாட்டி{% else %}Safe sharing guidelines{% endif %}">
+    <h2>{% icon "info" %} {% if ui_lang == "ta" %}பாதுகாப்பாகப் பகிர குறிப்புகள்{% else %}Safe Sharing Guidelines{% endif %}</h2>
+    <ul class="tips-list">
+      {% if ui_lang == "ta" %}
+      <li>உங்கள் பெயரை வெளியில் காட்ட விரும்பாவிட்டால் கீழே உள்ள "பெயரை மறை" விருப்பத்தைத் தேர்வு செய்யுங்கள்.</li>
+      <li>தொலைபேசி எண், தனிப்பட்ட மின்னஞ்சல், ஆதார்/PAN அல்லது நிறுவனத்தின் ரகசிய ஆவணங்களைப் பகிர வேண்டாம்.</li>
+      <li>தனிநபர் மேலாளர்கள் அல்லது HR-களின் முழுப் பெயரைத் தவிர்த்து, அனுபவத்தையும் கற்ற பாடங்களையும் மட்டும் எழுதுங்கள்.</li>
+      <li>கதைகள் மற்றும் கருத்துகள் அனைத்தும் பொதுவில் இருக்கும்; எப்போது வேண்டுமானாலும் திருத்தவோ நீக்கவோ முடியும்.</li>
+      {% else %}
+      <li>Use the anonymous checkbox if you prefer not to display your name while your notice period or job search is active.</li>
+      <li>Never include personal phone numbers, Aadhaar/PAN, or confidential company/client files — phone numbers are automatically blocked.</li>
+      <li>Avoid naming individual managers or HR staff; focus on what happened, what you checked, and what helped you.</li>
+      <li>Stories and comments are public — you can edit or delete your story at any time.</li>
+      {% endif %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}

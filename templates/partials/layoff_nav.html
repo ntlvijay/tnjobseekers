@@ -1,12 +1,20 @@
 {% load langlabel %}
-<nav class="lo-subnav no-print" aria-label="{% if ui_lang == 'ta' %}பணிநீக்க உதவி பிரிவுகள்{% else %}Layoff help sections{% endif %}">
+<nav class="lo-subnav lo-subnav--6 no-print" aria-label="{% if ui_lang == 'ta' %}பணிநீக்க உதவி பிரிவுகள்{% else %}Layoff support sections{% endif %}">
   <a class="lo-tab{% if layoff_tab == 'hub' %} is-active{% endif %}" href="{% lang_url 'pages:layoff-hub' %}" {% if layoff_tab == 'hub' %}aria-current="page"{% endif %}>
     {% icon "life-buoy" %}
-    <span>{% if ui_lang == "ta" %}48 மணி நேரப் பட்டியல்{% else %}48-Hr Checklist{% endif %}</span>
+    <span>{% if ui_lang == "ta" %}48 மணி பட்டியல்{% else %}48-Hr Checklist{% endif %}</span>
+  </a>
+  <a class="lo-tab{% if layoff_tab == 'news' %} is-active{% endif %}" href="{% lang_url 'pages:layoff-news-index' %}" {% if layoff_tab == 'news' %}aria-current="page"{% endif %}>
+    {% icon "newspaper" %}
+    <span>{% if ui_lang == "ta" %}செய்திகள்{% else %}Layoff News{% endif %}</span>
+  </a>
+  <a class="lo-tab{% if layoff_tab == 'stories' %} is-active{% endif %}" href="{% lang_url 'stories:list' %}" {% if layoff_tab == 'stories' %}aria-current="page"{% endif %}>
+    {% icon "pen-line" %}
+    <span>{% if ui_lang == "ta" %}கதைகள்{% else %}Layoff Stories{% endif %}</span>
   </a>
   <a class="lo-tab{% if layoff_tab == 'settlement' %} is-active{% endif %}" href="{% lang_url 'pages:layoff-settlement' %}" {% if layoff_tab == 'settlement' %}aria-current="page"{% endif %}>
     {% icon "calculator" %}
-    <span>{% if ui_lang == "ta" %}செட்டில்மென்ட் &amp; சேமிப்பு{% else %}Settlement &amp; Savings{% endif %}</span>
+    <span>{% if ui_lang == "ta" %}செட்டில்மென்ட்{% else %}Settlement{% endif %}</span>
   </a>
   <a class="lo-tab{% if layoff_tab == 'scam' %} is-active{% endif %}" href="{% lang_url 'pages:layoff-scam-check' %}" {% if layoff_tab == 'scam' %}aria-current="page"{% endif %}>
     {% icon "shield-alert" %}
@@ -14,6 +22,6 @@
   </a>
   <a class="lo-tab{% if layoff_tab == 'decoder' %} is-active{% endif %}" href="{% lang_url 'pages:layoff-decoder' %}" {% if layoff_tab == 'decoder' %}aria-current="page"{% endif %}>
     {% icon "messages-square" %}
-    <span>{% if ui_lang == "ta" %}HR வார்த்தை &amp; மெயில்{% else %}HR Words &amp; Emails{% endif %}</span>
+    <span>{% if ui_lang == "ta" %}HR மெயில்கள்{% else %}HR Emails{% endif %}</span>
   </a>
 </nav>

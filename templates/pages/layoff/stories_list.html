@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள் &amp; சமூக ஆதரவு — வேலைPechu{% else %}Layoff Stories &amp; Community Support (Tamil Nadu) — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள் &amp; சமூக ஆதரவு{% else %}Tamil Nadu Layoff Stories — Read, Comment &amp; Support{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள் — வேலைPechu{% else %}Layoff Stories — வேலைPechu{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் பணிநீக்கத்தை எதிர்கொண்டவர்களின் உண்மை அனுபவங்கள், மீண்டு வந்த கதைகள் மற்றும் பொது ஆதரவுக் கருத்துகள். பெயரை மறைத்தும் பகிரலாம்.{% else %}Read real layoff stories, PIP experiences, and bounce-back journeys shared by people across Tamil Nadu. Post your story (anonymously if you prefer) and support others in the comments.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு ஊழியர்களின் உண்மை பணிநீக்க அனுபவங்கள் &amp; மீண்டு வந்த கதைகள்.{% else %}Real layoff stories, advice, and supportive public comments from Tamil Nadu job seekers.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு ஊழியர்களின் உண்மை பணிநீக்கக் கதைகள் &amp; பொது ஆதரவு.{% else %}Real layoff stories, advice, and supportive public comments from Tamil Nadu.{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    {% include "partials/layoff_nav.html" %}
+    <div class="vp-banner-top">
+      <div>
+        <p class="section-kicker">{% if ui_lang == "ta" %}சமூக ஆதரவு · பெயர் மறைத்தும் பகிரலாம்{% else %}COMMUNITY STORIES · OPTIONAL ANONYMOUS POSTING{% endif %}</p>
+        <h1>{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள் &amp; அனுபவங்கள்{% else %}Layoff Stories &amp; Community Support{% endif %}</h1>
+        <p class="page-lead">
+          {% if ui_lang == "ta" %}
+          நீங்கள் தனியாக இல்லை. பணிநீக்கம், PIP அல்லது புதிய வேலைக்கு மீண்டு வந்த அனுபவத்தைப் பகிருங்கள்; மற்றவர்கள் கருத்து தெரிவித்து ஆதரவும் ஆலோசனையும் வழங்கலாம்.
+          {% else %}
+          You are not alone. Read real experiences from Tamil Nadu employees navigating layoffs, PIPs, and job comebacks — share your own story and encourage others in the comments.
+          {% endif %}
+        </p>
+      </div>
+      <div class="section-actions">
+        <span class="count-pill">{{ page_obj.paginator.count }} {% if ui_lang == "ta" %}கதைகள்{% else %}stories{% endif %}</span>
+        <a class="btn-hero-primary" href="{% lang_url 'stories:create' %}">{% icon "pen-line" %} <span>{% if ui_lang == "ta" %}உங்கள் கதையைப் பகிர்{% else %}Share Your Story{% endif %}</span></a>
+      </div>
+    </div>
+
+    <div style="margin-top: 1.25rem;">
+      <form class="filter-bar spotlight-bar" method="get" action="{% url 'stories:list' %}">
+        {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
+        <div class="spotlight-row">
+          <div class="spotlight-field spotlight-field--q">
+            <label class="field-label" for="story-q">{% if ui_lang == "ta" %}தேடல்{% else %}Keywords{% endif %}</label>
+            <div class="spotlight-input-wrap">
+              {% icon "search" %}
+              <input
+                class="control"
+                type="search"
+                id="story-q"
+                name="q"
+                value="{{ search_q|default:'' }}"
+                maxlength="80"
+                autocomplete="off"
+                placeholder="{% if ui_lang == 'ta' %}எ.கா. PIP, OMR, Hosur, gratuity, bounced back...{% else %}e.g. PIP, OMR, Hosur, gratuity, bounced back...{% endif %}"
+              >
+            </div>
+          </div>
+          <div class="spotlight-field">
+            <label class="field-label" for="story-stage">{% if ui_lang == "ta" %}நிலை{% else %}Stage{% endif %}</label>
+            <select class="control" id="story-stage" name="stage">
+              <option value="">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All stages{% endif %}</option>
+              {% for value, label in stages %}
+              <option value="{{ value }}" {% if value == selected_stage %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="spotlight-field">
+            <label class="field-label" for="story-sector">{% if ui_lang == "ta" %}துறை{% else %}Sector{% endif %}</label>
+            <select class="control" id="story-sector" name="sector">
+              <option value="">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All sectors{% endif %}</option>
+              {% for value, label in sectors %}
+              <option value="{{ value }}" {% if value == selected_sector %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="spotlight-field">
+            <label class="field-label" for="story-district">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>
+            <select class="control" id="story-district" name="district">
+              <option value="">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All districts{% endif %}</option>
+              {% for value, label in districts %}
+              <option value="{{ value }}" {% if value == selected_district %}selected{% endif %}>{{ label|in_lang:ui_lang }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="spotlight-submit">
+            <button class="btn-primary" type="submit">{% icon "search" %} <span>{% if ui_lang == "ta" %}தேடுக{% else %}Filter{% endif %}</span></button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="feed-surface">
+  <div class="feed-stream">
+    {% for story in page_obj %}
+    <article class="post-card">
+      <span class="post-avatar" aria-hidden="true" style="--av: {{ story.avatar_hex }}">{{ story.initials }}</span>
+      <div class="post-body">
+        <div class="post-title-row">
+          <h2><a href="{{ story.get_absolute_url|localized:ui_lang }}">{{ story.public_title }}</a></h2>
+          <span class="chip chip--story-{{ story.stage }}">{{ story.get_stage_display|in_lang:ui_lang }}</span>
+        </div>
+        <p class="post-excerpt">{{ story.public_body|truncatechars:180 }}</p>
+        <div class="post-meta-bar">
+          <span class="post-loc">{% icon "map-pin" %} <span>{{ story.get_district_display|in_lang:ui_lang }}</span></span>
+          <span class="post-tag">{{ story.get_sector_display|in_lang:ui_lang }}</span>
+          {% if story.public_company %}
+          <span class="post-tag">{{ story.public_company }}</span>
+          {% endif %}
+          <span class="post-byline">{{ story.author_name }} · {{ story.created_at|date:"d M Y" }}</span>
+        </div>
+      </div>
+      <a class="post-reply-box{% if story.comment_count %} has-replies{% endif %}" href="{{ story.get_absolute_url|localized:ui_lang }}#story-comments">
+        <span class="post-reply-top">
+          {% icon "message-square" %}
+          {% if story.comment_count %}<strong>{{ story.comment_count }}</strong>{% endif %}
+        </span>
+        <span class="post-reply-label">
+          {% if story.comment_count %}
+            {% if ui_lang == "ta" %}கருத்துகள்{% else %}{% if story.comment_count == 1 %}comment{% else %}comments{% endif %}{% endif %}
+          {% else %}
+            {% if ui_lang == "ta" %}கருத்து{% else %}Comment{% endif %}
+          {% endif %}
+        </span>
+      </a>
+    </article>
+    {% empty %}
+    <div class="empty-state" style="border: 0; border-radius: 0;">
+      <p>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் கதைகள் இல்லை. முதல் கதையை நீங்கள் பகிரலாம்.{% else %}No layoff stories match those filters yet. Share your story to help others.{% endif %}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pager" aria-label="{% if ui_lang == 'ta' %}பக்கங்கள்{% else %}Pages{% endif %}">
+  {% if page_obj.has_previous %}
+  <a href="?{{ query_no_page }}{% if query_no_page %}&{% endif %}page={{ page_obj.previous_page_number }}">{% if ui_lang == "ta" %}முந்தையது{% else %}Previous{% endif %}</a>
+  {% endif %}
+  <span>{% if ui_lang == "ta" %}பக்கம்{% else %}Page{% endif %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a href="?{{ query_no_page }}{% if query_no_page %}&{% endif %}page={{ page_obj.next_page_number }}">{% if ui_lang == "ta" %}அடுத்தது{% else %}Next{% endif %}</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

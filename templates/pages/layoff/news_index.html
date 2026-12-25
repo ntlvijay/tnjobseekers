@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் &amp; நிறுவன விவரங்கள் — வேலைPechu{% else %}Layoff News &amp; Company Updates (India &amp; Tamil Nadu) — வேலைPechu{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் &amp; நிறுவன விவரங்கள்{% else %}Layoff News &amp; Company Updates — India &amp; Tamil Nadu{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் — வேலைPechu{% else %}Layoff News &amp; Company Updates — வேலைPechu{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}TCS, Infosys, Wipro, Cognizant, Amazon, Flipkart, சென்னை OMR, கோவை, ஓசூர் பணிநீக்கச் செய்திகள், PF &amp; செட்டில்மென்ட் விதிகள் — தமிழ் மற்றும் ஆங்கிலத்தில்.{% else %}Company-by-company layoff briefings and hiring shifts across TCS, Infosys, Wipro, Cognizant, HCLTech, Amazon, startups, Chennai OMR, Coimbatore, Hosur, and Indian labour/PF rules.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}இந்தியா &amp; தமிழ்நாடு நிறுவனப் பணிநீக்கச் செய்திகள், பெஞ்ச் மாற்றங்கள் மற்றும் ஊழியர் வழிகாட்டி.{% else %}Company layoff briefings, Tamil Nadu hiring shifts, and India wage/PF updates in English and Tamil.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}இந்தியா &amp; தமிழ்நாடு நிறுவனப் பணிநீக்கச் செய்திகள் &amp; ஊழியர் வழிகாட்டி.{% else %}Company layoff briefings, Tamil Nadu hiring shifts, and India wage/PF updates.{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/layoff.css' %}">
+{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/layoff.js' %}" defer></script>
+<script src="{% static 'js/share.js' %}" defer></script>
+{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner">
+  <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
+    {% include "partials/layoff_nav.html" %}
+    <div class="vp-banner-top">
+      <div>
+        <p class="section-kicker">{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் &amp; விவரங்கள்{% else %}LAYOFF NEWS &amp; COMPANY BRIEFINGS{% endif %}</p>
+        <h1>{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் &amp; நிறுவன மாற்றங்கள்{% else %}Layoff News &amp; Company Briefings{% endif %}</h1>
+        <p class="page-lead">
+          {% if ui_lang == "ta" %}
+          IT நிறுவனங்கள், ஸ்டார்ட்அப்கள், சென்னை–கோவை–ஓசூர் தொழில்துறை மாற்றங்கள் மற்றும் இந்திய PF / செட்டில்மென்ட் விதிகள் குறித்த எளிய செய்தி வழிகாட்டிகள்.
+          {% else %}
+          Clear, practical briefings on IT services, tech startups, Tamil Nadu local work hubs, and Indian wage &amp; PF rules — focused on what affected employees should check next.
+          {% endif %}
+        </p>
+      </div>
+      <div class="section-actions">
+        <a class="btn-hero-primary" href="{% lang_url 'stories:create' %}">{% icon "pen-line" %} <span>{% if ui_lang == "ta" %}உங்கள் கதையைப் பகிர்{% else %}Share Your Layoff Story{% endif %}</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="lo-decoder-controls">
+  <div class="lo-search-wrap">
+    {% icon "search" %}
+    <label class="visually-hidden" for="news-search">{% if ui_lang == "ta" %}நிறுவனம் அல்லது தலைப்பைத் தேடு{% else %}Search company or topic{% endif %}</label>
+    <input
+      type="search"
+      id="news-search"
+      class="control"
+      autocomplete="off"
+      placeholder="{% if ui_lang == 'ta' %}நிறுவனம் அல்லது தலைப்பு தேடு (எ.கா. TCS, Infosys, Amazon, PF, Hosur)...{% else %}Search company or topic (e.g. TCS, Infosys, Amazon, PF, Hosur)...{% endif %}"
+      data-decoder-search
+    >
+  </div>
+  <div class="lo-filter-pills" role="group" aria-label="{% if ui_lang == 'ta' %}செய்திப் பிரிவு{% else %}News category{% endif %}">
+    {% for slug, label_en, label_ta in news_categories %}
+    <button type="button" class="lo-pill-btn{% if forloop.first %} is-active{% endif %}" data-decoder-filter="{{ slug }}">
+      {% if ui_lang == "ta" %}{{ label_ta }}{% else %}{{ label_en }}{% endif %}
+    </button>
+    {% endfor %}
+  </div>
+</div>
+
+<section class="lo-news-grid" aria-label="{% if ui_lang == 'ta' %}பணிநீக்கச் செய்திகள்{% else %}Layoff news articles{% endif %}">
+  {% for item in articles %}
+  <article class="card lo-news-card" data-decoder-card data-tag="{{ item.category }}" data-search="{{ item.search }}">
+    <div class="lo-news-top">
+      <span class="lo-company-tag">{{ item.company }}</span>
+      <span class="lo-news-cat">{{ item.cat }}</span>
+    </div>
+    <h2><a href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">{{ item.title }}</a></h2>
+    <p class="lo-news-summary">{{ item.summary }}</p>
+    <footer class="lo-news-foot">
+      <span class="lo-news-meta">{{ item.published }} · {{ item.read_mins }} {% if ui_lang == "ta" %}நிமிடம்{% else %}min read{% endif %}</span>
+      <a class="lo-guide-more" href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">{% if ui_lang == "ta" %}வாசிக்க{% else %}Read{% endif %} {% icon "arrow-right" %}</a>
+    </footer>
+  </article>
+  {% endfor %}
+</section>
+<p class="empty-state" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் செய்திகள் இல்லை.{% else %}No layoff news articles match that search.{% endif %}</p>
+
+<section class="panel card lo-cta-strip">
+  <div>
+    <h2>{% if ui_lang == "ta" %}உங்கள் அனுபவத்தைப் பகிர விரும்புகிறீர்களா?{% else %}Going through a layoff or bounced back?{% endif %}</h2>
+    <p>{% if ui_lang == "ta" %}பெயரை மறைத்தும் உங்கள் பணிநீக்கக் கதையைப் பகிரலாம். மற்றவர்கள் உங்களுக்கு ஆதரவாகக் கருத்து தெரிவிக்கலாம்.{% else %}Share your layoff story (optionally anonymously) so others in Tamil Nadu can learn, reply, and support you.{% endif %}</p>
+  </div>
+  <div class="lo-hero-actions">
+    <a class="btn-primary" href="{% lang_url 'stories:list' %}">{% icon "messages-square" %} <span>{% if ui_lang == "ta" %}பணிநீக்கக் கதைகளைப் பார்{% else %}Read Layoff Stories{% endif %}</span></a>
+    <a class="btn-external" href="{% lang_url 'stories:create' %}">{% icon "pen-line" %} <span>{% if ui_lang == "ta" %}கதையை எழுது{% else %}Write Your Story{% endif %}</span></a>
+    <a class="btn-external" href="{% lang_url 'pages:layoff-settlement' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}செட்டில்மென்ட் கணக்கீடு{% else %}Settlement Calculator{% endif %}</span></a>
+  </div>
+</section>
+
+<section class="panel">
+  {% include "partials/share_bar.html" %}
+</section>
+{% endblock %}

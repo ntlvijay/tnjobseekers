@@ -229,3 +229,189 @@ class ThreadTyping(models.Model):
         constraints = [
             models.UniqueConstraint(fields=("job_request", "user"), name="unique_thread_typing_user"),
         ]
+
+
+STORY_REACTION_EMOJIS = ("🤝", "❤️", "🙏")
+
+
+class LayoffStory(models.Model):
+    """A public layoff story shared by a member so others can learn, comment, and support."""
+
+    class Sector(models.TextChoices):
+        IT = "it", "IT & Software / மென்பொருள் & IT"
+        STARTUP = "startup", "Startup & Product / ஸ்டார்ட்அப்"
+        BPO = "bpo", "BPO & Support / BPO & சப்போர்ட்"
+        MANUFACTURING = "manufacturing", "Auto & Factory / தொழிற்சாலை & ஆட்டோ"
+        FINANCE = "finance", "Banking & Accounts / வங்கி & கணக்கு"
+        RETAIL = "retail", "Sales & Retail / விற்பனை & கடை"
+        OTHER = "other", "Other / பிற துறை"
+
+    class Stage(models.TextChoices):
+        RECENT = "recent", "Recently laid off / சமீபத்தில் பணிநீக்கம்"
+        NOTICE = "notice", "On PIP or notice / PIP அல்லது நோட்டீஸ்"
+        BOUNCED_BACK = "bounced_back", "Bounced back & hired / புதிய வேலை கிடைத்தது"
+        ADVICE = "advice", "Lessons & advice / அனுபவம் & ஆலோசனை"
+
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="layoff_stories")
+    title = models.CharField(max_length=160)
+    slug = models.SlugField(max_length=180, unique=True, blank=True)
+    company_or_sector = models.CharField(max_length=80, blank=True)
+    sector = models.CharField(max_length=24, choices=Sector.choices, default=Sector.IT, db_index=True)
+    district = models.CharField(max_length=32, choices=District.choices, default=District.CHENNAI, db_index=True)
+    stage = models.CharField(max_length=20, choices=Stage.choices, default=Stage.RECENT, db_index=True)
+    body = models.TextField(max_length=6000)
+    is_anonymous = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse("stories:detail", kwargs={"slug": self.slug})
+
+    @property
+    def public_title(self):
+        return redact_phones(self.title)
+
+    @property
+    def public_body(self):
+        return redact_phones(self.body)
+
+    @property
+    def public_company(self):
+        return redact_phones(self.company_or_sector)
+
+    @property
+    def author_name(self):
+        if self.is_anonymous:
+            return phrase("Anonymous Member", "பெயர் வெளியிடாத உறுப்பினர்")
+        return public_display_name(self.author)
+
+    @property
+    def initials(self):
+        if self.is_anonymous:
+            return "TN"
+        return author_initials(public_display_name(self.author))
+
+    @property
+    def avatar_hex(self):
+        if self.is_anonymous:
+            return "#475569"
+        return avatar_color(self.author_id)
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        for field in ("title", "company_or_sector", "body"):
+            hits = _blocked_hits(getattr(self, field) or "")
+            if hits:
+                errors[field] = phrase(
+                    "Remove blocked wording before posting: ",
+                    "பதிவிடுவதற்கு முன் தடைசெய்யப்பட்ட சொற்களை நீக்குங்கள்: ",
+                ) + ", ".join(sorted(set(hits)))
+        if errors:
+            raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        if not self.slug or str(self.slug).startswith("pending-"):
+            self.slug = f"pending-{uuid.uuid4().hex[:12]}"
+            self.full_clean()
+            super().save(*args, **kwargs)
+            desired = f"{(slugify(self.title) or 'story')[:140]}-{self.pk}"
+            if self.slug != desired:
+                self.slug = desired
+                super().save(update_fields=["slug"])
+            return
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+
+class StoryComment(models.Model):
+    story = models.ForeignKey(LayoffStory, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="story_comments")
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="replies",
+    )
+    body = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"Comment on story {self.story_id}"
+
+    @property
+    def author_name(self):
+        return public_display_name(self.author)
+
+    @property
+    def initials(self):
+        return author_initials(self.author_name)
+
+    @property
+    def avatar_hex(self):
+        return avatar_color(self.author_id)
+
+    @property
+    def public_body(self):
+        return redact_phones(self.body)
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        hits = _blocked_hits(self.body)
+        if hits:
+            errors["body"] = phrase(
+                "This comment cannot be posted: ",
+                "தடைசெய்யப்பட்ட சொற்கள் உள்ளதால் இந்தப் பதிலை வெளியிட முடியாது: ",
+            ) + ", ".join(sorted(set(hits)))
+        if self.parent_id:
+            if self.pk and self.parent_id == self.pk:
+                errors["parent"] = phrase("A reply cannot point to itself.", "பதில் தன்னையே சுட்ட முடியாது.")
+            else:
+                parent = StoryComment.objects.filter(pk=self.parent_id).only("id", "story_id", "parent_id").first()
+                if not parent:
+                    errors["parent"] = phrase("That reply is gone.", "அந்தப் பதில் இல்லை.")
+                elif parent.story_id != self.story_id:
+                    errors["parent"] = phrase("Reply on the same story.", "அதே கதையில் மட்டும் பதிலளிக்கவும்.")
+        if errors:
+            raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        if self.parent_id:
+            parent = StoryComment.objects.filter(pk=self.parent_id).only("id", "parent_id").first()
+            if parent and parent.parent_id:
+                self.parent_id = parent.parent_id
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+
+class StoryReaction(models.Model):
+    story = models.ForeignKey(LayoffStory, on_delete=models.CASCADE, related_name="reactions")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="story_reactions")
+    emoji = models.CharField(max_length=8)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("story", "user", "emoji"), name="unique_story_user_emoji"),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.emoji not in STORY_REACTION_EMOJIS:
+            raise ValidationError({"emoji": "Choose a reaction on this story."})
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)

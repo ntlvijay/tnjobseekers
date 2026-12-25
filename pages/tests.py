@@ -270,3 +270,133 @@ class DistrictSeoTests(TestCase):
         form = self.client.get(reverse("seekers:create") + "?district=salem")
         self.assertEqual(form.status_code, 200)
         self.assertContains(form, 'value="salem" selected')
+
+
+class LayoffNewsAndStoriesTests(TestCase):
+    def test_layoff_support_branding_and_all_news_articles_en_ta(self):
+        from pages.layoff_news_data import LAYOFF_NEWS
+
+        home = self.client.get("/")
+        self.assertEqual(home.status_code, 200)
+        self.assertContains(home, "Layoff Support")
+        self.assertNotContains(home, "Layoff Help &amp; Tools")
+        self.assertContains(home, "/layoff/news/")
+        self.assertContains(home, "/layoff/stories/")
+
+        idx = self.client.get(reverse("pages:layoff-news-index"))
+        self.assertEqual(idx.status_code, 200)
+        self.assertContains(idx, '"@type":"CollectionPage"')
+        self.assertGreaterEqual(len(LAYOFF_NEWS), 12)
+        for item in LAYOFF_NEWS:
+            self.assertContains(idx, item["slug"])
+            url = reverse("pages:layoff-news-detail", kwargs={"slug": item["slug"]})
+            en = self.client.get(url + "?lang=en")
+            self.assertEqual(en.status_code, 200, item["slug"])
+            self.assertContains(en, item["title_en"])
+            self.assertContains(en, '"@type":"Article"')
+            self.assertNotContains(en, "2027")
+            ta = self.client.get(url + "?lang=ta")
+            self.assertEqual(ta.status_code, 200, item["slug"])
+            self.assertContains(ta, item["title_ta"])
+
+        self.assertEqual(self.client.get("/layoff/news/non-existent-slug/").status_code, 404)
+
+        sitemap = self.client.get("/sitemap.xml")
+        self.assertContains(sitemap, "/layoff/news/")
+        self.assertContains(sitemap, "/layoff/stories/")
+        self.assertContains(sitemap, "/layoff/news/tcs-bench-restructuring-employee-guide/")
+
+    def test_layoff_stories_seeded_create_anonymous_comment_react_and_privacy(self):
+        from django.contrib.auth.models import User
+        from seekers.models import LayoffStory, StoryComment
+
+        # Seeded stories exist from migration 0011
+        listing = self.client.get(reverse("stories:list"))
+        self.assertEqual(listing.status_code, 200)
+        self.assertContains(listing, "Layoff Stories")
+        self.assertGreaterEqual(LayoffStory.objects.count(), 3)
+        self.assertContains(listing, "OMR IT services project")
+
+        # Anonymous user redirected to login on create
+        self.assertEqual(self.client.get(reverse("stories:create")).status_code, 302)
+
+        # Authenticated user creates anonymous story; phone number is blocked
+        user = User.objects.create_user("story@example.com", "story@example.com", "S-strong-pass-99", first_name="Deepak")
+        self.client.force_login(user)
+
+        blocked = self.client.post(
+            reverse("stories:create"),
+            {
+                "title": "My Chennai layoff experience",
+                "sector": "it",
+                "district": "chennai",
+                "stage": "recent",
+                "company_or_sector": "OMR IT firm",
+                "body": "I was laid off after 3 years in Chennai. Call me on 9876543210 for details and support.",
+                "is_anonymous": True,
+            },
+        )
+        self.assertEqual(blocked.status_code, 200)
+        self.assertContains(blocked, "phone number")
+
+        created = self.client.post(
+            reverse("stories:create"),
+            {
+                "title": "How I handled a sudden notice period in Madurai",
+                "sector": "bpo",
+                "district": "madurai",
+                "stage": "bounced_back",
+                "company_or_sector": "Madurai Support Centre",
+                "body": "When our client process ended suddenly, I verified my PF passbook, asked for written notice pay, and found a new role locally within four weeks.",
+                "is_anonymous": True,
+            },
+        )
+        story = LayoffStory.objects.get(title="How I handled a sudden notice period in Madurai")
+        self.assertRedirects(created, story.get_absolute_url())
+
+        detail = self.client.get(story.get_absolute_url())
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(detail, "Anonymous Member")
+        self.assertNotContains(detail, "Deepak")
+        self.assertContains(detail, '"@type":"DiscussionForumPosting"')
+
+        # Another member comments & reacts
+        helper = User.objects.create_user("helper@example.com", "helper@example.com", "H-strong-pass-99", first_name="Kavitha")
+        self.client.force_login(helper)
+        comment_res = self.client.post(
+            story.get_absolute_url(),
+            {"body": "Thank you for sharing this Madurai comeback story — very helpful!"},
+        )
+        self.assertEqual(comment_res.status_code, 302)
+        c = StoryComment.objects.get(story=story)
+        self.assertContains(self.client.get(story.get_absolute_url()), "Kavitha")
+
+        # Nested reply
+        reply_res = self.client.post(
+            story.get_absolute_url(),
+            {"body": "Wishing you the best in the new role.", "parent": c.pk},
+        )
+        self.assertEqual(reply_res.status_code, 302)
+        self.assertEqual(StoryComment.objects.filter(story=story).count(), 2)
+
+        # Toggle supportive reaction
+        react_res = self.client.post(
+            reverse("stories:react", args=[story.slug]),
+            {"emoji": "🤝"},
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(react_res.status_code, 200)
+        self.assertTrue(react_res.json()["reactions"][0]["mine"])
+        self.assertEqual(react_res.json()["reactions"][0]["count"], 1)
+
+        # Filtered stories page is noindex
+        filtered = self.client.get(reverse("stories:list"), {"stage": "bounced_back"})
+        self.assertContains(filtered, "noindex")
+
+        # Author can edit and delete
+        self.client.force_login(user)
+        edit_res = self.client.get(reverse("stories:edit", args=[story.slug]))
+        self.assertEqual(edit_res.status_code, 200)
+        del_res = self.client.post(reverse("stories:delete", args=[story.slug]))
+        self.assertRedirects(del_res, reverse("stories:list"))
+        self.assertFalse(LayoffStory.objects.filter(pk=story.pk).exists())

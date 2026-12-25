@@ -1168,6 +1168,30 @@ a.brand:hover .brand-ta {
   color: #bfdbfe;
 }
 
+.vp-page-banner .chip--story-recent {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: rgba(251, 113, 133, 0.42);
+  color: #fecdd3;
+}
+
+.vp-page-banner .chip--story-notice {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+}
+
+.vp-page-banner .chip--story-bounced_back {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+}
+
+.vp-page-banner .chip--story-advice {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(125, 211, 252, 0.4);
+  color: #bae6fd;
+}
+
 /* ── Spotlight Search Dock (Single-Row Command Bar on Desktop) ─ */
 .hero-search {
   margin-top: 1.85rem;
@@ -2007,6 +2031,105 @@ textarea.control:focus {
   background: #eff6ff;
   color: #1d4ed8;
   border-color: #bfdbfe;
+}
+
+.chip--story-recent {
+  background: var(--rose-soft);
+  color: var(--rose);
+  border-color: var(--rose-border);
+}
+
+.chip--story-notice {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.chip--story-bounced_back {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+.chip--story-advice {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border-color: var(--accent-border);
+}
+
+/* Homepage Layoff News Highlight Grid */
+.home-pulse-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.home-pulse-grid > * {
+  min-width: 0;
+}
+
+@media (min-width: 720px) {
+  .home-pulse-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.home-mini-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.05rem 1.1rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.home-mini-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  color: var(--ink);
+}
+
+.home-mini-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.home-company-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 0.38rem;
+  background: var(--hero-bg);
+  color: var(--emerald-bright);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.home-mini-meta {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.home-mini-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.home-mini-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.48;
 }
 
 /* Post Grid (used on Requests List, Districts, Layoff, RSS) */

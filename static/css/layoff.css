@@ -65,14 +65,20 @@
 
 @media (min-width: 720px) {
   .lo-subnav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin-bottom: 1.35rem;
   }
 
   .lo-tab {
-    font-size: 0.85rem;
-    padding: 0.45rem 0.85rem;
+    font-size: 0.84rem;
+    padding: 0.45rem 0.7rem;
     white-space: nowrap;
+  }
+}
+
+@media (min-width: 1060px) {
+  .lo-subnav--6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
@@ -1141,6 +1147,177 @@
 .lo-cta-strip p {
   margin: 0.3rem 0 0;
   color: var(--ink-soft);
+}
+
+/* Layoff News Grid & Cards */
+.lo-news-grid {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.lo-news-grid > * {
+  min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .lo-news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .lo-news-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.lo-news-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  height: 100%;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.lo-news-card[hidden] {
+  display: none;
+}
+
+.lo-news-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.lo-news-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.lo-company-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: 0.4rem;
+  background: var(--hero-bg);
+  color: var(--emerald-bright);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.lo-news-cat {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.lo-news-card h2 {
+  margin: 0.1rem 0 0;
+  font-size: 1.04rem;
+  line-height: 1.36;
+}
+
+.lo-news-summary {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.52;
+  flex: 1;
+}
+
+.lo-news-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.7rem;
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--line);
+}
+
+.lo-news-foot .lo-guide-more {
+  margin-top: 0;
+}
+
+.lo-news-meta {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lo-takeaway-box {
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--radius-card);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  box-shadow: inset 4px 0 0 0 var(--accent);
+}
+
+.lo-takeaway-box .kicker {
+  color: var(--accent-hover);
+  margin-bottom: 0.3rem;
+}
+
+.lo-takeaway-box p:last-child {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+/* Layoff Story Supportive Reactions */
+.story-react-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.story-react-bar form {
+  margin: 0;
+}
+
+.story-react-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.story-react-btn:hover,
+.story-react-btn.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.story-react-num {
+  padding: 0.05rem 0.42rem;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.story-comments-board {
+  max-height: none;
 }
 
 /* Mobile-first spacing & narrow-screen comfort (360px–639px phones) */
