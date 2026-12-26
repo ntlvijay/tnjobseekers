@@ -1,0 +1,23 @@
+{
+  "velaipechu-guardrails": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "..\\.venv\\Scripts\\python.exe ..\\tools\\guard.py --hook-pretool",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "..\\.venv\\Scripts\\python.exe ..\\tools\\guard.py --hook-stop",
+        "timeout": 20
+      }
+    ]
+  }
+}

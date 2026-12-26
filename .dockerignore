@@ -8,6 +8,8 @@ __pycache__
 *.mp4
 brand
 tools
+.agents
+AGENTS.md
 .git
 .pytest_cache
 .mypy_cache
