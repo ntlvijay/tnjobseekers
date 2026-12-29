@@ -17,7 +17,12 @@ def show_ad_slots(request):
     if getattr(request, "resolver_match", None) is None:
         return False
     path = request.path
-    if path.startswith("/accounts/") or path.startswith("/admin/") or path.startswith("/health/"):
+    if (
+        path.startswith("/accounts/")
+        or path.startswith("/admin/")
+        or path.startswith("/health/")
+        or path.startswith("/ping/")
+    ):
         return False
     if path in {"/disclaimer/", "/privacy/", "/requests/new/", "/layoff/stories/new/"}:
         return False
@@ -38,7 +43,7 @@ def site(request):
     show_google_one_tap = (
         bool(google_client_id)
         and not (user and user.is_authenticated)
-        and not path.startswith(("/admin/", "/health/", "/accounts/logout/"))
+        and not path.startswith(("/admin/", "/health/", "/ping/", "/accounts/logout/"))
         and path not in {"/disclaimer/", "/privacy/"}
     )
     google_next_url = (request.GET.get("next") or "").strip()

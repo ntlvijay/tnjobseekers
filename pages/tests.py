@@ -768,3 +768,45 @@ class GoogleAuthAndRealisticSeedTests(TestCase):
         after_write = self.client.get(thread_url, HTTP_IF_NONE_MATCH=etag1)
         self.assertEqual(after_write.status_code, 200)
         self.assertNotEqual(after_write.headers["ETag"], etag1)
+
+
+class KeepaliveAndDbOutageTests(TestCase):
+    def test_ping_is_zero_db_no_store_noindex_and_disallowed_in_robots(self):
+        with self.assertNumQueries(0):
+            res = self.client.get(reverse("ping"))
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.content, b"ok")
+        self.assertIn("no-store", res.headers.get("Cache-Control", ""))
+        self.assertIn("noindex", res.headers.get("X-Robots-Tag", ""))
+
+        robots = self.client.get(reverse("robots"))
+        self.assertEqual(robots.status_code, 200)
+        self.assertContains(robots, "Disallow: /ping/")
+
+    def test_home_falls_back_gracefully_on_database_error(self):
+        from unittest.mock import patch
+        from django.db import DatabaseError
+        from seekers.models import JobRequest, LayoffStory
+
+        with (
+            patch.object(JobRequest.objects, "select_related", side_effect=DatabaseError("quota exceeded")),
+            patch.object(LayoffStory.objects, "select_related", side_effect=DatabaseError("quota exceeded")),
+        ):
+            res = self.client.get(reverse("home"))
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.context["posts"], [])
+        self.assertEqual(res.context["latest_stories"], [])
+        self.assertTrue(res.context["latest_news"])
+
+    def test_district_index_does_not_cache_empty_counts_on_database_error(self):
+        from unittest.mock import patch
+        from django.core.cache import cache
+        from django.db import DatabaseError
+        from seekers.models import JobRequest
+
+        cache.delete("vp:district_counts")
+        with patch.object(JobRequest.objects, "values_list", side_effect=DatabaseError("quota exceeded")):
+            res = self.client.get(reverse("pages:district-index"))
+        self.assertEqual(res.status_code, 200)
+        self.assertIsNone(cache.get("vp:district_counts"))
+

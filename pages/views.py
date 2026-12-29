@@ -1,8 +1,10 @@
+import logging
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
+from django.db import DatabaseError
 from django.db.models import Count
 from django.http import Http404, HttpResponse, HttpResponseNotFound
 from django.shortcuts import redirect, render
@@ -51,13 +53,20 @@ from pages.ctc import estimate_annual_ctc, format_inr, parse_money
 from pages.language import LANG_COOKIE, current_lang, safe_next
 
 
+logger = logging.getLogger(__name__)
+
+
 def home(request):
     lang = current_lang(request)
-    posts = list(
-        JobRequest.objects.select_related("author")
-        .annotate(comment_count=Count("comments"))
-        .order_by("-created_at", "-pk")[:10]
-    )
+    try:
+        posts = list(
+            JobRequest.objects.select_related("author")
+            .annotate(comment_count=Count("comments"))
+            .order_by("-created_at", "-pk")[:10]
+        )
+    except DatabaseError:
+        logger.warning("home: database unavailable for job requests")
+        posts = []
     featured_districts = [
         {"slug": slug, "label": district_label(slug, lang)}
         for slug in FEATURED_DISTRICT_SLUGS
@@ -75,11 +84,15 @@ def home(request):
         }
         for item in LAYOFF_NEWS[:3]
     ]
-    latest_stories = list(
-        LayoffStory.objects.select_related("author")
-        .annotate(comment_count=Count("comments", distinct=True))
-        .order_by("-created_at", "-pk")[:3]
-    )
+    try:
+        latest_stories = list(
+            LayoffStory.objects.select_related("author")
+            .annotate(comment_count=Count("comments", distinct=True))
+            .order_by("-created_at", "-pk")[:3]
+        )
+    except DatabaseError:
+        logger.warning("home: database unavailable for layoff stories")
+        latest_stories = []
     return render(
         request,
         "pages/home.html",
@@ -250,10 +263,14 @@ def district_index(request):
     lang = current_lang(request)
     counts = cache.get("vp:district_counts")
     if counts is None:
-        counts = dict(
-            JobRequest.objects.values_list("district").annotate(c=Count("pk"))
-        )
-        cache.set("vp:district_counts", counts, 60)
+        try:
+            counts = dict(
+                JobRequest.objects.values_list("district").annotate(c=Count("pk"))
+            )
+            cache.set("vp:district_counts", counts, 60)
+        except DatabaseError:
+            logger.warning("district_index: database unavailable for district counts")
+            counts = {}
     rows = []
     for info in all_districts(lang):
         info["count"] = counts.get(info["slug"], 0)
@@ -281,20 +298,29 @@ def district_detail(request, district):
     info = get_district_info(district, lang)
     if not info:
         raise Http404()
-    district_posts = list(
-        JobRequest.objects.select_related("author")
-        .annotate(comment_count=Count("comments"))
-        .filter(district=district)
-        .order_by("-created_at", "-pk")[:12]
-    )
-    post_count = JobRequest.objects.filter(district=district).count()
+    try:
+        district_posts = list(
+            JobRequest.objects.select_related("author")
+            .annotate(comment_count=Count("comments"))
+            .filter(district=district)
+            .order_by("-created_at", "-pk")[:12]
+        )
+        post_count = JobRequest.objects.filter(district=district).count()
+    except DatabaseError:
+        logger.warning("district_detail: database unavailable for %s posts", district)
+        district_posts = []
+        post_count = 0
     district_news = news_for_district(district, lang)
-    district_stories = list(
-        LayoffStory.objects.select_related("author")
-        .annotate(comment_count=Count("comments", distinct=True))
-        .filter(district=district)
-        .order_by("-created_at", "-pk")[:3]
-    )
+    try:
+        district_stories = list(
+            LayoffStory.objects.select_related("author")
+            .annotate(comment_count=Count("comments", distinct=True))
+            .filter(district=district)
+            .order_by("-created_at", "-pk")[:3]
+        )
+    except DatabaseError:
+        logger.warning("district_detail: database unavailable for %s stories", district)
+        district_stories = []
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {
@@ -403,17 +429,25 @@ def layoff_hub(request):
         }
         for item in LAYOFF_NEWS[:3]
     ]
-    recent_stories = list(
-        LayoffStory.objects.select_related("author")
-        .annotate(comment_count=Count("comments", distinct=True))
-        .order_by("-created_at", "-pk")[:3]
-    )
-    urgent_posts = list(
-        JobRequest.objects.select_related("author")
-        .annotate(comment_count=Count("comments"))
-        .filter(situation__in=(JobRequest.Situation.LAYOFF, JobRequest.Situation.IMMEDIATE))
-        .order_by("-created_at", "-pk")[:6]
-    )
+    try:
+        recent_stories = list(
+            LayoffStory.objects.select_related("author")
+            .annotate(comment_count=Count("comments", distinct=True))
+            .order_by("-created_at", "-pk")[:3]
+        )
+    except DatabaseError:
+        logger.warning("layoff_hub: database unavailable for layoff stories")
+        recent_stories = []
+    try:
+        urgent_posts = list(
+            JobRequest.objects.select_related("author")
+            .annotate(comment_count=Count("comments"))
+            .filter(situation__in=(JobRequest.Situation.LAYOFF, JobRequest.Situation.IMMEDIATE))
+            .order_by("-created_at", "-pk")[:6]
+        )
+    except DatabaseError:
+        logger.warning("layoff_hub: database unavailable for urgent job requests")
+        urgent_posts = []
     crumbs = _layoff_crumbs(request, lang)
     total_items = sum(len(phase["items"]) for phase in CHECKLIST_PHASES)
     return render(
@@ -1225,6 +1259,13 @@ def feed_page(request):
     return render(request, "pages/feed.html", {"posts": posts})
 
 
+def ping(request):
+    response = HttpResponse("ok", content_type="text/plain")
+    response["Cache-Control"] = "no-store"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
+
 def health(request):
     from django.db import connection
 
@@ -1268,6 +1309,7 @@ def robots_txt(request):
             "Disallow: /*/thread/",
             "Disallow: /*/typing/",
             "Disallow: /health/",
+            "Disallow: /ping/",
             "Disallow: /lang/",
             f"Sitemap: {sitemap_url}",
             f"Sitemap: {news_sitemap_url}",

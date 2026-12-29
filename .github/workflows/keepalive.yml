@@ -1,6 +1,7 @@
-# Keep the free Render web service awake.
+# Keep the free Render web service awake without waking Neon Postgres.
 # Render Free spins down after 15 minutes with no inbound HTTP.
-# GitHub cron often starts late, so ping every 10 minutes, not 14.
+# Ping /ping/ (zero-DB) every 10 minutes so Neon can auto-suspend
+# after 5 minutes of inactivity and preserve its monthly compute quota.
 # Public-repo scheduled workflows are disabled after 60 days with no
 # repo activity (scheduled runs do not count). Re-enable this workflow
 # on each run so the pings do not silently stop.
@@ -20,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: GET /health/
+      - name: GET /ping/ (zero-DB keepalive)
         env:
           KEEPALIVE_URL: ${{ secrets.KEEPALIVE_URL }}
         run: |
@@ -28,7 +29,7 @@ jobs:
           if [ -n "$KEEPALIVE_URL" ]; then
             hit "$KEEPALIVE_URL"
           else
-            hit "https://velaipechu.com/health/" || hit "https://tnjobseekers.onrender.com/health/"
+            hit "https://velaipechu.com/ping/" || hit "https://tnjobseekers.onrender.com/ping/"
           fi
 
   keep-schedule-enabled:

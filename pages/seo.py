@@ -108,7 +108,12 @@ def robots_for_request(request):
     path = request.path
     if path.endswith("/thread/") or path.endswith("/typing/") or path.endswith("/report/") or path.endswith("/react/") or "/comments/" in path:
         return NOINDEX_DIRECTIVE
-    if path.startswith("/accounts/") or path.startswith("/admin/") or path.startswith("/health/"):
+    if (
+        path.startswith("/accounts/")
+        or path.startswith("/admin/")
+        or path.startswith("/health/")
+        or path.startswith("/ping/")
+    ):
         return NOINDEX_DIRECTIVE
     if path in {"/requests/new/", "/layoff/stories/new/", "/lang/", "/feed/"} or path.endswith("/edit/") or path.endswith("/delete/"):
         return NOINDEX_DIRECTIVE

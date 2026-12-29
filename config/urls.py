@@ -55,6 +55,7 @@ urlpatterns = [
     path("", include("pages.urls")),
     path("", page_views.home, name="home"),
     path("lang/<slug:code>/", page_views.set_lang, name="set-lang"),
+    path("ping/", page_views.ping, name="ping"),
     path("health/", page_views.health, name="health"),
     path("ads.txt", page_views.ads_txt, name="ads-txt"),
     path("robots.txt", page_views.robots_txt, name="robots"),

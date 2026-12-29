@@ -1,6 +1,8 @@
 #!/bin/sh
 set -e
-python manage.py migrate --noinput
+if ! python manage.py migrate --noinput; then
+  echo "WARNING: migrate failed (database temporarily unreachable); starting gunicorn anyway." >&2
+fi
 # gthread stays WSGI. Raise WEB_CONCURRENCY on a paid instance; keep 2 on 512 MB.
 WORKERS="${WEB_CONCURRENCY:-2}"
 THREADS="${GUNICORN_THREADS:-8}"
