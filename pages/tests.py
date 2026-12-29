@@ -810,3 +810,27 @@ class KeepaliveAndDbOutageTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertIsNone(cache.get("vp:district_counts"))
 
+    def test_configure_postgres_pooler_handles_supabase_neon_and_local(self):
+        from config.settings import _configure_postgres_pooler
+
+        supa = {"HOST": "aws-0-us-west-2.pooler.supabase.com", "PORT": "6543"}
+        _configure_postgres_pooler(supa)
+        self.assertEqual(supa["CONN_MAX_AGE"], 0)
+        self.assertTrue(supa["CONN_HEALTH_CHECKS"])
+        self.assertTrue(supa["DISABLE_SERVER_SIDE_CURSORS"])
+        self.assertEqual(supa["OPTIONS"]["connect_timeout"], 10)
+        self.assertEqual(supa["OPTIONS"]["sslmode"], "require")
+
+        neon = {"HOST": "ep-foo-pooler.ap-southeast-1.aws.neon.tech", "PORT": "5432"}
+        _configure_postgres_pooler(neon)
+        self.assertEqual(neon["CONN_MAX_AGE"], 0)
+        self.assertTrue(neon["DISABLE_SERVER_SIDE_CURSORS"])
+        self.assertEqual(neon["OPTIONS"]["sslmode"], "require")
+
+        local = {"HOST": "localhost", "PORT": "5432"}
+        _configure_postgres_pooler(local)
+        self.assertEqual(local["CONN_MAX_AGE"], 60)
+        self.assertFalse(local.get("DISABLE_SERVER_SIDE_CURSORS", False))
+        self.assertNotIn("sslmode", local["OPTIONS"])
+
+

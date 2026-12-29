@@ -179,12 +179,27 @@ else:
             "REDIS_URL is unset. Rate limits and cache stay per-process and will not hold 1,000 concurrent users."
         )
 
+def _configure_postgres_pooler(db_cfg, conn_max_age_override=None):
+    db_host = str(db_cfg.get("HOST") or "")
+    db_port = str(db_cfg.get("PORT") or "")
+    is_pooler = "-pooler." in db_host or ".pooler." in db_host or db_port == "6543"
+    default_conn_max_age = 0 if is_pooler else 60
+    db_cfg["CONN_MAX_AGE"] = (
+        conn_max_age_override if conn_max_age_override is not None else default_conn_max_age
+    )
+    db_cfg["CONN_HEALTH_CHECKS"] = True
+    if is_pooler:
+        db_cfg["DISABLE_SERVER_SIDE_CURSORS"] = True
+    opts = db_cfg.setdefault("OPTIONS", {})
+    opts.setdefault("connect_timeout", 10)
+    if db_host and db_host not in {"localhost", "127.0.0.1"}:
+        opts.setdefault("sslmode", "require")
+
+
 if "postgresql" in DATABASES["default"]["ENGINE"]:
-    db_host = str(DATABASES["default"].get("HOST") or "")
-    default_conn_max_age = 0 if "-pooler." in db_host else 60
-    DATABASES["default"]["CONN_MAX_AGE"] = env.int("CONN_MAX_AGE", default=default_conn_max_age)
-    DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
-    DATABASES["default"].setdefault("OPTIONS", {}).setdefault("connect_timeout", 10)
+    _raw_conn_max_age = env.str("CONN_MAX_AGE", default="").strip()
+    _conn_max_age_override = int(_raw_conn_max_age) if _raw_conn_max_age else None
+    _configure_postgres_pooler(DATABASES["default"], _conn_max_age_override)
 elif "sqlite3" in DATABASES["default"]["ENGINE"]:
     DATABASES["default"].setdefault("OPTIONS", {}).setdefault("timeout", 20)
 

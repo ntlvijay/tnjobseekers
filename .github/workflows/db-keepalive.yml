@@ -1,0 +1,35 @@
+# Keep Supabase Free Postgres from pausing after 7 days of zero DB activity.
+# Regular uptime pings hit zero-DB /ping/ every 10 minutes (.github/workflows/keepalive.yml);
+# this lightweight workflow runs once every 3 days to hit /health/.
+name: Keep Supabase DB awake
+
+on:
+  schedule:
+    - cron: "15 3 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  db-ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: GET /health/ (Supabase anti-pause)
+        run: |
+          hit() { curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 15 "$1"; }
+          hit "https://velaipechu.com/health/" || hit "https://tnjobseekers.onrender.com/health/"
+
+  keep-schedule-enabled:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Reset GitHub inactivity timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/db-keepalive.yml/enable"
