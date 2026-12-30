@@ -14,3 +14,4 @@ AGENTS.md
 .pytest_cache
 .mypy_cache
 node_modules
+client_secret_*.json

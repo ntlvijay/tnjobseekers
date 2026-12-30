@@ -249,7 +249,7 @@ COPY_SCRIPTS = (
             "Since this is an important step, I need 48 hours to read the exit papers carefully before signing.\n\n"
             "Could you please share these details by email:\n"
             "1. Official reason for exit and last working day\n"
-            "2. Full & Final settlement breakup (pending salary, notice period pay, unused leave cash, gratuity if eligible)\n"
+            "2. Final settlement breakup (pending salary, notice period pay, unused leave cash, gratuity if eligible)\n"
             "3. Office health insurance end date and personal conversion contact\n\n"
             "Regards,\n"
             "[Your Name]"
@@ -397,7 +397,7 @@ LAYOFF_GUIDES = (
                 "h_en": "When to talk to a labour advocate",
                 "h_ta": "எப்போது வழக்கறிஞரை அணுக வேண்டும்",
                 "p_en": "This page is general information only, not legal advice. If large pending wages, gratuity, or maternity leave rights are denied, speak to a labour advocate in Tamil Nadu before signing a release agreement.",
-                "p_ta": "இத்தளம் பொதுத் தகவல் மட்டுமே தருகிறது; சட்ட ஆலோசனை அல்ல. பெரிய சம்பள பாக்கி, கிராஜுவிட்டி அல்லது மகப்பேறு விடுப்பு உரிமை மறுக்கப்பட்டால் கையெழுத்திடும் முன் வழக்கறிஞரை அணுகுங்கள்.",
+                "p_ta": "இத்தளம் பொதுத் தகவல் மட்டுமே தருகிறது; சட்ட ஆலோசனை அல்ல. பெரிய சம்பள பாக்கி, கிராஜுவிட்டி அல்லது மகப்பேறு விடுப்பு உரிமை மறுக்கப்பட்டால் கையெழுத்திடும் முன் தமிழ்நாட்டில் உள்ள தொழிலாளர் நல வழக்கறிஞரை அணுகுங்கள்.",
             },
         ),
     },
@@ -419,13 +419,13 @@ LAYOFF_GUIDES = (
                 "h_en": "When the money should reach your bank",
                 "h_ta": "பணம் எப்போது வங்கிக்கு வர வேண்டும்",
                 "p_en": "Under India's Four Labour Codes (enforced November 21, 2025; Central Rules notified May 8, 2026), earned final wages are due within 2 working days of separation under the Code on Wages, and gratuity within 30 days under the Code on Social Security (₹20 lakh private-sector ceiling; 1-year pro-rata gratuity for fixed-term employees). Always keep email proof that you returned your laptop and ID card so HR cannot blame clearance delays.",
-                "p_ta": "நவம்பர் 21, 2025 முதல் அமலான இந்தியாவின் 4 தொழிலாளர் சட்டத் தொகுப்புகளின்படி (Central Rules மே 8, 2026), கடைசி வேலை நாளிலிருந்து 2 வேலை நாட்களுக்குள் இறுதி சம்பளமும், 30 நாட்களுக்குள் கிராஜுவிட்டியும் (₹20 லட்சம் வரம்பு; ஒப்பந்தப் பணிக்கு 1 ஆண்டு) வழங்கப்பட வேண்டும். லேப்டாப் மற்றும் ID திருப்பிய ரசீதை மின்னஞ்சலில் சேமித்து வையுங்கள்.",
+                "p_ta": "நவம்பர் 21, 2025 முதல் அமலான இந்தியாவின் 4 தொழிலாளர் சட்டத் தொகுப்புகளின்படி (Central Rules மே 8, 2026), கடைசி வேலை நாளிலிருந்து 2 வேலை நாட்களுக்குள் இறுதி சம்பளமும், 30 நாட்களுக்குள் கிராஜுவிட்டியும் (₹20 லட்சம் தனியார் துறை வரம்பு; நிலையான கால ஒப்பந்தப் பணிக்கு 1 ஆண்டு விகிதாச்சாரக் கிராஜுவிட்டி) வழங்கப்பட வேண்டும். லேப்டாப் மற்றும் ID திருப்பிய ரசீதை மின்னஞ்சலில் சேமித்து வையுங்கள்.",
             },
             {
                 "h_en": "PF transfer vs PF withdrawal (2026 EPFO rules)",
                 "h_ta": "PF மாற்றம் vs PF பணம் எடுத்தல் (2026 EPFO விதிகள்)",
                 "p_en": "Both your PF share and employer PF share belong 100% to you (earning 8.25% interest). Check that HR updates the right Date of Exit on the EPFO portal. Under the EPF Scheme, 2026, you can withdraw up to 75% via Form 31 after 1 month without a job (keeping 25% minimum balance), while full 100% settlement via Form 19 requires 12 continuous months (an EPFO Board rollback to 2 months is awaiting formal Gazette notification). Transferring PF to your next employer keeps compounding and pension continuity intact.",
-                "p_ta": "உங்கள் PF தொகை முழுமையாக உங்களுக்குச் சொந்தமானது (8.25% வட்டி). EPFO தளத்தில் HR சரியான Date of Exit பதிந்துள்ளதா எனப் பாருங்கள். EPF Scheme, 2026 படி 1 மாத வேலையின்மைக்குப் பின் 75% முன்பணமும் (Form 31; 25% குறைந்தபட்ச இருப்பு), 12 மாதங்களுக்குப் பின் முழு 100% PF-ஐயும் (Form 19) எடுக்கலாம் (2 மாதமாகக் குறைக்கும் வாரிய ஒப்புதல் அரசிதழ் அறிவிப்பிற்காக உள்ளது). விரைவில் புதிய வேலையில் சேர இருந்தால் PF-ஐ மாற்றுவது சிறந்தது.",
+                "p_ta": "உங்கள் PF தொகை முழுமையாக உங்களுக்குச் சொந்தமானது (8.25% வட்டி). EPFO தளத்தில் HR சரியான Date of Exit பதிந்துள்ளதா எனப் பாருங்கள். EPF Scheme, 2026 படி 1 மாத வேலையின்மைக்குப் பின் 75% முன்பணமும் (Form 31; 25% குறைந்தபட்ச இருப்பு), 12 மாதங்களுக்குப் பின் முழு 100% PF-ஐயும் (Form 19) எடுக்கலாம் (2 மாதமாகக் குறைக்கும் வாரிய ஒப்புதல் அரசிதழ் அறிவிப்பிற்காக உள்ளது). விரைவில் புதிய வேலையில் சேர இருந்தால் PF-ஐ மாற்றுவது கூட்டு வட்டியையும் பென்ஷன் தொடர்ச்சியையும் காப்பாற்றும்.",
             },
             {
                 "h_en": "Office health insurance stops on your last day",
@@ -481,7 +481,7 @@ LAYOFF_GUIDES = (
                 "h_en": "Do not hide it and do not panic-buy ₹50,000 courses",
                 "h_ta": "மறைத்து வைக்காதீர்கள்; அவசரப்பட்டு ₹50,000 கோர்ஸ் சேராதீர்கள்",
                 "p_en": "Hiding job loss while paying rent and EMIs creates huge stress. Tell one trusted family member early, check how many months your money lasts using our calculator, and cut non-essential spending. Stay away from ₹30,000–₹1,00,000 '100% job guarantee' courses sold to worried job seekers.",
-                "p_ta": "வேலை போனதை மறைத்துக்கொண்டு EMI கட்டுவது மன உளைச்சலை அதிகரிக்கும். நம்பிக்கையான ஒருவரிடம் சொல்லி, உங்கள் சேமிப்பு எத்தனை மாதம் தாங்கும் எனக் கணக்கிடுங்கள். பதட்டத்தில் ₹30,000–₹1,00,000 '100% வேலை உத்தரவாத கோர்ஸ்' விளம்பரங்களில் சிக்காதீர்கள்.",
+                "p_ta": "வேலை போனதை மறைத்துக்கொண்டு வாடகையும் EMI-யும் கட்டுவது மன உளைச்சலை அதிகரிக்கும். நம்பிக்கையான ஒருவரிடம் சொல்லி, உங்கள் சேமிப்பு எத்தனை மாதம் தாங்கும் எனக் கணக்கிடுங்கள். பதட்டத்தில் ₹30,000–₹1,00,000 '100% வேலை உத்தரவாத கோர்ஸ்' விளம்பரங்களில் சிக்காதீர்கள்.",
             },
             {
                 "h_en": "Follow a simple 4-hour daily job plan",

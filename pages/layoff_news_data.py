@@ -790,7 +790,7 @@ LAYOFF_NEWS = (
                 "name_ta": "இந்திய வருமான வரித் துறை தளம்",
                 "note_en": "Official portal to verify TDS deposits on severance and leave encashment payouts.",
                 "note_ta": "செவரன்ஸ் மற்றும் விடுப்புப் பண TDS வரி விவரங்களைச் சரிபார்க்கும் அதிகாரப்பூர்வ தளம்.",
-                "url": "https://www.incometax.gov.in/",
+                "url": "https://www.incometax.gov.in/iec/foportal/",
                 "official": True,
             },
         ),
@@ -1053,7 +1053,7 @@ LAYOFF_NEWS = (
                 "name_ta": "NASSCOM — இந்திய டெக் & GCC ஆய்வுகள்",
                 "note_en": "Official Indian IT industry body reporting on AI skilling and GCC expansion across Chennai, Bengaluru, and Hyderabad.",
                 "note_ta": "சென்னை, பெங்களூரு, ஹைதராபாத் GCC விரிவாக்கம் மற்றும் AI திறன் மாற்றம் குறித்த NASSCOM ஆய்வுகள்.",
-                "url": "https://nasscom.in/",
+                "url": "https://www.nasscom.in/",
                 "official": True,
             },
             {
@@ -1471,11 +1471,11 @@ LAYOFF_NEWS = (
                 "h_en": "September 2026 ₹25,000 wage ceiling (S.O. 5109(E)) & marking Date of Exit",
                 "h_ta": "செப்டம்பர் 2026 ₹25,000 EPFO ஊதிய வரம்பு & Date of Exit சேர்ப்பது",
                 "p_en": (
-                    "In a major social-security milestone, Ministry of Labour Gazette Notification S.O. 5109(E) (effective September 17, 2026 under the Code on Social Security, 2020) hiked the statutory EPF/EPS/EDLI wage ceiling from ₹15,000 to ₹25,000 per month — raising maximum mandatory monthly PF contribution to ₹3,000 and bringing millions more Tamil Nadu salaried workers under formal PF coverage. EPFO's notified interest rate stands at 8.25% p.a. for both FY 2024–25 and FY 2025–26.\n\n"
+                    "In a major social-security milestone, Ministry of Labour Gazette Notification S.O. 5109(E) (effective September 17, 2026 under the Code on Social Security, 2020) hiked the statutory EPF/EPS/EDLI wage ceiling from ₹15,000 to ₹25,000 per month — raising maximum mandatory monthly employee PF contribution from ₹1,800 to ₹3,000 (at 12%) and bringing millions more Tamil Nadu salaried workers under formal PF coverage. EPFO's notified interest rate stands at 8.25% p.a. for both FY 2024–25 and FY 2025–26.\n\n"
                     "To claim or transfer PF smoothly after a layoff, your Date of Exit must be recorded. If a former HR stops responding, once two months pass after your employer's last PF contribution you can log into unifiedportal-mem.epfindia.gov.in → Manage → Mark Exit and update it yourself using Aadhaar OTP."
                 ),
                 "p_ta": (
-                    "செப்டம்பர் 17, 2026 முதல் அமலான மத்திய அரசிதழ் அறிவிப்பு S.O. 5109(E) படி கட்டாய EPF/EPS ஊதிய வரம்பு ₹15,000-லிருந்து ₹25,000 ஆக உயர்த்தப்பட்டுள்ளது (மாத அதிகபட்ச கட்டாய PF ₹3,000). FY 2024–25 மற்றும் FY 2025–26 ஆண்டுகளுக்கான EPFO வட்டி விகிதம் 8.25% ஆகும்.\n\n"
+                    "செப்டம்பர் 17, 2026 முதல் அமலான மத்திய அரசிதழ் அறிவிப்பு S.O. 5109(E) படி கட்டாய EPF/EPS/EDLI ஊதிய வரம்பு ₹15,000-லிருந்து ₹25,000 ஆக உயர்த்தப்பட்டுள்ளது — இதனால் மாத அதிகபட்ச கட்டாய ஊழியர் PF பங்களிப்பு ₹1,800-லிருந்து ₹3,000 ஆக (12%) உயர்ந்து, தமிழ்நாட்டில் மேலும் பல லட்சம் ஊழியர்கள் கட்டாய PF பாதுகாப்பில் சேர்கிறார்கள். FY 2024–25 மற்றும் FY 2025–26 ஆண்டுகளுக்கான EPFO வட்டி விகிதம் 8.25% ஆகும்.\n\n"
                     "PF பணத்தை எடுக்கவோ மாற்றவோ முந்தைய நிறுவனத்தின் Date of Exit அவசியம். பழைய HR தாமதித்தால் கடைசி PF பங்களிப்பு முடிந்து 2 மாதங்கள் கழித்து unifiedportal-mem.epfindia.gov.in → Manage → Mark Exit சென்று ஆதார் OTP மூலம் நீங்களே சேர்க்கலாம்."
                 ),
             },
@@ -1534,7 +1534,7 @@ LAYOFF_NEWS = (
                 "name_ta": "இந்திய வருமான வரித் துறை தளம்",
                 "note_en": "Official portal to verify PF TDS credits in Form 26AS / AIS and file ITR refunds if deducted.",
                 "note_ta": "PF வரி பிடித்தத்தை (Form 26AS / AIS) சரிபார்க்க மற்றும் ITR ரீஃபண்ட் கோர அதிகாரப்பூர்வ தளம்.",
-                "url": "https://www.incometax.gov.in/",
+                "url": "https://www.incometax.gov.in/iec/foportal/",
                 "official": True,
             },
         ),

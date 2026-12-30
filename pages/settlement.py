@@ -32,7 +32,7 @@ def _rupees(amount):
 
 
 def _round_gratuity_years(years_dec):
-    """Under Payment of Gratuity / Social Security Code, >6 months rounds up."""
+    """Under the Code on Social Security, 2020 (Section 53), >6 months rounds up."""
     whole = int(years_dec)
     frac = years_dec - Decimal(whole)
     if frac > Decimal("0.5"):

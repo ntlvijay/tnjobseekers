@@ -47,6 +47,8 @@ def _is_ignored_file(rel: Path) -> bool:
         return True
     if name.startswith(".env.") and name != ".env.example":
         return True
+    if name.startswith("client_secret_") and name.endswith(".json"):
+        return True
     return rel.suffix.lower() in IGNORED_SUFFIXES
 
 
