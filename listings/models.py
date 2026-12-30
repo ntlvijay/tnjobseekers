@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from listings.choices import Category, District, ListingType
+from moderation.cache import get_active_blocked_phrases
 from moderation.denylist import validate_company_url
 
 SCAN_FIELDS = ("title", "company_name", "notes_ta", "notes_en")
@@ -99,16 +100,15 @@ class WalkIn(models.Model):
         hits = []
         block_hits = []
         flag_hits = []
-        phrases = BlockedPhrase.objects.filter(is_active=True)
-        for phrase in phrases:
+        for phrase_text, severity in get_active_blocked_phrases():
             for field in SCAN_FIELDS:
                 value = getattr(self, field, "") or ""
-                if phrase_in_text(phrase.phrase, value):
-                    hit = {"phrase": phrase.phrase, "field": field, "severity": phrase.severity}
+                if phrase_in_text(phrase_text, value):
+                    hit = {"phrase": phrase_text, "field": field, "severity": severity}
                     hits.append(hit)
-                    if phrase.severity == BlockedPhrase.Severity.BLOCK:
+                    if severity == BlockedPhrase.Severity.BLOCK:
                         block_hits.append(hit)
-                    elif phrase.severity == BlockedPhrase.Severity.FLAG:
+                    elif severity == BlockedPhrase.Severity.FLAG:
                         flag_hits.append(hit)
 
         self._moderation_hits = hits

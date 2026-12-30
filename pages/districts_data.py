@@ -2,7 +2,7 @@
 
 from listings.choices import District
 
-DISTRICT_LASTMOD = "2026-12-25"
+DISTRICT_LASTMOD = "2026-12-30"
 
 FEATURED_DISTRICT_SLUGS = (
     "chennai",
@@ -29,7 +29,7 @@ _DETAILS = {
         "Ariyalur town, Jayankondam, Sendurai, Udayarpalayam",
         "அரியலூர், ஜெயங்கொண்டம், செந்துறை, உடையார்பாளையம்",
         "Cement plants, mining/quarry operations, retail shops, schools, clinics, and transport",
-        "சிமெண்ட் ஆலைகள், கடைகள், பள்ளிகள், கிளினிக்குகள் மற்றும் போக்குவரத்து",
+        "சிமெண்ட் ஆலைகள், சுரங்க/குவாரிப் பணிகள், கடைகள், பள்ளிகள், கிளினிக்குகள் மற்றும் போக்குவரத்து",
         "Mention if you have ITI, diploma, safety, or accounting experience and whether you can commute along the Ariyalur–Jayankondam belt.",
         "ITI, டிப்ளமோ, கணக்கு அல்லது ஆலை அனுபவம் இருந்தால் குறிப்பிடுங்கள்; நீங்கள் செல்லக்கூடிய ஊரையும் எழுதுங்கள்.",
         ("tiruchirappalli", "perambalur", "cuddalore", "thanjavur"),
@@ -45,7 +45,7 @@ _DETAILS = {
     ),
     "chennai": (
         "OMR, Guindy, Ambattur, T. Nagar, Velachery, Porur, Anna Nagar, Perungudi, Avadi border",
-        "OMR, கிண்டி, அம்பத்தூர், தி.நகர், வேளச்சேரி, போரூர், அண்ணா நகர், பெருங்குடி",
+        "OMR, கிண்டி, அம்பத்தூர், தி.நகர், வேளச்சேரி, போரூர், அண்ணா நகர், பெருங்குடி, ஆவடி எல்லை",
         "IT services & global tech centres (GCCs), BPO & customer support, hospitals, retail, finance, and logistics",
         "IT & பன்னாட்டு நிறுவனங்கள் (GCC), BPO, மருத்துவமனைகள், சில்லறை வணிகம், வங்கி மற்றும் லாஜிஸ்டிக்ஸ்",
         "Name the exact belt you can commute to (OMR, GST Road, Guindy, or Ambattur) and whether you need a day shift or can handle rotational BPO/hospital shifts. Always verify walk-in notices on the company's own career page and never pay WhatsApp 'Chennai placement' agents.",
@@ -315,7 +315,7 @@ _DETAILS = {
     ),
     "tiruvallur": (
         "Avadi, Gummidipoondi SIPCOT, Ponneri, Tiruvallur town, Poonamallee, Sri City border",
-        "ஆவடி, கும்மிடிப்பூண்டி சிப்காட், பொன்னேரி, திருவள்ளூர், பூந்தமல்லி",
+        "ஆவடி, கும்மிடிப்பூண்டி சிப்காட், பொன்னேரி, திருவள்ளூர், பூந்தமல்லி, ஸ்ரீ சிட்டி எல்லை",
         "Automobile & heavy engineering, industrial warehouses & logistics, electronics, and hospitals",
         "ஆட்டோமொபைல் & கனரகப் பொறியியல், கிடங்கு & லாஜிஸ்டிக்ஸ், எலக்ட்ரானிக்ஸ், மருத்துவமனைகள்",
         "Name your commute corridor (Avadi–Poonamallee or Gummidipoondi–Ponneri) and list warehouse, ITI/diploma, or office skills.",
@@ -376,12 +376,53 @@ def district_label(slug, lang="en"):
     return ta if lang == "ta" else en
 
 
+def _short_list(csv_text, limit=3):
+    parts = [part.strip() for part in csv_text.split(",") if part.strip()]
+    return ", ".join(parts[:limit])
+
+
+def _lc_lead(phrase):
+    """Lowercase only a sentence-initial normal word, preserving acronyms like IT, EV, BPO, SIDCO."""
+    text = (phrase or "").strip()
+    if len(text) >= 2 and text[0].isupper() and text[1].islower():
+        return text[0].lower() + text[1:]
+    return text
+
+
+def _district_meta_desc(name_en, name_ta, hubs_en, hubs_ta, sectors_en, sectors_ta, lang):
+    if lang == "ta":
+        candidates = (
+            f"{name_ta} ({_short_list(hubs_ta, 3)}) வேலை தேடுகிறீர்களா? {_short_list(sectors_ta, 2)} வேலைத் தேவைகளை வேலைPechu-இல் இலவசமாகப் பதிவிடுங்கள்.",
+            f"{name_ta} ({_short_list(hubs_ta, 2)}) வேலை தேடுகிறீர்களா? {_short_list(sectors_ta, 2)} வேலைத் தேவைகளை இலவசமாகப் பதிவிடுங்கள்.",
+            f"{name_ta} ({_short_list(hubs_ta, 2)}) வேலை தேடுகிறீர்களா? {_short_list(sectors_ta, 1)} உள்ளிட்ட வேலைத் தேவைகளை வேலைPechu-இல் இலவசமாகப் பதிவிடுங்கள்.",
+            f"{name_ta} ({_short_list(hubs_ta, 2)}) மாவட்டத்தில் வேலை தேடுகிறீர்களா? உங்கள் வேலைத் தேவையை வேலைPechu-இல் இலவசமாகப் பதிவிட்டுப் பொதுப் பதில் பெறுங்கள்.",
+        )
+        for text in candidates:
+            if len(text) <= 160:
+                return text
+        return candidates[-1]
+    sec2 = _lc_lead(_short_list(sectors_en, 2))
+    sec1 = _lc_lead(_short_list(sectors_en, 1))
+    candidates = (
+        f"Jobs in {name_en} ({_short_list(hubs_en, 3)}): post free job requests in {sec2} & more and get public replies on வேலைPechu.",
+        f"Jobs in {name_en} ({_short_list(hubs_en, 2)}): post free job requests in {sec2} and get public replies on வேலைPechu.",
+        f"Jobs in {name_en} ({_short_list(hubs_en, 2)}): post free job requests in {sec1} & local roles on வேலைPechu.",
+        f"Looking for a job in {name_en} ({_short_list(hubs_en, 2)})? Post your job request and get public replies for free on வேலைPechu.",
+    )
+    for text in candidates:
+        if len(text) <= 160:
+            return text
+    return candidates[-1]
+
+
 def get_district_info(slug, lang="en"):
     if slug not in _DETAILS:
         return None
     hubs_en, hubs_ta, sectors_en, sectors_ta, tip_en, tip_ta, nearby = _DETAILS[slug]
     en_name = district_label(slug, "en")
     ta_name = district_label(slug, "ta")
+    meta_desc_en = _district_meta_desc(en_name, ta_name, hubs_en, hubs_ta, sectors_en, sectors_ta, "en")
+    meta_desc_ta = _district_meta_desc(en_name, ta_name, hubs_en, hubs_ta, sectors_en, sectors_ta, "ta")
     return {
         "slug": slug,
         "name_en": en_name,
@@ -392,6 +433,9 @@ def get_district_info(slug, lang="en"):
         "sectors": sectors_ta if lang == "ta" else sectors_en,
         "sectors_en": sectors_en,
         "tip": tip_ta if lang == "ta" else tip_en,
+        "meta_desc": meta_desc_ta if lang == "ta" else meta_desc_en,
+        "meta_desc_en": meta_desc_en,
+        "meta_desc_ta": meta_desc_ta,
         "nearby": [
             {"slug": nb, "name": district_label(nb, lang)}
             for nb in nearby

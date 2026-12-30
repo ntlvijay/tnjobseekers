@@ -381,6 +381,7 @@
 }
 
 .lo-check-row {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
@@ -398,6 +399,9 @@
 
 .lo-check-input {
   position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
   opacity: 0;
   pointer-events: none;
 }
@@ -1564,6 +1568,11 @@
     min-height: 44px;
   }
 
+  .lo-pill-btn {
+    min-width: 44px;
+    justify-content: center;
+  }
+
   .lo-reset-btn {
     padding-inline: 0.5rem;
   }
@@ -1673,6 +1682,8 @@
   .ad-slot,
   .ad-above-footer,
   .vp-hero,
+  .lo-subnav,
+  .lo-cta-strip,
   .no-print {
     display: none !important;
   }
@@ -1777,6 +1788,15 @@
     border: 1pt solid #111827 !important;
     border-radius: 1.5pt !important;
     margin-top: 1.5pt !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .lo-check-input:checked + .lo-check-box {
+    background: #0f766e !important;
+    border-color: #0f766e !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .lo-check-text {
@@ -1801,5 +1821,26 @@
     border-top: 0.5pt solid #cbd5e1 !important;
     font-weight: 700;
     font-size: 8pt;
+  }
+}
+
+@media (forced-colors: active) {
+  .lo-check-input:checked + .lo-check-box {
+    background-color: Highlight;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .lo-progress-track,
+  .lo-runway-meter,
+  .lo-stacked-bar {
+    border: 1px solid CanvasText;
+  }
+
+  .lo-progress-fill,
+  .lo-runway-fill,
+  .lo-seg {
+    background-color: Highlight;
+    forced-color-adjust: none;
   }
 }

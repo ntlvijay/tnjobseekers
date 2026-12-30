@@ -42,11 +42,11 @@ GUIDES = (
     },
     {
         "slug": "how-to-post",
-        "lastmod": "2026-12-25",
+        "lastmod": "2026-12-30",
         "title_en": "How to write a job request that gets helpful replies",
         "title_ta": "நல்ல பதில்கள் கிடைக்கும் வேலைத் தேவையை எப்படி எழுதுவது",
-        "desc_en": "Step-by-step guide to posting a clear, safe job request on வேலைPechu — with examples of what works across Chennai, Coimbatore, Madurai, and other TN districts.",
-        "desc_ta": "வேலைPechu-இல் தெளிவான மற்றும் பாதுகாப்பான வேலைத் தேவையைப் பதிவிடுவதற்கான எளிய வழிகாட்டி — சென்னை, கோவை, மதுரை உள்ளிட்ட தமிழ்நாடு மாவட்டங்களுக்கான எடுத்துக்காட்டுகளுடன்.",
+        "desc_en": "Step-by-step guide to posting a clear, safe job request on வேலைPechu — with practical examples across Chennai, Coimbatore, Madurai, and Tamil Nadu.",
+        "desc_ta": "வேலைPechu-இல் தெளிவான, பாதுகாப்பான வேலைத் தேவையைப் பதிவிடும் எளிய வழிகாட்டி — சென்னை, கோவை, மதுரை உள்ளிட்ட தமிழ்நாடு எடுத்துக்காட்டுகளுடன்.",
         "cta_url_name": "seekers:create",
         "cta_en": "Write Your Job Request Now",
         "cta_ta": "உங்கள் வேலைத் தேவையைப் பதிவிடுங்கள்",
@@ -152,6 +152,61 @@ GUIDES = (
         ),
     },
 )
+
+
+CTC_FAQS = {
+    "en": (
+        (
+            "Why is monthly in-hand salary lower than annual CTC divided by 12?",
+            "Annual CTC includes employer PF contribution, gratuity allocation, insurance, and variable performance bonuses that are not paid in every monthly payslip. Your in-hand pay is based on monthly fixed gross minus employee PF, professional tax, and applicable TDS.",
+        ),
+        (
+            "How do the 50% Basic rule and ₹25,000 EPFO wage ceiling affect my salary?",
+            "Under India's enforced Code on Wages, Basic + DA is structured at least at 50% of total remuneration for statutory calculations, and effective September 17, 2026 (S.O. 5109(E)), the mandatory EPF wage ceiling increased to ₹25,000/month — raising long-term PF and gratuity savings while slightly reducing monthly take-home if PF is uncapped.",
+        ),
+        (
+            "Should I compare two job offers on CTC or fixed monthly gross?",
+            "Always compare fixed monthly gross and exact variable payout history rather than headline CTC alone, and check whether notice period recovery is calculated on Basic or Gross salary.",
+        ),
+    ),
+    "ta": (
+        (
+            "ஆண்டு CTC-ஐ 12-ஆல் வகுப்பதை விட மாதக் கை சம்பளம் ஏன் குறைவாக இருக்கும்?",
+            "ஆண்டு CTC-இல் நிறுவனத்தின் PF பங்கு, கிராஜுவிட்டி, மருத்துவக் காப்பீடு மற்றும் மாறும் போனஸ் (Variable pay) ஆகியவையும் சேர்ந்திருக்கும். மாதக் கை சம்பளம் நிலையான மாத மொத்த ஊதியத்திலிருந்து ஊழியர் PF, தொழில் வரி மற்றும் வருமான வரி கழித்த பிறகே வரும்.",
+        ),
+        (
+            "50% Basic விதியும் ₹25,000 EPFO வரம்பும் சம்பளத்தை எப்படிப் பாதிக்கும்?",
+            "ஊதியச் சட்டத் தொகுப்புப்படி அடிப்படை சம்பளம் (Basic + DA) குறைந்தது 50% இருக்க வேண்டும்; செப்டம்பர் 17, 2026 முதல் (S.O. 5109(E)) கட்டாய EPF ஊதிய வரம்பு ₹25,000 ஆக உயர்ந்ததால் நீண்டகால PF மற்றும் கிராஜுவிட்டி சேமிப்பு உயரும்.",
+        ),
+        (
+            "இரண்டு ஆஃபர் கடிதங்களை CTC வைத்து ஒப்பிடலாமா அல்லது Fixed Gross வைத்து ஒப்பிடலாமா?",
+            "ஆண்டு CTC எண்ணை மட்டும் பார்க்காமல் நிலையான மாத ஊதியம் (Fixed Gross), போனஸ் விதி மற்றும் நோட்டீஸ் கால விதிகளை ஒப்பிட்டு முடிவெடுப்பது சிறந்தது.",
+        ),
+    ),
+}
+
+RESUME_FAQS = {
+    "en": (
+        (
+            "How long should a resume be for jobs in Tamil Nadu?",
+            "Keep your resume to 1 page if you are a fresher or have under 5 years of experience, and at most 2 clean pages for experienced professionals — using a plain single-column PDF without heavy graphics so ATS scanners read it cleanly.",
+        ),
+        (
+            "What personal details should I leave off my resume?",
+            "Skip Aadhaar, PAN, passport numbers, full residential street address, parent details, and salary slips on a public resume — list only your district/city, core skills, and a clean email address.",
+        ),
+    ),
+    "ta": (
+        (
+            "தமிழ்நாடு வேலைகளுக்கு ரெஸ்யூம் எத்தனை பக்கம் இருக்க வேண்டும்?",
+            "புதிய பட்டதாரிகள் மற்றும் 5 ஆண்டுக்குள் அனுபவம் உள்ளவர்கள் 1 பக்கத்திலும், அனுபவம் மிக்கவர்கள் அதிகபட்சம் 2 பக்கங்களிலும் எளிய ஒரு-நெடுவரிசை (single-column) PDF ஆகத் தயாரிப்பது சிறந்தது.",
+        ),
+        (
+            "ரெஸ்யூமில் என்னென்ன தனிப்பட்ட விவரங்களைத் தவிர்க்க வேண்டும்?",
+            "ஆதார், PAN, பாஸ்போர்ட் எண், முழு வீட்டு முகவரி, பெற்றோர் விவரங்களை ரெஸ்யூமில் போட வேண்டாம் — உங்கள் மாவட்டம்/நகர், முக்கிய திறன்கள் மற்றும் தெளிவான மின்னஞ்சல் போதும்.",
+        ),
+    ),
+}
 
 
 def get_guide(slug):

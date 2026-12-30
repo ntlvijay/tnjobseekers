@@ -284,7 +284,88 @@ class AccessibilityTemplateTests(TestCase):
         self.assertIn(".skip:focus-visible", tokens)
         self.assertIn("min-width: 44px;", tokens)
         self.assertIn("min-height: 44px;", tokens)
+        self.assertIn(".btn-hero-primary:focus-visible", tokens)
+        self.assertIn('.control[aria-invalid="true"]', tokens)
+        self.assertIn("@media print", tokens)
+        self.assertIn("@media (forced-colors: active)", tokens)
+        self.assertIn("Plus Jakarta Sans Fallback", tokens)
+        self.assertIn("Anek Tamil Fallback", tokens)
+        self.assertIn("min-height: 100px;", tokens)
         self.assertIn("min-height: 44px;", layoff)
+        self.assertIn("min-width: 44px;", layoff)
+        self.assertIn("print-color-adjust: exact;", layoff)
+        self.assertIn("@media (forced-colors: active)", layoff)
+        self.assertIn("position: relative;", layoff)
+
+    def test_skip_link_main_tabindex_external_hints_and_district_meta(self) -> None:
+        for lang, hint in (("en", "opens in new tab"), ("ta", "புதிய தாவலில் திறக்கும்")):
+            home_html = self.client.get(f"/?lang={lang}").content.decode("utf-8")
+            self.assertIn('<main id="main" tabindex="-1">', home_html)
+            if lang == "en":
+                self.assertNotIn("anek-tamil-tamil", home_html)
+            else:
+                self.assertIn("anek-tamil-tamil", home_html)
+
+            news_html = self.client.get(
+                f"/layoff/news/tcs-bench-restructuring-employee-guide/?lang={lang}"
+            ).content.decode("utf-8")
+            self.assertIn(hint, news_html)
+
+            priv_html = self.client.get(f"/privacy/?lang={lang}").content.decode("utf-8")
+            self.assertIn(hint, priv_html)
+
+            dist_html = self.client.get(f"/districts/chennai/?lang={lang}").content.decode("utf-8")
+            import html as html_lib
+            import re
+            m = re.search(r'<meta name="description" content="([^"]+)"', dist_html)
+            self.assertIsNotNone(m)
+            self.assertLessEqual(len(html_lib.unescape(m.group(1))), 160, f"District meta desc too long ({lang}): {m.group(1)}")
+
+    def test_resume_structured_data_breadcrumbs_and_news_meta_desc(self) -> None:
+        import html as html_lib
+        import re
+
+        for lang in ("en", "ta"):
+            res_html = self.client.get(f"/tools/resume/?lang={lang}").content.decode("utf-8")
+            self.assertIn('"@type":"BreadcrumbList"', res_html)
+            self.assertIn('"@type":"Article"', res_html)
+            self.assertIn('class="crumbs"', res_html)
+
+            news_html = self.client.get(
+                f"/layoff/news/tcs-bench-restructuring-employee-guide/?lang={lang}"
+            ).content.decode("utf-8")
+            m = re.search(r'<meta name="description" content="([^"]+)"', news_html)
+            self.assertIsNotNone(m)
+            self.assertLessEqual(
+                len(html_lib.unescape(m.group(1))),
+                160,
+                f"News meta desc too long ({lang}): {m.group(1)}",
+            )
+
+    def test_calculator_invalid_inputs_set_aria_invalid_and_describedby(self) -> None:
+        r_ctc = self.client.get("/tools/ctc/?ctc=notanumber")
+        self.assertEqual(r_ctc.status_code, 200)
+        ctc_html = r_ctc.content.decode("utf-8")
+        self.assertIn('aria-invalid="true" aria-describedby="ctc-error"', ctc_html)
+        self.assertIn('id="ctc-error" role="alert"', ctc_html)
+
+        r_set = self.client.post("/layoff/settlement/", {"gross": "abc"})
+        self.assertEqual(r_set.status_code, 200)
+        set_html = r_set.content.decode("utf-8")
+        self.assertIn('aria-invalid="true" aria-describedby="settlement-error"', set_html)
+        self.assertIn('id="settlement-error" role="alert"', set_html)
+
+        r_pf = self.client.post("/layoff/pf-calculator/", {"pf_balance": "abc"})
+        self.assertEqual(r_pf.status_code, 200)
+        pf_html = r_pf.content.decode("utf-8")
+        self.assertIn('aria-invalid="true" aria-describedby="pf-balance-help pf-error"', pf_html)
+        self.assertIn('id="pf-error" role="alert"', pf_html)
+
+        r_nb = self.client.post("/layoff/notice-buyout/", {"gross": "abc", "contract_days": "90", "served_days": "30"})
+        self.assertEqual(r_nb.status_code, 200)
+        nb_html = r_nb.content.decode("utf-8")
+        self.assertIn('aria-invalid="true" aria-describedby="buyout-error"', nb_html)
+        self.assertIn('id="buyout-error" role="alert"', nb_html)
 
     def test_empty_filter_recovery_and_form_error_alerts_bilingual(self) -> None:
         for lang, clear_text in (("en", "Clear filters"), ("ta", "வடிகட்டிகளை அழி")):
@@ -298,7 +379,13 @@ class AccessibilityTemplateTests(TestCase):
 
             r_about = self.client.post(f"/about/?lang={lang}", {"name": "", "email": "bad", "body": ""})
             self.assertEqual(r_about.status_code, 200)
-            self.assertIn('class="errorlist" role="alert"', r_about.content.decode("utf-8"))
+            about_html = r_about.content.decode("utf-8")
+            self.assertIn('class="errorlist" role="alert"', about_html)
+            self.assertIn('class="field-has-error"', about_html)
+
+    def test_ad_slot_template_localizes_aria_label(self) -> None:
+        ad_tpl = (Path(settings.BASE_DIR) / "templates" / "partials" / "ad_slot.html").read_text(encoding="utf-8")
+        self.assertIn('aria-label="{% if ui_lang == \'ta\' %}விளம்பரம்{% else %}Advertisement{% endif %}"', ad_tpl)
 
     def test_layoff_guide_detail_og_type_article(self) -> None:
         slug = LAYOFF_GUIDES[0]["slug"]

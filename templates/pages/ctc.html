@@ -14,6 +14,7 @@
 {% block page_hero %}
 <section class="vp-page-banner">
   <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
     {% if ui_lang == "ta" %}
     <p class="section-kicker">இலவச சம்பளக் கருவி · விவரங்கள் சேமிக்கப்படாது</p>
     <h1>ஆண்டு CTC &amp; மாத சம்பள கணக்கீடு</h1>
@@ -36,7 +37,7 @@
     {% endif %}
     <div>
       <label class="field-label" for="ctc">{% if ui_lang == "ta" %}ஆண்டு CTC (₹){% else %}Annual CTC (INR){% endif %}</label>
-      <input class="control" id="ctc" name="ctc" inputmode="decimal" placeholder="{% if ui_lang == "ta" %}எ.கா. 600000{% else %}e.g. 600000{% endif %}" value="{{ ctc_input }}">
+      <input class="control" id="ctc" name="ctc" inputmode="decimal" {% if error %}aria-invalid="true" aria-describedby="ctc-error"{% endif %} placeholder="{% if ui_lang == "ta" %}எ.கா. 600000{% else %}e.g. 600000{% endif %}" value="{{ ctc_input }}">
     </div>
     <div class="tool-form-pair">
       <div>
@@ -58,7 +59,7 @@
 
   <div class="tool-split-output" id="result" tabindex="-1" aria-live="polite">
   {% if error %}
-  <p class="info-card result-card" role="alert">{{ error }}</p>
+  <p class="info-card result-card" id="ctc-error" role="alert">{{ error }}</p>
   {% endif %}
 
   {% if result %}
@@ -138,5 +139,20 @@
     </section>
     {% endif %}
   </div>
+  {% if faq_pairs %}
+  <section class="panel" aria-labelledby="ctc-faq-heading">
+    <header class="section-head">
+      <h2 id="ctc-faq-heading">{% if ui_lang == "ta" %}CTC &amp; சம்பளம் குறித்த கேள்விகள்{% else %}Common CTC &amp; In-Hand Salary Questions{% endif %}</h2>
+    </header>
+    <div class="info-stack">
+      {% for question, answer in faq_pairs %}
+      <section class="info-card">
+        <h3>{{ question }}</h3>
+        <p>{{ answer }}</p>
+      </section>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 </article>
 {% endblock %}

@@ -49,7 +49,7 @@
     <div class="lo-form-section-title">{% if ui_lang == "ta" %}1. உங்கள் PF இருப்பு &amp; மொத்த பணிக்காலம்{% else %}1. Your PF Balance &amp; Combined Service{% endif %}</div>
     <div>
       <label class="field-label" for="pf_balance">{% if ui_lang == "ta" %}தற்போதைய மொத்த PF இருப்பு (₹){% else %}Current Total PF Balance (₹){% endif %}</label>
-      <input class="control" id="pf_balance" name="pf_balance" inputmode="decimal" required aria-describedby="pf-balance-help" placeholder="{% if ui_lang == 'ta' %}எ.கா. 350000{% else %}e.g. 350000{% endif %}" value="{{ balance_input }}">
+      <input class="control" id="pf_balance" name="pf_balance" inputmode="decimal" required {% if error %}aria-invalid="true" {% endif %}aria-describedby="pf-balance-help{% if error %} pf-error{% endif %}" placeholder="{% if ui_lang == 'ta' %}எ.கா. 350000{% else %}e.g. 350000{% endif %}" value="{{ balance_input }}">
       <p class="help-text" id="pf-balance-help">{% if ui_lang == "ta" %}EPFO Member Passbook-இல் உள்ள ஊழியர் + நிறுவனப் பங்கு மொத்தத் தொகை.{% else %}Employee + Employer PF share shown in your EPFO Member Passbook (excluding EPS pension).{% endif %}</p>
     </div>
 
@@ -90,7 +90,7 @@
 
   <div class="lo-calc-output" id="result" tabindex="-1" aria-live="polite">
     {% if error %}
-    <div class="card lo-alert-card" role="alert"><p>{{ error }}</p></div>
+    <div class="card lo-alert-card" id="pf-error" role="alert"><p>{{ error }}</p></div>
     {% endif %}
 
     {% if result %}

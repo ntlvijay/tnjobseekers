@@ -78,14 +78,22 @@ def serialize_comment(comment, user, lang, include_replies=True):
     return payload
 
 
+_AUTHOR_DEFER = ("author__password", "author__email", "author__last_login", "author__date_joined")
+_USER_DEFER = ("user__password", "user__email", "user__last_login", "user__date_joined")
+
+
 def thread_comments(post):
     return (
         post.comments.filter(parent__isnull=True)
         .select_related("author")
+        .defer(*_AUTHOR_DEFER)
         .prefetch_related(
             Prefetch(
                 "replies",
-                queryset=Comment.objects.select_related("author").prefetch_related("reactions").order_by("created_at"),
+                queryset=Comment.objects.select_related("author")
+                .defer(*_AUTHOR_DEFER)
+                .prefetch_related("reactions")
+                .order_by("created_at"),
             ),
             "reactions",
         )
@@ -137,7 +145,11 @@ def serialize_thread(request, post):
     lang = current_lang(request)
     typing_cutoff = timezone.now() - TYPING_WINDOW
     typers = []
-    typing_qs = ThreadTyping.objects.filter(job_request=post, updated_at__gte=typing_cutoff).select_related("user")
+    typing_qs = (
+        ThreadTyping.objects.filter(job_request=post, updated_at__gte=typing_cutoff)
+        .select_related("user")
+        .defer(*_USER_DEFER)
+    )
     if request.user.is_authenticated:
         typing_qs = typing_qs.exclude(user_id=request.user.id)
     for row in typing_qs:

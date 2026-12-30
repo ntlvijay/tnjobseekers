@@ -13,6 +13,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.cache import patch_vary_headers
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from listings.choices import District
@@ -23,6 +24,7 @@ from pages.seo import (
     breadcrumb_ld,
     choice_label,
     dumps_ld,
+    graph_ld,
     localize_path,
     origin,
 )
@@ -36,6 +38,7 @@ from seekers.models import (
 from seekers.thread import relative_time
 
 logger = logging.getLogger(__name__)
+_AUTHOR_DEFER = ("author__password", "author__email", "author__last_login", "author__date_joined")
 
 
 def _say(request, en, ta):
@@ -76,10 +79,10 @@ def _story_share_payload(request, story, lang):
     }
 
 
-def _story_reactions_summary(story, user):
+def _story_reactions_summary_from_rows(rows, user):
     counts = {emoji: 0 for emoji in STORY_REACTION_EMOJIS}
     mine = set()
-    for row in story.reactions.all():
+    for row in rows:
         if row.emoji in counts:
             counts[row.emoji] += 1
             if user.is_authenticated and row.user_id == user.id:
@@ -99,6 +102,10 @@ def _story_reactions_summary(story, user):
         }
         for emoji in STORY_REACTION_EMOJIS
     ]
+
+
+def _story_reactions_summary(story, user):
+    return _story_reactions_summary_from_rows(story.reactions.all(), user)
 
 
 def story_list(request):
@@ -121,6 +128,7 @@ def story_list(request):
     try:
         qs = (
             LayoffStory.objects.select_related("author")
+            .defer(*_AUTHOR_DEFER)
             .annotate(
                 comment_count=Count("comments", distinct=True),
                 reaction_count=Count("reactions", distinct=True),
@@ -157,7 +165,7 @@ def story_list(request):
         "url": request.build_absolute_uri(request.path),
         "inLanguage": ["en", "ta"],
     }
-    page_ld = dumps_ld({"@context": "https://schema.org", "@graph": [collection_ld, breadcrumb_ld(request, crumbs)]})
+    page_ld = dumps_ld(graph_ld(collection_ld, breadcrumb_ld(request, crumbs)))
 
     return render(
         request,
@@ -183,7 +191,7 @@ def story_list(request):
 def story_detail(request, slug):
     lang = current_lang(request)
     story = get_object_or_404(
-        LayoffStory.objects.select_related("author").prefetch_related("reactions"),
+        LayoffStory.objects.select_related("author").defer(*_AUTHOR_DEFER).prefetch_related("reactions"),
         slug=slug,
     )
     form = StoryCommentForm(request.POST or None)
@@ -241,10 +249,13 @@ def story_detail(request, slug):
     top_comments = list(
         story.comments.filter(parent__isnull=True)
         .select_related("author")
+        .defer(*_AUTHOR_DEFER)
         .prefetch_related(
             Prefetch(
                 "replies",
-                queryset=StoryComment.objects.select_related("author").order_by("created_at"),
+                queryset=StoryComment.objects.select_related("author")
+                .defer(*_AUTHOR_DEFER)
+                .order_by("created_at"),
             )
         )
         .order_by("created_at")
@@ -270,6 +281,7 @@ def story_detail(request, slug):
     comment_nodes = [_pack(c) for c in top_comments]
     related_stories = list(
         LayoffStory.objects.select_related("author")
+        .defer(*_AUTHOR_DEFER)
         .annotate(comment_count=Count("comments", distinct=True))
         .exclude(pk=story.pk)
         .order_by("-created_at")[:3]
@@ -291,7 +303,7 @@ def story_detail(request, slug):
         "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{origin(request)}/"},
         "inLanguage": ["en", "ta"],
     }
-    page_ld = dumps_ld({"@context": "https://schema.org", "@graph": [forum_ld, breadcrumb_ld(request, crumbs)]})
+    page_ld = dumps_ld(graph_ld(forum_ld, breadcrumb_ld(request, crumbs)))
 
     response = render(
         request,
@@ -317,6 +329,7 @@ def story_detail(request, slug):
 
 
 @login_required
+@never_cache
 def story_create(request):
     lang = current_lang(request)
     form = LayoffStoryForm(request.POST or None)
@@ -348,6 +361,7 @@ def story_create(request):
 
 
 @login_required
+@never_cache
 def story_edit(request, slug):
     lang = current_lang(request)
     story = get_object_or_404(LayoffStory, slug=slug, author=request.user)
@@ -368,6 +382,7 @@ def story_edit(request, slug):
 
 
 @login_required
+@never_cache
 def story_delete(request, slug):
     lang = current_lang(request)
     story = get_object_or_404(LayoffStory, slug=slug, author=request.user)
@@ -402,46 +417,64 @@ def story_react(request, slug):
             return response
         next_url = quote(reverse("stories:detail", args=[slug]), safe="/")
         return redirect(f"{reverse('login')}?next={next_url}")
-    story = get_object_or_404(LayoffStory, slug=slug)
-    if not allow_rate(request, "story_react"):
+    try:
+        story = get_object_or_404(LayoffStory.objects.only("pk", "slug"), slug=slug)
+        if not allow_rate(request, "story_react"):
+            if wants_json:
+                response = JsonResponse({"ok": False, "error": "rate_limited"}, status=429)
+                response["Retry-After"] = "60"
+                response["X-Robots-Tag"] = "noindex, follow"
+                return response
+            messages.error(
+                request,
+                _say(
+                    request,
+                    "Too many reactions right now. Wait a minute and try again.",
+                    "அதிக எதிர்வினைகள் அனுப்பப்பட்டுவிட்டன. ஒரு நிமிடம் கழித்து மீண்டும் முயலவும்.",
+                ),
+            )
+            return redirect(localize_path(story.get_absolute_url(), lang) + "#story-reactions")
+        emoji = (request.POST.get("emoji") or "").strip()
+        if emoji in {"❤", "♥️"}:
+            emoji = "❤️"
+        if emoji not in STORY_REACTION_EMOJIS:
+            if wants_json:
+                response = JsonResponse({"ok": False, "error": "invalid_emoji"}, status=400)
+                response["X-Robots-Tag"] = "noindex, follow"
+                return response
+            return redirect(localize_path(story.get_absolute_url(), lang))
+        deleted, _unused = StoryReaction.objects.filter(story=story, user=request.user, emoji=emoji).delete()
+        if not deleted:
+            try:
+                StoryReaction.objects.create(story=story, user=request.user, emoji=emoji)
+            except IntegrityError:
+                pass
         if wants_json:
-            response = JsonResponse({"ok": False, "error": "rate_limited"}, status=429)
-            response["Retry-After"] = "60"
+            rows = StoryReaction.objects.filter(story_id=story.pk).only("emoji", "user_id")
+            response = JsonResponse({"ok": True, "reactions": _story_reactions_summary_from_rows(rows, request.user)})
+            response["X-Robots-Tag"] = "noindex, follow"
+            return response
+    except DatabaseError:
+        logger.warning("story_react: database unavailable for %s", slug)
+        if wants_json:
+            response = JsonResponse({"ok": False, "error": "unavailable"}, status=503)
+            response["Retry-After"] = "30"
             response["X-Robots-Tag"] = "noindex, follow"
             return response
         messages.error(
             request,
             _say(
                 request,
-                "Too many reactions right now. Wait a minute and try again.",
-                "அதிக எதிர்வினைகள் அனுப்பப்பட்டுவிட்டன. ஒரு நிமிடம் கழித்து மீண்டும் முயலவும்.",
+                "Could not update reaction right now. Please try again shortly.",
+                "இப்போது எதிர்வினையைப் புதுப்பிக்க முடியவில்லை. சிறிது நேரத்தில் மீண்டும் முயலவும்.",
             ),
         )
-        return redirect(localize_path(story.get_absolute_url(), lang) + "#story-reactions")
-    emoji = (request.POST.get("emoji") or "").strip()
-    if emoji in {"❤", "♥️"}:
-        emoji = "❤️"
-    if emoji not in STORY_REACTION_EMOJIS:
-        if wants_json:
-            response = JsonResponse({"ok": False, "error": "invalid_emoji"}, status=400)
-            response["X-Robots-Tag"] = "noindex, follow"
-            return response
-        return redirect(localize_path(story.get_absolute_url(), lang))
-    deleted, _unused = StoryReaction.objects.filter(story=story, user=request.user, emoji=emoji).delete()
-    if not deleted:
-        try:
-            StoryReaction.objects.create(story=story, user=request.user, emoji=emoji)
-        except IntegrityError:
-            pass
-    if wants_json:
-        story = LayoffStory.objects.prefetch_related("reactions").get(pk=story.pk)
-        response = JsonResponse({"ok": True, "reactions": _story_reactions_summary(story, request.user)})
-        response["X-Robots-Tag"] = "noindex, follow"
-        return response
+        return redirect(localize_path(reverse("stories:detail", args=[slug]), lang) + "#story-reactions")
     return redirect(localize_path(story.get_absolute_url(), lang) + "#story-reactions")
 
 
 @login_required
+@never_cache
 def story_comment_delete(request, pk):
     lang = current_lang(request)
     comment = get_object_or_404(StoryComment.objects.select_related("story"), pk=pk, author=request.user)

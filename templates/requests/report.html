@@ -27,12 +27,12 @@
   <form method="post" class="info-card tool-form stack" style="max-width: none; margin-top: 0;">
     {% csrf_token %}
     {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% elif form.errors %}<p class="errorlist" role="alert">{% if ui_lang == "ta" %}கீழே உள்ள பிழையைச் சரிபார்த்து மீண்டும் அனுப்புங்கள்.{% else %}Please fix the highlighted fields below and try again.{% endif %}</p>{% endif %}
-    <div>
+    <div{% if form.reason.errors %} class="field-has-error"{% endif %}>
       <label class="field-label" for="id_reason">{% if ui_lang == "ta" %}காரணம்{% else %}Reason{% endif %}</label>
       {{ form.reason }}
       {{ form.reason.errors }}
     </div>
-    <div>
+    <div{% if form.detail.errors %} class="field-has-error"{% endif %}>
       <label class="field-label" for="id_detail">{% if ui_lang == "ta" %}விவரம் (விருப்பம்){% else %}Details (optional){% endif %}</label>
       {{ form.detail }}
       {{ form.detail.errors }}

@@ -3,7 +3,7 @@
 General information and checklists only — not legal, tax, or HR advice.
 """
 
-LAYOFF_LASTMOD = "2026-12-26"
+LAYOFF_LASTMOD = "2026-12-30"
 
 CHECKLIST_PHASES = (
     {
@@ -204,6 +204,34 @@ HR_DECODER_ITEMS = (
         "ask_en": "Check your offer letter's notice clause (Basic or Gross) and ask HR to confirm the calculation by email.",
         "ask_ta": "உங்கள் ஆஃபர் கடிதத்தில் Basic-ஆ Gross-ஆ எனப் பார்த்து, கணக்கீட்டை மின்னஞ்சலில் உறுதிப்படுத்துங்கள்.",
     },
+    {
+        "id": "buyout-gst",
+        "tag": "money",
+        "tag_en": "Money & Dues",
+        "tag_ta": "பணம் & கணக்கு",
+        "phrase_en": "“You must pay 18% GST on your notice period buyout.”",
+        "phrase_ta": "“நோட்டீஸ் பைஅவுட் தொகைக்கு 18% GST கட்ட வேண்டும்.”",
+        "meaning_en": "Some payroll teams still add 18% GST to early-release notice recovery invoices using outdated pre-2022 templates.",
+        "meaning_ta": "சில நிறுவனங்கள் பழைய 2022-க்கு முந்தைய கணக்கீட்டைப் பயன்படுத்தி நோட்டீஸ் பைஅவுட் தொகையில் 18% GST சேர்க்கின்றன.",
+        "trap_en": "Paying 18% GST needlessly can add ₹10,000–₹35,000 extra out of pocket on a 60–90 day buyout.",
+        "trap_ta": "தேவையின்றி 18% GST செலுத்தினால் 60–90 நாள் பைஅவுட்டில் ₹10,000–₹35,000 வரை கூடுதல் இழப்பு ஏற்படும்.",
+        "ask_en": "Politely cite CBIC Circular No. 178/10/2022-GST by email — notice pay recovered from employees is NOT subject to GST.",
+        "ask_ta": "CBIC சுற்றறிக்கை 178/10/2022-GST படி ஊழியர் நோட்டீஸ் பைஅவுட்டுக்கு GST இல்லை என அமைதியாக மின்னஞ்சலில் குறிப்பிட்டுத் திருத்தம் கேளுங்கள்.",
+    },
+    {
+        "id": "fixed-term-gratuity",
+        "tag": "exit",
+        "tag_en": "Exit letter",
+        "tag_ta": "வெளியேற்றக் கடிதம்",
+        "phrase_en": "“Contract / fixed-term staff are not eligible for gratuity.”",
+        "phrase_ta": "“ஒப்பந்தப் பணி (Fixed-term) ஊழியர்களுக்கு கிராஜுவிட்டி கிடையாது.”",
+        "meaning_en": "HR may still repeat the old 5-year-only rule without applying India's enforced Code on Social Security, 2020.",
+        "meaning_ta": "அமலான சமூகப் பாதுகாப்புச் சட்டம், 2020 விதியைக் கருத்தில் கொள்ளாமல் பழைய 5 ஆண்டு விதியை மட்டும் HR சொல்லலாம்.",
+        "trap_en": "Accepting a settlement sheet without asking about pro-rata gratuity after completing 1 year on a fixed-term contract.",
+        "trap_ta": "நிலையான கால ஒப்பந்தத்தில் 1 ஆண்டு முடித்திருந்தும் கிராஜுவிட்டி குறித்துக் கேட்காமல் செட்டில்மென்ட்டை ஏற்றுக்கொள்வது.",
+        "ask_en": "Ask HR in writing to confirm pro-rata gratuity eligibility under Section 53 of the Code on Social Security, 2020 (1-year rule for fixed-term employees).",
+        "ask_ta": "சமூகப் பாதுகாப்புச் சட்டம், 2020 பிரிவு 53 படி 1 ஆண்டு முடித்த Fixed-term ஊழியருக்கான கிராஜுவிட்டியை மின்னஞ்சலில் உறுதிப்படுத்துங்கள்.",
+    },
 )
 
 
@@ -294,6 +322,45 @@ COPY_SCRIPTS = (
             "தமிழ் / Tanglish:\n"
             "\"என் பழைய கம்பெனியில் [மாதம்/ஆண்டு] team downsizing நடந்ததால எங்க பிரிவுல சில roles குறைச்சாங்க. "
             "எல்லா relieving documents-உம் சரியா இருக்கு. இப்போ உடனே join பண்ண தயாரா இருக்கேன்.\""
+        ),
+    },
+    {
+        "id": "script-insurance",
+        "title_en": "Request corporate health insurance portability before leaving",
+        "title_ta": "வெளியேறும் முன் அலுவலக மருத்துவக் காப்பீட்டை தனி பாலிசியாக மாற்ற",
+        "when_en": "Send at least 15 days before your Last Working Day to protect parents and family waiting periods.",
+        "when_ta": "கடைசி வேலை நாளுக்கு குறைந்தது 15 நாட்கள் முன்பே HR மற்றும் காப்பீட்டு குழுவிற்கு அனுப்பவும்.",
+        "body": (
+            "Subject: Request for Group Health Insurance portability / conversion — [Your Name, Emp ID]\n\n"
+            "Hi HR / Benefits Team,\n\n"
+            "My last working day with [Company Name] is [Date]. Since my corporate group medical insurance "
+            "covers my family, I would like to port / convert the policy to an individual retail plan with "
+            "the insurer before my coverage ends.\n\n"
+            "Could you please share:\n"
+            "1. Exact policy end date and insurer / TPA portability contact\n"
+            "2. Policy number, member e-card copy, and No-Claim / coverage continuity certificate\n\n"
+            "Thank you for your timely support.\n\n"
+            "Regards,\n"
+            "[Your Name]"
+        ),
+    },
+    {
+        "id": "script-gratuity-30d",
+        "title_en": "Polite reminder when earned salary or gratuity crosses statutory timelines",
+        "title_ta": "சம்பளம் அல்லது கிராஜுவிட்டி 30 நாட்கள் தாண்டினால் அனுப்பும் அமைதியான நினைவூட்டல்",
+        "when_en": "Send from your personal email citing India's Code on Wages (2 days) & Code on Social Security (30 days).",
+        "when_ta": "இறுதி சம்பளம் அல்லது கிராஜுவிட்டி தாமதமானால் இந்திய ஊதிய/சமூகப் பாதுகாப்புச் சட்ட விதியுடன் அனுப்பவும்.",
+        "body": (
+            "Subject: Statutory reminder — Pending final wages & gratuity ([Employee ID])\n\n"
+            "Hi HR / Payroll & Finance Team,\n\n"
+            "My last working day at [Company Name] was [Date], and all company assets were returned on [Date] "
+            "(acknowledgement attached). My final settlement / gratuity payout is still pending.\n\n"
+            "As per Section 17(2) of the Code on Wages, 2019 (2-working-day final wage timeline) and "
+            "Section 56(3)–(4) of the Code on Social Security, 2020 (30-day gratuity payment timeline with "
+            "statutory interest for delay), I kindly request you to share the itemised settlement statement "
+            "and confirm the exact bank credit date by [Date, 3 working days away].\n\n"
+            "Regards,\n"
+            "[Your Name]"
         ),
     },
 )
@@ -453,6 +520,69 @@ LAYOFF_GUIDES = (
         ),
     },
 )
+
+
+SETTLEMENT_FAQS = {
+    "en": (
+        (
+            "Within how many days must an Indian employer pay final salary after a layoff?",
+            "Under Section 17(2) of India's enforced Code on Wages, 2019, earned final wages are due within 2 working days of removal, dismissal, retrenchment, or resignation. Keep signed or emailed proof of laptop/ID return so clearance delays cannot be blamed.",
+        ),
+        (
+            "Who qualifies for gratuity under the Code on Social Security, 2020?",
+            "Under Section 53 of the Code on Social Security, 2020, permanent staff in establishments with 10+ employees earn gratuity after 5 years of service (Indian High Court rulings frequently recognise 4 years 240 days as 5 years), while fixed-term contract employees qualify for pro-rata gratuity after 1 year. The private-sector statutory ceiling is ₹20 lakh.",
+        ),
+        (
+            "When must gratuity be paid after leaving a company?",
+            "Under Section 56(3)–(4) of the Code on Social Security, 2020, employers must pay gratuity within 30 days of it becoming payable, failing which simple interest applies unless the delay is the employee's fault.",
+        ),
+    ),
+    "ta": (
+        (
+            "பணிநீக்கத்திற்குப் பின் எத்தனை நாட்களில் இறுதி சம்பளம் வழங்கப்பட வேண்டும்?",
+            "அமலில் உள்ள ஊதியச் சட்டம், 2019 பிரிவு 17(2) விதிப்படி பணிநீக்கம் அல்லது ராஜினாமா செய்த 2 வேலை நாட்களுக்குள் உழைத்த சம்பளம் வழங்கப்பட வேண்டும். லேப்டாப்/ID ஒப்படைப்பு ரசீதை மின்னஞ்சலில் சேமித்து வையுங்கள்.",
+        ),
+        (
+            "சமூகப் பாதுகாப்புச் சட்டம், 2020 படி யாருக்கெல்லாம் கிராஜுவிட்டி கிடைக்கும்?",
+            "பிரிவு 53 விதிப்படி 10+ ஊழியர் உள்ள நிறுவனங்களில் நிரந்தர ஊழியர்கள் 5 ஆண்டு முடித்தால் (பல நீதிமன்றத் தீர்ப்புகளில் 4 ஆண்டு 240 நாட்களும் ஏற்கப்பட்டுள்ளது), நிலையான கால ஒப்பந்த (Fixed-term) ஊழியர்கள் 1 ஆண்டு முடித்தாலே கிராஜுவிட்டி பெறத் தகுதி பெறுவர். தனியார் உச்சவரம்பு ₹20 லட்சம்.",
+        ),
+        (
+            "கிராஜுவிட்டி எத்தனை நாட்களுக்குள் வங்கிக்கு வர வேண்டும்?",
+            "சமூகப் பாதுகாப்புச் சட்டம், 2020 பிரிவு 56(3)–(4) விதிப்படி 30 நாட்களுக்குள் கிராஜுவிட்டி வழங்கப்பட வேண்டும்; தாமதம் ஏற்பட்டால் நிறுவனம் வட்டியுடன் செலுத்த வேண்டும்.",
+        ),
+    ),
+}
+
+SCAM_CHECK_FAQS = {
+    "en": (
+        (
+            "Do genuine Indian companies ever charge an interview, registration, or ATS resume fee?",
+            "No. Genuine IT companies, GCCs, hospitals, factories, and banks never ask job seekers to pay UPI registration fees, refundable interview passes, laptop courier deposits, or paid resume screening fees.",
+        ),
+        (
+            "How can I verify a sudden WhatsApp or Gmail HR job message?",
+            "Check whether the recruiter writes from the employer's official domain email and verify the opening independently on the company's official career portal. Never share Aadhaar, PAN, bank OTPs, or UPI PINs over chat.",
+        ),
+        (
+            "Where should I report a job scam in Tamil Nadu if money was already paid?",
+            "Report immediately on the official National Cyber Crime Portal (cybercrime.gov.in) or dial India's free 1930 cybercrime helpline with UPI transaction IDs and chat screenshots.",
+        ),
+    ),
+    "ta": (
+        (
+            "உண்மையான நிறுவனங்கள் நேர்காணல், பதிவு அல்லது ATS ரெஸ்யூம் கட்டணம் கேட்குமா?",
+            "இல்லை. உண்மையான IT நிறுவனங்கள், GCC, மருத்துவமனைகள், தொழிற்சாலைகள் அல்லது வங்கிகள் ஒருபோதும் UPI பதிவுக் கட்டணம், நேர்காணல் பாஸ், லேப்டாப் டெபாசிட் அல்லது ரெஸ்யூம் கட்டணம் கேட்பதில்லை.",
+        ),
+        (
+            "திடீர் WhatsApp அல்லது Gmail HR செய்தியை எப்படிச் சரிபார்ப்பது?",
+            "நிறுவனத்தின் அதிகாரப்பூர்வ டொமைன் மின்னஞ்சல் உள்ளதா எனப் பார்த்து, அந்த நிறுவனத்தின் அதிகாரப்பூர்வ career தளத்தில் வேலை உள்ளதா எனத் தனியாகச் சரிபாருங்கள். அரட்டையில் ஆதார், PAN, வங்கி OTP அல்லது UPI PIN பகிர வேண்டாம்.",
+        ),
+        (
+            "வேலை மோசடியில் ஏற்கனவே பணம் இழந்திருந்தால் எங்கு புகார் அளிக்கலாம்?",
+            "UPI பரிவர்த்தனை எண் மற்றும் அரட்டை ஸ்கிரீன்ஷாட்களுடன் உடனே cybercrime.gov.in தளத்திலோ இலவச 1930 சைபர் கிரைம் உதவி எண்ணிலோ புகார் அளிக்கவும்.",
+        ),
+    ),
+}
 
 
 def get_layoff_guide(slug):

@@ -26,12 +26,12 @@
       {% if form.non_field_errors %}
       <p role="alert">{{ form.non_field_errors }}</p>
       {% endif %}
-      <div>
+      <div{% if form.username.errors %} class="field-has-error"{% endif %}>
         <label class="field-label" for="id_username">{% if ui_lang == "ta" %}மின்னஞ்சல் முகவரி{% else %}Email{% endif %}</label>
         {{ form.username }}
         {{ form.username.errors }}
       </div>
-      <div>
+      <div{% if form.password.errors %} class="field-has-error"{% endif %}>
         <label class="field-label" for="id_password">{% if ui_lang == "ta" %}கடவுச்சொல்{% else %}Password{% endif %}</label>
         {{ form.password }}
         {{ form.password.errors }}

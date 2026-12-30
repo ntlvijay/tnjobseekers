@@ -51,6 +51,10 @@ def _on_story_comment_change(sender, instance, **kwargs):
 
 @receiver([post_save, post_delete], sender=CommentReaction)
 def _on_reaction_change(sender, instance, **kwargs):
+    cached_comment = instance._state.fields_cache.get("comment")
+    if cached_comment is not None:
+        invalidate_thread_version(cached_comment.job_request_id)
+        return
     comment_id = getattr(instance, "comment_id", None)
     if comment_id:
         job_request_id = (

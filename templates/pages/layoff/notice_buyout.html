@@ -51,7 +51,7 @@
     <div class="tool-form-pair">
       <div>
         <label class="field-label" for="gross">{% if ui_lang == "ta" %}மாத மொத்த சம்பளம் / Gross (₹){% else %}Monthly Gross Salary (₹){% endif %}</label>
-        <input class="control" id="gross" name="gross" inputmode="decimal" required placeholder="e.g. 75000" value="{{ gross_input }}">
+        <input class="control" id="gross" name="gross" inputmode="decimal" required {% if error %}aria-invalid="true" aria-describedby="buyout-error"{% endif %} placeholder="e.g. 75000" value="{{ gross_input }}">
       </div>
       <div>
         <label class="field-label" for="basic">{% if ui_lang == "ta" %}மாத Basic சம்பளம் (₹, விருப்பம்){% else %}Monthly Basic Salary (₹, optional){% endif %}</label>
@@ -93,7 +93,7 @@
 
   <div class="lo-calc-output" id="result" tabindex="-1" aria-live="polite">
     {% if error %}
-    <div class="card lo-alert-card" role="alert"><p>{{ error }}</p></div>
+    <div class="card lo-alert-card" id="buyout-error" role="alert"><p>{{ error }}</p></div>
     {% endif %}
 
     {% if result %}

@@ -14,7 +14,12 @@ from django.db import DatabaseError
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
+from moderation.cache import (
+    ACTIVE_PHRASES_CACHE_KEY,
+    get_active_blocked_phrases,
+)
 from moderation.denylist import denied_hosts_in_text, host_is_denied, validate_company_url
+from moderation.models import BlockedPhrase
 from moderation.ratelimit import allow_rate
 from pages.ctc import estimate_annual_ctc, format_inr, parse_money
 from pages.language import safe_next
@@ -386,11 +391,13 @@ class CommunityResilienceAndStorySecurityTests(TestCase):
         self.assertEqual(story_res.status_code, 200)
 
     def test_scam_check_survives_database_error_and_still_flags_heuristics(self):
+        cache.clear()
         with patch("moderation.models.BlockedPhrase.objects.filter", side_effect=DatabaseError("db blip")):
             result = analyze_message("Pay Rs 999 refundable fee via GPay and join https://chat.whatsapp.com/abc")
         self.assertIsNotNone(result)
         self.assertEqual(result["level"], "high")
         self.assertGreaterEqual(result["flag_count"], 2)
+        self.assertIsNone(cache.get(ACTIVE_PHRASES_CACHE_KEY))
 
 
 class HealthAndPingEndpointTests(TestCase):
@@ -713,3 +720,285 @@ class StoryModerationAuthorizationAndFeedTests(TestCase):
             res = self.client.get("/feed.xml")
         self.assertEqual(res.status_code, 200)
         self.assertIn(b"<rss", res.content)
+
+
+class BlockedPhraseCacheAndOrmTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = _make_user("orm-owner@example.com", "Prakash")
+        self.other = _make_user("orm-peer@example.com", "Deepa")
+
+    def tearDown(self):
+        cache.clear()
+
+    def test_blocked_phrases_cache_serves_zero_db_queries_and_invalidates_on_write(self):
+        # First call populates cache (1 query).
+        with self.assertNumQueries(1):
+            rows = get_active_blocked_phrases()
+        self.assertIsNotNone(cache.get(ACTIVE_PHRASES_CACHE_KEY))
+
+        # Warm cache: scam check and repeated lookups do 0 DB queries.
+        with self.assertNumQueries(0):
+            self.assertEqual(get_active_blocked_phrases(), rows)
+            res = analyze_message("Normal interview invite at careers.example.com")
+            self.assertEqual(res["level"], "low")
+
+        # Creating a BlockedPhrase invalidates the cache immediately.
+        created = BlockedPhrase.objects.create(
+            phrase="sprint2-secret-scam-token",
+            severity=BlockedPhrase.Severity.BLOCK,
+            is_active=True,
+        )
+        self.assertIsNone(cache.get(ACTIVE_PHRASES_CACHE_KEY))
+        flagged = analyze_message("Please confirm sprint2-secret-scam-token now")
+        self.assertEqual(flagged["level"], "high")
+
+        # Deleting invalidates again.
+        created.delete()
+        self.assertIsNone(cache.get(ACTIVE_PHRASES_CACHE_KEY))
+        after = analyze_message("Please confirm sprint2-secret-scam-token now")
+        self.assertEqual(after["level"], "low")
+
+    def test_request_detail_json_comment_and_db_error_resilience(self):
+        post = JobRequest.objects.create(
+            author=self.user,
+            title="Python engineer in Chennai",
+            district="chennai",
+            category="it",
+            description="Five years Django experience in Chennai.",
+        )
+        self.client.force_login(self.other)
+        ok = self.client.post(
+            post.get_absolute_url(),
+            {"body": "Our team in OMR is hiring backend engineers."},
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(ok.status_code, 200)
+        payload = ok.json()
+        self.assertTrue(payload["ok"])
+        self.assertEqual(payload["comment"]["body"], "Our team in OMR is hiring backend engineers.")
+        self.assertEqual(len(payload["thread"]["comments"]), 1)
+
+        with patch("seekers.models.Comment.save", side_effect=DatabaseError("db down")):
+            fail = self.client.post(
+                post.get_absolute_url(),
+                {"body": "Second reply during outage."},
+                HTTP_ACCEPT="application/json",
+            )
+        self.assertEqual(fail.status_code, 503)
+        self.assertEqual(fail["Retry-After"], "30")
+
+    def test_thread_snapshot_db_error_and_oversized_typing_json(self):
+        post = JobRequest.objects.create(
+            author=self.user,
+            title="Support lead in Madurai",
+            district="madurai",
+            category="bpo",
+            description="Day shift customer support lead.",
+        )
+        with patch("seekers.views.thread_version", side_effect=DatabaseError("db down")):
+            snap = self.client.get(reverse("seekers:thread", args=[post.slug]))
+        self.assertEqual(snap.status_code, 503)
+        self.assertEqual(snap["Retry-After"], "30")
+        self.assertEqual(snap.json()["error"], "unavailable")
+
+        self.client.force_login(self.user)
+        big = self.client.post(
+            reverse("seekers:typing", args=[post.slug]),
+            data=json.dumps({"typing": True, "pad": "x" * 5000}),
+            content_type="application/json",
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(big.status_code, 400)
+        self.assertEqual(big.json()["error"], "json")
+
+    def test_detail_pages_emit_clean_graph_ld_and_story_react_json(self):
+        post = JobRequest.objects.create(
+            author=self.user,
+            title="QA tester in Coimbatore",
+            district="coimbatore",
+            category="it",
+            description="Manual and automation testing experience.",
+        )
+        story = LayoffStory.objects.create(
+            author=self.user,
+            title="Navigating notice period after IT layoff in Coimbatore",
+            sector=LayoffStory.Sector.IT,
+            district="coimbatore",
+            stage=LayoffStory.Stage.RECENT,
+            body="Sharing exact steps I used to verify my final pay and EPFO transfer.",
+        )
+        for url in (post.get_absolute_url(), story.get_absolute_url(), reverse("stories:list")):
+            res = self.client.get(url)
+            self.assertEqual(res.status_code, 200)
+            ld = json.loads(res.context["page_ld"])
+            self.assertEqual(ld["@context"], "https://schema.org")
+            for node in ld["@graph"]:
+                self.assertNotIn("@context", node)
+
+        self.client.force_login(self.other)
+        react = self.client.post(
+            reverse("stories:react", args=[story.slug]),
+            {"emoji": "🤝"},
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(react.status_code, 200)
+        self.assertTrue(react.json()["ok"])
+        self.assertEqual(react.json()["reactions"][0]["count"], 1)
+
+    def test_guard_blocks_403_business_standard_domain(self):
+        from tools.guard import BLOCKED_SOURCE_DOMAINS
+
+        self.assertTrue(
+            any(pat.search("https://www.business-standard.com/technology/x") for _lbl, pat in BLOCKED_SOURCE_DOMAINS)
+        )
+
+    def test_comment_react_rejects_non_string_json_emoji_and_handles_db_error(self):
+        post = JobRequest.objects.create(
+            author=self.user,
+            title="Accountant in Salem",
+            district="salem",
+            category="shop",
+            description="Experienced in billing and GST filings.",
+        )
+        comment = Comment.objects.create(job_request=post, author=self.other, body="We have an opening nearby.")
+        self.client.force_login(self.user)
+        url = reverse("seekers:comment-react", args=[comment.pk])
+
+        for bad_payload in ({"emoji": ["👍"]}, {"emoji": {"a": 1}}, {"emoji": 123}, {"emoji": None}):
+            with self.subTest(bad_payload=bad_payload):
+                res = self.client.post(
+                    url,
+                    data=json.dumps(bad_payload),
+                    content_type="application/json",
+                    HTTP_ACCEPT="application/json",
+                )
+                self.assertEqual(res.status_code, 400)
+                self.assertEqual(res.json()["error"], "emoji")
+
+        with patch("seekers.views.CommentReaction.objects.filter", side_effect=DatabaseError("db blip")):
+            err = self.client.post(
+                url,
+                data=json.dumps({"emoji": "👍"}),
+                content_type="application/json",
+                HTTP_ACCEPT="application/json",
+            )
+        self.assertEqual(err.status_code, 503)
+        self.assertEqual(err["Retry-After"], "30")
+
+        with patch("seekers.views.ThreadTyping.objects.update_or_create", side_effect=DatabaseError("db blip")):
+            typing_err = self.client.post(
+                reverse("seekers:typing", args=[post.slug]),
+                data=json.dumps({"typing": True}),
+                content_type="application/json",
+                HTTP_ACCEPT="application/json",
+            )
+        self.assertEqual(typing_err.status_code, 503)
+        self.assertEqual(typing_err["Retry-After"], "30")
+
+    def test_forms_mark_invalid_bound_fields_with_aria_invalid(self):
+        # Unbound GET has no aria-invalid="true"
+        get_about = self.client.get("/about/")
+        self.assertNotContains(get_about, 'aria-invalid="true"')
+
+        # Invalid FeedbackForm POST marks invalid fields with aria-invalid="true"
+        bad_about = self.client.post("/about/", {"name": "", "email": "not-an-email", "body": "short"})
+        self.assertEqual(bad_about.status_code, 200)
+        self.assertContains(bad_about, 'aria-invalid="true"')
+
+        # Invalid RegisterForm POST marks invalid email/password fields
+        bad_reg = self.client.post(
+            reverse("register"),
+            {"name": "Anu", "email": "bad-email", "password1": "123", "password2": "456"},
+        )
+        self.assertEqual(bad_reg.status_code, 200)
+        self.assertContains(bad_reg, 'aria-invalid="true"')
+
+        # Invalid Story creation marks title/body with aria-invalid="true"
+        self.client.force_login(self.user)
+        bad_story = self.client.post(
+            reverse("stories:create"),
+            {"title": "short", "sector": "it", "district": "chennai", "stage": "recent", "body": "too short"},
+        )
+        self.assertEqual(bad_story.status_code, 200)
+        self.assertContains(bad_story, 'aria-invalid="true"')
+
+    def test_delete_confirm_pages_redact_phone_numbers(self):
+        post = JobRequest.objects.create(
+            author=self.user,
+            title="Office clerk in Erode",
+            district="erode",
+            category="shop",
+            description="Day shift clerk work in Erode.",
+        )
+        # Simulate legacy DB row containing a raw phone number before validation existed.
+        JobRequest.objects.filter(pk=post.pk).update(title="Clerk call 9876543210")
+        comment = Comment.objects.create(job_request=post, author=self.user, body="Original safe reply.")
+        Comment.objects.filter(pk=comment.pk).update(body="Call me on (+91) 98765-43210")
+
+        self.client.force_login(self.user)
+        del_post = self.client.get(reverse("seekers:delete", args=[post.slug]))
+        self.assertEqual(del_post.status_code, 200)
+        self.assertNotContains(del_post, "9876543210")
+        self.assertContains(del_post, "[phone hidden]")
+
+        del_comment = self.client.get(reverse("seekers:comment-delete", args=[comment.pk]))
+        self.assertEqual(del_comment.status_code, 200)
+        self.assertNotContains(del_comment, "98765-43210")
+        self.assertContains(del_comment, "[phone hidden]")
+
+    def test_auth_and_mutation_forms_emit_no_cache_headers(self):
+        reg = self.client.get(reverse("register"))
+        self.assertEqual(reg.status_code, 200)
+        self.assertIn("no-store", reg.get("Cache-Control", ""))
+
+        self.client.force_login(self.user)
+        for path in (reverse("seekers:create"), reverse("stories:create")):
+            res = self.client.get(path)
+            self.assertEqual(res.status_code, 200)
+            self.assertIn("no-store", res.get("Cache-Control", ""))
+
+    def test_validate_company_url_blocks_userinfo_and_control_chars(self):
+        for bad in (
+            "https://google.com@evil.example/jobs",
+            "https://user:pass@careers.example.com/jobs",
+            "https://careers.example.com/jobs\r\nX-Inject: 1",
+            "https://careers.example.com/my jobs",
+        ):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    validate_company_url(bad)
+        self.assertEqual(
+            validate_company_url("https://careers.example.com/jobs"),
+            "https://careers.example.com/jobs",
+        )
+
+    def test_story_react_handles_database_error_for_json_and_html(self):
+        story = LayoffStory.objects.create(
+            author=self.user,
+            title="Handling sudden IT project ramp-down in Chennai",
+            sector=LayoffStory.Sector.IT,
+            district="chennai",
+            stage=LayoffStory.Stage.RECENT,
+            body="Documenting notice pay, PF transfer, and interview prep week by week.",
+        )
+        self.client.force_login(self.other)
+        url = reverse("stories:react", args=[story.slug])
+        with patch("seekers.story_views.StoryReaction.objects.filter", side_effect=DatabaseError("db down")):
+            res_json = self.client.post(url, {"emoji": "🤝"}, HTTP_ACCEPT="application/json")
+            res_html = self.client.post(url, {"emoji": "🤝"})
+        self.assertEqual(res_json.status_code, 503)
+        self.assertEqual(res_json["Retry-After"], "30")
+        self.assertEqual(res_html.status_code, 302)
+
+    def test_deploy_github_ignores_env_and_private_key_files(self):
+        from pathlib import Path
+        from tools.deploy_github import _is_ignored_file
+
+        self.assertTrue(_is_ignored_file(Path(".env")))
+        self.assertTrue(_is_ignored_file(Path(".env.production")))
+        self.assertTrue(_is_ignored_file(Path(".env.local")))
+        self.assertTrue(_is_ignored_file(Path("certs/server.pem")))
+        self.assertTrue(_is_ignored_file(Path("private.key")))
+        self.assertFalse(_is_ignored_file(Path(".env.example")))
+        self.assertFalse(_is_ignored_file(Path("seekers/views.py")))

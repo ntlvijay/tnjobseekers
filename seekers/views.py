@@ -16,13 +16,15 @@ from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
 from django.utils.http import http_date
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_POST
 
 from listings.choices import Category, District
 from moderation.models import ContentReport
 from moderation.ratelimit import allow_rate
 from pages.language import current_lang, safe_next
-from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld, title_with_place
+from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld, graph_ld, title_with_place
 from pages.share import post_share_payload
 from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm, ReportForm
 from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, JobRequest, ThreadTyping
@@ -42,6 +44,8 @@ POSTED_CHOICES = (
 )
 SEARCH_MAX = 80
 SEARCH_TOKEN_CAP = 8
+MAX_JSON_BODY_BYTES = 4096
+_AUTHOR_DEFER = ("author__password", "author__email", "author__last_login", "author__date_joined")
 
 logger = logging.getLogger(__name__)
 
@@ -67,6 +71,13 @@ class SeekerLogoutView(LogoutView):
     next_page = reverse_lazy("home")
 
 
+def _mark_invalid_fields(form):
+    for name in form.errors:
+        if name in form.fields:
+            form.fields[name].widget.attrs["aria-invalid"] = "true"
+    return form
+
+
 class SeekerPasswordResetView(PasswordResetView):
     template_name = "accounts/password_reset.html"
     email_template_name = "accounts/password_reset_email.txt"
@@ -80,6 +91,10 @@ class SeekerPasswordResetView(PasswordResetView):
             return self.render_to_response(self.get_context_data(form=form))
         return super().post(request, *args, **kwargs)
 
+    def form_invalid(self, form):
+        _mark_invalid_fields(form)
+        return super().form_invalid(form)
+
 
 class SeekerPasswordResetConfirmView(PasswordResetConfirmView):
     template_name = "accounts/password_reset_confirm.html"
@@ -90,6 +105,10 @@ class SeekerPasswordResetConfirmView(PasswordResetConfirmView):
         for field in form.fields.values():
             field.widget.attrs.setdefault("class", "control")
         return form
+
+    def form_invalid(self, form):
+        _mark_invalid_fields(form)
+        return super().form_invalid(form)
 
 
 class SeekerPasswordChangeView(PasswordChangeView):
@@ -102,7 +121,13 @@ class SeekerPasswordChangeView(PasswordChangeView):
             field.widget.attrs.setdefault("class", "control")
         return form
 
+    def form_invalid(self, form):
+        _mark_invalid_fields(form)
+        return super().form_invalid(form)
 
+
+@sensitive_post_parameters("password1", "password2")
+@never_cache
 def register(request):
     if request.user.is_authenticated:
         return redirect("seekers:list")
@@ -120,6 +145,16 @@ def register(request):
                         request,
                         "Could not create this account. Try logging in or use another email.",
                         "கணக்கை உருவாக்க முடியவில்லை. உள்நுழையவும் அல்லது வேறு மின்னஞ்சல் பயன்படுத்தவும்.",
+                    ),
+                )
+            except DatabaseError:
+                logger.warning("register: database unavailable during account creation")
+                form.add_error(
+                    None,
+                    _say(
+                        request,
+                        "Registration is temporarily unavailable. Please try again shortly.",
+                        "கணக்கு உருவாக்கம் தற்காலிகமாக கிடைக்கவில்லை. சிறிது நேரத்தில் மீண்டும் முயலவும்.",
                     ),
                 )
             else:
@@ -169,7 +204,11 @@ def request_list(request):
     if posted not in POSTED_WINDOWS:
         posted = ""
     try:
-        posts = JobRequest.objects.select_related("author").annotate(comment_count=Count("comments"))
+        posts = (
+            JobRequest.objects.select_related("author")
+            .defer(*_AUTHOR_DEFER)
+            .annotate(comment_count=Count("comments"))
+        )
         if district:
             posts = posts.filter(district=district)
         if category:
@@ -281,8 +320,11 @@ def _resolve_parent(post, parent_id):
 
 
 def _read_json_body(request):
+    raw_body = request.body
+    if len(raw_body) > MAX_JSON_BODY_BYTES:
+        return None
     try:
-        payload = json.loads(request.body.decode() or "{}")
+        payload = json.loads(raw_body.decode() or "{}")
     except (json.JSONDecodeError, UnicodeDecodeError):
         return None
     if not isinstance(payload, dict):
@@ -290,8 +332,18 @@ def _read_json_body(request):
     return payload
 
 
+def _find_serialized_comment(thread_payload, comment_id):
+    for node in thread_payload.get("comments") or ():
+        if node.get("id") == comment_id:
+            return node
+        for reply in node.get("replies") or ():
+            if reply.get("id") == comment_id:
+                return reply
+    return None
+
+
 def request_detail(request, slug):
-    post = get_object_or_404(JobRequest.objects.select_related("author"), slug=slug)
+    post = get_object_or_404(JobRequest.objects.select_related("author").defer(*_AUTHOR_DEFER), slug=slug)
     form = _comment_form(request)
     if request.method == "POST":
         if not request.user.is_authenticated:
@@ -309,29 +361,42 @@ def request_detail(request, slug):
                 comment.job_request = post
                 comment.author = request.user
                 comment.parent = _resolve_parent(post, form.cleaned_data.get("parent"))
-                comment.save()
-                ThreadTyping.objects.filter(job_request=post, user=request.user).delete()
-                if _wants_json(request):
-                    return _json(
-                        {
-                            "ok": True,
-                            "comment": serialize_comment(
-                                comment,
-                                request.user,
-                                current_lang(request),
-                                include_replies=not comment.parent_id,
-                            ),
-                            "thread": serialize_thread(request, post),
-                        }
+                try:
+                    comment.save()
+                    ThreadTyping.objects.filter(job_request=post, user=request.user).delete()
+                except DatabaseError:
+                    logger.warning("request_detail: failed to save comment on post %s", post.pk)
+                    if _wants_json(request):
+                        response = _json({"ok": False, "error": "unavailable"}, status=503)
+                        response["Retry-After"] = "30"
+                        return response
+                    form.add_error(
+                        None,
+                        _say(
+                            request,
+                            "Could not post your comment right now. Please try again shortly.",
+                            "இப்போது உங்கள் பதிலைப் பதிவிட முடியவில்லை. சிறிது நேரத்தில் மீண்டும் முயலவும்.",
+                        ),
                     )
-                messages.success(request, _say(request, "Comment posted.", "உங்கள் பதில் வெற்றிகரமாகப் பதிவானது."))
-                return redirect(post.get_absolute_url())
+                else:
+                    if _wants_json(request):
+                        thread_payload = serialize_thread(request, post)
+                        comment_payload = _find_serialized_comment(thread_payload, comment.pk) or serialize_comment(
+                            comment,
+                            request.user,
+                            current_lang(request),
+                            include_replies=not comment.parent_id,
+                        )
+                        return _json({"ok": True, "comment": comment_payload, "thread": thread_payload})
+                    messages.success(request, _say(request, "Comment posted.", "உங்கள் பதில் வெற்றிகரமாகப் பதிவானது."))
+                    return redirect(post.get_absolute_url())
         if _wants_json(request):
             return _json({"ok": False, "errors": form.errors.get_json_data()}, status=400)
     thread_data = serialize_thread(request, post)
     comment_count = sum(1 + len(node.get("replies") or ()) for node in thread_data["comments"])
     related = list(
         JobRequest.objects.select_related("author")
+        .defer(*_AUTHOR_DEFER)
         .annotate(comment_count=Count("comments"))
         .filter(district=post.district)
         .exclude(pk=post.pk)
@@ -340,6 +405,7 @@ def request_detail(request, slug):
     if len(related) < 3:
         extra = (
             JobRequest.objects.select_related("author")
+            .defer(*_AUTHOR_DEFER)
             .annotate(comment_count=Count("comments"))
             .filter(category=post.category)
             .exclude(pk=post.pk)
@@ -361,15 +427,7 @@ def request_detail(request, slug):
         {"name": "வேலைத் தேவைகள்" if lang == "ta" else "Job requests", "url": list_url},
         {"name": post.public_title, "url": request.build_absolute_uri(post.get_absolute_url())},
     ]
-    page_ld = dumps_ld(
-        {
-            "@context": "https://schema.org",
-            "@graph": [
-                discussion_ld(request, post, comment_count),
-                breadcrumb_ld(request, crumbs),
-            ],
-        }
-    )
+    page_ld = dumps_ld(graph_ld(discussion_ld(request, post, comment_count), breadcrumb_ld(request, crumbs)))
     response = render(
         request,
         "requests/detail.html",
@@ -403,12 +461,18 @@ def _thread_headers(response, etag):
 def thread_snapshot(request, slug):
     if not allow_rate(request, "poll"):
         return _rate_json(request)
-    post = get_object_or_404(JobRequest.objects.only("pk", "slug"), slug=slug)
-    version = thread_version(post)
-    etag = thread_etag(request, post, version)
-    if etag_matches(request, etag):
-        return _thread_headers(HttpResponseNotModified(), etag)
-    return _thread_headers(_json(serialize_thread(request, post)), etag)
+    try:
+        post = get_object_or_404(JobRequest.objects.only("pk", "slug"), slug=slug)
+        version = thread_version(post)
+        etag = thread_etag(request, post, version)
+        if etag_matches(request, etag):
+            return _thread_headers(HttpResponseNotModified(), etag)
+        return _thread_headers(_json(serialize_thread(request, post)), etag)
+    except DatabaseError:
+        logger.warning("thread_snapshot: database unavailable for %s", slug)
+        response = _json({"ok": False, "error": "unavailable"}, status=503)
+        response["Retry-After"] = "30"
+        return response
 
 
 @require_POST
@@ -417,7 +481,6 @@ def thread_typing(request, slug):
         return _json({"ok": False, "error": "auth"}, status=401)
     if not allow_rate(request, "typing"):
         return _rate_json(request)
-    post = get_object_or_404(JobRequest, slug=slug)
     if "application/json" in (request.content_type or ""):
         payload = _read_json_body(request)
         if payload is None:
@@ -426,10 +489,17 @@ def thread_typing(request, slug):
         payload = request.POST
     flag = payload.get("typing", True)
     active = str(flag).lower() not in {"0", "false", "off", ""}
-    if active:
-        ThreadTyping.objects.update_or_create(job_request=post, user=request.user)
-    else:
-        ThreadTyping.objects.filter(job_request=post, user=request.user).delete()
+    try:
+        post = get_object_or_404(JobRequest.objects.only("pk", "slug"), slug=slug)
+        if active:
+            ThreadTyping.objects.update_or_create(job_request=post, user=request.user)
+        else:
+            ThreadTyping.objects.filter(job_request=post, user=request.user).delete()
+    except DatabaseError:
+        logger.warning("thread_typing: database unavailable for %s", slug)
+        response = _json({"ok": False, "error": "unavailable"}, status=503)
+        response["Retry-After"] = "30"
+        return response
     return _json({"ok": True})
 
 
@@ -439,29 +509,39 @@ def comment_react(request, pk):
         return _json({"ok": False, "error": "auth"}, status=401)
     if not allow_rate(request, "react"):
         return _rate_json(request)
-    comment = get_object_or_404(Comment.objects.select_related("author"), pk=pk)
     if "application/json" in (request.content_type or ""):
         payload = _read_json_body(request)
         if payload is None:
             return _json({"ok": False, "error": "json"}, status=400)
     else:
         payload = request.POST
-    emoji = payload.get("emoji") or ""
+    raw_emoji = payload.get("emoji")
+    if not isinstance(raw_emoji, str):
+        return _json({"ok": False, "error": "emoji"}, status=400)
+    emoji = raw_emoji.strip()
     if emoji in {"❤", "♥️"}:
         emoji = "❤️"
     if emoji not in REACTION_EMOJIS:
         return _json({"ok": False, "error": "emoji"}, status=400)
-    deleted, _unused = CommentReaction.objects.filter(comment=comment, user=request.user, emoji=emoji).delete()
-    if not deleted:
-        try:
-            CommentReaction.objects.create(comment=comment, user=request.user, emoji=emoji)
-        except IntegrityError:
-            pass
-    packed = serialize_comment(comment, request.user, current_lang(request), include_replies=False)
+    try:
+        comment = get_object_or_404(Comment.objects.select_related("author").defer(*_AUTHOR_DEFER), pk=pk)
+        deleted, _unused = CommentReaction.objects.filter(comment=comment, user=request.user, emoji=emoji).delete()
+        if not deleted:
+            try:
+                CommentReaction.objects.create(comment=comment, user=request.user, emoji=emoji)
+            except IntegrityError:
+                pass
+        packed = serialize_comment(comment, request.user, current_lang(request), include_replies=False)
+    except DatabaseError:
+        logger.warning("comment_react: database unavailable for comment %s", pk)
+        response = _json({"ok": False, "error": "unavailable"}, status=503)
+        response["Retry-After"] = "30"
+        return response
     return _json({"ok": True, "id": comment.pk, "reactions": packed["reactions"]})
 
 
 @login_required
+@never_cache
 def request_create(request):
     initial = {}
     preset = request.GET.get("situation", "")
@@ -484,6 +564,7 @@ def request_create(request):
 
 
 @login_required
+@never_cache
 def request_edit(request, slug):
     post = get_object_or_404(JobRequest, slug=slug, author=request.user)
     form = JobRequestForm(request.POST or None, instance=post)
@@ -495,6 +576,7 @@ def request_edit(request, slug):
 
 
 @login_required
+@never_cache
 def request_delete(request, slug):
     post = get_object_or_404(JobRequest, slug=slug, author=request.user)
     if request.method == "POST":
@@ -507,19 +589,20 @@ def request_delete(request, slug):
         {
             "heading_en": "Delete this request?",
             "heading_ta": "இந்தக் கோரிக்கையை நீக்க விரும்புகிறீர்களா?",
-            "label": post.title,
+            "label": post.public_title,
             "action": request.path,
             "cancel": post.get_absolute_url(),
         },
     )
 
 
+@never_cache
 def comment_delete(request, pk):
     if not request.user.is_authenticated:
         if _wants_json(request):
             return _json({"ok": False, "error": "auth"}, status=401)
         return redirect(f"{reverse('login')}?next={quote(request.path, safe='/')}")
-    comment = get_object_or_404(Comment, pk=pk, author=request.user)
+    comment = get_object_or_404(Comment.objects.select_related("job_request"), pk=pk, author=request.user)
     back = comment.job_request.get_absolute_url()
     if request.method == "POST":
         comment_id = comment.pk
@@ -534,7 +617,7 @@ def comment_delete(request, pk):
         {
             "heading_en": "Delete this comment?",
             "heading_ta": "இந்தப் பதிலை நீக்க விரும்புகிறீர்களா?",
-            "label": comment.body,
+            "label": comment.public_body[:160],
             "action": request.path,
             "cancel": back,
         },
@@ -611,12 +694,14 @@ def _save_report(request, job_request, comment):
 
 
 @login_required
+@never_cache
 def request_report(request, slug):
     post = get_object_or_404(JobRequest, slug=slug)
     return _save_report(request, post, None)
 
 
 @login_required
+@never_cache
 def comment_report(request, pk):
     comment = get_object_or_404(Comment.objects.select_related("job_request"), pk=pk)
     return _save_report(request, comment.job_request, comment)

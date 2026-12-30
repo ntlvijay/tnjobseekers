@@ -1,5 +1,5 @@
 {% if show_real_ads and slot_id %}
-<div class="ad-slot{% if placement == 'infeed' %} ad-slot--infeed{% endif %}" role="complementary" aria-label="Advertisement">
+<div class="ad-slot{% if placement == 'infeed' %} ad-slot--infeed{% endif %}" role="complementary" aria-label="{% if ui_lang == 'ta' %}விளம்பரம்{% else %}Advertisement{% endif %}">
   <p class="ad-caption">{% if ui_lang == "ta" %}விளம்பரம்{% else %}Advertisement{% endif %}</p>
   <ins class="adsbygoogle"
        style="display:block"

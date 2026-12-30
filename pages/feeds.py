@@ -25,7 +25,11 @@ class JobRequestFeed(Feed):
 
     def items(self):
         try:
-            return list(JobRequest.objects.select_related("author").order_by("-created_at")[:40])
+            return list(
+                JobRequest.objects.select_related("author")
+                .defer("author__password", "author__email", "author__last_login", "author__date_joined")
+                .order_by("-created_at")[:40]
+            )
         except DatabaseError:
             logger.warning("JobRequestFeed: database unavailable")
             return []

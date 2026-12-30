@@ -4,7 +4,7 @@
 {% block title %}{% if ui_lang == "ta" %}{{ district.name }} வேலை வாய்ப்பு &amp; வேலைத் தேவைகள் — வேலைPechu{% else %}Jobs &amp; Job Requests in {{ district.name_en }}, Tamil Nadu — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}{{ district.name }} வேலைத் தேவைகள் &amp; தொழில் பகுதிகள்{% else %}Jobs &amp; Job Requests in {{ district.name_en }}, Tamil Nadu{% endif %}{% endblock %}
 {% block twitter_title %}{% if ui_lang == "ta" %}{{ district.name }} வேலைத் தேவைகள் — வேலைPechu{% else %}Jobs in {{ district.name_en }}, Tamil Nadu — வேலைPechu{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தில் ({{ district.hubs }}) வேலை தேடுகிறீர்களா? {{ district.sectors }} ஆகிய துறைகளில் உங்கள் வேலைத் தேவையைப் பதிவிட்டு பொதுவில் பதில்களைப் பெறுங்கள்.{% else %}Looking for a job in {{ district.name_en }} ({{ district.hubs_en }})? Post what work you need in {{ district.sectors_en|lower }} and get public replies for free on வேலைPechu.{% endif %}{% endblock %}
+{% block description %}{{ district.meta_desc }}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தில் ({{ district.hubs }}) பொது வேலைத் தேவைகள் &amp; முக்கிய தொழில் பகுதிகள்.{% else %}Local hiring hubs ({{ district.hubs_en }}) and free public job requests in {{ district.name_en }}, Tamil Nadu.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}{{ district.name }} மாவட்டத்தின் முக்கிய வேலைப் பகுதிகள் மற்றும் பொது வேலைத் தேவைகள்.{% else %}Local hiring hubs, tips, and free public job requests in {{ district.name_en }}, Tamil Nadu.{% endif %}{% endblock %}
 {% block extra_head %}
@@ -96,6 +96,9 @@
     {% empty %}
     <div class="empty-state">
       <p>{% if ui_lang == "ta" %}உங்கள் வேலைத் தேவையைப் பதிவிட்டுத் தொடங்குங்கள்.{% else %}Post your job request to start the conversation in {{ district.name_en }}.{% endif %}</p>
+      <div class="empty-actions" style="margin-top: 0.85rem;">
+        <a class="btn-primary" href="{{ '/requests/new/?district='|add:district.slug|localized:ui_lang }}">{% if ui_lang == "ta" %}{{ district.name }}-இல் வேலைத் தேவை பதிவிடு{% else %}Post a job request in {{ district.name_en }}{% endif %}</a>
+      </div>
     </div>
     {% endfor %}
   </div>

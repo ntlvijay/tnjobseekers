@@ -45,7 +45,7 @@
     <div class="tool-form-pair">
       <div>
         <label class="field-label" for="gross">{% if ui_lang == "ta" %}மாத மொத்த சம்பளம் / Gross (₹){% else %}Monthly Gross Salary (₹){% endif %}</label>
-        <input class="control" id="gross" name="gross" inputmode="decimal" required placeholder="{% if ui_lang == 'ta' %}எ.கா. 45000{% else %}e.g. 45000{% endif %}" value="{{ gross_input }}">
+        <input class="control" id="gross" name="gross" inputmode="decimal" required {% if error %}aria-invalid="true" aria-describedby="settlement-error"{% endif %} placeholder="{% if ui_lang == 'ta' %}எ.கா. 45000{% else %}e.g. 45000{% endif %}" value="{{ gross_input }}">
       </div>
       <div>
         <label class="field-label" for="basic">{% if ui_lang == "ta" %}மாத Basic சம்பளம் (₹, விருப்பம்){% else %}Monthly Basic Salary (₹, optional){% endif %}</label>
@@ -90,7 +90,7 @@
 
   <div class="lo-calc-output" id="result" tabindex="-1" aria-live="polite">
     {% if error %}
-    <div class="card lo-alert-card" role="alert">
+    <div class="card lo-alert-card" id="settlement-error" role="alert">
       <p>{{ error }}</p>
     </div>
     {% endif %}
@@ -241,4 +241,19 @@
     {% endif %}
   </div>
 </section>
+{% if faq_pairs %}
+<section class="panel" aria-labelledby="settlement-faq-heading">
+  <header class="section-head">
+    <h2 id="settlement-faq-heading">{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; கிராஜுவிட்டி கேள்விகள்{% else %}Common Final Settlement &amp; Gratuity Questions{% endif %}</h2>
+  </header>
+  <div class="info-stack">
+    {% for question, answer in faq_pairs %}
+    <section class="info-card">
+      <h3>{{ question }}</h3>
+      <p>{{ answer }}</p>
+    </section>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

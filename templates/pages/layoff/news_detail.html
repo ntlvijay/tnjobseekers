@@ -4,7 +4,7 @@
 {% block title %}{{ article_title }} — வேலைPechu{% endblock %}
 {% block og_title %}{{ article_title }}{% endblock %}
 {% block twitter_title %}{{ article_title }}{% endblock %}
-{% block description %}{{ article_summary }}{% endblock %}
+{% block description %}{{ article_meta_desc|default:article_summary }}{% endblock %}
 {% block og_description %}{{ article_summary }}{% endblock %}
 {% block twitter_description %}{{ article_summary }}{% endblock %}
 {% block og_type %}article{% endblock %}
@@ -92,7 +92,7 @@
         {% for src in sources %}
         <li>
           <div class="lo-source-top">
-            <a href="{{ src.url }}" target="_blank" rel="{{ src.rel }}">{{ src.name }}</a>
+            <a href="{{ src.url }}" target="_blank" rel="{{ src.rel }}">{{ src.name }}<span class="visually-hidden"> ({% if ui_lang == "ta" %}புதிய தாவலில் திறக்கும்{% else %}opens in new tab{% endif %})</span></a>
             <span class="lo-source-badge{% if src.official %} lo-source-badge--gov{% endif %}">
               {% if src.official %}
                 {% if ui_lang == "ta" %}அரசு / அதிகாரப்பூர்வம்{% else %}Official Portal{% endif %}

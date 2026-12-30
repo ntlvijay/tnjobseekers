@@ -6,10 +6,14 @@
 {% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலைவாய்ப்புகளுக்கு ரெஸ்யூம் (Resume) தயாரிக்கும் முன் கவனிக்க வேண்டிய முக்கியக் குறிப்புகள்.{% else %}What to check before you write a resume for work in Tamil Nadu. This page does not generate a resume.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு வேலைவாய்ப்புகளுக்கு ரெஸ்யூம் தயாரிக்கும் முன் சரிபார்க்க வேண்டிய 8 முக்கியக் குறிப்புகள்.{% else %}A practical 8-point checklist to review before sending your resume for jobs in Tamil Nadu.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}ரெஸ்யூம் தயாரிக்கும் முன் சரிபார்க்க வேண்டிய 8 முக்கியக் குறிப்புகள்.{% else %}A practical 8-point checklist to review before sending your resume for jobs in Tamil Nadu.{% endif %}{% endblock %}
+{% block structured_data %}
+{% if page_ld %}<script type="application/ld+json">{{ page_ld|safe }}</script>{% endif %}
+{% endblock %}
 
 {% block page_hero %}
 <section class="vp-page-banner">
   <div class="wrap">
+    {% include "partials/breadcrumbs.html" %}
     {% if ui_lang == "ta" %}
     <p class="section-kicker">ரெஸ்யூம் சரிபார்ப்பு</p>
     <h1>ரெஸ்யூம் (Resume) சரிபார்ப்பு வழிகாட்டி</h1>
@@ -59,5 +63,20 @@
     </section>
     {% endif %}
   </div>
+  {% if faq_pairs %}
+  <section class="panel" aria-labelledby="resume-faq-heading">
+    <header class="section-head">
+      <h2 id="resume-faq-heading">{% if ui_lang == "ta" %}ரெஸ்யூம் குறித்த முக்கிய கேள்விகள்{% else %}Common Resume Questions{% endif %}</h2>
+    </header>
+    <div class="info-stack">
+      {% for question, answer in faq_pairs %}
+      <section class="info-card">
+        <h3>{{ question }}</h3>
+        <p>{{ answer }}</p>
+      </section>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 </article>
 {% endblock %}

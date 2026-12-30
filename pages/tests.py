@@ -557,11 +557,13 @@ class GrowthCalculatorsTrackerAndNewsSitemapTests(TestCase):
         self.assertContains(art, '"width":1200')
 
         # Google News sitemap is valid XML and listed in robots.txt
+        from pages.layoff_news_data import LAYOFF_NEWS
+
         ns = self.client.get(reverse("news-sitemap"))
         self.assertEqual(ns.status_code, 200)
         root = ET.fromstring(ns.content)
         urls = list(root)
-        self.assertEqual(len(urls), 28)
+        self.assertEqual(len(urls), len(LAYOFF_NEWS) * 2)
 
         robots = self.client.get(reverse("robots"))
         self.assertContains(robots, "/news-sitemap.xml")

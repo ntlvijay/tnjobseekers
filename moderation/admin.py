@@ -16,6 +16,7 @@ class BlockedPhraseAdmin(admin.ModelAdmin):
 @admin.register(ModerationEvent)
 class ModerationEventAdmin(admin.ModelAdmin):
     list_display = ("created_at", "phrase", "field", "listing")
+    list_select_related = ("listing",)
     list_filter = ("field",)
     search_fields = ("phrase",)
     readonly_fields = ("listing", "phrase", "field", "created_at")
@@ -27,6 +28,7 @@ class ModerationEventAdmin(admin.ModelAdmin):
 @admin.register(ContentReport)
 class ContentReportAdmin(admin.ModelAdmin):
     list_display = ("created_at", "status", "reason", "target_link", "reporter", "detail")
+    list_select_related = ("reporter", "job_request", "comment")
     list_filter = ("status", "reason")
     search_fields = ("detail", "reporter__email", "job_request__title", "comment__body")
     readonly_fields = ("reporter", "job_request", "comment", "reason", "detail", "created_at")
@@ -58,6 +60,7 @@ class ContentReportAdmin(admin.ModelAdmin):
 @admin.register(SiteFeedback)
 class SiteFeedbackAdmin(admin.ModelAdmin):
     list_display = ("created_at", "status", "name", "email", "short_body", "author")
+    list_select_related = ("author",)
     list_filter = ("status",)
     search_fields = ("name", "email", "body", "author__email")
     readonly_fields = ("author", "name", "email", "body", "created_at")

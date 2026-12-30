@@ -8,7 +8,26 @@ from pages.language import phrase
 from seekers.models import Comment, JobRequest, LayoffStory, StoryComment
 
 
-class RegisterForm(UserCreationForm):
+class AriaInvalidMixin:
+    """Mark invalid bound form fields with aria-invalid="true" for assistive tech and CSS."""
+
+    def _mark_invalid_widgets(self):
+        for name, field in self.fields.items():
+            if name in self._errors:
+                field.widget.attrs["aria-invalid"] = "true"
+
+    def full_clean(self):
+        super().full_clean()
+        if self.is_bound:
+            self._mark_invalid_widgets()
+
+    def add_error(self, field, error):
+        super().add_error(field, error)
+        if field and field in self.fields:
+            self.fields[field].widget.attrs["aria-invalid"] = "true"
+
+
+class RegisterForm(AriaInvalidMixin, UserCreationForm):
     name = forms.CharField(max_length=80, label="Name")
     email = forms.EmailField()
 
@@ -49,7 +68,7 @@ class RegisterForm(UserCreationForm):
         return user
 
 
-class LoginForm(AuthenticationForm):
+class LoginForm(AriaInvalidMixin, AuthenticationForm):
     username = forms.EmailField(label="Email")
 
     def __init__(self, *args, **kwargs):
@@ -61,7 +80,7 @@ class LoginForm(AuthenticationForm):
         return self.cleaned_data["username"].strip().lower()
 
 
-class JobRequestForm(forms.ModelForm):
+class JobRequestForm(AriaInvalidMixin, forms.ModelForm):
     situation = forms.ChoiceField(
         choices=JobRequest.Situation.choices,
         required=False,
@@ -91,7 +110,7 @@ class JobRequestForm(forms.ModelForm):
         return self.cleaned_data.get("situation") or JobRequest.Situation.OPEN
 
 
-class CommentForm(forms.ModelForm):
+class CommentForm(AriaInvalidMixin, forms.ModelForm):
     parent = forms.IntegerField(required=False, widget=forms.HiddenInput)
 
     class Meta:
@@ -120,7 +139,7 @@ class CommentForm(forms.ModelForm):
         return self.cleaned_data.get("parent") or None
 
 
-class ReportForm(forms.Form):
+class ReportForm(AriaInvalidMixin, forms.Form):
     reason = forms.ChoiceField(choices=ContentReport.Reason.choices)
     detail = forms.CharField(required=False, max_length=400, widget=forms.Textarea(attrs={"rows": 3}))
 
@@ -130,7 +149,7 @@ class ReportForm(forms.Form):
             field.widget.attrs.setdefault("class", "control")
 
 
-class LayoffStoryForm(forms.ModelForm):
+class LayoffStoryForm(AriaInvalidMixin, forms.ModelForm):
     class Meta:
         model = LayoffStory
         fields = ("title", "sector", "district", "stage", "company_or_sector", "body", "is_anonymous")
@@ -160,7 +179,7 @@ class LayoffStoryForm(forms.ModelForm):
         return val
 
 
-class StoryCommentForm(forms.ModelForm):
+class StoryCommentForm(AriaInvalidMixin, forms.ModelForm):
     parent = forms.IntegerField(required=False, widget=forms.HiddenInput)
 
     class Meta:

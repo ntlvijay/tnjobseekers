@@ -77,17 +77,17 @@
         <p class="section-note">{% if ui_lang == "ta" %}பரிந்துரை, திருத்தம் அல்லது புகார் உள்ளதா? தனிப்பட்ட செய்தியாக அனுப்புங்கள் — எங்கள் குழு மட்டுமே இதைப் பார்க்கும்.{% else %}Have a suggestion, correction, or issue to report? Send us a private note — only our team reads it.{% endif %}</p>
       </div>
       {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% elif form.errors %}<p class="errorlist" role="alert">{% if ui_lang == "ta" %}கீழே சுட்டிக்காட்டப்பட்ட பிழைகளைச் சரிபார்த்து மீண்டும் அனுப்புங்கள்.{% else %}Please fix the highlighted fields below and try again.{% endif %}</p>{% endif %}
-      <div>
+      <div{% if form.name.errors %} class="field-has-error"{% endif %}>
         <label class="field-label" for="id_name">{% if ui_lang == "ta" %}பெயர்{% else %}Name{% endif %}</label>
         {{ form.name }}
         {{ form.name.errors }}
       </div>
-      <div>
+      <div{% if form.email.errors %} class="field-has-error"{% endif %}>
         <label class="field-label" for="id_email">{% if ui_lang == "ta" %}மின்னஞ்சல்{% else %}Email{% endif %}</label>
         {{ form.email }}
         {{ form.email.errors }}
       </div>
-      <div>
+      <div{% if form.body.errors %} class="field-has-error"{% endif %}>
         <label class="field-label" for="id_body">{% if ui_lang == "ta" %}செய்தி{% else %}Message{% endif %}</label>
         {{ form.body }}
         {{ form.body.errors }}

@@ -40,6 +40,7 @@ BANNED_COPY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 BLOCKED_SOURCE_DOMAINS = (
     ("paywalled reuters.com", re.compile(r"https?://(?:www\.)?reuters\.com/", re.IGNORECASE)),
     ("403-blocked moneycontrol.com", re.compile(r"https?://(?:www\.)?moneycontrol\.com/", re.IGNORECASE)),
+    ("403-blocked business-standard.com", re.compile(r"https?://(?:www\.)?business-standard\.com/", re.IGNORECASE)),
 )
 
 CONTENT_MODULES = (

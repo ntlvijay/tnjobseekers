@@ -18,7 +18,9 @@
   let pollEtag = "";
   let pollTimer;
   let pollInFlight = false;
-  let timeInterval;
+  let pollController = null;
+  let timeInterval = 0;
+  let resizeRaf = 0;
   const copy = lang === "ta"
     ? {
         replyTo: (name) => `${name} அவர்களுக்குப் பதில்`,
@@ -66,10 +68,10 @@
     return match ? decodeURIComponent(match[1]) : "";
   }
 
-  function relativeLabel(iso) {
-    const then = new Date(iso);
-    if (Number.isNaN(then.getTime())) return "";
-    const seconds = Math.max(0, Math.round((Date.now() - then.getTime()) / 1000));
+  function relativeLabel(iso, nowMs) {
+    const ms = typeof iso === "number" ? iso : Date.parse(iso);
+    if (Number.isNaN(ms)) return "";
+    const seconds = Math.max(0, Math.round(((nowMs || Date.now()) - ms) / 1000));
     if (seconds < 45) return copy.justNow;
     if (seconds < 90) return copy.minute;
     if (seconds < 3600) return copy.minutes(Math.floor(seconds / 60));
@@ -77,13 +79,19 @@
     if (seconds < 86400) return copy.hours(Math.floor(seconds / 3600));
     if (seconds < 172800) return copy.yesterday;
     if (seconds < 2592000) return copy.days(Math.floor(seconds / 86400));
-    return then.toLocaleDateString(lang === "ta" ? "ta-IN" : "en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    return new Date(ms).toLocaleDateString(lang === "ta" ? "ta-IN" : "en-IN", { day: "2-digit", month: "short", year: "numeric" });
   }
 
   function refreshTimes() {
     if (document.hidden) return;
+    const now = Date.now();
     log.querySelectorAll("time[data-created]").forEach((el) => {
-      const next = relativeLabel(el.dataset.created);
+      const iso = el.dataset.created;
+      if (el._tsIso !== iso) {
+        el._tsIso = iso;
+        el._tsMs = Date.parse(iso);
+      }
+      const next = Number.isNaN(el._tsMs) ? "" : relativeLabel(el._tsMs, now);
       if (el.textContent !== next) el.textContent = next;
     });
   }
@@ -92,11 +100,13 @@
     const str = String(text || "");
     if (target.dataset.body === str) return;
     target.dataset.body = str;
-    target.replaceChildren();
-    str.split("\n").forEach((line, index) => {
-      if (index) target.append(document.createElement("br"));
-      target.append(document.createTextNode(line));
-    });
+    const frag = document.createDocumentFragment();
+    const lines = str.split("\n");
+    for (let i = 0; i < lines.length; i += 1) {
+      if (i) frag.append(document.createElement("br"));
+      frag.append(document.createTextNode(lines[i]));
+    }
+    target.replaceChildren(frag);
   }
 
   function reactUrl(id) {
@@ -111,7 +121,7 @@
     const sig = reactionsSig(node.reactions);
     if (wrap.dataset.sig === sig) return;
     wrap.dataset.sig = sig;
-    wrap.replaceChildren();
+    const frag = document.createDocumentFragment();
     (node.reactions || []).forEach((reaction) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -127,8 +137,9 @@
       count.textContent = reaction.count || "";
       count.hidden = !reaction.count;
       btn.append(emoji, count);
-      wrap.append(btn);
+      frag.append(btn);
     });
+    wrap.replaceChildren(frag);
   }
 
   function renderMessage(node, nested) {
@@ -207,26 +218,34 @@
     return log.scrollHeight - log.scrollTop - log.clientHeight < 80;
   }
 
-  function upsert(node, nested) {
-    const existing = log.querySelector(`[data-comment-id="${node.id}"]`);
+  function upsert(node, nested, byId) {
+    const idKey = String(node.id);
+    const existing = byId ? byId.get(idKey) : log.querySelector(`[data-comment-id="${idKey}"]`);
     if (existing) {
       const reacts = existing.querySelector(":scope > .thread-col > .thread-actions > .thread-reacts");
       if (reacts) renderReactions(reacts, node);
       const bubble = existing.querySelector(":scope > .thread-col > .thread-bubble");
       if (bubble && node.body != null) setBody(bubble, node.body);
       const name = existing.querySelector(":scope > .thread-col > .thread-meta > strong");
-      if (name && node.author_name) name.textContent = node.author_name;
+      if (name && node.author_name && name.textContent !== node.author_name) {
+        name.textContent = node.author_name;
+      }
       const time = existing.querySelector("time[data-created]");
       if (time && node.created_iso) {
-        time.dataset.created = node.created_iso;
-        time.textContent = node.created_label || relativeLabel(node.created_iso);
+        if (time.dataset.created !== node.created_iso) {
+          time.dataset.created = node.created_iso;
+          time._tsIso = undefined;
+        }
+        const label = node.created_label || relativeLabel(node.created_iso);
+        if (time.textContent !== label) time.textContent = label;
       }
-      (node.replies || []).forEach((reply) => upsert(reply, true));
+      (node.replies || []).forEach((reply) => upsert(reply, true, byId));
       return existing;
     }
     const el = renderMessage(node, nested);
     if (node.parent_id) {
-      const parent = log.querySelector(`[data-comment-id="${node.parent_id}"]`);
+      const parentKey = String(node.parent_id);
+      const parent = byId ? byId.get(parentKey) : log.querySelector(`[data-comment-id="${parentKey}"]`);
       const nest = parent && parent.querySelector(":scope > .thread-col > .thread-replies");
       if (nest) nest.append(el);
       else log.append(el);
@@ -235,6 +254,7 @@
       if (blank) blank.remove();
       log.append(el);
     }
+    if (byId) byId.set(idKey, el);
     return el;
   }
 
@@ -249,17 +269,23 @@
     const shouldStick = stick || nearBottom();
     const keep = new Set();
     commentIds(payload.comments, keep);
+    const existingMap = new Map();
     log.querySelectorAll("[data-comment-id]").forEach((el) => {
-      if (!keep.has(el.dataset.commentId)) el.remove();
+      const cid = el.dataset.commentId;
+      if (!keep.has(cid)) el.remove();
+      else existingMap.set(cid, el);
     });
-    (payload.comments || []).forEach((node) => upsert(node, false));
-    const names = payload.typing || [];
-    if (!names.length) {
-      typingEl.hidden = true;
-      typingEl.textContent = "";
-    } else {
-      typingEl.hidden = false;
-      typingEl.textContent = names.length === 1 ? copy.typingOne(names[0]) : copy.typingMany(names.join(", "));
+    (payload.comments || []).forEach((node) => upsert(node, false, existingMap));
+    if (typingEl) {
+      const names = payload.typing || [];
+      if (!names.length) {
+        if (!typingEl.hidden) typingEl.hidden = true;
+        if (typingEl.textContent) typingEl.textContent = "";
+      } else {
+        const nextTyping = names.length === 1 ? copy.typingOne(names[0]) : copy.typingMany(names.join(", "));
+        if (typingEl.hidden) typingEl.hidden = false;
+        if (typingEl.textContent !== nextTyping) typingEl.textContent = nextTyping;
+      }
     }
     if (shouldStick) log.scrollTop = log.scrollHeight;
     refreshTimes();
@@ -315,12 +341,13 @@
       return;
     }
     const reactBtn = event.target.closest(".thread-react");
-    if (reactBtn && !reactBtn.disabled) {
+    if (reactBtn && !reactBtn.disabled && reactBtn.dataset.busy !== "1") {
       event.preventDefault();
+      reactBtn.dataset.busy = "1";
       try {
         const data = await fetchJSON(reactUrl(reactBtn.dataset.comment), {
           method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRFToken": csrfToken() },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ emoji: reactBtn.dataset.emoji }),
         });
         const host = log.querySelector(`[data-comment-id="${data.id}"] .thread-reacts`);
@@ -328,7 +355,9 @@
         pollEtag = "";
         pollDelay = POLL_MIN;
       } catch (err) {
-        if (err.status === 401) window.location.href = "/accounts/login/?next=" + encodeURIComponent(location.pathname);
+        /* 401 redirect already handled in fetchJSON */
+      } finally {
+        delete reactBtn.dataset.busy;
       }
       return;
     }
@@ -365,7 +394,7 @@
     try {
       await fetchJSON(board.dataset.typingUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRFToken": csrfToken() },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ typing: on }),
       });
     } catch (err) {
@@ -374,9 +403,17 @@
   }
 
   if (bodyInput) {
-    bodyInput.addEventListener("input", () => {
+    const fitBodyHeight = () => {
+      resizeRaf = 0;
       bodyInput.style.height = "auto";
       bodyInput.style.height = Math.min(bodyInput.scrollHeight, 128) + "px";
+    };
+    bodyInput.addEventListener("input", () => {
+      if (!resizeRaf && typeof window.requestAnimationFrame === "function") {
+        resizeRaf = window.requestAnimationFrame(fitBodyHeight);
+      } else if (typeof window.requestAnimationFrame !== "function") {
+        fitBodyHeight();
+      }
       if (bodyInput.value.trim()) {
         const now = Date.now();
         if (now - lastTypingPing > 4000) {
@@ -428,10 +465,16 @@
     if (document.hidden || pollInFlight) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
     pollInFlight = true;
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    pollController = ctrl;
     try {
       const headers = { Accept: "application/json" };
       if (pollEtag) headers["If-None-Match"] = pollEtag;
-      const response = await fetch(board.dataset.threadUrl, { credentials: "same-origin", headers });
+      const response = await fetch(board.dataset.threadUrl, {
+        credentials: "same-origin",
+        headers,
+        signal: ctrl ? ctrl.signal : undefined,
+      });
       const nextTag = response.headers.get("ETag");
       if (nextTag) pollEtag = nextTag;
       if (response.status === 304) {
@@ -445,13 +488,36 @@
         pollDelay = Number.isFinite(retry) && retry > 0 ? retry * 1000 : 60000;
       }
     } catch (err) {
+      if (err && err.name === "AbortError") return;
       pollDelay = Math.min(POLL_MAX, pollDelay + 2000);
     } finally {
+      if (pollController === ctrl) pollController = null;
       pollInFlight = false;
     }
     if (!document.hidden) {
       pollTimer = window.setTimeout(poll, pollDelay);
     }
+  }
+
+  function startTimeLoop() {
+    window.clearInterval(timeInterval);
+    timeInterval = window.setInterval(refreshTimes, 30000);
+  }
+
+  function stopLiveLoops() {
+    window.clearTimeout(pollTimer);
+    window.clearTimeout(typingTimer);
+    window.clearInterval(timeInterval);
+    timeInterval = 0;
+    if (resizeRaf && typeof window.cancelAnimationFrame === "function") {
+      window.cancelAnimationFrame(resizeRaf);
+      resizeRaf = 0;
+    }
+    if (pollController) {
+      pollController.abort();
+      pollController = null;
+    }
+    pollInFlight = false;
   }
 
   const bootstrap = document.querySelector("#thread-data");
@@ -465,12 +531,17 @@
   }
   log.scrollTop = log.scrollHeight;
   refreshTimes();
-  if (!document.hidden) pollTimer = window.setTimeout(poll, POLL_MIN);
-  timeInterval = window.setInterval(refreshTimes, 30000);
+  if (!document.hidden) {
+    pollTimer = window.setTimeout(poll, POLL_MIN);
+    startTimeLoop();
+  }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       window.clearTimeout(pollTimer);
+      window.clearInterval(timeInterval);
+      timeInterval = 0;
     } else {
+      startTimeLoop();
       refreshTimes();
       poll();
     }
@@ -478,8 +549,13 @@
   window.addEventListener("online", () => {
     if (!document.hidden) poll();
   });
-  window.addEventListener("pagehide", () => {
-    window.clearTimeout(pollTimer);
-    window.clearInterval(timeInterval);
+  window.addEventListener("pagehide", stopLiveLoops);
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    if (!document.hidden) {
+      startTimeLoop();
+      refreshTimes();
+      poll();
+    }
   });
 })();

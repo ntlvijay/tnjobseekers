@@ -1,14 +1,37 @@
 (() => {
-  document.querySelectorAll("[data-share-copy]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const text = btn.getAttribute("data-share-copy") || "";
-      const done = btn.getAttribute("data-copied") || "Copied";
-      const restore = btn.textContent;
+  const webShareBtns = document.querySelectorAll("[data-web-share]");
+  if (!navigator.share) {
+    webShareBtns.forEach((btn) => {
+      btn.hidden = true;
+    });
+  }
+
+  const hasControls = Boolean(webShareBtns.length || document.querySelector("[data-share-copy]"));
+  if (!hasControls) return;
+
+  const timers = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const copyBtn = target.closest("[data-share-copy]");
+    if (copyBtn) {
+      const text = copyBtn.getAttribute("data-share-copy") || "";
+      const done = copyBtn.getAttribute("data-copied") || "Copied";
+      if (copyBtn.dataset.origLabel === undefined) {
+        copyBtn.dataset.origLabel = copyBtn.textContent || "";
+      }
+      const restore = copyBtn.dataset.origLabel;
       const ok = () => {
-        btn.textContent = done;
-        window.setTimeout(() => {
-          btn.textContent = restore;
+        if (timers && timers.has(copyBtn)) {
+          window.clearTimeout(timers.get(copyBtn));
+        }
+        copyBtn.textContent = done;
+        const tid = window.setTimeout(() => {
+          copyBtn.textContent = restore;
+          if (timers) timers.delete(copyBtn);
         }, 2000);
+        if (timers) timers.set(copyBtn, tid);
       };
       const fallbackCopy = () => {
         const area = document.createElement("textarea");
@@ -31,22 +54,18 @@
         return;
       }
       fallbackCopy();
-    });
-  });
-
-  document.querySelectorAll("[data-web-share]").forEach((btn) => {
-    if (!navigator.share) {
-      btn.hidden = true;
       return;
     }
-    btn.addEventListener("click", () => {
+
+    const shareBtn = target.closest("[data-web-share]");
+    if (shareBtn && navigator.share) {
       navigator
         .share({
-          title: btn.getAttribute("data-share-title") || "வேலைPechu",
-          text: btn.getAttribute("data-share-text") || "",
-          url: btn.getAttribute("data-share-url") || window.location.href,
+          title: shareBtn.getAttribute("data-share-title") || "வேலைPechu",
+          text: shareBtn.getAttribute("data-share-text") || "",
+          url: shareBtn.getAttribute("data-share-url") || window.location.href,
         })
         .catch(() => {});
-    });
+    }
   });
 })();

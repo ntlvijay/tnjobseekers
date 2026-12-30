@@ -2,10 +2,11 @@ from django import forms
 
 from moderation.models import SiteFeedback
 from pages.language import phrase
+from seekers.forms import AriaInvalidMixin
 from seekers.models import _blocked_hits
 
 
-class FeedbackForm(forms.ModelForm):
+class FeedbackForm(AriaInvalidMixin, forms.ModelForm):
     website = forms.CharField(
         required=False,
         widget=forms.TextInput(

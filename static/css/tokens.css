@@ -48,8 +48,8 @@
   --shadow-float: 0 12px 30px -12px rgba(15, 23, 42, 0.14);
   --radius-card: 0.9rem;
   --radius-control: 0.6rem;
-  --font-tamil: "Anek Tamil", "Noto Sans Tamil", sans-serif;
-  --font-latin: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --font-tamil: "Anek Tamil", "Anek Tamil Fallback", "Noto Sans Tamil", sans-serif;
+  --font-latin: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", "Segoe UI", sans-serif;
 }
 
 @font-face {
@@ -86,6 +86,23 @@
   font-display: swap;
   src: url("../fonts/anek-tamil-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  src: local("Roboto"), local("Segoe UI"), local("Arial");
+  size-adjust: 106.38%;
+  ascent-override: 97.57%;
+  descent-override: 20.87%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Anek Tamil Fallback";
+  src: local("Noto Sans Tamil"), local("Nirmala UI"), local("Latha");
+  ascent-override: 98.15%;
+  descent-override: 42.65%;
+  line-gap-override: 0%;
 }
 
 *,
@@ -195,6 +212,34 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--emerald);
   outline-offset: 2px;
+}
+
+.site-header :focus-visible,
+.vp-hero :focus-visible,
+.vp-page-banner :focus-visible,
+.site-footer :focus-visible,
+.rail-card--dark :focus-visible,
+.btn-hero-primary:focus-visible,
+.btn-primary.header-post:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.spotlight-bar :focus-visible,
+.nav-panel :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+main#main:focus,
+#result:focus {
+  outline: none;
+}
+
+#result:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-card);
 }
 
 .skip {
@@ -1768,6 +1813,18 @@ textarea.control:focus {
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
 }
 
+.control[aria-invalid="true"],
+.field-has-error .control {
+  border-color: var(--rose);
+  background: #fffafa;
+}
+
+.control[aria-invalid="true"]:focus,
+.field-has-error .control:focus {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.16);
+}
+
 .btn-primary,
 .btn-external {
   display: inline-flex;
@@ -2750,7 +2807,7 @@ textarea.control:focus {
 .feed-stream .ad-slot--infeed {
   grid-column: 1 / -1;
   margin: 0;
-  min-height: 0;
+  min-height: 100px;
 }
 
 .ad-slot--infeed .ad-placeholder {
@@ -3873,6 +3930,8 @@ html[lang="ta"] .auth-card .field-label {
   .vp-back-link,
   .section-link,
   .rail-head a,
+  .rail-mini-links a,
+  .rail-card--dark .btn-hero-primary,
   .thread-react,
   .thread-reply-btn,
   .thread-delete,
@@ -3881,6 +3940,11 @@ html[lang="ta"] .auth-card .field-label {
   .auth-switch a,
   .disclaimer-more a {
     min-height: 44px;
+  }
+
+  .district-pill {
+    min-width: 44px;
+    justify-content: center;
   }
 
   .thread-react {
@@ -3900,6 +3964,7 @@ html[lang="ta"] .auth-card .field-label {
   }
 
   .footer-links a {
+    min-width: 44px;
     min-height: 44px;
   }
 }
@@ -4028,5 +4093,66 @@ html[lang="ta"] .auth-card .field-label {
   .rail-tool {
     transition: none;
     transform: none;
+  }
+}
+
+/* Clean print stylesheet for calculators, guides, and news briefings */
+@media print {
+  .site-header,
+  .ticker,
+  .site-footer,
+  .ad-slot,
+  .ad-above-footer,
+  .share-bar,
+  .crumbs,
+  .vp-back-link,
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  html body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .vp-page-banner,
+  .vp-hero {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-bottom: 1pt solid #cbd5e1 !important;
+    padding: 0 0 0.75rem !important;
+  }
+
+  .vp-page-banner h1,
+  .vp-hero h1,
+  .vp-page-banner .page-lead,
+  .vp-page-banner .section-note,
+  .vp-page-banner .section-kicker,
+  .vp-hero .lede {
+    color: #000000 !important;
+  }
+
+  .card,
+  .info-card,
+  .rail-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
+
+/* Windows High Contrast / forced-colors preservation */
+@media (forced-colors: active) {
+  .brand-mark,
+  .btn-primary,
+  .btn-hero-primary,
+  .btn-hero-ghost,
+  .chip,
+  .lang-switch .lang-current {
+    border: 1px solid ButtonText;
+  }
+
+  .thread-live-dot {
+    background-color: Highlight;
   }
 }

@@ -69,6 +69,25 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
 # Required for Google Identity Services ("Continue with Google" popup) in both dev and production.
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
+PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+_DEFAULT_CSP_REPORT_ONLY = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' https://accounts.google.com "
+    "https://pagead2.googlesyndication.com https://partner.googleadservices.com "
+    "https://tpc.googlesyndication.com https://*.adtrafficquality.google; "
+    "style-src 'self' 'unsafe-inline' https://accounts.google.com; "
+    "img-src 'self' data: https:; "
+    "font-src 'self'; "
+    "connect-src 'self' https://accounts.google.com https://pagead2.googlesyndication.com "
+    "https://*.adtrafficquality.google https://*.google.com; "
+    "frame-src https://accounts.google.com https://googleads.g.doubleclick.net "
+    "https://tpc.googlesyndication.com https://www.google.com; "
+    "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
+)
+CSP_REPORT_ONLY = env(
+    "CSP_REPORT_ONLY",
+    default=_DEFAULT_CSP_REPORT_ONLY if not DEBUG else "",
+).strip()
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
@@ -93,6 +112,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "pages.cache_utils.SecurityHeadersMiddleware",
     "django.middleware.gzip.GZipMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "pages.language.UiLanguageMiddleware",
@@ -174,7 +194,7 @@ else:
             "LOCATION": "tnjobseekers",
             "TIMEOUT": 300,
             "OPTIONS": {
-                "MAX_ENTRIES": 2000,
+                "MAX_ENTRIES": 3000,
             },
         }
     }
@@ -183,7 +203,11 @@ else:
             "REDIS_URL is unset. Rate limits and cache stay per-process and will not hold 1,000 concurrent users."
         )
 
-def _configure_postgres_pooler(db_cfg, conn_max_age_override=None):
+def _configure_postgres_pooler(
+    db_cfg,
+    conn_max_age_override=None,
+    connect_timeout=10,
+):
     db_host = str(db_cfg.get("HOST") or "")
     db_port = str(db_cfg.get("PORT") or "")
     is_pooler = "-pooler." in db_host or ".pooler." in db_host or db_port == "6543"
@@ -195,19 +219,31 @@ def _configure_postgres_pooler(db_cfg, conn_max_age_override=None):
     if is_pooler:
         db_cfg["DISABLE_SERVER_SIDE_CURSORS"] = True
     opts = db_cfg.setdefault("OPTIONS", {})
-    opts.setdefault("connect_timeout", 10)
+    opts.setdefault("connect_timeout", connect_timeout)
+    opts.setdefault("application_name", "velaipechu")
     if db_host and db_host not in {"localhost", "127.0.0.1"}:
         opts.setdefault("sslmode", "require")
+        opts.setdefault("keepalives", 1)
+        opts.setdefault("keepalives_idle", 30)
+        opts.setdefault("keepalives_interval", 10)
+        opts.setdefault("keepalives_count", 3)
 
 
 if "postgresql" in DATABASES["default"]["ENGINE"]:
     _raw_conn_max_age = env.str("CONN_MAX_AGE", default="").strip()
     _conn_max_age_override = int(_raw_conn_max_age) if _raw_conn_max_age else None
-    _configure_postgres_pooler(DATABASES["default"], _conn_max_age_override)
+    _connect_timeout = env.int("DB_CONNECT_TIMEOUT", default=10)
+    _configure_postgres_pooler(
+        DATABASES["default"],
+        _conn_max_age_override,
+        connect_timeout=_connect_timeout,
+    )
 elif "sqlite3" in DATABASES["default"]["ENGINE"]:
     DATABASES["default"].setdefault("OPTIONS", {}).setdefault("timeout", 20)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 524288
+FILE_UPLOAD_MAX_MEMORY_SIZE = 524288
 
 ADSENSE_CLIENT = env("ADSENSE_CLIENT", default="")
 ADSENSE_SLOT_HEADER = env("ADSENSE_SLOT_HEADER", default="")

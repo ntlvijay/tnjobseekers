@@ -8,6 +8,7 @@ from django.utils.text import slugify
 
 from listings.choices import Category, District
 from listings.models import phrase_in_text
+from moderation.cache import get_active_blocked_phrases
 from moderation.denylist import denied_hosts_in_text
 from pages.language import phrase
 from seekers.privacy import phone_hits, redact_phones
@@ -17,9 +18,9 @@ def _blocked_hits(text):
     from moderation.models import BlockedPhrase
 
     hits = []
-    for row in BlockedPhrase.objects.filter(is_active=True, severity=BlockedPhrase.Severity.BLOCK):
-        if phrase_in_text(row.phrase, text):
-            hits.append(row.phrase)
+    for phrase_text, severity in get_active_blocked_phrases():
+        if severity == BlockedPhrase.Severity.BLOCK and phrase_in_text(phrase_text, text):
+            hits.append(phrase_text)
     lowered = " ".join((text or "").casefold().split())
     hits.extend(denied_hosts_in_text(lowered))
     if phone_hits(text):
@@ -199,9 +200,15 @@ class Comment(models.Model):
 
     def save(self, *args, **kwargs):
         if self.parent_id:
-            parent = Comment.objects.filter(pk=self.parent_id).only("id", "parent_id").first()
-            if parent and parent.parent_id:
-                self.parent_id = parent.parent_id
+            cached_parent = self._state.fields_cache.get("parent")
+            if cached_parent is not None:
+                if cached_parent.parent_id:
+                    self.parent_id = cached_parent.parent_id
+                    self._state.fields_cache.pop("parent", None)
+            else:
+                parent = Comment.objects.filter(pk=self.parent_id).only("id", "parent_id").first()
+                if parent and parent.parent_id:
+                    self.parent_id = parent.parent_id
         self.full_clean()
         super().save(*args, **kwargs)
 
@@ -405,9 +412,15 @@ class StoryComment(models.Model):
 
     def save(self, *args, **kwargs):
         if self.parent_id:
-            parent = StoryComment.objects.filter(pk=self.parent_id).only("id", "parent_id").first()
-            if parent and parent.parent_id:
-                self.parent_id = parent.parent_id
+            cached_parent = self._state.fields_cache.get("parent")
+            if cached_parent is not None:
+                if cached_parent.parent_id:
+                    self.parent_id = cached_parent.parent_id
+                    self._state.fields_cache.pop("parent", None)
+            else:
+                parent = StoryComment.objects.filter(pk=self.parent_id).only("id", "parent_id").first()
+                if parent and parent.parent_id:
+                    self.parent_id = parent.parent_id
         self.full_clean()
         super().save(*args, **kwargs)
 

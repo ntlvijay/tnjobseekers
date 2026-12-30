@@ -53,6 +53,11 @@
       <p>This page stays empty. We do not invent jobs.</p>
       {% endif %}
       {% endif %}
+      {% if selected_district or selected_category or selected_type %}
+      <div class="empty-actions" style="margin-top: 0.85rem;">
+        <a class="btn-external" href="{{ request.path }}{% if ui_lang == 'ta' %}?lang=ta{% endif %}">{% if ui_lang == "ta" %}வடிகட்டிகளை அழி{% else %}Clear filters{% endif %}</a>
+      </div>
+      {% endif %}
     </div>
     {% endif %}
   </div>

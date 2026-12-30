@@ -46,6 +46,200 @@ def format_news_date(iso_date: str, lang: str = "en") -> str:
 
 LAYOFF_NEWS = (
     {
+        "slug": "epfo-3-0-auto-claim-5-lakh-upi-atm-withdrawal-status",
+        "category": "rights-policy",
+        "cat_en": "Labour & PF Rules",
+        "cat_ta": "சட்டம் & PF விதிகள்",
+        "company": "EPFO 3.0 · PF Rules",
+        "dateline_en": "New Delhi / Chennai",
+        "dateline_ta": "புதுடெல்லி / சென்னை",
+        "published": "2026-12-30",
+        "read_mins": 5,
+        "title_en": "EPFO 3.0 update: Rs 5 lakh auto-claims live, what is real vs pending on UPI and ATM PF withdrawals",
+        "title_ta": "EPFO 3.0 புதுப்பிப்பு: ₹5 லட்சம் தானியங்கி க்ளெய்ம் அமல் — UPI/ATM PF எடுப்பு உண்மை நிலை என்ன?",
+        "summary_en": "Separate official EPFO rules from viral forwards: auto-settlement limits up to Rs 5 lakh are active for eligible advances, while UPI and ATM PF withdrawals remain pending official notification.",
+        "summary_ta": "வைரல் தகவல்களுக்குப் பதில் அதிகாரப்பூர்வ EPFO விதிகளை அறியுங்கள்: ₹5 லட்சம் வரையிலான தானியங்கி க்ளெய்ம் அமலில் உள்ளது; UPI மற்றும் ATM வழி PF எடுப்பு இன்னும் அதிகாரப்பூர்வ அறிவிப்பிற்காகக் காத்திருக்கிறது.",
+        "takeaway_en": "Do not fall for WhatsApp links promising instant ATM or UPI PF cash today. Use only the official EPFO Unified Member Portal and verify your Date of Exit and KYC before claiming.",
+        "takeaway_ta": "இன்றே UPI அல்லது ATM வழியாக PF பணம் எடுக்கலாம் என வரும் போலி வாட்ஸ்அப் லிங்குகளை நம்ப வேண்டாம். அதிகாரப்பூர்வ EPFO போர்டலில் மட்டுமே உங்கள் Date of Exit மற்றும் KYC விவரங்களைச் சரிபாருங்கள்.",
+        "sections": (
+            {
+                "h_en": "What is actually live right now: Rs 5 lakh auto-settlement and CITES processing",
+                "h_ta": "இப்போது அமலில் உள்ளவை: ₹5 லட்சம் தானியங்கி க்ளெய்ம் மற்றும் CITES",
+                "p_en": (
+                    "For employees facing a sudden layoff or medical need, EPFO has expanded automated claim settlement up to Rs 5 lakh for eligible Form 31 advances (illness, education, and marriage) alongside centralized backend IT processing (CITES). Because auto-claims bypass manual desk review when UAN, Aadhaar, PAN, and bank details match cleanly, settlement times have shortened noticeably for clean profiles.\n\n"
+                    "For job exits under the EPF Scheme, 2026, members unemployed for 1 full month can apply for a partial advance up to 75% via Form 31 (with a 25% minimum balance retained). Full 100% final settlement via Form 19 still follows a 12-month waiting period until the EPFO Central Board proposal to shorten it back to 2 months receives formal Gazette notification."
+                ),
+                "p_ta": (
+                    "திடீர் பணிநீக்கம் அல்லது மருத்துவத் தேவையைச் சந்திக்கும் ஊழியர்களுக்கு உதவும் வகையில், தகுதியான Form 31 முன்பணக் கோரிக்கைகளுக்கான (மருத்துவம், கல்வி, திருமணம்) தானியங்கி க்ளெய்ம் வரம்பை EPFO ₹5 லட்சம் வரை உயர்த்தியுள்ளது. CITES மையப்படுத்தப்பட்ட தகவல் தொழில்நுட்பம் காரணமாக UAN, ஆதார், PAN மற்றும் வங்கி விவரங்கள் சரியாகப் பொருந்தும்போது க்ளெய்ம் விரைவாக முடிகிறது.\n\n"
+                    "EPF Scheme, 2026 விதிப்படி, 1 முழு மாதம் வேலையின்றி இருந்தால் Form 31 மூலம் 75% வரை முன்பணம் எடுக்கலாம் (25% குறைந்தபட்ச இருப்பு கணக்கில் இருக்கும்). 100% முழு PF எடுப்பிற்கு (Form 19) தற்போது 12 மாதக் காத்திருப்பு உள்ளது; இதனை 2 மாதமாகக் குறைக்கும் வாரியப் பரிந்துரை அரசிதழ் அறிவிப்பிற்குப் பிறகே அமலாகும்."
+                ),
+            },
+            {
+                "h_en": "Fact-check: Are UPI and ATM PF withdrawals live for members today?",
+                "h_ta": "உண்மைச் சரிபார்ப்பு: UPI மற்றும் ATM வழி PF எடுப்பு அமலில் உள்ளதா?",
+                "p_en": (
+                    "Despite viral social-media posts claiming anyone can already swipe a card or use a UPI app to pull PF money immediately, UPI- and ATM-linked PF withdrawals under the EPFO 3.0 framework are not yet live for general subscribers.\n\n"
+                    "The feature requires final technical integration with the NPCI payment rails, strict fraud controls, and formal notification through official EPFO circulars and Gazette orders. Any website, app, or agent offering 'instant UPI PF activation' for a fee or asking for your OTP is a scam."
+                ),
+                "p_ta": (
+                    "இன்றே ATM கார்டு அல்லது UPI ஆப் மூலம் PF பணத்தை உடனே எடுக்கலாம் என சமூக வலைத்தளங்களில் பரவும் செய்திகள் தவறானவை. EPFO 3.0 திட்டத்தின் கீழ் முன்மொழியப்பட்ட UPI மற்றும் ATM வழி PF எடுப்பு வசதி இன்னும் பொதுச் சந்தாதாரர்களுக்கு அமலுக்கு வரவில்லை.\n\n"
+                    "NPCI கட்டமைப்புடன் முழுத் தொழில்நுட்ப இணைப்பு, மோசடித் தடுப்புப் பாதுகாப்பு மற்றும் அதிகாரப்பூர்வ EPFO சுற்றறிக்கை/அரசிதழ் அறிவிப்பு வெளியான பிறகே இந்த வசதி தொடங்கும். 'உடனடி UPI PF ஆக்டிவேஷன்' எனக் கட்டணம் கேட்கும் அல்லது OTP கேட்கும் எந்த இணையதளமும் முகவர்களும் மோசடியாகும்."
+                ),
+            },
+            {
+                "h_en": "Tax and KYC checks for Tamil Nadu employees after a job exit",
+                "h_ta": "வேலையை விட்டு வெளியேறிய தமிழ்நாடு ஊழியர்கள் கவனிக்க வேண்டிய வரி மற்றும் KYC விவரங்கள்",
+                "p_en": (
+                    "Before filing any claim on the Unified Member Portal, confirm your previous employer marked the Date of Exit accurately and that your Aadhaar-seeded bank account matches your PAN. Under Section 192A, if combined continuous service across all transferred PF accounts under one UAN is under 5 years and the withdrawal exceeds Rs 50,000, EPFO deducts 10% TDS when PAN is linked or 20% TDS without PAN.\n\n"
+                    "If you join a new company, prefer transferring your old PF balance into the new UAN so your tax-free 5-year continuous service clock keeps running."
+                ),
+                "p_ta": (
+                    "Unified Member Portal-இல் க்ளெய்ம் போடும் முன், முந்தைய நிறுவனம் உங்கள் வெளியேறும் தேதியைச் (Date of Exit) சரியாகப் பதிவு செய்துள்ளதா என்பதையும் ஆதார்-வங்கி-PAN இணைப்பு சரியாக உள்ளதா என்பதையும் சரிபாருங்கள். பிரிவு 192A படி, ஒரே UAN-இல் உள்ள மொத்த தொடர் பணிக்காலம் 5 ஆண்டுகளுக்குள் இருந்து ₹50,000-க்கு மேல் எடுத்தால், PAN இணைத்திருந்தால் 10% TDS (PAN இல்லையெனில் 20% TDS) பிடிக்கப்படும்.\n\n"
+                    "புதிய வேலையில் சேர்ந்தால், பழைய PF பணத்தை எடுப்பதற்குப் பதில் புதிய UAN-க்கு மாற்றுவது (Transfer) 5 ஆண்டு வரிவிலக்குத் தொடர்ச்சியைக் காப்பாற்றும்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Log in only on unifiedportal-mem.epfindia.gov.in to confirm Date of Exit, UAN-Aadhaar link, and bank account verification.",
+            "Estimate eligible Form 31 (75%) vs Form 19 payout and Section 192A TDS with our free PF Withdrawal Calculator before claiming.",
+            "Ignore any WhatsApp forward, third-party app, or agent promising instant ATM/UPI PF cash or asking for OTPs.",
+            "Keep checking official epfo.gov.in circulars and the Ministry of Labour portal for formal Gazette dates on 2-month full withdrawal and UPI rollout.",
+        ),
+        "checklist_ta": (
+            "unifiedportal-mem.epfindia.gov.in அதிகாரப்பூர்வ தளத்தில் மட்டுமே Date of Exit, ஆதார் இணைப்பு மற்றும் வங்கி KYC விவரங்களைச் சரிபாருங்கள்.",
+            "க்ளெய்ம் போடும் முன் எங்கள் இலவச PF கணக்கீட்டுக் கருவியில் Form 31 (75%) vs Form 19 தொகை மற்றும் பிரிவு 192A TDS வரியை மதிப்பிடுங்கள்.",
+            "உடனடி ATM/UPI PF பணம் எனக் கூறி OTP அல்லது கட்டணம் கேட்கும் வாட்ஸ்அப் லிங்க் மற்றும் முகவர்களை முற்றிலும் தவிர்க்கவும்.",
+            "2 மாத முழு PF எடுப்பு மற்றும் UPI வசதிக்கான அதிகாரப்பூர்வ அறிவிப்புகளை epfo.gov.in தளத்தில் மட்டும் சரிபாருங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "EPFO Official Portal — Circulars & Member Services",
+                "name_ta": "EPFO அதிகாரப்பூர்வ தளம் — சுற்றறிக்கைகள் & சேவைகள்",
+                "note_en": "Primary official portal for EPFO notifications, auto-claim guidelines, and EPFO 3.0 rollout announcements.",
+                "note_ta": "EPFO சுற்றறிக்கைகள், தானியங்கி க்ளெய்ம் விதிகள் மற்றும் EPFO 3.0 அறிவிப்புகளுக்கான அதிகாரப்பூர்வ தளம்.",
+                "url": "https://www.epfo.gov.in/",
+                "official": True,
+            },
+            {
+                "name_en": "EPFO Unified Member Portal (Member Interface)",
+                "name_ta": "EPFO ஒருங்கிணைந்த உறுப்பினர் தளம் (Member Interface)",
+                "note_en": "Official login portal to verify UAN KYC, mark/check Date of Exit, transfer PF, and file Form 31/19 claims.",
+                "note_ta": "UAN KYC, Date of Exit சரிபார்ப்பு, PF மாற்றம் மற்றும் Form 31/19 விண்ணப்பத்திற்கான அதிகாரப்பூர்வ தளம்.",
+                "url": "https://unifiedportal-mem.epfindia.gov.in/memberinterface/",
+                "official": True,
+            },
+            {
+                "name_en": "The Economic Times — Wealth & PF Policy Desk",
+                "name_ta": "The Economic Times — தனிநபர் நிதி & PF செய்திகள்",
+                "note_en": "Reporting on Rs 5 lakh auto-settlement expansion, EPFO 3.0 modernization, and Section 192A TDS rules.",
+                "note_ta": "₹5 லட்சம் தானியங்கி க்ளெய்ம், EPFO 3.0 மாற்றங்கள் மற்றும் பிரிவு 192A TDS விதிகள் குறித்த செய்திகள்.",
+                "url": "https://economictimes.indiatimes.com/wealth/invest",
+                "official": False,
+            },
+        ),
+    },
+    {
+        "slug": "chennai-coimbatore-gcc-hiring-vs-it-services-shift",
+        "category": "tn-local",
+        "cat_en": "Tamil Nadu Local",
+        "cat_ta": "தமிழ்நாடு உள்ளூர்",
+        "company": "Chennai & Coimbatore GCCs",
+        "dateline_en": "Chennai / Coimbatore",
+        "dateline_ta": "சென்னை / கோயம்புத்தூர்",
+        "published": "2026-12-30",
+        "read_mins": 5,
+        "title_en": "GCC hiring vs IT services slowdown: Where Chennai and Coimbatore engineers are finding roles in 2026",
+        "title_ta": "IT சேவை மந்தம் vs GCC ஆளெடுப்பு: சென்னை, கோயம்புத்தூர் பொறியாளர்களுக்கு எங்கே வேலை வாய்ப்பு?",
+        "summary_en": "While traditional IT services firms trimmed legacy support and manual QA roles, Global Capability Centres across Chennai and engineering hubs in Coimbatore continue hiring hands-on specialists.",
+        "summary_ta": "பாரம்பரிய IT சேவை நிறுவனங்கள் பழைய சப்போர்ட் மற்றும் மேனுவல் டெஸ்டிங் பணிகளைக் குறைத்துள்ள நிலையில், சென்னை GCC நிறுவனங்களும் கோவை பொறியியல் மையங்களும் திறமையானவர்களைத் தொடர்ந்து எடுக்கின்றன.",
+        "takeaway_en": "If your project ramps down in an IT services campus, target Chennai GCCs and Coimbatore/Madurai product teams that value 15–30 day joiners with proven cloud, data, security, or embedded skills.",
+        "takeaway_ta": "IT சேவை நிறுவன ப்ராஜெக்ட் முடிந்தால், 15–30 நாட்களில் சேரக்கூடிய Cloud, Data, Security அல்லது Embedded திறன் கொண்டவர்களைத் தேடும் சென்னை GCC மற்றும் கோவை/மதுரை நிறுவனங்களை இலக்காக்குங்கள்.",
+        "sections": (
+            {
+                "h_en": "What changed in 2026: Revenue decoupled from mass headcount hiring",
+                "h_ta": "2026-இல் மாறிய போக்கு: வருவாய் வளர்ச்சியும் மொத்த ஆளெடுப்பும் பிரிந்தது",
+                "p_en": (
+                    "Industry coverage across The Hindu and BusinessLine throughout 2026 points to a structural shift in India's IT sector: global clients now expect automation and AI-assisted delivery gains to be reflected in lower billing effort. As a result, traditional pyramid-style mass hiring in Chennai's large IT services parks across Siruseri, Sholinganallur, and Karapakkam slowed sharply.\n\n"
+                    "Roles centred on repetitive L1 monitoring, manual regression testing, and template coding absorbed most of the squeeze through tighter bench limits and quiet exits, while fresher campus hiring turned more selective."
+                ),
+                "p_ta": (
+                    "2026 முழுவதும் The Hindu மற்றும் BusinessLine செய்திகள் சுட்டிக்காட்டுவது போல, இந்திய IT துறையில் ஒரு அடிப்படை மாற்றம் ஏற்பட்டுள்ளது. ஆட்டோமேஷன் மற்றும் AI உதவியுடன் குறைந்த நேரத்தில் பணியை முடிக்க வாடிக்கையாளர்கள் எதிர்பார்ப்பதால், சிறுசேரி, சோழிங்கநல்லூர், காரப்பாக்கம் போன்ற பெரிய IT சேவை வளாகங்களில் பழைய மாதிரியான மொத்த ஆளெடுப்பு குறைந்துள்ளது.\n\n"
+                    "மீண்டும் மீண்டும் செய்யும் L1 சப்போர்ட், மேனுவல் டெஸ்டிங் மற்றும் சாதாரண கோடிங் பணிகள் கடுமையான பெஞ்ச் விதிகள் மற்றும் மறைமுக வெளியேற்றங்களைச் சந்தித்தன; புதிய பட்டதாரி தேர்வும் மிகத் தேர்ந்தெடுக்கப்பட்டதாக மாறியுள்ளது."
+                ),
+            },
+            {
+                "h_en": "Where demand stays healthy: Chennai GCCs and Coimbatore Tier-2 hubs",
+                "h_ta": "தேவை அதிகம் உள்ள இடங்கள்: சென்னை GCC & கோவை பொறியியல் மையங்கள்",
+                "p_en": (
+                    "Global Capability Centres (GCCs) in Chennai — concentrated along OMR, Taramani, Perungudi, Guindy, and DLF Porur — have acted as a major buffer for displaced IT services talent. Banking, insurance, automotive R&D, and B2B SaaS centres continue hiring hands-on engineers in Java/Python/.NET, cloud infrastructure, cybersecurity, data engineering, SAP, and QA automation.\n\n"
+                    "Outside Chennai, Coimbatore's Saravanampatti and Tidel Park corridors, along with ELCOT campuses in Madurai and Tiruchirappalli, show steady niche hiring in embedded C/C++, EV electronics, CAD/CAM engineering, cloud support, and BFSI operations."
+                ),
+                "p_ta": (
+                    "சென்னை OMR, தரமணி, பெருங்குடி, கிண்டி மற்றும் போரூர் DLF பகுதிகளில் உள்ள உலகளாவிய திறன் மையங்கள் (GCCs) பாதிக்கப்பட்ட IT ஊழியர்களுக்குப் பெரிய நம்பிக்கையாக உள்ளன. வங்கி, காப்பீடு, ஆட்டோமோட்டிவ் R&D மற்றும் B2B SaaS மையங்கள் Java/Python/.NET, Cloud, சைபர் செக்யூரிட்டி, டேட்டா இன்ஜினியரிங், SAP மற்றும் QA ஆட்டோமேஷன் பிரிவுகளில் தொடர்ந்து ஆளெடுக்கின்றன.\n\n"
+                    "சென்னைக்கு வெளியே கோயம்புத்தூர் சரவணம்பட்டி, டைடல் பார்க் மற்றும் மதுரை, திருச்சி ELCOT வளாகங்களில் Embedded C/C++, EV எலக்ட்ரானிக்ஸ், CAD/CAM, கிளவுட் சப்போர்ட் மற்றும் வங்கிச் சேவைப் பணிகளில் சீரான ஆளெடுப்பு நடக்கிறது."
+                ),
+            },
+            {
+                "h_en": "Notice buyouts and practical positioning for faster offers",
+                "h_ta": "நோட்டீஸ் பைஅவுட் & விரைவான வேலை வாய்ப்பிற்கான நடைமுறை வழிகள்",
+                "p_en": (
+                    "Many GCC hiring managers prefer candidates who can join within 15 to 30 days rather than waiting through a 90-day notice period. Before agreeing to any buyout deduction from your old employer, verify whether your offer letter calculates buyout on Basic or Gross salary — and remember CBIC Circular No. 178/10/2022-GST confirmed no 18% GST applies to employee notice buyouts.\n\n"
+                    "Keep your resume outcome-focused with concrete production metrics, apply directly on official company career portals, and ignore any recruiter asking for registration fees or upfront deposits."
+                ),
+                "p_ta": (
+                    "பல GCC நிறுவனங்கள் 90 நாள் நோட்டீஸ் காலத்திற்குக் காத்திருப்பதை விட 15–30 நாட்களில் சேரக்கூடியவர்களை விரும்புகின்றன. பழைய நிறுவனத்தில் நோட்டீஸ் பைஅவுட் செலுத்தும் முன், ஆஃபர் கடிதத்தில் Basic அல்லது Gross எதன் அடிப்படையில் கணக்கிடப்படுகிறது என்பதைச் சரிபாருங்கள். மத்திய வரி வாரியத்தின் CBIC சுற்றறிக்கை 178/10/2022-GST படி ஊழியர் நோட்டீஸ் பைஅவுட்டிற்கு 18% GST விதிக்கக் கூடாது.\n\n"
+                    "ரெஸ்யூமில் நீங்கள் செய்த உண்மையான சாதனைகளை எண்களுடன் எழுதி, நிறுவனத்தின் அதிகாரப்பூர்வ வேலைப் பக்கங்களில் மட்டுமே விண்ணப்பியுங்கள்; பதிவு கட்டணம் கேட்கும் ஆட்களிடம் ஏமாற வேண்டாம்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Shortlist 15–20 Chennai GCCs (OMR/Taramani/Guindy/Porur) and Coimbatore/Madurai/Trichy product or engineering firms matching your stack.",
+            "Rewrite your top 3 resume bullets with measurable production outcomes — uptime, latency, automation hours saved, or defects prevented.",
+            "Check your Basic vs Gross notice buyout gap in our Notice Buyout Calculator before committing a joining date.",
+            "Post an immediate-joiner request (no phone number or personal ID in public text) on வேலைPechu /requests/ and verify every HR message with our Scam Check.",
+        ),
+        "checklist_ta": (
+            "உங்கள் திறனுக்குப் பொருந்தும் சென்னை GCC (OMR/தரமணி/கிண்டி/போரூர்) மற்றும் கோவை/மதுரை/திருச்சி நிறுவனங்கள் 15–20-ஐப் பட்டியலிடுங்கள்.",
+            "ரெஸ்யூமின் முதல் 3 வரிகளில் நீங்கள் நேரடியாகச் செய்த தொழில்நுட்ப சாதனைகளை எண்களுடன் (ஆட்டோமேஷன், பிழை குறைப்பு, செயல்திறன்) எழுதுங்கள்.",
+            "புதிய நிறுவனத்தில் சேரும் தேதியை உறுதி செய்வதற்கு முன் எங்கள் நோட்டீஸ் பைஅவுட் கணக்கீட்டுக் கருவியில் Basic vs Gross தொகையைச் சரிபாருங்கள்.",
+            "வேலைPechu /requests/ பகுதியில் உடனடிப் பணியாளர் பதிவை இடுங்கள் (தொலைபேசி எண் வேண்டாம்); சந்தேகமான HR செய்திகளை Scam Check கருவியில் சரிபாருங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "Guidance Tamil Nadu — Official State Investment & GCC Portal",
+                "name_ta": "Guidance Tamil Nadu — தமிழ்நாடு அரசு முதலீடு & GCC தளம்",
+                "note_en": "Official Tamil Nadu government updates on GCC expansions, electronics, and IT/ITeS corridors across the state.",
+                "note_ta": "தமிழ்நாட்டில் GCC விரிவாக்கம், எலக்ட்ரானிக்ஸ் மற்றும் IT/ITeS மையங்கள் குறித்த அதிகாரப்பூர்வ அரசு தளம்.",
+                "url": "https://investingintamilnadu.com/",
+                "official": True,
+            },
+            {
+                "name_en": "The Hindu BusinessLine — Info-Tech Desk",
+                "name_ta": "The Hindu BusinessLine — தகவல் தொழில்நுட்பப் பிரிவு",
+                "note_en": "Reporting on Indian IT services restructuring, AI-driven efficiency, and South India GCC hiring trends.",
+                "note_ta": "இந்திய IT மறுசீரமைப்பு, AI மாற்றங்கள் மற்றும் தென்னிந்திய GCC ஆளெடுப்புப் போக்கு குறித்த செய்திகள்.",
+                "url": "https://www.thehindubusinessline.com/info-tech/",
+                "official": False,
+            },
+            {
+                "name_en": "The Hindu — Business & Economy",
+                "name_ta": "The Hindu — வணிகம் & பொருளாதாரம்",
+                "note_en": "Coverage of Tamil Nadu industrial, IT park, and employment shifts in Chennai and Tier-2 cities.",
+                "note_ta": "சென்னை மற்றும் இரண்டாம் நிலை தமிழ்நாடு நகரங்களின் IT, தொழில்துறை வேலை மாற்றங்கள் குறித்த செய்திகள்.",
+                "url": "https://www.thehindu.com/business/",
+                "official": False,
+            },
+            {
+                "name_en": "NASSCOM — India Technology Industry Insights",
+                "name_ta": "NASSCOM — இந்திய டெக் தொழில் அறிக்கைகள்",
+                "note_en": "Industry research on GCC talent demand, AI reskilling, and specialist engineering roles in India.",
+                "note_ta": "இந்தியாவில் GCC திறன் தேவை, AI பயிற்சி மற்றும் சிறப்புப் பொறியியல் பணிகள் குறித்த தொழில் அறிக்கைகள்.",
+                "url": "https://www.nasscom.in/",
+                "official": False,
+            },
+        ),
+    },
+    {
         "slug": "tcs-bench-restructuring-employee-guide",
         "category": "it-services",
         "cat_en": "IT Services & MNCs",
@@ -1346,6 +1540,20 @@ LAYOFF_NEWS = (
         ),
     },
 )
+
+
+def news_meta_desc(item: dict, lang: str = "en", max_len: int = 160) -> str:
+    """Return a clean <=160-char SERP meta description without cutting mid-word."""
+    raw = (item["summary_ta"] if lang == "ta" else item["summary_en"]).strip()
+    if len(raw) <= max_len:
+        return raw
+    # Prefer ending at the first complete sentence if it fits cleanly (and is rich enough)
+    for sep in (". ", "? ", "! "):
+        cut = raw.find(sep)
+        if 70 <= cut + 1 <= max_len:
+            return raw[: cut + 1].strip()
+    trimmed = raw[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:—–-")
+    return f"{trimmed}…"
 
 
 def get_layoff_news(slug):

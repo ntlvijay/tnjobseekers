@@ -1,5 +1,6 @@
 import logging
 from decimal import Decimal, InvalidOperation
+from functools import lru_cache
 
 from django.conf import settings
 from django.contrib import messages
@@ -13,6 +14,18 @@ from xml.sax.saxutils import escape
 
 from listings.choices import Category, District
 from moderation.ratelimit import allow_rate
+from pages.cache_utils import (
+    DB_CIRCUIT_BREAKER_KEY,
+    DB_CIRCUIT_BREAKER_TTL,
+    PAGE_MICROCACHE_TTL,
+    apply_conditional_etag,
+    cached_db_read as _cached_db_read,
+    clear_db_circuit as _clear_db_circuit,
+    db_circuit_open as _db_circuit_open,
+    jr_cache_ver as _jr_cache_ver,
+    story_cache_ver as _story_cache_ver,
+    trip_db_circuit as _trip_db_circuit,
+)
 from pages.districts_data import (
     FEATURED_DISTRICT_SLUGS,
     all_districts,
@@ -21,8 +34,10 @@ from pages.districts_data import (
 )
 from pages.forms import FeedbackForm
 from pages.guides import (
+    CTC_FAQS,
     GUIDES,
     LEGACY_DISTRICT_GUIDE_SLUGS,
+    RESUME_FAQS,
     get_guide,
     guide_desc,
     guide_title,
@@ -32,6 +47,8 @@ from pages.layoff_data import (
     COPY_SCRIPTS,
     HR_DECODER_ITEMS,
     LAYOFF_GUIDES,
+    SCAM_CHECK_FAQS,
+    SETTLEMENT_FAQS,
     get_layoff_guide,
 )
 from pages.layoff_news_data import (
@@ -39,17 +56,21 @@ from pages.layoff_news_data import (
     NEWS_CATEGORIES,
     format_news_date,
     get_layoff_news,
+    news_meta_desc,
 )
 from pages.layoff_tracker_data import TRACKER_FILTERS, TRACKER_ROWS, news_for_district
 from pages.notice_buyout import estimate_notice_buyout
 from pages.pf_calculator import estimate_pf_withdrawal
 from pages.scam_check import SAMPLE_SCAMS, analyze_message
 from pages.seo import (
+    SITE_LASTMOD,
+    article_ld,
     breadcrumb_ld,
-    canonical_url,
+    collection_ld,
     dumps_ld,
     faq_ld,
     graph_ld,
+    item_list_ld,
     localize_path,
     tool_ld,
 )
@@ -63,54 +84,165 @@ from pages.language import LANG_COOKIE, current_lang, safe_next
 
 logger = logging.getLogger(__name__)
 
-DB_CIRCUIT_BREAKER_KEY = "vp:db_down"
-DB_CIRCUIT_BREAKER_TTL = 30
-PAGE_MICROCACHE_TTL = 60
+_JOB_REQUEST_CARD_FIELDS = (
+    "id",
+    "author_id",
+    "title",
+    "slug",
+    "district",
+    "category",
+    "situation",
+    "description",
+    "created_at",
+    "author__id",
+    "author__first_name",
+)
+
+_LAYOFF_STORY_CARD_FIELDS = (
+    "id",
+    "author_id",
+    "title",
+    "slug",
+    "sector",
+    "district",
+    "stage",
+    "body",
+    "is_anonymous",
+    "created_at",
+    "author__id",
+    "author__first_name",
+)
 
 
-def _db_circuit_open():
-    return bool(cache.get(DB_CIRCUIT_BREAKER_KEY))
+def _job_request_card_qs():
+    return (
+        JobRequest.objects.select_related("author")
+        .only(*_JOB_REQUEST_CARD_FIELDS)
+        .annotate(comment_count=Count("comments"))
+    )
 
 
-def _trip_db_circuit():
-    cache.set(DB_CIRCUIT_BREAKER_KEY, True, DB_CIRCUIT_BREAKER_TTL)
+def _layoff_story_card_qs():
+    return (
+        LayoffStory.objects.select_related("author")
+        .only(*_LAYOFF_STORY_CARD_FIELDS)
+        .annotate(comment_count=Count("comments", distinct=True))
+    )
 
 
-def _jr_cache_ver():
-    versions = cache.get_many(("vp:jr_ver", "vp:sitemap_ver"))
-    return f"{versions.get('vp:jr_ver', 1)}:{versions.get('vp:sitemap_ver', 1)}"
-
-
-def _story_cache_ver():
-    versions = cache.get_many(("vp:story_ver", "vp:sitemap_ver"))
-    return f"{versions.get('vp:story_ver', 1)}:{versions.get('vp:sitemap_ver', 1)}"
-
-
-def _cached_db_read(cache_key, loader, fallback, *, ttl=PAGE_MICROCACHE_TTL, label="view"):
+def _cached_page_ld(request, key_suffix, builder):
+    lang = current_lang(request)
+    cache_key = f"vp:ld:{key_suffix}:{request.scheme}:{request.get_host()}:{lang}"
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
-    if _db_circuit_open():
-        return fallback() if callable(fallback) else fallback
-    try:
-        value = loader()
-    except DatabaseError:
-        _trip_db_circuit()
-        logger.warning("%s: database unavailable", label)
-        return fallback() if callable(fallback) else fallback
-    cache.set(cache_key, value, ttl)
+    value = builder()
+    cache.set(cache_key, value, 3600)
     return value
+
+
+def _render_cacheable(request, template_name, context=None):
+    return apply_conditional_etag(
+        request,
+        render(request, template_name, context),
+        cache_control="private, no-cache",
+    )
+
+
+@lru_cache(maxsize=4)
+def _featured_districts(lang):
+    return tuple(
+        {"slug": slug, "label": district_label(slug, lang)}
+        for slug in FEATURED_DISTRICT_SLUGS
+    )
+
+
+@lru_cache(maxsize=4)
+def _all_news_cards(lang):
+    return tuple(
+        {
+            "slug": item["slug"],
+            "category": item["category"],
+            "cat": item["cat_ta"] if lang == "ta" else item["cat_en"],
+            "company": item["company"],
+            "dateline": item["dateline_ta"] if lang == "ta" else item["dateline_en"],
+            "title": item["title_ta"] if lang == "ta" else item["title_en"],
+            "summary": item["summary_ta"] if lang == "ta" else item["summary_en"],
+            "published": item["published"],
+            "published_display": format_news_date(item["published"], lang),
+            "read_mins": item["read_mins"],
+            "search": f"{item['company']} {item['dateline_en']} {item['title_en']} {item['title_ta']} {item['summary_en']}".lower(),
+        }
+        for item in LAYOFF_NEWS
+    )
+
+
+@lru_cache(maxsize=4)
+def _latest_news_cards(lang):
+    return _all_news_cards(lang)[:3]
+
+
+@lru_cache(maxsize=4)
+def _layoff_guides_cards(lang):
+    return tuple(
+        {
+            "slug": guide["slug"],
+            "title": guide["title_ta"] if lang == "ta" else guide["title_en"],
+            "desc": guide["desc_ta"] if lang == "ta" else guide["desc_en"],
+        }
+        for guide in LAYOFF_GUIDES
+    )
+
+
+@lru_cache(maxsize=4)
+def _career_guides_cards(lang):
+    return tuple(
+        {
+            "slug": guide["slug"],
+            "title": guide_title(guide, lang),
+            "desc": guide_desc(guide, lang),
+        }
+        for guide in GUIDES
+    )
+
+
+@lru_cache(maxsize=4)
+def _tracker_rows_for_lang(lang):
+    return tuple(
+        {
+            "company": r["company"],
+            "group": r["group"],
+            "status": r["status"],
+            "status_label": r["status_ta"] if lang == "ta" else r["status_en"],
+            "tn_hubs": r["tn_hubs_ta"] if lang == "ta" else r["tn_hubs_en"],
+            "impact": r["impact_ta"] if lang == "ta" else r["impact_en"],
+            "news_slug": r["news_slug"],
+            "district_slug": r["district_slug"],
+            "search": f"{r['company']} {r['tn_hubs_en']} {r['tn_hubs_ta']} {r['impact_en']} {r['status_en']}".lower(),
+        }
+        for r in TRACKER_ROWS
+    )
+
+
+@lru_cache(maxsize=64)
+def _news_word_count(slug):
+    item = get_layoff_news(slug)
+    if not item:
+        return 0
+    return len(
+        " ".join(
+            [item["title_en"], item["summary_en"], item["takeaway_en"]]
+            + [sec["h_en"] + " " + sec["p_en"] for sec in item["sections"]]
+            + list(item.get("checklist_en", ()))
+        ).split()
+    )
 
 
 def _latest_stories():
     cache_key = f"vp:latest_stories:{_story_cache_ver()}"
     return _cached_db_read(
         cache_key,
-        lambda: list(
-            LayoffStory.objects.select_related("author")
-            .annotate(comment_count=Count("comments", distinct=True))
-            .order_by("-created_at", "-pk")[:3]
-        ),
+        lambda: list(_layoff_story_card_qs().order_by("-created_at", "-pk")[:3]),
         list,
         label="latest_stories",
     )
@@ -120,33 +252,14 @@ def home(request):
     lang = current_lang(request)
     posts = _cached_db_read(
         f"vp:home:posts:{_jr_cache_ver()}",
-        lambda: list(
-            JobRequest.objects.select_related("author")
-            .annotate(comment_count=Count("comments"))
-            .order_by("-created_at", "-pk")[:10]
-        ),
+        lambda: list(_job_request_card_qs().order_by("-created_at", "-pk")[:10]),
         list,
         label="home job requests",
     )
-    featured_districts = [
-        {"slug": slug, "label": district_label(slug, lang)}
-        for slug in FEATURED_DISTRICT_SLUGS
-    ]
-    latest_news = [
-        {
-            "slug": item["slug"],
-            "company": item["company"],
-            "cat": item["cat_ta"] if lang == "ta" else item["cat_en"],
-            "title": item["title_ta"] if lang == "ta" else item["title_en"],
-            "summary": item["summary_ta"] if lang == "ta" else item["summary_en"],
-            "published": item["published"],
-            "published_display": format_news_date(item["published"], lang),
-            "read_mins": item["read_mins"],
-        }
-        for item in LAYOFF_NEWS[:3]
-    ]
+    featured_districts = _featured_districts(lang)
+    latest_news = _latest_news_cards(lang)
     latest_stories = _latest_stories()
-    return render(
+    return _render_cacheable(
         request,
         "pages/home.html",
         {
@@ -192,9 +305,20 @@ def about(request):
                 note = form.save(commit=False)
                 if request.user.is_authenticated:
                     note.author = request.user
-                note.save()
-                messages.success(request, _feedback_thanks(request))
-                return redirect(_about_url(request))
+                try:
+                    note.save()
+                except DatabaseError:
+                    _trip_db_circuit()
+                    logger.warning("about: database unavailable while saving feedback")
+                    form.add_error(
+                        None,
+                        "தற்காலிகத் தொழில்நுட்பக் கோளாறு. சிறிது நேரம் கழித்து மீண்டும் முயல்க."
+                        if current_lang(request) == "ta"
+                        else "Temporarily unable to save your message. Please try again in a moment.",
+                    )
+                else:
+                    messages.success(request, _feedback_thanks(request))
+                    return redirect(_about_url(request))
     return render(
         request,
         "pages/about.html",
@@ -216,11 +340,11 @@ def _feedback_thanks(request):
 
 
 def disclaimer(request):
-    return render(request, "pages/disclaimer.html")
+    return _render_cacheable(request, "pages/disclaimer.html")
 
 
 def privacy(request):
-    return render(request, "pages/privacy.html")
+    return _render_cacheable(request, "pages/privacy.html")
 
 
 def ctc(request):
@@ -263,20 +387,38 @@ def ctc(request):
                 "looks_monthly": breakdown["looks_monthly"],
             }
     lang = current_lang(request)
-    ctc_ld = dumps_ld(
-        tool_ld(
-            request,
-            "ஆண்டு CTC கணக்கீடு" if lang == "ta" else "Annual CTC Calculator",
-            (
-                "நிலையான ஊதியம், மாறும் ஊதியம் மற்றும் PF பிடித்தத்துடன் மாதக் கை ஊதியத்தைக் கணக்கிடும் இலவசக் கருவி."
-                if lang == "ta"
-                else "Rough India annual CTC to monthly in-hand salary estimator with fixed, variable, and PF breakdown."
-            ),
-            category="FinanceApplication",
-        )
+    ctc_crumbs = [
+        {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
+        {
+            "name": "ஆண்டு CTC கணக்கீடு" if lang == "ta" else "Annual CTC Calculator",
+            "url": request.build_absolute_uri(reverse("pages:ctc")),
+        },
+    ]
+    faq_pairs = CTC_FAQS[lang]
+    ctc_ld = _cached_page_ld(
+        request,
+        "ctc",
+        lambda: dumps_ld(
+            graph_ld(
+                breadcrumb_ld(request, ctc_crumbs),
+                tool_ld(
+                    request,
+                    "ஆண்டு CTC கணக்கீடு" if lang == "ta" else "Annual CTC Calculator",
+                    (
+                        "நிலையான ஊதியம், மாறும் ஊதியம் மற்றும் PF பிடித்தத்துடன் மாதக் கை ஊதியத்தைக் கணக்கிடும் இலவசக் கருவி."
+                        if lang == "ta"
+                        else "Rough India annual CTC to monthly in-hand salary estimator with fixed, variable, and PF breakdown."
+                    ),
+                    category="FinanceApplication",
+                ),
+                faq_ld(faq_pairs),
+            )
+        ),
     )
+    context["crumbs"] = ctc_crumbs
+    context["faq_pairs"] = faq_pairs
     context["page_ld"] = ctc_ld
-    return render(request, "pages/ctc.html", context)
+    return _render_cacheable(request, "pages/ctc.html", context)
 
 
 def _ctc_error(request, kind):
@@ -315,7 +457,40 @@ def set_lang(request, code):
 
 
 def resume(request):
-    return render(request, "pages/resume.html")
+    lang = current_lang(request)
+    crumbs = [
+        {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
+        {
+            "name": "ரெஸ்யூம் வழிகாட்டி" if lang == "ta" else "Resume Checklist",
+            "url": request.build_absolute_uri(reverse("pages:resume")),
+        },
+    ]
+    faq_pairs = RESUME_FAQS[lang]
+    resume_ld = _cached_page_ld(
+        request,
+        "resume",
+        lambda: dumps_ld(
+            graph_ld(
+                article_ld(
+                    request,
+                    "ரெஸ்யூம் (Resume) சரிபார்ப்பு வழிகாட்டி" if lang == "ta" else "Resume Checklist for Tamil Nadu Job Seekers",
+                    (
+                        "தமிழ்நாட்டு வேலைவாய்ப்புகளுக்கு ரெஸ்யூம் தயாரிக்கும் முன் சரிபார்க்க வேண்டிய 8 நடைமுறைக் குறிப்புகள்."
+                        if lang == "ta"
+                        else "A practical 8-point checklist to review before sending your resume for jobs in Tamil Nadu."
+                    ),
+                    SITE_LASTMOD,
+                ),
+                breadcrumb_ld(request, crumbs),
+                faq_ld(faq_pairs),
+            )
+        ),
+    )
+    return _render_cacheable(
+        request,
+        "pages/resume.html",
+        {"page_ld": resume_ld, "crumbs": crumbs, "faq_pairs": faq_pairs},
+    )
 
 
 def district_index(request):
@@ -337,13 +512,31 @@ def district_index(request):
             "url": request.build_absolute_uri(reverse("pages:district-index")),
         },
     ]
-    return render(
+    page_ld = _cached_page_ld(
+        request,
+        "districts",
+        lambda: dumps_ld(
+            graph_ld(
+                collection_ld(
+                    request,
+                    "தமிழ்நாடு மாவட்ட வாரியான வேலைத் தேவைகள்" if lang == "ta" else "Tamil Nadu District Job Guides & Requests",
+                    description=(
+                        "தமிழ்நாட்டின் அனைத்து மாவட்டங்களுக்கான வேலை மையங்கள், முக்கியத் துறைகள் மற்றும் பொது வேலைத் தேவைகள்."
+                        if lang == "ta"
+                        else "District-by-district hiring hubs, key sectors, and public job requests across Tamil Nadu."
+                    ),
+                ),
+                breadcrumb_ld(request, crumbs),
+            )
+        ),
+    )
+    return _render_cacheable(
         request,
         "pages/districts/index.html",
         {
             "districts": rows,
             "crumbs": crumbs,
-            "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
+            "page_ld": page_ld,
         },
     )
 
@@ -356,8 +549,7 @@ def district_detail(request, district):
 
     def _load_district_posts():
         rows = list(
-            JobRequest.objects.select_related("author")
-            .annotate(comment_count=Count("comments"))
+            _job_request_card_qs()
             .filter(district=district)
             .order_by("-created_at", "-pk")[:12]
         )
@@ -378,8 +570,7 @@ def district_detail(request, district):
     district_stories = _cached_db_read(
         f"vp:district:{district}:stories:{_story_cache_ver()}",
         lambda: list(
-            LayoffStory.objects.select_related("author")
-            .annotate(comment_count=Count("comments", distinct=True))
+            _layoff_story_card_qs()
             .filter(district=district)
             .order_by("-created_at", "-pk")[:3]
         ),
@@ -419,28 +610,27 @@ def district_detail(request, district):
                 "Yes. Posting a job request and receiving public replies is completely free. Never pay anyone for a job or interview.",
             ),
         ]
-    collection_ld = {
-        "@type": "CollectionPage",
-        "name": (
+    dist_collection = collection_ld(
+        request,
+        (
             f"{info['name']} மாவட்ட வேலைத் தேவைகள் & வழிகாட்டி"
             if lang == "ta"
             else f"Jobs & Job Requests in {info['name_en']}, Tamil Nadu"
         ),
-        "url": canonical_url(request),
-        "inLanguage": "ta-IN" if lang == "ta" else "en-IN",
-        "about": {
+        description=info.get("meta_desc"),
+        about={
             "@type": "AdministrativeArea",
             "name": f"{info['name_en']}, Tamil Nadu, India",
         },
-    }
+    )
     page_ld = dumps_ld(
         graph_ld(
-            collection_ld,
+            dist_collection,
             breadcrumb_ld(request, crumbs),
             faq_ld(faq_pairs),
         )
     )
-    return render(
+    return _render_cacheable(
         request,
         "pages/districts/detail.html",
         {
@@ -473,33 +663,13 @@ def _layoff_crumbs(request, lang, current_name=None):
 
 def layoff_hub(request):
     lang = current_lang(request)
-    guides = [
-        {
-            "slug": guide["slug"],
-            "title": guide["title_ta"] if lang == "ta" else guide["title_en"],
-            "desc": guide["desc_ta"] if lang == "ta" else guide["desc_en"],
-        }
-        for guide in LAYOFF_GUIDES
-    ]
-    latest_news = [
-        {
-            "slug": item["slug"],
-            "company": item["company"],
-            "cat": item["cat_ta"] if lang == "ta" else item["cat_en"],
-            "title": item["title_ta"] if lang == "ta" else item["title_en"],
-            "summary": item["summary_ta"] if lang == "ta" else item["summary_en"],
-            "published": item["published"],
-            "published_display": format_news_date(item["published"], lang),
-            "read_mins": item["read_mins"],
-        }
-        for item in LAYOFF_NEWS[:3]
-    ]
+    guides = _layoff_guides_cards(lang)
+    latest_news = _latest_news_cards(lang)
     recent_stories = _latest_stories()
     urgent_posts = _cached_db_read(
         f"vp:layoff:urgent_posts:{_jr_cache_ver()}",
         lambda: list(
-            JobRequest.objects.select_related("author")
-            .annotate(comment_count=Count("comments"))
+            _job_request_card_qs()
             .filter(situation__in=(JobRequest.Situation.LAYOFF, JobRequest.Situation.IMMEDIATE))
             .order_by("-created_at", "-pk")[:6]
         ),
@@ -508,7 +678,7 @@ def layoff_hub(request):
     )
     crumbs = _layoff_crumbs(request, lang)
     total_items = sum(len(phase["items"]) for phase in CHECKLIST_PHASES)
-    return render(
+    return _render_cacheable(
         request,
         "pages/layoff/hub.html",
         {
@@ -528,39 +698,43 @@ def layoff_hub(request):
 
 def layoff_news_index(request):
     lang = current_lang(request)
-    articles = [
-        {
-            "slug": item["slug"],
-            "category": item["category"],
-            "cat": item["cat_ta"] if lang == "ta" else item["cat_en"],
-            "company": item["company"],
-            "dateline": item["dateline_ta"] if lang == "ta" else item["dateline_en"],
-            "title": item["title_ta"] if lang == "ta" else item["title_en"],
-            "summary": item["summary_ta"] if lang == "ta" else item["summary_en"],
-            "published": item["published"],
-            "published_display": format_news_date(item["published"], lang),
-            "read_mins": item["read_mins"],
-            "search": f"{item['company']} {item['dateline_en']} {item['title_en']} {item['title_ta']} {item['summary_en']}".lower(),
-        }
-        for item in LAYOFF_NEWS
-    ]
+    articles = _all_news_cards(lang)
     crumbs = _layoff_crumbs(
         request,
         lang,
         "பணிநீக்கச் செய்திகள்" if lang == "ta" else "Layoff News & Updates",
     )
-    collection_ld = {
-        "@type": "CollectionPage",
-        "name": (
-            "இந்தியா & தமிழ்நாடு பணிநீக்கச் செய்திகள் & நிறுவன விவரங்கள்"
-            if lang == "ta"
-            else "India & Tamil Nadu Layoff News & Company Briefings"
+    page_ld = _cached_page_ld(
+        request,
+        "news_index",
+        lambda: dumps_ld(
+            graph_ld(
+                collection_ld(
+                    request,
+                    (
+                        "இந்தியா & தமிழ்நாடு பணிநீக்கச் செய்திகள் & நிறுவன விவரங்கள்"
+                        if lang == "ta"
+                        else "India & Tamil Nadu Layoff News & Company Briefings"
+                    ),
+                ),
+                item_list_ld(
+                    request,
+                    "பணிநீக்கச் செய்திகள்" if lang == "ta" else "Layoff News Briefings",
+                    [
+                        {
+                            "name": item["title"],
+                            "url": request.build_absolute_uri(
+                                reverse("pages:layoff-news-detail", kwargs={"slug": item["slug"]})
+                            ),
+                        }
+                        for item in articles
+                    ],
+                ),
+                breadcrumb_ld(request, crumbs),
+            )
         ),
-        "url": canonical_url(request),
-        "inLanguage": "ta-IN" if lang == "ta" else "en-IN",
-    }
-    page_ld = dumps_ld(graph_ld(collection_ld, breadcrumb_ld(request, crumbs)))
-    return render(
+    )
+    return _render_cacheable(
         request,
         "pages/layoff/news_index.html",
         {
@@ -642,51 +816,30 @@ def layoff_news_detail(request, slug):
         },
         {"name": title, "url": request.build_absolute_uri(request.path)},
     ]
-    en_words = " ".join(
-        [item["title_en"], item["summary_en"], item["takeaway_en"]]
-        + [sec["h_en"] + " " + sec["p_en"] for sec in item["sections"]]
-        + list(item.get("checklist_en", ()))
-    ).split()
     page_og_image = request.build_absolute_uri(f"/static/og/news/{item['slug']}.jpg")
-    pub_iso = f"{item['published']}T09:00:00+05:30"
-    mod_date = item.get("lastmod") or item["published"]
-    mod_iso = f"{mod_date}T09:00:00+05:30"
-    page_canonical = canonical_url(request)
-    article_ld = {
-        "@type": "NewsArticle",
-        "headline": title,
-        "description": summary,
-        "articleSection": cat,
-        "dateline": dateline,
-        "wordCount": len(en_words),
-        "datePublished": pub_iso,
-        "dateModified": mod_iso,
-        "mainEntityOfPage": page_canonical,
-        "url": page_canonical,
-        "image": [
-            {
-                "@type": "ImageObject",
-                "url": page_og_image,
-                "width": 1200,
-                "height": 630,
-            }
-        ],
-        "inLanguage": "ta-IN" if lang == "ta" else "en-IN",
-        "citation": [src["url"] for src in item.get("sources", ())],
-        "author": {"@type": "Organization", "name": "வேலைPechu Career Desk"},
-        "publisher": {
-            "@type": "Organization",
-            "name": "வேலைPechu",
-            "logo": {
-                "@type": "ImageObject",
-                "url": request.build_absolute_uri("/static/logo.png"),
-                "width": 512,
-                "height": 512,
-            },
-        },
-    }
-    page_ld = dumps_ld(graph_ld(article_ld, breadcrumb_ld(request, crumbs)))
-    return render(
+    page_ld = _cached_page_ld(
+        request,
+        f"news:{slug}",
+        lambda: dumps_ld(
+            graph_ld(
+                article_ld(
+                    request,
+                    title,
+                    summary,
+                    item["published"],
+                    date_modified=item.get("lastmod") or item["published"],
+                    image_url=page_og_image,
+                    section=cat,
+                    is_news=True,
+                    citations=[src["url"] for src in item.get("sources", ())],
+                    word_count=_news_word_count(slug),
+                    dateline=dateline,
+                ),
+                breadcrumb_ld(request, crumbs),
+            )
+        ),
+    )
+    return _render_cacheable(
         request,
         "pages/layoff/news_detail.html",
         {
@@ -694,6 +847,7 @@ def layoff_news_detail(request, slug):
             "article": item,
             "article_title": title,
             "article_summary": summary,
+            "article_meta_desc": news_meta_desc(item, lang),
             "article_takeaway": takeaway,
             "article_cat": cat,
             "article_dateline": dateline,
@@ -922,37 +1076,26 @@ def layoff_tracker(request):
         lang,
         "பணிநீக்கம் & ஆளெடுப்பு டிராக்கர்" if lang == "ta" else "Layoff & Hiring Tracker",
     )
-    rows = [
-        {
-            "company": r["company"],
-            "group": r["group"],
-            "status": r["status"],
-            "status_label": r["status_ta"] if lang == "ta" else r["status_en"],
-            "tn_hubs": r["tn_hubs_ta"] if lang == "ta" else r["tn_hubs_en"],
-            "impact": r["impact_ta"] if lang == "ta" else r["impact_en"],
-            "news_slug": r["news_slug"],
-            "district_slug": r["district_slug"],
-            "search": f"{r['company']} {r['tn_hubs_en']} {r['tn_hubs_ta']} {r['impact_en']} {r['status_en']}".lower(),
-        }
-        for r in TRACKER_ROWS
-    ]
+    rows = _tracker_rows_for_lang(lang)
     page_og_image = request.build_absolute_uri("/static/og/layoff-tracker.jpg")
-    page_ld = dumps_ld(
-        graph_ld(
-            {
-                "@type": "CollectionPage",
-                "name": (
-                    "இந்தியா & தமிழ்நாடு பணிநீக்கம் மற்றும் ஆளெடுப்பு மாற்ற டிராக்கர்"
-                    if lang == "ta"
-                    else "India & Tamil Nadu Layoff & Hiring Shift Tracker"
+    page_ld = _cached_page_ld(
+        request,
+        "tracker",
+        lambda: dumps_ld(
+            graph_ld(
+                collection_ld(
+                    request,
+                    (
+                        "இந்தியா & தமிழ்நாடு பணிநீக்கம் மற்றும் ஆளெடுப்பு மாற்ற டிராக்கர்"
+                        if lang == "ta"
+                        else "India & Tamil Nadu Layoff & Hiring Shift Tracker"
+                    ),
                 ),
-                "url": canonical_url(request),
-                "inLanguage": "ta-IN" if lang == "ta" else "en-IN",
-            },
-            breadcrumb_ld(request, crumbs),
-        )
+                breadcrumb_ld(request, crumbs),
+            )
+        ),
     )
-    return render(
+    return _render_cacheable(
         request,
         "pages/layoff/tracker.html",
         {
@@ -1013,25 +1156,32 @@ def layoff_settlement(request):
         lang,
         "செட்டில்மென்ட் & சேமிப்பு" if lang == "ta" else "Final Settlement & Savings",
     )
-    settlement_ld = dumps_ld(
-        graph_ld(
-            breadcrumb_ld(request, crumbs),
-            tool_ld(
-                request,
-                "இறுதி செட்டில்மென்ட், கிராஜுவிட்டி & சேமிப்பு கணக்கீடு" if lang == "ta" else "Final Settlement, Gratuity & Savings Calculator",
-                (
-                    "பணிநீக்கத்திற்குப் பின் நோட்டீஸ் சம்பளம், விடுப்புப் பணம், கிராஜுவிட்டி மற்றும் மாதச் சேமிப்புக் காலத்தைக் கணக்கிடும் இலவசக் கருவி."
-                    if lang == "ta"
-                    else "Estimate India notice period pay, unused leave cash, gratuity, and monthly savings duration after a layoff."
+    faq_pairs = SETTLEMENT_FAQS[lang]
+    settlement_ld = _cached_page_ld(
+        request,
+        "settlement",
+        lambda: dumps_ld(
+            graph_ld(
+                breadcrumb_ld(request, crumbs),
+                tool_ld(
+                    request,
+                    "இறுதி செட்டில்மென்ட், கிராஜுவிட்டி & சேமிப்பு கணக்கீடு" if lang == "ta" else "Final Settlement, Gratuity & Savings Calculator",
+                    (
+                        "பணிநீக்கத்திற்குப் பின் நோட்டீஸ் சம்பளம், விடுப்புப் பணம், கிராஜுவிட்டி மற்றும் மாதச் சேமிப்புக் காலத்தைக் கணக்கிடும் இலவசக் கருவி."
+                        if lang == "ta"
+                        else "Estimate India notice period pay, unused leave cash, gratuity, and monthly savings duration after a layoff."
+                    ),
+                    category="FinanceApplication",
                 ),
-                category="FinanceApplication",
-            ),
-        )
+                faq_ld(faq_pairs),
+            )
+        ),
     )
     source = request.POST if request.method == "POST" else {}
     context = {
         "layoff_tab": "settlement",
         "crumbs": crumbs,
+        "faq_pairs": faq_pairs,
         "page_ld": settlement_ld,
         "gross_input": source.get("gross", ""),
         "basic_input": source.get("basic", ""),
@@ -1092,20 +1242,26 @@ def layoff_scam_check(request):
             message_text = (request.POST.get("message") or "").strip()[:4000]
             if message_text:
                 analysis = analyze_message(message_text)
-    scam_ld = dumps_ld(
-        graph_ld(
-            breadcrumb_ld(request, crumbs),
-            tool_ld(
-                request,
-                "போலி வேலை / HR செய்தி சோதனை" if lang == "ta" else "Fake Job / HR Message Check",
-                (
-                    "தமிழ்நாட்டில் போலி வேலைக் கட்டணம், WhatsApp HR மோசடி மற்றும் ஆதார்/OTP அபாயங்களைக் கண்டறியும் இலவசக் கருவி."
-                    if lang == "ta"
-                    else "Free private checker to spot fake job fees, WhatsApp HR scams, and Aadhaar/OTP traps in Tamil Nadu."
+    faq_pairs = SCAM_CHECK_FAQS[lang]
+    scam_ld = _cached_page_ld(
+        request,
+        "scam_check",
+        lambda: dumps_ld(
+            graph_ld(
+                breadcrumb_ld(request, crumbs),
+                tool_ld(
+                    request,
+                    "போலி வேலை / HR செய்தி சோதனை" if lang == "ta" else "Fake Job / HR Message Check",
+                    (
+                        "தமிழ்நாட்டில் போலி வேலைக் கட்டணம், WhatsApp HR மோசடி மற்றும் ஆதார்/OTP அபாயங்களைக் கண்டறியும் இலவசக் கருவி."
+                        if lang == "ta"
+                        else "Free private checker to spot fake job fees, WhatsApp HR scams, and Aadhaar/OTP traps in Tamil Nadu."
+                    ),
+                    category="UtilitiesApplication",
                 ),
-                category="UtilitiesApplication",
-            ),
-        )
+                faq_ld(faq_pairs),
+            )
+        ),
     )
     return render(
         request,
@@ -1113,6 +1269,7 @@ def layoff_scam_check(request):
         {
             "layoff_tab": "scam",
             "crumbs": crumbs,
+            "faq_pairs": faq_pairs,
             "page_ld": scam_ld,
             "message_text": message_text,
             "analysis": analysis,
@@ -1135,13 +1292,17 @@ def layoff_decoder(request):
         )
         for item in HR_DECODER_ITEMS[:5]
     ]
-    decoder_ld = dumps_ld(
-        graph_ld(
-            breadcrumb_ld(request, crumbs),
-            faq_ld(faq_pairs),
-        )
+    decoder_ld = _cached_page_ld(
+        request,
+        "decoder",
+        lambda: dumps_ld(
+            graph_ld(
+                breadcrumb_ld(request, crumbs),
+                faq_ld(faq_pairs),
+            )
+        ),
     )
-    return render(
+    return _render_cacheable(
         request,
         "pages/layoff/decoder.html",
         {
@@ -1179,29 +1340,12 @@ def layoff_guide_detail(request, slug):
     ]
     crumbs = _layoff_crumbs(request, lang, title)
     lastmod = guide.get("lastmod", "2026-12-26")
-    page_canonical = canonical_url(request)
-    article_ld = {
-        "@type": "Article",
-        "headline": title,
-        "description": desc,
-        "datePublished": lastmod,
-        "dateModified": lastmod,
-        "mainEntityOfPage": page_canonical,
-        "url": page_canonical,
-        "inLanguage": "ta-IN" if lang == "ta" else "en-IN",
-        "author": {"@type": "Organization", "name": "வேலைPechu"},
-        "publisher": {
-            "@type": "Organization",
-            "name": "வேலைPechu",
-            "logo": {
-                "@type": "ImageObject",
-                "url": request.build_absolute_uri("/static/logo.png"),
-                "width": 512,
-                "height": 512,
-            },
-        },
-    }
-    return render(
+    page_ld = _cached_page_ld(
+        request,
+        f"lguide:{slug}",
+        lambda: dumps_ld(graph_ld(article_ld(request, title, desc, lastmod), breadcrumb_ld(request, crumbs))),
+    )
+    return _render_cacheable(
         request,
         "pages/layoff/guide_detail.html",
         {
@@ -1212,7 +1356,7 @@ def layoff_guide_detail(request, slug):
             "sections": sections,
             "other_guides": other_guides,
             "crumbs": crumbs,
-            "page_ld": dumps_ld(graph_ld(article_ld, breadcrumb_ld(request, crumbs))),
+            "page_ld": page_ld,
             "share": share_payload(lang),
         },
     )
@@ -1220,14 +1364,7 @@ def layoff_guide_detail(request, slug):
 
 def guide_index(request):
     lang = current_lang(request)
-    cards = [
-        {
-            "slug": guide["slug"],
-            "title": guide_title(guide, lang),
-            "desc": guide_desc(guide, lang),
-        }
-        for guide in GUIDES
-    ]
+    cards = _career_guides_cards(lang)
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
         {
@@ -1235,18 +1372,37 @@ def guide_index(request):
             "url": request.build_absolute_uri(reverse("pages:guide-index")),
         },
     ]
-    collection_ld = {
-        "@type": "CollectionPage",
-        "name": (
-            "தமிழ்நாடு வேலைத் தேடல் & பாதுகாப்பு வழிகாட்டிகள்"
-            if lang == "ta"
-            else "Tamil Nadu Job Search & Safety Guides"
+    page_ld = _cached_page_ld(
+        request,
+        "guide_index",
+        lambda: dumps_ld(
+            graph_ld(
+                collection_ld(
+                    request,
+                    (
+                        "தமிழ்நாடு வேலைத் தேடல் & பாதுகாப்பு வழிகாட்டிகள்"
+                        if lang == "ta"
+                        else "Tamil Nadu Job Search & Safety Guides"
+                    ),
+                ),
+                item_list_ld(
+                    request,
+                    "வேலை வழிகாட்டிகள்" if lang == "ta" else "Career & Safety Guides",
+                    [
+                        {
+                            "name": card["title"],
+                            "url": request.build_absolute_uri(
+                                reverse("pages:guide-detail", kwargs={"slug": card["slug"]})
+                            ),
+                        }
+                        for card in cards
+                    ],
+                ),
+                breadcrumb_ld(request, crumbs),
+            )
         ),
-        "url": canonical_url(request),
-        "inLanguage": "ta-IN" if lang == "ta" else "en-IN",
-    }
-    page_ld = dumps_ld(graph_ld(collection_ld, breadcrumb_ld(request, crumbs)))
-    return render(
+    )
+    return _render_cacheable(
         request,
         "pages/guides/index.html",
         {
@@ -1293,32 +1449,14 @@ def guide_detail(request, slug):
         {"name": title, "url": request.build_absolute_uri(request.path)},
     ]
     lastmod = guide.get("lastmod", "2026-12-25")
-    page_canonical = canonical_url(request)
-    article_ld = {
-        "@type": "Article",
-        "headline": title,
-        "description": desc,
-        "datePublished": lastmod,
-        "dateModified": lastmod,
-        "mainEntityOfPage": page_canonical,
-        "url": page_canonical,
-        "inLanguage": "ta-IN" if lang == "ta" else "en-IN",
-        "author": {"@type": "Organization", "name": "வேலைPechu"},
-        "publisher": {
-            "@type": "Organization",
-            "name": "வேலைPechu",
-            "logo": {
-                "@type": "ImageObject",
-                "url": request.build_absolute_uri("/static/logo.png"),
-                "width": 512,
-                "height": 512,
-            },
-        },
-    }
-    page_ld = dumps_ld(graph_ld(article_ld, breadcrumb_ld(request, crumbs)))
+    page_ld = _cached_page_ld(
+        request,
+        f"guide:{slug}",
+        lambda: dumps_ld(graph_ld(article_ld(request, title, desc, lastmod), breadcrumb_ld(request, crumbs))),
+    )
     cta_url = localize_path(reverse(guide["cta_url_name"]), lang) if guide.get("cta_url_name") else ""
     cta_label = (guide["cta_ta"] if lang == "ta" else guide["cta_en"]) if cta_url else ""
-    return render(
+    return _render_cacheable(
         request,
         "pages/guides/detail.html",
         {
@@ -1347,22 +1485,17 @@ def google_site_verify(request, token):
         raise Http404()
     body = f"google-site-verification: google{token}.html\n"
     response = HttpResponse(body, content_type="text/html; charset=utf-8")
-    response["Cache-Control"] = "public, max-age=3600"
-    return response
+    return apply_conditional_etag(request, response, cache_control="public, max-age=3600")
 
 
 def feed_page(request):
     posts = _cached_db_read(
         f"vp:feed:posts:{_jr_cache_ver()}",
-        lambda: list(
-            JobRequest.objects.select_related("author")
-            .annotate(comment_count=Count("comments"))
-            .order_by("-created_at", "-pk")[:40]
-        ),
+        lambda: list(_job_request_card_qs().order_by("-created_at", "-pk")[:40]),
         list,
         label="feed_page job requests",
     )
-    return render(request, "pages/feed.html", {"posts": posts})
+    return _render_cacheable(request, "pages/feed.html", {"posts": posts})
 
 
 def ping(request):
@@ -1385,7 +1518,7 @@ def health(request):
         response["Cache-Control"] = "no-store"
         response["X-Robots-Tag"] = "noindex, nofollow"
         return response
-    cache.delete(DB_CIRCUIT_BREAKER_KEY)
+    _clear_db_circuit()
     response = HttpResponse("ok", content_type="text/plain")
     response["Cache-Control"] = "no-store"
     response["X-Robots-Tag"] = "noindex, nofollow"
@@ -1402,8 +1535,7 @@ def ads_txt(request):
         return HttpResponseNotFound("Not found.\n")
     body = f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n"
     response = HttpResponse(body, content_type="text/plain; charset=utf-8")
-    response["Cache-Control"] = "public, max-age=3600"
-    return response
+    return apply_conditional_etag(request, response, cache_control="public, max-age=3600")
 
 
 def robots_txt(request):
@@ -1433,8 +1565,7 @@ def robots_txt(request):
         ]
     )
     response = HttpResponse(body, content_type="text/plain; charset=utf-8")
-    response["Cache-Control"] = "public, max-age=3600"
-    return response
+    return apply_conditional_etag(request, response, cache_control="public, max-age=3600")
 
 
 def news_sitemap_xml(request):
@@ -1474,22 +1605,29 @@ def news_sitemap_xml(request):
         body = "\n".join(parts) + "\n"
         cache.set(cache_key, body, 300)
     response = HttpResponse(body, content_type="application/xml; charset=utf-8")
-    response["Cache-Control"] = "public, max-age=300"
-    return response
+    return apply_conditional_etag(request, response, cache_control="public, max-age=300")
 
 
 def sitemap_xml(request):
     from pages.seo import sitemap_pairs
 
     ver = cache.get("vp:sitemap_ver", 1)
-    cache_key = f"vp:sitemap:{ver}:{request.scheme}:{request.get_host()}"
+    origin_key = f"{request.scheme}:{request.get_host()}"
+    cache_key = f"vp:sitemap:{ver}:{origin_key}"
+    lkg_key = f"vp:sitemap_lkg:{origin_key}"
     body = cache.get(cache_key)
     if body is None:
-        body = _sitemap_body(sitemap_pairs(request))
-        cache.set(cache_key, body, 300)
+        if _db_circuit_open():
+            body = cache.get(lkg_key)
+            if body is None:
+                body = _sitemap_body(sitemap_pairs(request))
+                cache.set(cache_key, body, 30)
+        else:
+            body = _sitemap_body(sitemap_pairs(request))
+            cache.set(cache_key, body, 300)
+            cache.set(lkg_key, body, 3600)
     response = HttpResponse(body, content_type="application/xml; charset=utf-8")
-    response["Cache-Control"] = "public, max-age=300"
-    return response
+    return apply_conditional_etag(request, response, cache_control="public, max-age=300")
 
 
 def _sitemap_body(entries):

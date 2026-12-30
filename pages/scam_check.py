@@ -1,14 +1,10 @@
 """Stateless job-scam & fake-HR message checker. Never stores user input."""
 
-import logging
 import re
 
-from django.db import DatabaseError
-
 from listings.models import phrase_in_text
+from moderation.cache import get_active_blocked_phrases
 from moderation.denylist import denied_hosts_in_text
-
-logger = logging.getLogger(__name__)
 
 SAMPLE_SCAMS = (
     {
@@ -164,20 +160,17 @@ def analyze_message(raw_text):
             }
         )
 
-    # 2. Active moderation BlockedPhrase rules from DB (read-only; degrade cleanly on DB outage).
+    # 2. Active moderation BlockedPhrase rules (cached; degrades cleanly on DB outage).
     from moderation.models import BlockedPhrase
 
     block_hits = []
     flag_hits = []
-    try:
-        for row in BlockedPhrase.objects.filter(is_active=True).only("phrase", "severity"):
-            if phrase_in_text(row.phrase, text):
-                if row.severity == BlockedPhrase.Severity.BLOCK:
-                    block_hits.append(row.phrase)
-                else:
-                    flag_hits.append(row.phrase)
-    except DatabaseError:
-        logger.warning("scam_check: database unavailable for BlockedPhrase lookup")
+    for phrase_text, severity in get_active_blocked_phrases(fail_open=True):
+        if phrase_in_text(phrase_text, text):
+            if severity == BlockedPhrase.Severity.BLOCK:
+                block_hits.append(phrase_text)
+            else:
+                flag_hits.append(phrase_text)
 
     if block_hits:
         score += 35

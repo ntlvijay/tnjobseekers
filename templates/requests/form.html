@@ -18,29 +18,29 @@
   <form method="post" class="info-card tool-form stack">
     {% csrf_token %}
     {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% elif form.errors %}<p class="errorlist" role="alert">{% if ui_lang == "ta" %}கீழே சுட்டிக்காட்டப்பட்ட பிழைகளைச் சரிபார்த்து மீண்டும் பதிவிடுங்கள்.{% else %}Please fix the highlighted fields below and try again.{% endif %}</p>{% endif %}
-    <div>
+    <div{% if form.title.errors %} class="field-has-error"{% endif %}>
       <label class="field-label" for="id_title">{% if ui_lang == "ta" %}எதிர்பார்க்கும் பணி / பதவி{% else %}What work do you want?{% endif %}</label>
       {{ form.title }}
       {{ form.title.errors }}
     </div>
     <div class="tool-form-pair">
-      <div>
+      <div{% if form.district.errors %} class="field-has-error"{% endif %}>
         <label class="field-label" for="id_district">{% if ui_lang == "ta" %}விருப்பமான மாவட்டம்{% else %}District{% endif %}</label>
         {{ form.district }}
         {{ form.district.errors }}
       </div>
-      <div>
+      <div{% if form.category.errors %} class="field-has-error"{% endif %}>
         <label class="field-label" for="id_category">{% if ui_lang == "ta" %}பணித்துறை{% else %}Department{% endif %}</label>
         {{ form.category }}
         {{ form.category.errors }}
       </div>
     </div>
-    <div>
+    <div{% if form.situation.errors %} class="field-has-error"{% endif %}>
       <label class="field-label" for="id_situation">{% if ui_lang == "ta" %}உங்கள் நிலை / சேரக் கூடிய காலம்{% else %}Availability / Situation{% endif %}</label>
       {{ form.situation }}
       {{ form.situation.errors }}
     </div>
-    <div>
+    <div{% if form.description.errors %} class="field-has-error"{% endif %}>
       <label class="field-label" for="id_description">{% if ui_lang == "ta" %}பணி விவரம் &amp; தகுதிகள்{% else %}Description{% endif %}</label>
       {{ form.description }}
       {{ form.description.errors }}

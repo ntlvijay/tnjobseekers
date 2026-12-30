@@ -39,8 +39,13 @@
   <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}">
   <link rel="manifest" href="{% static 'site.webmanifest' %}">
   <link rel="preload" href="{% static 'fonts/plus-jakarta-sans-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  {% if ui_lang == "ta" %}
   <link rel="preload" href="{% static 'fonts/anek-tamil-tamil.woff2' %}" as="font" type="font/woff2" crossorigin>
+  {% endif %}
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  {% if google_client_id and not user.is_authenticated %}
+  <link rel="dns-prefetch" href="https://accounts.google.com">
+  {% endif %}
   {% if show_real_ads %}
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>
@@ -96,7 +101,7 @@
   </div>
   {% endif %}
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     {% block page_hero %}{% endblock %}
     <div class="wrap main-wrap">
       {% if messages %}

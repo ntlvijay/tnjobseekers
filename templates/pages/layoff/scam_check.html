@@ -143,4 +143,19 @@
     {% endif %}
   </div>
 </div>
+{% if faq_pairs %}
+<section class="panel" aria-labelledby="scam-faq-heading">
+  <header class="section-head">
+    <h2 id="scam-faq-heading">{% if ui_lang == "ta" %}போலி வேலை &amp; HR மோசடி குறித்த கேள்விகள்{% else %}Common Fake Job &amp; HR Scam Questions{% endif %}</h2>
+  </header>
+  <div class="info-stack">
+    {% for question, answer in faq_pairs %}
+    <section class="info-card">
+      <h3>{{ question }}</h3>
+      <p>{{ answer }}</p>
+    </section>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

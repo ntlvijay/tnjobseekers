@@ -102,6 +102,9 @@
           {% else %}
           <p>No requests yet. Post the job you need.</p>
           {% endif %}
+          <div class="empty-actions" style="margin-top: 0.85rem;">
+            <a class="btn-primary" href="{% lang_url 'seekers:create' %}">{% if ui_lang == "ta" %}வேலைத் தேவை பதிவிடு{% else %}Post a Job Request{% endif %}</a>
+          </div>
         </div>
         {% endfor %}
         </div>

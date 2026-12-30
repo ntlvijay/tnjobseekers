@@ -36,7 +36,18 @@ IGNORED_DIRS = {
     "brand",
 }
 IGNORED_FILES = {".env", "db.sqlite3", "googlef8534865187a46b4.html"}
-IGNORED_SUFFIXES = {".pyc", ".pyo", ".pyd", ".sqlite3", ".mp4"}
+IGNORED_SUFFIXES = {".pyc", ".pyo", ".pyd", ".sqlite3", ".mp4", ".pem", ".key"}
+
+
+def _is_ignored_file(rel: Path) -> bool:
+    if any(part in IGNORED_DIRS for part in rel.parts):
+        return True
+    name = rel.name
+    if name in IGNORED_FILES:
+        return True
+    if name.startswith(".env.") and name != ".env.example":
+        return True
+    return rel.suffix.lower() in IGNORED_SUFFIXES
 
 
 def _gh_json(args: list[str], payload: dict | None = None) -> dict:
@@ -49,7 +60,10 @@ def _gh_json(args: list[str], payload: dict | None = None) -> dict:
             with open(fd, "w", encoding="utf-8") as fh:
                 json.dump(payload, fh, ensure_ascii=False)
             cmd.extend(["--input", str(tmp_path)])
-        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0:
+            print(f"gh api failed ({args}): {res.stderr.strip() or res.stdout.strip()}", file=sys.stderr)
+            raise subprocess.CalledProcessError(res.returncode, cmd, output=res.stdout, stderr=res.stderr)
         return json.loads(res.stdout)
     finally:
         if tmp_path and tmp_path.exists():
@@ -74,9 +88,7 @@ def _collect_local_files() -> dict[str, Path]:
         if not p.is_file():
             continue
         rel = p.relative_to(ROOT)
-        if any(part in IGNORED_DIRS for part in rel.parts):
-            continue
-        if rel.name in IGNORED_FILES or p.suffix.lower() in IGNORED_SUFFIXES:
+        if _is_ignored_file(rel):
             continue
         files[rel.as_posix()] = p
     return files
@@ -146,9 +158,17 @@ def main() -> int:
             )
             tree_entries.append({"path": path, "mode": mode_str, "type": "blob", "sha": blob["sha"]})
         else:
-            tree_entries.append(
-                {"path": path, "mode": mode_str, "type": "blob", "content": _normalize_lf(raw).decode("utf-8")}
-            )
+            text_bytes = _normalize_lf(raw)
+            if len(text_bytes) > 10_000:
+                blob = _gh_json(
+                    ["--method", "POST", f"repos/{REPO}/git/blobs"],
+                    {"content": text_bytes.decode("utf-8"), "encoding": "utf-8"},
+                )
+                tree_entries.append({"path": path, "mode": mode_str, "type": "blob", "sha": blob["sha"]})
+            else:
+                tree_entries.append(
+                    {"path": path, "mode": mode_str, "type": "blob", "content": text_bytes.decode("utf-8")}
+                )
     for path in deleted:
         tree_entries.append({"path": path, "mode": remote_blobs[path][1], "type": "blob", "sha": None})
 

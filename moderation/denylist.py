@@ -46,9 +46,13 @@ def host_is_denied(hostname: str, path: str = "") -> bool:
 def validate_company_url(url: str) -> str:
     """Return a normalised https URL or raise ValueError."""
     raw = (url or "").strip()
+    if not raw or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in raw):
+        raise ValueError("Company link must be a valid https:// URL without spaces.")
     parsed = urlparse(raw)
     if parsed.scheme.lower() != "https" or not parsed.hostname:
         raise ValueError("Company link must start with https://.")
+    if parsed.username or parsed.password:
+        raise ValueError("Company link must not include login credentials.")
     if host_is_denied(parsed.hostname, parsed.path):
         raise ValueError(
             "This link host is not allowed. Messaging shortcuts, URL shorteners, "
