@@ -41,6 +41,13 @@ def estimate_pf_withdrawal(
     pan_linked: bool = True,
     form_15g: bool = False,
 ) -> dict:
+    for val, code in (
+        (pf_balance, "balance"),
+        (service_years, "years"),
+        (service_months, "months"),
+    ):
+        if val is None or not val.is_finite():
+            raise ValueError(code)
     if pf_balance <= 0 or pf_balance > Decimal("100000000"):
         raise ValueError("balance")
     if service_years < 0 or service_years > 45:

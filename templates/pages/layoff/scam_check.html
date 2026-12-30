@@ -65,7 +65,7 @@
     </div>
   </form>
 
-  <div class="lo-calc-output" id="result">
+  <div class="lo-calc-output" id="result" tabindex="-1" aria-live="polite">
     {% if analysis.rate_limited %}
     <div class="card lo-empty-preview">
       <h2>{% if ui_lang == "ta" %}சற்று காத்திருங்கள்{% else %}Please wait a moment{% endif %}</h2>

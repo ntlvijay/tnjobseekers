@@ -78,7 +78,18 @@ def estimate_settlement(
     lang="en",
     today=None,
 ):
-    """Compute rough F&F settlement, gratuity, retrenchment benchmark, and EMI runway."""
+    """Compute rough final settlement, gratuity, retrenchment benchmark, and savings buffer."""
+    for val, code in (
+        (monthly_gross, "gross"),
+        (monthly_basic, "basic"),
+        (years, "years"),
+        (notice_days, "notice"),
+        (leave_days, "leave"),
+        (savings, "savings"),
+        (monthly_expenses, "expenses"),
+    ):
+        if val is not None and not val.is_finite():
+            raise ValueError(code)
     if monthly_gross is None or monthly_gross <= 0 or monthly_gross > MAX_MONTHLY:
         raise ValueError("gross")
 
@@ -125,10 +136,10 @@ def estimate_settlement(
     total_fnf = notice_pay + leave_pay + gratuity
     near_gratuity_cliff = (not fixed_term) and (Decimal("4.0") <= years < Decimal("4.6"))
 
-    # Breakdown bar percentages (pure CSS visual).
+    # Breakdown bar percentages (pure CSS visual, clamped to sum to 100).
     if total_fnf > 0:
-        pct_notice = int((notice_pay * 100 / total_fnf).quantize(RUPEE, rounding=ROUND_HALF_UP))
-        pct_leave = int((leave_pay * 100 / total_fnf).quantize(RUPEE, rounding=ROUND_HALF_UP))
+        pct_notice = min(100, int((notice_pay * 100 / total_fnf).quantize(RUPEE, rounding=ROUND_HALF_UP)))
+        pct_leave = min(100 - pct_notice, int((leave_pay * 100 / total_fnf).quantize(RUPEE, rounding=ROUND_HALF_UP)))
         pct_gratuity = max(0, 100 - pct_notice - pct_leave)
     else:
         pct_notice = pct_leave = pct_gratuity = 0

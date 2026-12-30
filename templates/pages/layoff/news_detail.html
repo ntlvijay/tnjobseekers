@@ -142,7 +142,7 @@
         <span class="lo-company-tag">{{ item.company }}</span>
         <span class="lo-news-cat">{{ item.cat }}</span>
       </div>
-      <h2><a href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">{{ item.title }}</a></h2>
+      <h3><a href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">{{ item.title }}</a></h3>
       <footer class="lo-news-foot">
         <span class="lo-news-meta">{{ item.published_display }} · {{ item.read_mins }} {% if ui_lang == "ta" %}நிமிடம்{% else %}min{% endif %}</span>
         <a class="lo-guide-more" href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">{% if ui_lang == "ta" %}வாசிக்க{% else %}Read{% endif %} {% icon "arrow-right" %}</a>

@@ -91,7 +91,7 @@
     <button class="btn-primary" type="submit">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}பைஅவுட் கணக்கிடு{% else %}Calculate Buyout{% endif %}</span></button>
   </form>
 
-  <div class="lo-calc-output" id="result">
+  <div class="lo-calc-output" id="result" tabindex="-1" aria-live="polite">
     {% if error %}
     <div class="card lo-alert-card" role="alert"><p>{{ error }}</p></div>
     {% endif %}
@@ -164,7 +164,7 @@
   <div class="lo-script-head">
     <div>
       <p class="section-kicker">{% if ui_lang == "ta" %}நகலெடுத்து அனுப்பும் மின்னஞ்சல்{% else %}COPY-PASTE EMAIL SCRIPT{% endif %}</p>
-      <h3>{% if ui_lang == "ta" %}நோட்டீஸ் குறைப்பு / புதிய நிறுவன பைஅவுட் கோரிக்கை{% else %}Request Early Release or Buyout Offset Against Unused Leave{% endif %}</h3>
+      <h2>{% if ui_lang == "ta" %}நோட்டீஸ் குறைப்பு / புதிய நிறுவன பைஅவுட் கோரிக்கை{% else %}Request Early Release or Buyout Offset Against Unused Leave{% endif %}</h2>
     </div>
     <button
       type="button"

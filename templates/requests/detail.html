@@ -150,7 +150,7 @@
   </header>
   <div class="post-grid">
     {% for post in related_posts %}
-      {% include "partials/request_card.html" %}
+      {% include "partials/request_card.html" with card_heading="h3" %}
     {% endfor %}
   </div>
 </section>

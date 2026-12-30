@@ -17,6 +17,8 @@
   let pollDelay = POLL_MIN;
   let pollEtag = "";
   let pollTimer;
+  let pollInFlight = false;
+  let timeInterval;
   const copy = lang === "ta"
     ? {
         replyTo: (name) => `${name} அவர்களுக்குப் பதில்`,
@@ -79,14 +81,19 @@
   }
 
   function refreshTimes() {
+    if (document.hidden) return;
     log.querySelectorAll("time[data-created]").forEach((el) => {
-      el.textContent = relativeLabel(el.dataset.created);
+      const next = relativeLabel(el.dataset.created);
+      if (el.textContent !== next) el.textContent = next;
     });
   }
 
   function setBody(target, text) {
+    const str = String(text || "");
+    if (target.dataset.body === str) return;
+    target.dataset.body = str;
     target.replaceChildren();
-    String(text || "").split("\n").forEach((line, index) => {
+    str.split("\n").forEach((line, index) => {
       if (index) target.append(document.createElement("br"));
       target.append(document.createTextNode(line));
     });
@@ -96,12 +103,20 @@
     return `${board.dataset.reactBase}${id}/react/`;
   }
 
+  function reactionsSig(reactions) {
+    return (reactions || []).map((r) => `${r.emoji}:${r.count || 0}:${r.mine ? 1 : 0}`).join("|");
+  }
+
   function renderReactions(wrap, node) {
+    const sig = reactionsSig(node.reactions);
+    if (wrap.dataset.sig === sig) return;
+    wrap.dataset.sig = sig;
     wrap.replaceChildren();
     (node.reactions || []).forEach((reaction) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "thread-react" + (reaction.mine ? " is-on" : "");
+      btn.setAttribute("aria-pressed", reaction.mine ? "true" : "false");
       btn.dataset.emoji = reaction.emoji;
       btn.dataset.comment = String(node.id);
       if (!canReply) btn.disabled = true;
@@ -410,10 +425,9 @@
 
   async function poll() {
     window.clearTimeout(pollTimer);
-    if (document.hidden) {
-      pollTimer = window.setTimeout(poll, pollDelay);
-      return;
-    }
+    if (document.hidden || pollInFlight) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    pollInFlight = true;
     try {
       const headers = { Accept: "application/json" };
       if (pollEtag) headers["If-None-Match"] = pollEtag;
@@ -432,8 +446,12 @@
       }
     } catch (err) {
       pollDelay = Math.min(POLL_MAX, pollDelay + 2000);
+    } finally {
+      pollInFlight = false;
     }
-    pollTimer = window.setTimeout(poll, pollDelay);
+    if (!document.hidden) {
+      pollTimer = window.setTimeout(poll, pollDelay);
+    }
   }
 
   const bootstrap = document.querySelector("#thread-data");
@@ -447,9 +465,21 @@
   }
   log.scrollTop = log.scrollHeight;
   refreshTimes();
-  pollTimer = window.setTimeout(poll, POLL_MIN);
-  window.setInterval(refreshTimes, 30000);
+  if (!document.hidden) pollTimer = window.setTimeout(poll, POLL_MIN);
+  timeInterval = window.setInterval(refreshTimes, 30000);
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      window.clearTimeout(pollTimer);
+    } else {
+      refreshTimes();
+      poll();
+    }
+  });
+  window.addEventListener("online", () => {
     if (!document.hidden) poll();
+  });
+  window.addEventListener("pagehide", () => {
+    window.clearTimeout(pollTimer);
+    window.clearInterval(timeInterval);
   });
 })();

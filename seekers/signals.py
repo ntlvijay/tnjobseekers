@@ -4,33 +4,49 @@ from django.core.cache import cache
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
-from seekers.models import Comment, CommentReaction, JobRequest, LayoffStory, ThreadTyping
+from seekers.models import (
+    Comment,
+    CommentReaction,
+    JobRequest,
+    LayoffStory,
+    StoryComment,
+    ThreadTyping,
+)
+from seekers.thread import invalidate_thread_version
 
 
-def _bump_sitemap():
+def _bump_version(key: str) -> None:
     try:
-        cache.incr("vp:sitemap_ver")
+        cache.incr(key)
     except ValueError:
-        cache.set("vp:sitemap_ver", 2, None)
+        cache.set(key, 2, None)
 
 
 @receiver([post_save, post_delete], sender=JobRequest)
 def _on_job_request_change(sender, instance, **kwargs):
     cache.delete("vp:district_counts")
-    if instance.pk:
-        cache.delete(f"vp:tver:{instance.pk}")
-    _bump_sitemap()
+    cache.delete("vp:db_down")
+    invalidate_thread_version(instance.pk)
+    _bump_version("vp:jr_ver")
+    _bump_version("vp:sitemap_ver")
 
 
 @receiver([post_save, post_delete], sender=LayoffStory)
 def _on_layoff_story_change(sender, instance, **kwargs):
-    _bump_sitemap()
+    cache.delete("vp:db_down")
+    _bump_version("vp:story_ver")
+    _bump_version("vp:sitemap_ver")
 
 
 @receiver([post_save, post_delete], sender=Comment)
 def _on_comment_change(sender, instance, **kwargs):
-    if instance.job_request_id:
-        cache.delete(f"vp:tver:{instance.job_request_id}")
+    invalidate_thread_version(instance.job_request_id)
+    _bump_version("vp:jr_ver")
+
+
+@receiver([post_save, post_delete], sender=StoryComment)
+def _on_story_comment_change(sender, instance, **kwargs):
+    _bump_version("vp:story_ver")
 
 
 @receiver([post_save, post_delete], sender=CommentReaction)
@@ -42,11 +58,9 @@ def _on_reaction_change(sender, instance, **kwargs):
             .values_list("job_request_id", flat=True)
             .first()
         )
-        if job_request_id:
-            cache.delete(f"vp:tver:{job_request_id}")
+        invalidate_thread_version(job_request_id)
 
 
 @receiver([post_save, post_delete], sender=ThreadTyping)
 def _on_typing_change(sender, instance, **kwargs):
-    if instance.job_request_id:
-        cache.delete(f"vp:tver:{instance.job_request_id}")
+    invalidate_thread_version(instance.job_request_id)

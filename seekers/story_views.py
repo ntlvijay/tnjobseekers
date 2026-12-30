@@ -1,10 +1,13 @@
 """Views for user-submitted Layoff Stories + public comments & supportive reactions."""
 
+import logging
 from urllib.parse import quote
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.db import DatabaseError, IntegrityError
 from django.db.models import Count, Prefetch, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -31,6 +34,8 @@ from seekers.models import (
     StoryReaction,
 )
 from seekers.thread import relative_time
+
+logger = logging.getLogger(__name__)
 
 
 def _say(request, en, ta):
@@ -113,30 +118,34 @@ def story_list(request):
     if district not in valid_districts:
         district = ""
 
-    qs = (
-        LayoffStory.objects.select_related("author")
-        .annotate(
-            comment_count=Count("comments", distinct=True),
-            reaction_count=Count("reactions", distinct=True),
-        )
-        .order_by("-created_at", "-pk")
-    )
-    if stage:
-        qs = qs.filter(stage=stage)
-    if sector:
-        qs = qs.filter(sector=sector)
-    if district:
-        qs = qs.filter(district=district)
-    if q:
-        for token in q.split()[:6]:
-            qs = qs.filter(
-                Q(title__icontains=token)
-                | Q(body__icontains=token)
-                | Q(company_or_sector__icontains=token)
+    try:
+        qs = (
+            LayoffStory.objects.select_related("author")
+            .annotate(
+                comment_count=Count("comments", distinct=True),
+                reaction_count=Count("reactions", distinct=True),
             )
-
-    paginator = Paginator(qs, 12)
-    page_obj = paginator.get_page(request.GET.get("page"))
+            .order_by("-created_at", "-pk")
+        )
+        if stage:
+            qs = qs.filter(stage=stage)
+        if sector:
+            qs = qs.filter(sector=sector)
+        if district:
+            qs = qs.filter(district=district)
+        if q:
+            for token in q.split()[:6]:
+                qs = qs.filter(
+                    Q(title__icontains=token)
+                    | Q(body__icontains=token)
+                    | Q(company_or_sector__icontains=token)
+                )
+        paginator = Paginator(qs, 12)
+        page_obj = paginator.get_page(request.GET.get("page"))
+        page_obj.object_list = list(page_obj.object_list)
+    except DatabaseError:
+        logger.warning("story_list: database unavailable")
+        page_obj = Paginator([], 12).get_page(1)
     params = request.GET.copy()
     params.pop("page", None)
 
@@ -181,7 +190,7 @@ def story_detail(request, slug):
 
     if request.method == "POST":
         if not request.user.is_authenticated:
-            return redirect(f"{reverse('login')}?next={request.path}")
+            return redirect(f"{reverse('login')}?next={quote(request.path, safe='/')}")
         if not allow_rate(request, "story_comment"):
             form.add_error(
                 None,
@@ -196,21 +205,32 @@ def story_detail(request, slug):
             comment.story = story
             comment.author = request.user
             parent_id = form.cleaned_data.get("parent")
-            if parent_id and StoryComment.objects.filter(
-                pk=parent_id, story=story, parent__isnull=True
-            ).exists():
-                comment.parent_id = parent_id
-            else:
-                comment.parent_id = None
+            parent_obj = (
+                StoryComment.objects.filter(pk=parent_id, story=story).only("id", "parent_id").first()
+                if parent_id
+                else None
+            )
+            comment.parent_id = (parent_obj.parent_id or parent_obj.pk) if parent_obj else None
             try:
                 comment.save()
-            except Exception as exc:
+            except ValidationError as exc:
                 if hasattr(exc, "message_dict"):
                     for field, errs in exc.message_dict.items():
                         for msg in errs:
                             form.add_error(field if field in form.fields else None, msg)
                 else:
-                    form.add_error(None, str(exc))
+                    for msg in exc.messages:
+                        form.add_error(None, msg)
+            except DatabaseError:
+                logger.warning("story_detail: failed to save comment on story %s", story.pk)
+                form.add_error(
+                    None,
+                    _say(
+                        request,
+                        "Could not post your comment right now. Please try again shortly.",
+                        "இப்போது உங்கள் கருத்தைப் பதிவிட முடியவில்லை. சிறிது நேரத்தில் மீண்டும் முயலவும்.",
+                    ),
+                )
             else:
                 messages.success(
                     request,
@@ -374,24 +394,50 @@ def story_delete(request, slug):
 @require_POST
 def story_react(request, slug):
     lang = current_lang(request)
+    wants_json = "application/json" in (request.headers.get("Accept") or "")
     if not request.user.is_authenticated:
-        if "application/json" in (request.headers.get("Accept") or ""):
-            return JsonResponse({"error": "login_required"}, status=401)
-        return redirect(f"{reverse('login')}?next={reverse('stories:detail', args=[slug])}")
+        if wants_json:
+            response = JsonResponse({"ok": False, "error": "login_required"}, status=401)
+            response["X-Robots-Tag"] = "noindex, follow"
+            return response
+        next_url = quote(reverse("stories:detail", args=[slug]), safe="/")
+        return redirect(f"{reverse('login')}?next={next_url}")
     story = get_object_or_404(LayoffStory, slug=slug)
     if not allow_rate(request, "story_react"):
-        return JsonResponse({"error": "rate_limited"}, status=429)
+        if wants_json:
+            response = JsonResponse({"ok": False, "error": "rate_limited"}, status=429)
+            response["Retry-After"] = "60"
+            response["X-Robots-Tag"] = "noindex, follow"
+            return response
+        messages.error(
+            request,
+            _say(
+                request,
+                "Too many reactions right now. Wait a minute and try again.",
+                "அதிக எதிர்வினைகள் அனுப்பப்பட்டுவிட்டன. ஒரு நிமிடம் கழித்து மீண்டும் முயலவும்.",
+            ),
+        )
+        return redirect(localize_path(story.get_absolute_url(), lang) + "#story-reactions")
     emoji = (request.POST.get("emoji") or "").strip()
+    if emoji in {"❤", "♥️"}:
+        emoji = "❤️"
     if emoji not in STORY_REACTION_EMOJIS:
+        if wants_json:
+            response = JsonResponse({"ok": False, "error": "invalid_emoji"}, status=400)
+            response["X-Robots-Tag"] = "noindex, follow"
+            return response
         return redirect(localize_path(story.get_absolute_url(), lang))
-    existing = StoryReaction.objects.filter(story=story, user=request.user, emoji=emoji).first()
-    if existing:
-        existing.delete()
-    else:
-        StoryReaction.objects.create(story=story, user=request.user, emoji=emoji)
-    if "application/json" in (request.headers.get("Accept") or ""):
+    deleted, _unused = StoryReaction.objects.filter(story=story, user=request.user, emoji=emoji).delete()
+    if not deleted:
+        try:
+            StoryReaction.objects.create(story=story, user=request.user, emoji=emoji)
+        except IntegrityError:
+            pass
+    if wants_json:
         story = LayoffStory.objects.prefetch_related("reactions").get(pk=story.pk)
-        return JsonResponse({"ok": True, "reactions": _story_reactions_summary(story, request.user)})
+        response = JsonResponse({"ok": True, "reactions": _story_reactions_summary(story, request.user)})
+        response["X-Robots-Tag"] = "noindex, follow"
+        return response
     return redirect(localize_path(story.get_absolute_url(), lang) + "#story-reactions")
 
 

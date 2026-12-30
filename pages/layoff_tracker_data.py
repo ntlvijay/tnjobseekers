@@ -253,6 +253,116 @@ _DISTRICT_NEWS_MAP = {
         "flipkart-swiggy-paytm-indian-startup-layoffs",
         "india-final-settlement-2-day-rule-gratuity-news",
     ),
+    "vellore": (
+        "chennai-omr-siruseri-it-park-layoff-hiring-shift",
+        "infosys-pip-freshers-appraisal-layoff-news",
+        "india-final-settlement-2-day-rule-gratuity-news",
+    ),
+    "tirunelveli": (
+        "hcltech-techm-accenture-it-restructuring-news",
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "india-final-settlement-2-day-rule-gratuity-news",
+    ),
+    "thoothukudi": (
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "ranipet": (
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "tirupathur": (
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "tiruppur-salem-erode-textile-msme-job-shifts",
+        "india-final-settlement-2-day-rule-gratuity-news",
+    ),
+    "dharmapuri": (
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "ola-edtech-byjus-startup-layoff-lessons",
+        "india-final-settlement-2-day-rule-gratuity-news",
+    ),
+    "tiruvannamalai": (
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "tiruppur-salem-erode-textile-msme-job-shifts",
+        "india-final-settlement-2-day-rule-gratuity-news",
+    ),
+    "cuddalore": (
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "ariyalur": (
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "viluppuram": (
+        "chennai-omr-siruseri-it-park-layoff-hiring-shift",
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "india-final-settlement-2-day-rule-gratuity-news",
+    ),
+    "karur": (
+        "tiruppur-salem-erode-textile-msme-job-shifts",
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "india-final-settlement-2-day-rule-gratuity-news",
+    ),
+    "namakkal": (
+        "tiruppur-salem-erode-textile-msme-job-shifts",
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "india-final-settlement-2-day-rule-gratuity-news",
+    ),
+    "dindigul": (
+        "tiruppur-salem-erode-textile-msme-job-shifts",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "virudhunagar": (
+        "tiruppur-salem-erode-textile-msme-job-shifts",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "theni": (
+        "tiruppur-salem-erode-textile-msme-job-shifts",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "tenkasi": (
+        "tiruppur-salem-erode-textile-msme-job-shifts",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "pudukkottai": (
+        "coimbatore-hosur-auto-ev-manufacturing-shift",
+        "tiruppur-salem-erode-textile-msme-job-shifts",
+        "india-final-settlement-2-day-rule-gratuity-news",
+    ),
+    "perambalur": (
+        "tiruppur-salem-erode-textile-msme-job-shifts",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "kallakurichi": (
+        "tiruppur-salem-erode-textile-msme-job-shifts",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "kanniyakumari": (
+        "global-tech-ai-automation-layoffs-india-impact",
+        "chennai-omr-siruseri-it-park-layoff-hiring-shift",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "thanjavur": (
+        "infosys-pip-freshers-appraisal-layoff-news",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
+    "sivaganga": (
+        "hcltech-techm-accenture-it-restructuring-news",
+        "india-final-settlement-2-day-rule-gratuity-news",
+        "epfo-pf-withdrawal-date-of-exit-after-layoff-news",
+    ),
 }
 
 _DEFAULT_DISTRICT_NEWS = (

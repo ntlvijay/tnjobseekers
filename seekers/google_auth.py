@@ -13,7 +13,7 @@ import urllib.request
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
-from django.db import IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect
@@ -31,6 +31,7 @@ logger = logging.getLogger(__name__)
 
 TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
 VALID_ISSUERS = {"accounts.google.com", "https://accounts.google.com"}
+MAX_JSON_BODY_BYTES = 16384
 
 
 class GoogleAuthError(ValueError):
@@ -39,7 +40,7 @@ class GoogleAuthError(ValueError):
 
 def verify_google_id_token(credential: str, expected_client_id: str) -> dict:
     """Verify a signed Google ID token via Google's official tokeninfo endpoint."""
-    token = (credential or "").strip()
+    token = (credential or "").strip() if isinstance(credential, str) else ""
     if not token or len(token) > 8192 or "." not in token:
         raise GoogleAuthError("invalid_token")
 
@@ -54,46 +55,58 @@ def verify_google_id_token(credential: str, expected_client_id: str) -> dict:
             if resp.status != 200:
                 raise GoogleAuthError("verify_failed")
             data = json.loads(resp.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError, OSError) as exc:
         logger.warning("Google tokeninfo verification failed: %s", exc)
         raise GoogleAuthError("verify_failed") from exc
 
-    aud = (data.get("aud") or "").strip()
-    iss = (data.get("iss") or "").strip()
-    email = (data.get("email") or "").strip().lower()
+    if not isinstance(data, dict):
+        raise GoogleAuthError("verify_failed")
+
+    aud = (data.get("aud") or "").strip() if isinstance(data.get("aud"), str) else ""
+    iss = (data.get("iss") or "").strip() if isinstance(data.get("iss"), str) else ""
+    email = (data.get("email") or "").strip().lower() if isinstance(data.get("email"), str) else ""
+    sub = (data.get("sub") or "").strip() if isinstance(data.get("sub"), str) else ""
     email_verified = str(data.get("email_verified", "")).lower() == "true"
     try:
         exp = int(data.get("exp") or 0)
     except (TypeError, ValueError):
         exp = 0
 
-    if aud != expected_client_id:
+    if not aud or not secrets.compare_digest(aud, expected_client_id):
         raise GoogleAuthError("wrong_audience")
     if iss not in VALID_ISSUERS:
         raise GoogleAuthError("wrong_issuer")
+    if not sub:
+        raise GoogleAuthError("missing_subject")
     if not email or "@" not in email or not email_verified:
         raise GoogleAuthError("unverified_email")
     if exp <= int(time.time()):
         raise GoogleAuthError("expired_token")
 
-    display_name = (data.get("given_name") or data.get("name") or email.split("@", 1)[0]).strip()
+    raw_name = data.get("given_name") or data.get("name") or email.split("@", 1)[0]
+    display_name = (raw_name if isinstance(raw_name, str) else email.split("@", 1)[0]).strip()
     return {
         "email": email,
         "name": display_name[:30],
-        "sub": (data.get("sub") or "").strip(),
+        "sub": sub,
     }
 
 
 def _safe_redirect(request, candidate: str | None, lang: str = "en") -> str:
     default_url = localize_path(reverse("seekers:list"), lang)
-    raw = (candidate or "").strip()
-    if raw and url_has_allowed_host_and_scheme(
-        url=raw,
-        allowed_hosts={request.get_host()},
-        require_https=request.is_secure(),
+    raw = candidate.strip() if isinstance(candidate, str) else ""
+    if (
+        raw
+        and "\\" not in raw
+        and not any(ord(ch) < 32 or ord(ch) == 127 for ch in raw)
+        and url_has_allowed_host_and_scheme(
+            url=raw,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        )
     ):
         parsed = urllib.parse.urlsplit(raw)
-        if not parsed.path.startswith("/accounts/"):
+        if not parsed.path.startswith(("/accounts/", "/admin/")):
             return raw
     return default_url
 
@@ -148,7 +161,9 @@ def _get_or_create_google_user(profile: dict):
 @ensure_csrf_cookie
 def google_csrf(request):
     """Issue a fresh CSRF token on demand for One-Tap sign-in from cached public pages."""
-    return JsonResponse({"csrfToken": get_token(request)})
+    response = JsonResponse({"csrfToken": get_token(request)})
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
 
 
 @require_POST
@@ -163,7 +178,11 @@ def google_sign_in(request):
     def _fail(msg_en: str, msg_ta: str, status: int = 400):
         msg = msg_ta if lang == "ta" else msg_en
         if wants_json:
-            return JsonResponse({"ok": False, "error": msg}, status=status)
+            response = JsonResponse({"ok": False, "error": msg}, status=status)
+            response["X-Robots-Tag"] = "noindex, nofollow"
+            if status == 429:
+                response["Retry-After"] = "60"
+            return response
         messages.error(request, msg)
         return redirect("login")
 
@@ -185,14 +204,23 @@ def google_sign_in(request):
     credential = ""
     next_url = ""
     if (request.content_type or "").startswith("application/json"):
+        raw_body = request.body
+        if len(raw_body) > MAX_JSON_BODY_BYTES:
+            return _fail("Invalid sign-in request.", "தவறான உள்நுழைவு கோரிக்கை.")
         try:
-            body = json.loads(request.body.decode("utf-8") or "{}")
+            body = json.loads(raw_body.decode("utf-8") or "{}")
         except (ValueError, UnicodeDecodeError):
             return _fail("Invalid sign-in request.", "தவறான உள்நுழைவு கோரிக்கை.")
         if not isinstance(body, dict):
             return _fail("Invalid sign-in request.", "தவறான உள்நுழைவு கோரிக்கை.")
-        credential = (body.get("credential") or "").strip()
-        next_url = (body.get("next") or "").strip()
+        raw_credential = body.get("credential")
+        raw_next = body.get("next")
+        if raw_credential is not None and not isinstance(raw_credential, str):
+            return _fail("Invalid sign-in request.", "தவறான உள்நுழைவு கோரிக்கை.")
+        if raw_next is not None and not isinstance(raw_next, str):
+            raw_next = ""
+        credential = (raw_credential or "").strip()
+        next_url = (raw_next or "").strip()
     else:
         credential = (request.POST.get("credential") or "").strip()
         next_url = (request.POST.get("next") or "").strip()
@@ -205,26 +233,43 @@ def google_sign_in(request):
             "Google உள்நுழைவைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது மின்னஞ்சல் மூலம் உள்நுழையவும்.",
         )
 
-    user, created = _get_or_create_google_user(profile)
-    if not created:
-        if not user.is_active:
+    try:
+        user, created = _get_or_create_google_user(profile)
+        if user is None:
             return _fail(
-                "This account is inactive.",
-                "இந்தக் கணக்கு செயலில் இல்லை.",
-                status=403,
+                "Could not complete sign-in right now. Please try again.",
+                "இப்போது உள்நுழைவை முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+                status=503,
             )
-        if user.is_staff or user.is_superuser:
-            return _fail(
-                "Staff accounts must sign in with email and password.",
-                "நிர்வாகக் கணக்குகள் மின்னஞ்சல் மற்றும் கடவுச்சொல் மூலம் உள்நுழைய வேண்டும்.",
-                status=403,
-            )
-        if not user.first_name and profile["name"]:
-            user.first_name = profile["name"]
-            user.save(update_fields=["first_name"])
+        if not created:
+            if not user.is_active:
+                return _fail(
+                    "This account is inactive.",
+                    "இந்தக் கணக்கு செயலில் இல்லை.",
+                    status=403,
+                )
+            if user.is_staff or user.is_superuser:
+                return _fail(
+                    "Staff accounts must sign in with email and password.",
+                    "நிர்வாகக் கணக்குகள் மின்னஞ்சல் மற்றும் கடவுச்சொல் மூலம் உள்நுழைய வேண்டும்.",
+                    status=403,
+                )
+            if not user.first_name and profile["name"]:
+                user.first_name = profile["name"]
+                user.save(update_fields=["first_name"])
 
-    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    except DatabaseError:
+        logger.warning("Google sign-in failed due to database unavailability")
+        return _fail(
+            "Sign-in is temporarily unavailable. Please try again shortly.",
+            "உள்நுழைவு தற்காலிகமாக கிடைக்கவில்லை. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.",
+            status=503,
+        )
+
     target = _safe_redirect(request, next_url, lang=lang)
     if wants_json:
-        return JsonResponse({"ok": True, "redirect": target})
+        response = JsonResponse({"ok": True, "redirect": target})
+        response["X-Robots-Tag"] = "noindex, nofollow"
+        return response
     return redirect(target)

@@ -10,21 +10,27 @@
           btn.textContent = restore;
         }, 2000);
       };
+      const fallbackCopy = () => {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        try {
+          document.execCommand("copy");
+          ok();
+        } catch (err) {
+          /* ignore */
+        }
+        area.remove();
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(ok).catch(() => {});
+        navigator.clipboard.writeText(text).then(ok).catch(fallbackCopy);
         return;
       }
-      const area = document.createElement("textarea");
-      area.value = text;
-      document.body.appendChild(area);
-      area.select();
-      try {
-        document.execCommand("copy");
-        ok();
-      } catch (err) {
-        /* ignore */
-      }
-      area.remove();
+      fallbackCopy();
     });
   });
 

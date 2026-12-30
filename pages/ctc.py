@@ -3,7 +3,7 @@
 Indicative estimate only — not tax or payroll advice.
 """
 
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 BASIC_SHARE = Decimal("0.50")
 # Gazette Notification S.O. 5109(E) (effective Sept 17, 2026) hiked EPFO wage ceiling from Rs 15,000 to Rs 25,000.
@@ -18,7 +18,10 @@ def parse_money(raw):
     text = str(raw or "").strip().replace(",", "").replace("₹", "").replace(" ", "")
     if text in {"", ".", "-"}:
         return None
-    return Decimal(text)
+    val = Decimal(text)
+    if not val.is_finite():
+        raise InvalidOperation("non-finite amount")
+    return val
 
 
 def _rupees(amount):
@@ -44,6 +47,14 @@ def format_inr(amount):
 
 def estimate_annual_ctc(annual, fixed=None, variable=None, pf_percent=DEFAULT_PF):
     """Return a breakdown dict, or raise ValueError with a short error code."""
+    for val, code in (
+        (annual, "number"),
+        (fixed, "split"),
+        (variable, "split"),
+        (pf_percent, "pf"),
+    ):
+        if val is not None and not val.is_finite():
+            raise ValueError(code)
     if annual is None and (fixed is not None or variable is not None):
         annual = (fixed or Decimal("0")) + (variable or Decimal("0"))
     if annual is None:

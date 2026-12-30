@@ -73,7 +73,8 @@
     const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const monthsTa = ["ஜன", "பிப்", "மார்", "ஏப்", "மே", "ஜூன்", "ஜூலை", "ஆக", "செப்", "அக்", "நவ", "டிச"];
 
-    const formatInr = (n) => Math.round(n).toLocaleString("en-IN");
+    const inrFormatter = typeof Intl !== "undefined" ? new Intl.NumberFormat("en-IN") : null;
+    const formatInr = (n) => (inrFormatter ? inrFormatter.format(Math.round(n)) : String(Math.round(n)));
 
     function updateRunway() {
       if (!slider || baseExp <= 0) return;
@@ -112,7 +113,11 @@
   }
 
   // 5. Instant HR Decoder search + category filter pills
-  const decoderCards = Array.from(document.querySelectorAll("[data-decoder-card]"));
+  const decoderCards = Array.from(document.querySelectorAll("[data-decoder-card]")).map((el) => ({
+    el,
+    tag: el.dataset.tag || "",
+    search: el.dataset.search || "",
+  }));
   const decoderSearch = document.querySelector("[data-decoder-search]");
   const decoderEmpty = document.querySelector("[data-decoder-empty]");
   const filterBtns = Array.from(document.querySelectorAll("[data-decoder-filter]"));
@@ -122,21 +127,27 @@
     if (!decoderCards.length) return;
     const q = (decoderSearch ? decoderSearch.value : "").trim().toLowerCase();
     let visible = 0;
-    decoderCards.forEach((card) => {
-      const tagOk = activeTag === "all" || card.dataset.tag === activeTag;
-      const textOk = !q || (card.dataset.search || "").includes(q);
-      const show = tagOk && textOk;
-      card.hidden = !show;
-      if (show) visible += 1;
+    decoderCards.forEach((item) => {
+      const tagOk = activeTag === "all" || item.tag === activeTag;
+      const textOk = !q || item.search.includes(q);
+      const hide = !(tagOk && textOk);
+      if (item.el.hidden !== hide) item.el.hidden = hide;
+      if (!hide) visible += 1;
     });
-    if (decoderEmpty) decoderEmpty.hidden = visible > 0;
+    if (decoderEmpty && decoderEmpty.hidden !== (visible > 0)) {
+      decoderEmpty.hidden = visible > 0;
+    }
   }
 
   if (decoderSearch) decoderSearch.addEventListener("input", applyDecoderFilter);
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       activeTag = btn.dataset.decoderFilter || "all";
-      filterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      });
       applyDecoderFilter();
     });
   });

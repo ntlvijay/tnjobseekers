@@ -64,7 +64,7 @@
   </div>
   <div class="lo-filter-pills" role="group" aria-label="{% if ui_lang == 'ta' %}துறை வடிகட்டி{% else %}Sector filter{% endif %}">
     {% for slug, label_en, label_ta in tracker_filters %}
-    <button type="button" class="lo-pill-btn{% if forloop.first %} is-active{% endif %}" data-decoder-filter="{{ slug }}">
+    <button type="button" class="lo-pill-btn{% if forloop.first %} is-active{% endif %}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" data-decoder-filter="{{ slug }}">
       {% if ui_lang == "ta" %}{{ label_ta }}{% else %}{{ label_en }}{% endif %}
     </button>
     {% endfor %}
@@ -87,7 +87,7 @@
   </article>
   {% endfor %}
 </section>
-<p class="empty-state" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் விவரம் இல்லை.{% else %}No matching companies or locations found.{% endif %}</p>
+<p class="empty-state" role="status" aria-live="polite" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் விவரம் இல்லை.{% else %}No matching companies or locations found.{% endif %}</p>
 
 <section class="panel">
   {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}

@@ -88,7 +88,7 @@
     <button class="btn-primary" type="submit">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}கணக்கிடு{% else %}Calculate{% endif %}</span></button>
   </form>
 
-  <div class="lo-calc-output" id="result">
+  <div class="lo-calc-output" id="result" tabindex="-1" aria-live="polite">
     {% if error %}
     <div class="card lo-alert-card" role="alert">
       <p>{{ error }}</p>
@@ -108,7 +108,7 @@
       </p>
 
       {% if result.total_fnf_raw > 0 %}
-      <div class="lo-stacked-bar" role="img" aria-label="Settlement breakup">
+      <div class="lo-stacked-bar" role="img" aria-label="{% if ui_lang == 'ta' %}இறுதி செட்டில்மென்ட் பகிர்வு{% else %}Settlement breakup{% endif %}">
         {% if result.pct_notice %}<span class="lo-seg lo-seg--notice" style="width: {{ result.pct_notice }}%"></span>{% endif %}
         {% if result.pct_leave %}<span class="lo-seg lo-seg--leave" style="width: {{ result.pct_leave }}%"></span>{% endif %}
         {% if result.pct_gratuity %}<span class="lo-seg lo-seg--gratuity" style="width: {{ result.pct_gratuity }}%"></span>{% endif %}
@@ -117,15 +117,15 @@
 
       <dl class="lo-breakdown">
         <div>
-          <dt><i class="lo-dot lo-dot--notice"></i> {% if ui_lang == "ta" %}நோட்டீஸ் கால சம்பளம் ({{ result.notice_days }} நாட்கள்){% else %}Notice period salary ({{ result.notice_days }} days){% endif %}</dt>
+          <dt><i class="lo-dot lo-dot--notice" aria-hidden="true"></i> {% if ui_lang == "ta" %}நோட்டீஸ் கால சம்பளம் ({{ result.notice_days }} நாட்கள்){% else %}Notice period salary ({{ result.notice_days }} days){% endif %}</dt>
           <dd>₹{{ result.notice_pay }}</dd>
         </div>
         <div>
-          <dt><i class="lo-dot lo-dot--leave"></i> {% if ui_lang == "ta" %}மீதி விடுப்புப் பணம் ({{ result.leave_days }} நாட்கள்){% else %}Cash for unused leave ({{ result.leave_days }} days){% endif %}</dt>
+          <dt><i class="lo-dot lo-dot--leave" aria-hidden="true"></i> {% if ui_lang == "ta" %}மீதி விடுப்புப் பணம் ({{ result.leave_days }} நாட்கள்){% else %}Cash for unused leave ({{ result.leave_days }} days){% endif %}</dt>
           <dd>₹{{ result.leave_pay }}</dd>
         </div>
         <div>
-          <dt><i class="lo-dot lo-dot--gratuity"></i> {% if ui_lang == "ta" %}கிராஜுவிட்டி (15/26 விதி){% else %}Gratuity (15/26 rule){% endif %}</dt>
+          <dt><i class="lo-dot lo-dot--gratuity" aria-hidden="true"></i> {% if ui_lang == "ta" %}கிராஜுவிட்டி (15/26 விதி){% else %}Gratuity (15/26 rule){% endif %}</dt>
           <dd>{% if result.gratuity_eligible %}₹{{ result.gratuity }}{% else %}{% if ui_lang == "ta" %}தகுதி இல்லை (&lt; 4.6 ஆண்டு){% else %}Not eligible yet{% endif %}{% endif %}</dd>
         </div>
       </dl>
@@ -162,7 +162,7 @@
       data-expenses="{{ result.runway.monthly_expenses_raw }}"
       data-lang="{{ ui_lang }}"
     >
-      <div class="lo-runway-top">
+      <div class="lo-runway-top" aria-live="polite" aria-atomic="true">
         <div>
           <p class="kicker">{% if ui_lang == "ta" %}உங்கள் சேமிப்பு தாங்கும் காலம்{% else %}HOW LONG YOUR MONEY WILL LAST{% endif %}</p>
           <div class="lo-runway-months"><span data-runway-months>{{ result.runway.months }}</span> {% if ui_lang == "ta" %}மாதங்கள்{% else %}months{% endif %}</div>
@@ -190,8 +190,8 @@
           {% if ui_lang == "ta" %}மாதச் செலவைக் குறைத்தால்:{% else %}If you cut monthly expenses by:{% endif %}
           <strong data-trim-pct>0%</strong>
         </label>
-        <input type="range" id="trim-slider" min="0" max="40" step="5" value="0" data-trim-slider>
-        <p class="help-text">
+        <input type="range" id="trim-slider" min="0" max="40" step="5" value="0" aria-describedby="trim-slider-help" data-trim-slider>
+        <p class="help-text" id="trim-slider-help">
           {% if ui_lang == "ta" %}தேவையற்ற செலவுகளைக் குறைத்தால் எத்தனை கூடுதல் மாதங்கள் தாங்கும் என்பதை நகர்த்திப் பாருங்கள்.{% else %}Move this slider to see how reducing non-essential spending gives you extra months to find a good job.{% endif %}
         </p>
       </div>

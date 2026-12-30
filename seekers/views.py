@@ -1,12 +1,14 @@
 import json
+import logging
 from datetime import timedelta
+from urllib.parse import quote
 
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView, PasswordResetConfirmView, PasswordResetView
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db import IntegrityError
+from django.db import DatabaseError, IntegrityError
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.http import HttpResponseNotModified, JsonResponse
@@ -40,6 +42,8 @@ POSTED_CHOICES = (
 )
 SEARCH_MAX = 80
 SEARCH_TOKEN_CAP = 8
+
+logger = logging.getLogger(__name__)
 
 
 def _say(request, en, ta):
@@ -107,20 +111,31 @@ def register(request):
         if not allow_rate(request, "register"):
             form.add_error(None, _rate_message(request))
         elif form.is_valid():
-            user = form.save()
-            login(request, user)
-            messages.success(
-                request,
-                _say(
+            try:
+                user = form.save()
+            except IntegrityError:
+                form.add_error(
+                    "email",
+                    _say(
+                        request,
+                        "Could not create this account. Try logging in or use another email.",
+                        "கணக்கை உருவாக்க முடியவில்லை. உள்நுழையவும் அல்லது வேறு மின்னஞ்சல் பயன்படுத்தவும்.",
+                    ),
+                )
+            else:
+                login(request, user)
+                messages.success(
                     request,
-                    "Account created. You can post the job you want.",
-                    "கணக்கு வெற்றிகரமாக உருவாக்கப்பட்டது. உங்கள் வேலைத் தேவையைப் பதிவிடலாம்.",
-                ),
-            )
-            nxt = safe_next(request.GET.get("next") or request.POST.get("next"), request)
-            if nxt != "/":
-                return redirect(nxt)
-            return redirect("seekers:create")
+                    _say(
+                        request,
+                        "Account created. You can post the job you want.",
+                        "கணக்கு வெற்றிகரமாக உருவாக்கப்பட்டது. உங்கள் வேலைத் தேவையைப் பதிவிடலாம்.",
+                    ),
+                )
+                nxt = safe_next(request.GET.get("next") or request.POST.get("next"), request)
+                if nxt != "/" and not nxt.startswith(("/accounts/", "/admin/")):
+                    return redirect(nxt)
+                return redirect("seekers:create")
     return render(request, "accounts/register.html", {"form": form})
 
 
@@ -153,22 +168,27 @@ def request_list(request):
         situation = ""
     if posted not in POSTED_WINDOWS:
         posted = ""
-    posts = JobRequest.objects.select_related("author").annotate(comment_count=Count("comments"))
-    if district:
-        posts = posts.filter(district=district)
-    if category:
-        posts = posts.filter(category=category)
-    if situation == "ready":
-        posts = posts.filter(
-            situation__in=(JobRequest.Situation.LAYOFF, JobRequest.Situation.IMMEDIATE)
-        )
-    elif situation:
-        posts = posts.filter(situation=situation)
-    if posted:
-        posts = posts.filter(created_at__gte=timezone.now() - POSTED_WINDOWS[posted])
-    posts = apply_keyword_search(posts, tokens)
-    posts = posts.order_by("-created_at", "-pk")
-    page_obj = Paginator(posts, 10).get_page(request.GET.get("page"))
+    try:
+        posts = JobRequest.objects.select_related("author").annotate(comment_count=Count("comments"))
+        if district:
+            posts = posts.filter(district=district)
+        if category:
+            posts = posts.filter(category=category)
+        if situation == "ready":
+            posts = posts.filter(
+                situation__in=(JobRequest.Situation.LAYOFF, JobRequest.Situation.IMMEDIATE)
+            )
+        elif situation:
+            posts = posts.filter(situation=situation)
+        if posted:
+            posts = posts.filter(created_at__gte=timezone.now() - POSTED_WINDOWS[posted])
+        posts = apply_keyword_search(posts, tokens)
+        posts = posts.order_by("-created_at", "-pk")
+        page_obj = Paginator(posts, 10).get_page(request.GET.get("page"))
+        page_obj.object_list = list(page_obj.object_list)
+    except DatabaseError:
+        logger.warning("request_list: database unavailable")
+        page_obj = Paginator([], 10).get_page(1)
     params = request.GET.copy()
     params.pop("page", None)
     if search_q:
@@ -277,7 +297,7 @@ def request_detail(request, slug):
         if not request.user.is_authenticated:
             if _wants_json(request):
                 return _json({"ok": False, "error": "auth"}, status=401)
-            return redirect(f"/accounts/login/?next={post.get_absolute_url()}")
+            return redirect(f"{reverse('login')}?next={quote(post.get_absolute_url(), safe='/')}")
         form = _comment_form(request, request.POST)
         if form.is_valid():
             if not allow_rate(request, "comment"):
@@ -498,7 +518,7 @@ def comment_delete(request, pk):
     if not request.user.is_authenticated:
         if _wants_json(request):
             return _json({"ok": False, "error": "auth"}, status=401)
-        return redirect(f"{reverse('login')}?next={request.path}")
+        return redirect(f"{reverse('login')}?next={quote(request.path, safe='/')}")
     comment = get_object_or_404(Comment, pk=pk, author=request.user)
     back = comment.job_request.get_absolute_url()
     if request.method == "POST":

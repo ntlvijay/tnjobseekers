@@ -60,7 +60,7 @@
   </div>
   <div class="lo-filter-pills" role="group" aria-label="{% if ui_lang == 'ta' %}செய்திப் பிரிவு{% else %}News category{% endif %}">
     {% for slug, label_en, label_ta in news_categories %}
-    <button type="button" class="lo-pill-btn{% if forloop.first %} is-active{% endif %}" data-decoder-filter="{{ slug }}">
+    <button type="button" class="lo-pill-btn{% if forloop.first %} is-active{% endif %}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" data-decoder-filter="{{ slug }}">
       {% if ui_lang == "ta" %}{{ label_ta }}{% else %}{{ label_en }}{% endif %}
     </button>
     {% endfor %}
@@ -83,7 +83,7 @@
   </article>
   {% endfor %}
 </section>
-<p class="empty-state" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் செய்திகள் இல்லை.{% else %}No layoff news articles match that search.{% endif %}</p>
+<p class="empty-state" role="status" aria-live="polite" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் செய்திகள் இல்லை.{% else %}No layoff news articles match that search.{% endif %}</p>
 
 <section class="panel card lo-cta-strip">
   <div>

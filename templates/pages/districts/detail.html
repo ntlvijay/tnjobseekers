@@ -92,7 +92,7 @@
   </header>
   <div class="post-grid">
     {% for post in posts %}
-      {% include "partials/request_card.html" %}
+      {% include "partials/request_card.html" with card_heading="h3" %}
     {% empty %}
     <div class="empty-state">
       <p>{% if ui_lang == "ta" %}உங்கள் வேலைத் தேவையைப் பதிவிட்டுத் தொடங்குங்கள்.{% else %}Post your job request to start the conversation in {{ district.name_en }}.{% endif %}</p>
@@ -117,7 +117,7 @@
         <span class="lo-company-tag">{{ item.company }}</span>
         <span class="lo-news-cat">{{ item.cat }}</span>
       </div>
-      <h2><a href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">{{ item.title }}</a></h2>
+      <h3><a href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">{{ item.title }}</a></h3>
       <p class="lo-news-summary">{{ item.summary|truncatechars:125 }}</p>
       <footer class="lo-news-foot">
         <span class="lo-news-meta">{{ item.published_display }} · {{ item.read_mins }} {% if ui_lang == "ta" %}நிமிடம்{% else %}min{% endif %}</span>
@@ -144,7 +144,7 @@
         <span class="post-avatar" aria-hidden="true" style="--av: {{ story.avatar_hex }}">{{ story.initials }}</span>
         <div class="post-body">
           <div class="post-title-row">
-            <h2><a href="{{ story.get_absolute_url|localized:ui_lang }}">{{ story.public_title }}</a></h2>
+            <h3><a href="{{ story.get_absolute_url|localized:ui_lang }}">{{ story.public_title }}</a></h3>
             <span class="chip chip--story-{{ story.stage }}">{{ story.get_stage_display|in_lang:ui_lang }}</span>
           </div>
           <p class="post-excerpt">{{ story.public_body|truncatechars:140 }}</p>

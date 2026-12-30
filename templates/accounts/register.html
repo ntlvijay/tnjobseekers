@@ -23,7 +23,7 @@
     {% endif %}
     <form method="post" class="stack">
       {% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.GET.next }}">
+      <input type="hidden" name="next" value="{{ google_next_url }}">
       {% if form.non_field_errors %}
       <p role="alert">{{ form.non_field_errors }}</p>
       {% endif %}
@@ -50,7 +50,7 @@
       <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}கணக்கை உருவாக்குக{% else %}Create account{% endif %}</button>
       <p class="auth-switch">
         {% if ui_lang == "ta" %}ஏற்கெனவே கணக்கு உள்ளதா?{% else %}Already have an account?{% endif %}
-        <a href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">{% if ui_lang == "ta" %}உள்நுழைக{% else %}Log in{% endif %}</a>
+        <a href="{% url 'login' %}{% if google_next_url %}?next={{ google_next_url|urlencode }}{% endif %}">{% if ui_lang == "ta" %}உள்நுழைக{% else %}Log in{% endif %}</a>
       </p>
     </form>
   </div>

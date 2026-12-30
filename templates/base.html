@@ -61,15 +61,15 @@
         </div>
         <nav class="lang-switch" aria-label="{% if ui_lang == 'ta' %}மொழி{% else %}Language{% endif %}">
           {% if ui_lang == "en" %}
-          <span class="lang-current" aria-current="true">EN</span>
+          <span class="lang-current" aria-current="true" aria-label="English (current)">EN</span>
           {% else %}
-          <a href="{{ lang_en_url }}" hreflang="en-IN">EN</a>
+          <a href="{{ lang_en_url }}" hreflang="en-IN" aria-label="Switch to English">EN</a>
           {% endif %}
           <span aria-hidden="true">/</span>
           {% if ui_lang == "ta" %}
-          <span class="lang-current" aria-current="true">த</span>
+          <span class="lang-current" aria-current="true" aria-label="தமிழ் (தற்போதைய மொழி)">த</span>
           {% else %}
-          <a href="{{ lang_ta_url }}" hreflang="ta-IN">த</a>
+          <a href="{{ lang_ta_url }}" hreflang="ta-IN" aria-label="தமிழ் மொழிக்கு மாற்று (Switch to Tamil)">த</a>
           {% endif %}
         </nav>
         <a class="btn-primary header-post" href="{% lang_url 'seekers:create' %}">

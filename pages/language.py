@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
 
@@ -23,9 +25,19 @@ def phrase(en, ta):
 
 
 def safe_next(raw, request=None):
-    """Allow only a local path. Reject protocol-relative and backslash tricks."""
-    url = (raw or "").strip()
-    if not url.startswith("/") or url.startswith("//") or "\\" in url or url.startswith("/\\"):
+    """Allow only a local path. Reject protocol-relative, control-char, and backslash tricks."""
+    if not isinstance(raw, str):
+        return "/"
+    url = raw.strip()
+    if (
+        not url.startswith("/")
+        or url.startswith("//")
+        or "\\" in url
+        or any(ord(ch) < 32 or ord(ch) == 127 for ch in url)
+    ):
+        return "/"
+    parsed = urlsplit(url)
+    if parsed.scheme or parsed.netloc:
         return "/"
     allowed_hosts = {request.get_host()} if request is not None else None
     if not url_has_allowed_host_and_scheme(url, allowed_hosts=allowed_hosts, require_https=False):
@@ -54,6 +66,7 @@ class UiLanguageMiddleware:
                 chosen,
                 max_age=60 * 60 * 24 * 365,
                 samesite="Lax",
+                secure=request.is_secure(),
                 path="/",
             )
         return response

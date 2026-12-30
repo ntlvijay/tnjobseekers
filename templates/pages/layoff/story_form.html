@@ -28,7 +28,7 @@
 <div class="form-shell">
   <form method="post" class="info-card tool-form stack">
     {% csrf_token %}
-    {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% endif %}
+    {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% elif form.errors %}<p class="errorlist" role="alert">{% if ui_lang == "ta" %}கீழே சுட்டிக்காட்டப்பட்ட பிழைகளைச் சரிபார்த்து மீண்டும் பதிவிடுங்கள்.{% else %}Please fix the highlighted fields below and try again.{% endif %}</p>{% endif %}
 
     <div>
       <label class="field-label" for="id_title">{% if ui_lang == "ta" %}கதையின் தலைப்பு{% else %}Story headline{% endif %}</label>

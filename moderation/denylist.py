@@ -13,6 +13,7 @@ DENY_HOSTS = frozenset(
         "telegram.org",
         "bit.ly",
         "tinyurl.com",
+        "goo.gl",
         "goog.le",
     }
 )
@@ -61,7 +62,7 @@ _HOST_IN_TEXT = tuple(
     (
         host,
         re.compile(
-            rf"(?:^|[\s/\"'(\[<])(?:https?://)?(?:www\.)?{re.escape(host)}(?=[:/?#\s\"')\]>]|$)"
+            rf"(?:^|[\s/\"'(\[<])(?:https?://)?(?:[a-z0-9-]+\.)*{re.escape(host)}(?=[:/?#\s\"')\]>]|$)"
         ),
     )
     for host in sorted(DENY_HOSTS, key=len, reverse=True)

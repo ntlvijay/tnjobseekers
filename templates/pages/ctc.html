@@ -41,14 +41,14 @@
     <div class="tool-form-pair">
       <div>
         <label class="field-label" for="fixed">{% if ui_lang == "ta" %}நிலையான ஊதியம் (ஆண்டு, ₹){% else %}Fixed (annual, INR){% endif %}</label>
-        <input class="control" id="fixed" name="fixed" inputmode="decimal" value="{{ fixed_input }}">
+        <input class="control" id="fixed" name="fixed" inputmode="decimal" aria-describedby="ctc-split-help" value="{{ fixed_input }}">
       </div>
       <div>
         <label class="field-label" for="variable">{% if ui_lang == "ta" %}மாறும் ஊதியம் (ஆண்டு, ₹){% else %}Variable (annual, INR){% endif %}</label>
-        <input class="control" id="variable" name="variable" inputmode="decimal" value="{{ variable_input }}">
+        <input class="control" id="variable" name="variable" inputmode="decimal" aria-describedby="ctc-split-help" value="{{ variable_input }}">
       </div>
     </div>
-    <p class="help-text">{% if ui_lang == "ta" %}நிலையான + மாறும் ஊதியம் ஆண்டு CTC-க்குச் சமமாக இருக்க வேண்டும். காலியாக விட்டால் முழு CTC-யும் நிலையான ஊதியமாகக் கருதப்படும்.{% else %}Fixed plus variable should equal annual CTC. Leave both blank to treat the full CTC as fixed.{% endif %}</p>
+    <p class="help-text" id="ctc-split-help">{% if ui_lang == "ta" %}நிலையான + மாறும் ஊதியம் ஆண்டு CTC-க்குச் சமமாக இருக்க வேண்டும். காலியாக விட்டால் முழு CTC-யும் நிலையான ஊதியமாகக் கருதப்படும்.{% else %}Fixed plus variable should equal annual CTC. Leave both blank to treat the full CTC as fixed.{% endif %}</p>
     <div>
       <label class="field-label" for="pf">{% if ui_lang == "ta" %}PF பிடித்தம் % (விருப்பத்தேர்வு, இயல்பு 12%){% else %}PF % (optional, default 12){% endif %}</label>
       <input class="control" id="pf" name="pf" inputmode="decimal" value="{{ pf_input|default:'12' }}">
@@ -56,7 +56,7 @@
     <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}கணக்கிடுக{% else %}Estimate{% endif %}</button>
   </form>
 
-  <div class="tool-split-output" id="result">
+  <div class="tool-split-output" id="result" tabindex="-1" aria-live="polite">
   {% if error %}
   <p class="info-card result-card" role="alert">{{ error }}</p>
   {% endif %}

@@ -26,7 +26,7 @@
   <p class="info-card" style="margin: 0 0 1rem;"><strong>{% if comment %}{{ comment.public_body|truncatechars:160 }}{% else %}{{ post.public_title }}{% endif %}</strong></p>
   <form method="post" class="info-card tool-form stack" style="max-width: none; margin-top: 0;">
     {% csrf_token %}
-    {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% endif %}
+    {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% elif form.errors %}<p class="errorlist" role="alert">{% if ui_lang == "ta" %}கீழே உள்ள பிழையைச் சரிபார்த்து மீண்டும் அனுப்புங்கள்.{% else %}Please fix the highlighted fields below and try again.{% endif %}</p>{% endif %}
     <div>
       <label class="field-label" for="id_reason">{% if ui_lang == "ta" %}காரணம்{% else %}Reason{% endif %}</label>
       {{ form.reason }}

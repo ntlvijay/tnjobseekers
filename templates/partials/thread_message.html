@@ -9,8 +9,8 @@
     <div class="thread-actions">
       <div class="thread-reacts">
         {% for reaction in node.reactions %}
-        <button type="button" class="thread-react{% if reaction.mine %} is-on{% endif %}" data-emoji="{{ reaction.emoji }}" data-comment="{{ node.id }}" {% if not user.is_authenticated %}disabled{% endif %}>
-          <span>{{ reaction.emoji }}</span>
+        <button type="button" class="thread-react{% if reaction.mine %} is-on{% endif %}" data-emoji="{{ reaction.emoji }}" data-comment="{{ node.id }}" aria-pressed="{% if reaction.mine %}true{% else %}false{% endif %}" aria-label="{% if ui_lang == 'ta' %}{{ reaction.emoji }} எதிர்வினை{% if reaction.count %} ({{ reaction.count }}){% endif %}{% else %}React {{ reaction.emoji }}{% if reaction.count %} ({{ reaction.count }}){% endif %}{% endif %}" {% if not user.is_authenticated %}disabled{% endif %}>
+          <span aria-hidden="true">{{ reaction.emoji }}</span>
           <span class="thread-react-count"{% if not reaction.count %} hidden{% endif %}>{{ reaction.count }}</span>
         </button>
         {% endfor %}

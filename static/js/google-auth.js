@@ -162,6 +162,7 @@
 
   var tries = 0;
   function boot() {
+    if (!enableOneTap && !document.querySelector("[data-google-btn]")) return;
     if (initGoogle()) return;
     tries += 1;
     if (tries < 40) {

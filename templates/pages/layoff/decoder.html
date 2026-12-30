@@ -51,11 +51,11 @@
     >
   </div>
   <div class="lo-filter-pills" role="group" aria-label="{% if ui_lang == 'ta' %}பிரிவு{% else %}Category{% endif %}">
-    <button type="button" class="lo-pill-btn is-active" data-decoder-filter="all">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All{% endif %}</button>
-    <button type="button" class="lo-pill-btn" data-decoder-filter="meeting">{% if ui_lang == "ta" %}HR சந்திப்பு{% else %}HR Call{% endif %}</button>
-    <button type="button" class="lo-pill-btn" data-decoder-filter="pip">{% if ui_lang == "ta" %}PIP &amp; பெஞ்ச்{% else %}PIP &amp; Bench{% endif %}</button>
-    <button type="button" class="lo-pill-btn" data-decoder-filter="money">{% if ui_lang == "ta" %}பணம் &amp; கணக்கு{% else %}Money &amp; Dues{% endif %}</button>
-    <button type="button" class="lo-pill-btn" data-decoder-filter="exit">{% if ui_lang == "ta" %}வெளியேற்றக் கடிதம்{% else %}Exit Letter{% endif %}</button>
+    <button type="button" class="lo-pill-btn is-active" aria-pressed="true" data-decoder-filter="all">{% if ui_lang == "ta" %}அனைத்தும்{% else %}All{% endif %}</button>
+    <button type="button" class="lo-pill-btn" aria-pressed="false" data-decoder-filter="meeting">{% if ui_lang == "ta" %}HR சந்திப்பு{% else %}HR Call{% endif %}</button>
+    <button type="button" class="lo-pill-btn" aria-pressed="false" data-decoder-filter="pip">{% if ui_lang == "ta" %}PIP &amp; பெஞ்ச்{% else %}PIP &amp; Bench{% endif %}</button>
+    <button type="button" class="lo-pill-btn" aria-pressed="false" data-decoder-filter="money">{% if ui_lang == "ta" %}பணம் &amp; கணக்கு{% else %}Money &amp; Dues{% endif %}</button>
+    <button type="button" class="lo-pill-btn" aria-pressed="false" data-decoder-filter="exit">{% if ui_lang == "ta" %}வெளியேற்றக் கடிதம்{% else %}Exit Letter{% endif %}</button>
   </div>
 </div>
 
@@ -84,7 +84,7 @@
   </article>
   {% endfor %}
 </section>
-<p class="empty-state" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் வார்த்தை இல்லை.{% else %}No HR phrases match that search.{% endif %}</p>
+<p class="empty-state" role="status" aria-live="polite" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் வார்த்தை இல்லை.{% else %}No HR phrases match that search.{% endif %}</p>
 
 <!-- Copy-Paste Sample Emails -->
 <section class="panel" id="scripts" aria-labelledby="scripts-heading">

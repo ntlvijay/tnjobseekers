@@ -1,6 +1,6 @@
 from django.conf import settings
 
-from pages.language import current_lang
+from pages.language import current_lang, safe_next
 from pages.seo import (
     canonical_url,
     dumps_ld,
@@ -46,9 +46,14 @@ def site(request):
         and not path.startswith(("/admin/", "/health/", "/ping/", "/accounts/logout/"))
         and path not in {"/disclaimer/", "/privacy/"}
     )
-    google_next_url = (request.GET.get("next") or "").strip()
-    if not google_next_url and not path.startswith("/accounts/"):
-        google_next_url = request.get_full_path()
+    raw_next = (request.GET.get("next") or "").strip()
+    google_next_url = ""
+    if raw_next:
+        candidate = safe_next(raw_next, request)
+        if candidate != "/" and not candidate.startswith(("/accounts/", "/admin/")):
+            google_next_url = candidate
+    if not google_next_url and not path.startswith(("/accounts/", "/admin/")):
+        google_next_url = safe_next(request.get_full_path(), request)
     return {
         "ui_lang": lang,
         "google_client_id": google_client_id,

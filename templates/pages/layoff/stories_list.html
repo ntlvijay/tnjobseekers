@@ -136,7 +136,18 @@
     </article>
     {% empty %}
     <div class="empty-state" style="border: 0; border-radius: 0;">
-      <p>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் கதைகள் இல்லை. முதல் கதையை நீங்கள் பகிரலாம்.{% else %}No layoff stories match those filters yet. Share your story to help others.{% endif %}</p>
+      {% if search_q or selected_stage or selected_sector or selected_district %}
+      <p>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் கதைகள் இல்லை. வடிகட்டிகளை அழித்துப் பார்க்கலாம் அல்லது உங்கள் கதையைப் பகிரலாம்.{% else %}No layoff stories match those filters yet. Clear your filters or share your story to help others.{% endif %}</p>
+      <div class="empty-actions" style="margin-top: 0.85rem;">
+        <a class="btn-external" href="{% lang_url 'stories:list' %}">{% if ui_lang == "ta" %}வடிகட்டிகளை அழி{% else %}Clear filters{% endif %}</a>
+        <a class="btn-primary" href="{% lang_url 'stories:create' %}">{% if ui_lang == "ta" %}உங்கள் கதையைப் பகிர்{% else %}Share Your Story{% endif %}</a>
+      </div>
+      {% else %}
+      <p>{% if ui_lang == "ta" %}இன்னும் கதைகள் இல்லை. முதல் கதையை நீங்கள் பகிரலாம்.{% else %}No layoff stories yet. Share your story to help others.{% endif %}</p>
+      <div class="empty-actions" style="margin-top: 0.85rem;">
+        <a class="btn-primary" href="{% lang_url 'stories:create' %}">{% if ui_lang == "ta" %}உங்கள் கதையைப் பகிர்{% else %}Share Your Story{% endif %}</a>
+      </div>
+      {% endif %}
     </div>
     {% endfor %}
   </div>

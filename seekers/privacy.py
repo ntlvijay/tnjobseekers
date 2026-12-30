@@ -2,11 +2,12 @@
 
 import re
 
-# Indian mobile numbers, with optional +91 / 91 / 0 prefix and common separators.
+# Indian mobile numbers, with optional +91 / (+91) / 91 / 0 prefix and common separators.
+_SEP = r"[\s.\-\u2010-\u2015]"
 PHONE_RE = re.compile(
     r"(?<!\d)"
-    r"(?:(?:\+|00)?91[\s.\-]*|0)?"
-    r"[6-9](?:[\s.\-]*\d){9}"
+    rf"(?:(?:\(\s*(?:\+|00)?91\s*\)|(?:\+|00)?91){_SEP}*|0)?"
+    rf"[6-9](?:{_SEP}*\d){{9}}"
     r"(?!\d)"
 )
 REDACTED = "[phone hidden]"

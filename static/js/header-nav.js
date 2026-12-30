@@ -7,6 +7,7 @@
 
   function setHidden(el, hidden) {
     if (!el) return;
+    if (el.hidden === hidden && el.inert === hidden) return;
     el.hidden = hidden;
     el.inert = hidden;
     if (hidden) el.setAttribute("aria-hidden", "true");
@@ -40,7 +41,7 @@
     document.addEventListener("pointerdown", (event) => {
       if (!drawer.open || desktopQuery.matches) return;
       if (!drawer.contains(event.target)) drawer.open = false;
-    });
+    }, { passive: true });
   }
 
   if (desktopQuery.addEventListener) {

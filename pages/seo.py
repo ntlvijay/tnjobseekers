@@ -12,10 +12,13 @@ from pages.language import current_lang
 
 SITE_NAME = "வேலைPechu"
 SITE_NAME_EN = "Velaipechu"
-SITE_LASTMOD = "2026-12-25"
+SITE_LASTMOD = "2026-12-26"
 INDEX_DIRECTIVE = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
 NOINDEX_DIRECTIVE = "noindex, follow"
 CANONICAL_KEYS = ("district", "category", "situation", "page", "q")
+_VALID_DISTRICTS = frozenset(value for value, _label in District.choices)
+_VALID_CATEGORIES = frozenset(value for value, _label in Category.choices)
+_VALID_SITUATIONS = frozenset({"open", "immediate", "layoff", "notice", "fresher", "ready"})
 
 
 def origin(request):
@@ -55,15 +58,38 @@ def localize_path(path, lang):
     return f"{path}{joiner}lang=ta"
 
 
+def _normalized_page(raw):
+    text = (raw or "").strip()
+    if text.isascii() and text.isdigit():
+        num = int(text)
+        if num >= 2:
+            return str(num)
+    return ""
+
+
 def _query_pairs(request, lang):
     pairs = []
-    for key in CANONICAL_KEYS:
-        value = request.GET.get(key, "")
-        if not value:
-            continue
-        if key == "page" and value in {"", "1"}:
-            continue
-        pairs.append((key, value))
+    path = request.path
+    if path == "/requests/":
+        district = (request.GET.get("district") or "").strip()
+        if district in _VALID_DISTRICTS:
+            pairs.append(("district", district))
+        category = (request.GET.get("category") or "").strip()
+        if category in _VALID_CATEGORIES:
+            pairs.append(("category", category))
+        situation = (request.GET.get("situation") or "").strip()
+        if situation in _VALID_SITUATIONS:
+            pairs.append(("situation", situation))
+        page = _normalized_page(request.GET.get("page"))
+        if page:
+            pairs.append(("page", page))
+        query = (request.GET.get("q") or "").strip()
+        if query:
+            pairs.append(("q", query))
+    elif path == "/layoff/stories/":
+        page = _normalized_page(request.GET.get("page"))
+        if page:
+            pairs.append(("page", page))
     if lang == "ta":
         pairs.append(("lang", "ta"))
     return pairs
@@ -118,15 +144,22 @@ def robots_for_request(request):
     if path in {"/requests/new/", "/layoff/stories/new/", "/lang/", "/feed/"} or path.endswith("/edit/") or path.endswith("/delete/"):
         return NOINDEX_DIRECTIVE
     posted = request.GET.get("posted")
-    district = request.GET.get("district")
-    category = request.GET.get("category")
-    situation = request.GET.get("situation")
-    stage = request.GET.get("stage")
-    sector = request.GET.get("sector")
+    district = (request.GET.get("district") or "").strip()
+    category = (request.GET.get("category") or "").strip()
+    situation = (request.GET.get("situation") or "").strip()
+    stage = (request.GET.get("stage") or "").strip()
+    sector = (request.GET.get("sector") or "").strip()
     query = (request.GET.get("q") or "").strip()
     active_facets = sum(1 for val in (district, category, situation, stage, sector) if val)
     if posted or query or active_facets > 1:
         return NOINDEX_DIRECTIVE
+    if path == "/requests/":
+        if (
+            (district and district not in _VALID_DISTRICTS)
+            or (category and category not in _VALID_CATEGORIES)
+            or (situation and situation not in _VALID_SITUATIONS)
+        ):
+            return NOINDEX_DIRECTIVE
     if path == "/layoff/stories/" and active_facets >= 1:
         return NOINDEX_DIRECTIVE
     return INDEX_DIRECTIVE
@@ -136,17 +169,33 @@ def dumps_ld(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
+def graph_ld(*nodes):
+    """Wrap multiple Schema.org nodes into a clean @graph without duplicate inner @context."""
+    cleaned = []
+    for node in nodes:
+        if not node:
+            continue
+        item = dict(node)
+        item.pop("@context", None)
+        cleaned.append(item)
+    return {"@context": "https://schema.org", "@graph": cleaned}
+
+
 def website_graph(request):
     home = f"{origin(request)}/"
     logo = request.build_absolute_uri("/static/logo.png")
     return {
         "@context": "https://schema.org",
         "@type": "WebSite",
+        "@id": f"{home}#website",
         "name": SITE_NAME,
         "alternateName": [SITE_NAME_EN, "வேலைப்பேச்சு", "TN Job Search", "TN வேலை"],
         "url": home,
-        "inLanguage": ["en", "ta"],
-        "description": "Public job requests and discussion for people looking for work in Tamil Nadu. Not a placement agency.",
+        "inLanguage": ["en-IN", "ta-IN"],
+        "description": (
+            "Independent Tamil Nadu job request community, layoff support, district hiring guides, "
+            "and free salary, PF, and settlement calculators. Not a placement agency."
+        ),
         "potentialAction": {
             "@type": "SearchAction",
             "target": f"{origin(request)}/requests/?q={{search_term_string}}",
@@ -154,10 +203,16 @@ def website_graph(request):
         },
         "publisher": {
             "@type": "Organization",
+            "@id": f"{home}#organization",
             "name": SITE_NAME,
             "alternateName": SITE_NAME_EN,
             "url": home,
-            "logo": {"@type": "ImageObject", "url": logo},
+            "logo": {
+                "@type": "ImageObject",
+                "url": logo,
+                "width": 512,
+                "height": 512,
+            },
             "areaServed": {"@type": "AdministrativeArea", "name": "Tamil Nadu, India"},
         },
     }
@@ -181,37 +236,53 @@ def faq_ld(pairs):
 
 def tool_ld(request, name, description, category="UtilitiesApplication"):
     """Build WebApplication schema for free calculators and checkers."""
+    lang = current_lang(request)
+    home = f"{origin(request)}/"
     return {
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": name,
         "description": description,
-        "url": request.build_absolute_uri(request.path),
+        "url": canonical_url(request),
         "applicationCategory": category,
         "operatingSystem": "Any",
         "isAccessibleForFree": True,
-        "inLanguage": ["en", "ta"],
+        "inLanguage": "ta-IN" if lang == "ta" else "en-IN",
+        "areaServed": {"@type": "Country", "name": "India"},
+        "provider": {
+            "@type": "Organization",
+            "@id": f"{home}#organization",
+            "name": SITE_NAME,
+            "url": home,
+        },
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
     }
 
 
 def breadcrumb_ld(request, crumbs):
+    lang = current_lang(request)
+    site_root = origin(request)
     items = []
     for index, crumb in enumerate(crumbs, start=1):
+        item_url = crumb["url"]
+        if lang == "ta" and isinstance(item_url, str) and item_url.startswith(site_root):
+            item_url = localize_path(item_url, "ta")
         items.append(
             {
                 "@type": "ListItem",
                 "position": index,
                 "name": crumb["name"],
-                "item": crumb["url"],
+                "item": item_url,
             }
         )
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
 
 
 def discussion_ld(request, post, comment_count=0):
+    lang = current_lang(request)
     text = " ".join(post.public_description.split())
-    url = request.build_absolute_uri(post.get_absolute_url())
+    url = request.build_absolute_uri(localize_path(post.get_absolute_url(), lang))
+    home = f"{origin(request)}/"
     return {
         "@context": "https://schema.org",
         "@type": "DiscussionForumPosting",
@@ -227,32 +298,86 @@ def discussion_ld(request, post, comment_count=0):
             "name": f"{choice_label(post.get_district_display(), 'en')}, Tamil Nadu",
         },
         "commentCount": comment_count,
-        "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{origin(request)}/"},
-        "inLanguage": ["en", "ta"],
+        "interactionStatistic": {
+            "@type": "InteractionCounter",
+            "interactionType": "https://schema.org/CommentAction",
+            "userInteractionCount": comment_count,
+        },
+        "isPartOf": {"@type": "WebSite", "@id": f"{home}#website", "name": SITE_NAME, "url": home},
+        "inLanguage": "ta-IN" if lang == "ta" else "en-IN",
     }
 
 
 def sitemap_pairs(request):
     """Yield dicts with loc, lastmod, and hreflang cluster for each indexable URL."""
     from django.urls import reverse
+    from pages.districts_data import DISTRICT_LASTMOD
+    from pages.guides import GUIDES
+    from pages.layoff_data import LAYOFF_GUIDES, LAYOFF_LASTMOD
+    from pages.layoff_news_data import LAYOFF_NEWS
     from seekers.models import JobRequest, LayoffStory
 
-    static_names = [
-        "home",
-        "pages:ctc",
-        "pages:resume",
-        "pages:district-index",
-        "pages:layoff-hub",
-        "pages:layoff-news-index",
-        "pages:layoff-tracker",
-        "stories:list",
-        "pages:layoff-settlement",
-        "pages:layoff-pf-calc",
-        "pages:layoff-notice-buyout",
-        "pages:layoff-scam-check",
-        "pages:layoff-decoder",
-        "pages:guide-index",
-        "seekers:list",
+    latest_news_date = max(
+        (item.get("lastmod") or item.get("published", SITE_LASTMOD) for item in LAYOFF_NEWS),
+        default=SITE_LASTMOD,
+    )
+    latest_guide_date = max(
+        (g.get("lastmod", SITE_LASTMOD) for g in GUIDES),
+        default=SITE_LASTMOD,
+    )
+    layoff_section_lastmod = max(LAYOFF_LASTMOD, latest_news_date)
+
+    story_rows = []
+    latest_story_date = SITE_LASTMOD
+    try:
+        for story in LayoffStory.objects.order_by("-updated_at").only("slug", "updated_at"):
+            d = story.updated_at.date().isoformat()
+            if d > latest_story_date:
+                latest_story_date = d
+            story_rows.append(
+                (request.build_absolute_uri(story.get_absolute_url()), d, True)
+            )
+    except Exception:
+        logging.getLogger(__name__).exception("sitemap skipped layoff stories")
+
+    post_rows = []
+    latest_post_date = SITE_LASTMOD
+    try:
+        for post in JobRequest.objects.order_by("-updated_at").only("slug", "updated_at"):
+            d = post.updated_at.date().isoformat()
+            if d > latest_post_date:
+                latest_post_date = d
+            post_rows.append(
+                (request.build_absolute_uri(post.get_absolute_url()), d, True)
+            )
+    except Exception:
+        logging.getLogger(__name__).exception("sitemap skipped job requests")
+
+    home_lastmod = max(
+        SITE_LASTMOD,
+        DISTRICT_LASTMOD,
+        layoff_section_lastmod,
+        latest_guide_date,
+        latest_story_date,
+        latest_post_date,
+    )
+
+    static_rows = [
+        ("home", home_lastmod),
+        ("pages:ctc", SITE_LASTMOD),
+        ("pages:resume", SITE_LASTMOD),
+        ("pages:district-index", DISTRICT_LASTMOD),
+        ("pages:layoff-hub", layoff_section_lastmod),
+        ("pages:layoff-news-index", latest_news_date),
+        ("pages:layoff-tracker", layoff_section_lastmod),
+        ("stories:list", latest_story_date),
+        ("pages:layoff-settlement", LAYOFF_LASTMOD),
+        ("pages:layoff-pf-calc", LAYOFF_LASTMOD),
+        ("pages:layoff-notice-buyout", LAYOFF_LASTMOD),
+        ("pages:layoff-scam-check", LAYOFF_LASTMOD),
+        ("pages:layoff-decoder", LAYOFF_LASTMOD),
+        ("pages:guide-index", latest_guide_date),
+        ("seekers:list", latest_post_date),
     ]
     # Utility & legal pages stay crawlable (with hreflang alternates) without doubling crawl budget.
     single_locale_names = [
@@ -261,17 +386,12 @@ def sitemap_pairs(request):
         "pages:privacy",
     ]
     rows = []
-    for name in static_names:
+    for name, lastmod in static_rows:
         path = reverse(name)
-        rows.append((request.build_absolute_uri(path), SITE_LASTMOD, True))
+        rows.append((request.build_absolute_uri(path), lastmod, True))
     for name in single_locale_names:
         path = reverse(name)
         rows.append((request.build_absolute_uri(path), SITE_LASTMOD, False))
-
-    from pages.districts_data import DISTRICT_LASTMOD
-    from pages.guides import GUIDES
-    from pages.layoff_data import LAYOFF_GUIDES
-    from pages.layoff_news_data import LAYOFF_NEWS
 
     for value, _label in District.choices:
         path = reverse("pages:district-detail", kwargs={"district": value})
@@ -281,32 +401,18 @@ def sitemap_pairs(request):
         rows.append((request.build_absolute_uri(path), guide.get("lastmod", SITE_LASTMOD), True))
     for guide in LAYOFF_GUIDES:
         path = reverse("pages:layoff-guide-detail", kwargs={"slug": guide["slug"]})
-        rows.append((request.build_absolute_uri(path), guide.get("lastmod", SITE_LASTMOD), True))
+        rows.append((request.build_absolute_uri(path), guide.get("lastmod", LAYOFF_LASTMOD), True))
     for item in LAYOFF_NEWS:
         path = reverse("pages:layoff-news-detail", kwargs={"slug": item["slug"]})
-        rows.append((request.build_absolute_uri(path), item.get("published", SITE_LASTMOD), True))
-    try:
-        for story in LayoffStory.objects.order_by("-updated_at").only("slug", "updated_at"):
-            rows.append(
-                (
-                    request.build_absolute_uri(story.get_absolute_url()),
-                    story.updated_at.date().isoformat(),
-                    True,
-                )
+        rows.append(
+            (
+                request.build_absolute_uri(path),
+                item.get("lastmod") or item.get("published", SITE_LASTMOD),
+                True,
             )
-    except Exception:
-        logging.getLogger(__name__).exception("sitemap skipped layoff stories")
-    try:
-        for post in JobRequest.objects.order_by("-updated_at").only("slug", "updated_at"):
-            rows.append(
-                (
-                    request.build_absolute_uri(post.get_absolute_url()),
-                    post.updated_at.date().isoformat(),
-                    True,
-                )
-            )
-    except Exception:
-        logging.getLogger(__name__).exception("sitemap skipped job requests")
+        )
+    rows.extend(story_rows)
+    rows.extend(post_rows)
 
     entries = []
     for loc, lastmod, include_ta in rows:

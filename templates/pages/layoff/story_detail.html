@@ -67,8 +67,8 @@
       <form method="post" action="{% url 'stories:react' story.slug %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}">
         {% csrf_token %}
         <input type="hidden" name="emoji" value="{{ r.emoji }}">
-        <button type="submit" class="story-react-btn{% if r.mine %} is-on{% endif %}">
-          <span>{{ r.emoji }}</span>
+        <button type="submit" class="story-react-btn{% if r.mine %} is-on{% endif %}" aria-pressed="{% if r.mine %}true{% else %}false{% endif %}">
+          <span aria-hidden="true">{{ r.emoji }}</span>
           <span>{% if ui_lang == "ta" %}{{ r.label_ta }}{% else %}{{ r.label_en }}{% endif %}</span>
           {% if r.count %}<strong class="story-react-num">{{ r.count }}</strong>{% endif %}
         </button>
@@ -199,7 +199,7 @@
       <span class="post-avatar" aria-hidden="true" style="--av: {{ item.avatar_hex }}">{{ item.initials }}</span>
       <div class="post-body">
         <div class="post-title-row">
-          <h2><a href="{{ item.get_absolute_url|localized:ui_lang }}">{{ item.public_title }}</a></h2>
+          <h3><a href="{{ item.get_absolute_url|localized:ui_lang }}">{{ item.public_title }}</a></h3>
         </div>
         <p class="post-excerpt">{{ item.public_body|truncatechars:120 }}</p>
         <div class="post-meta-bar">

@@ -210,8 +210,11 @@ a:hover {
   z-index: 60;
 }
 
-.skip:focus {
+.skip:focus,
+.skip:focus-visible {
   top: 0.5rem;
+  outline: 2px solid var(--emerald);
+  outline-offset: 2px;
 }
 
 .visually-hidden {
@@ -286,6 +289,7 @@ a:hover {
   align-items: center;
   flex: none;
   gap: 0.5rem;
+  min-height: 44px;
   text-decoration: none;
   color: var(--hero-ink);
 }
@@ -456,9 +460,9 @@ a.brand:hover .brand-ta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  min-width: 38px;
-  min-height: 38px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   border: 1px solid var(--hero-line-strong);
   border-radius: 0.55rem;
@@ -1758,10 +1762,10 @@ textarea.control:hover {
 select.control:focus,
 input.control:focus,
 textarea.control:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--accent);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
 }
 
 .btn-primary,
@@ -2259,7 +2263,8 @@ textarea.control:focus {
   gap: 0.35rem 0.55rem;
 }
 
-.post-card h2 {
+.post-card h2,
+.post-card h3 {
   margin: 0;
   font-size: 1.08rem;
   font-weight: 800;
@@ -2267,12 +2272,14 @@ textarea.control:focus {
   letter-spacing: -0.02em;
 }
 
-.post-card h2 a {
+.post-card h2 a,
+.post-card h3 a {
   text-decoration: none;
   color: var(--ink);
 }
 
-.post-card h2 a:hover {
+.post-card h2 a:hover,
+.post-card h3 a:hover {
   color: var(--accent);
 }
 
@@ -2403,9 +2410,9 @@ textarea.control:focus {
     flex-direction: row;
     justify-self: start;
     align-self: start;
-    min-width: 0;
-    min-height: 32px;
-    padding: 0.25rem 0.65rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.35rem 0.78rem;
     gap: 0.35rem;
     border-radius: 999px;
   }
@@ -3113,13 +3120,13 @@ textarea.control:focus {
   color: var(--ink-soft);
 }
 
-.info-card a {
+.info-card a:not(.btn-primary):not(.btn-external):not(.link-pill):not(.district-pill):not(.section-link) {
   color: var(--accent);
   font-weight: 700;
   text-decoration: none;
 }
 
-.info-card a:hover {
+.info-card a:not(.btn-primary):not(.btn-external):not(.link-pill):not(.district-pill):not(.section-link):hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -3839,10 +3846,61 @@ html[lang="ta"] .auth-card .field-label {
 }
 
 @media (max-width: 767px) {
+  .ticker {
+    min-height: 44px;
+  }
+
   .ticker-more {
-    max-width: 8rem;
-    padding-inline: 0.6rem;
-    font-size: 0.74rem;
+    max-width: 8.2rem;
+    min-height: 44px;
+    padding-inline: 0.65rem;
+    font-size: 0.75rem;
+  }
+
+  .lang-switch a,
+  .lang-switch .lang-current {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.45rem;
+  }
+
+  .share-btn,
+  .district-pill,
+  .link-pill,
+  .pager a,
+  .pager span,
+  .hero-districts a,
+  .vp-back-link,
+  .section-link,
+  .rail-head a,
+  .thread-react,
+  .thread-reply-btn,
+  .thread-delete,
+  .thread-report,
+  .thread-reply-cancel,
+  .auth-switch a,
+  .disclaimer-more a {
+    min-height: 44px;
+  }
+
+  .thread-react {
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .auth-switch a,
+  .disclaimer-more a,
+  .rail-head a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .footer-links {
+    gap: 0.05rem;
+  }
+
+  .footer-links a {
+    min-height: 44px;
   }
 }
 
@@ -3860,12 +3918,6 @@ html[lang="ta"] .auth-card .field-label {
 
   .brand-ta {
     font-size: 1.04rem;
-  }
-
-  .lang-switch a,
-  .lang-switch .lang-current {
-    min-width: 1.75rem;
-    padding: 0 0.38rem;
   }
 
   .vp-hero {
@@ -3889,8 +3941,8 @@ html[lang="ta"] .auth-card .field-label {
 
   .btn-hero-primary,
   .btn-hero-ghost {
-    min-height: 42px;
-    padding: 0.5rem 0.95rem;
+    min-height: 44px;
+    padding: 0.52rem 0.95rem;
     font-size: 0.88rem;
   }
 

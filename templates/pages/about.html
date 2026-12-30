@@ -76,7 +76,7 @@
         <h2 id="write-to-us-title">{% if ui_lang == "ta" %}எங்களுக்கு எழுதுங்கள்{% else %}Contact Us{% endif %}</h2>
         <p class="section-note">{% if ui_lang == "ta" %}பரிந்துரை, திருத்தம் அல்லது புகார் உள்ளதா? தனிப்பட்ட செய்தியாக அனுப்புங்கள் — எங்கள் குழு மட்டுமே இதைப் பார்க்கும்.{% else %}Have a suggestion, correction, or issue to report? Send us a private note — only our team reads it.{% endif %}</p>
       </div>
-      {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% endif %}
+      {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% elif form.errors %}<p class="errorlist" role="alert">{% if ui_lang == "ta" %}கீழே சுட்டிக்காட்டப்பட்ட பிழைகளைச் சரிபார்த்து மீண்டும் அனுப்புங்கள்.{% else %}Please fix the highlighted fields below and try again.{% endif %}</p>{% endif %}
       <div>
         <label class="field-label" for="id_name">{% if ui_lang == "ta" %}பெயர்{% else %}Name{% endif %}</label>
         {{ form.name }}

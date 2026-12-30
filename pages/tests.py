@@ -771,6 +771,16 @@ class GoogleAuthAndRealisticSeedTests(TestCase):
 
 
 class KeepaliveAndDbOutageTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+
+    def tearDown(self):
+        from django.core.cache import cache
+
+        cache.clear()
+
     def test_ping_is_zero_db_no_store_noindex_and_disallowed_in_robots(self):
         with self.assertNumQueries(0):
             res = self.client.get(reverse("ping"))

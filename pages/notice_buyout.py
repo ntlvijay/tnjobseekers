@@ -25,7 +25,15 @@ def estimate_notice_buyout(
     calc_basis: str = "basic",
     divisor: int = 30,
 ) -> dict:
-    if monthly_gross <= 0 or monthly_gross > Decimal("10000000"):
+    for val, code in (
+        (monthly_gross, "gross"),
+        (monthly_basic, "basic"),
+        (contract_days, "contract_days"),
+        (served_days, "served_days"),
+    ):
+        if val is not None and not val.is_finite():
+            raise ValueError(code)
+    if monthly_gross is None or monthly_gross <= 0 or monthly_gross > Decimal("10000000"):
         raise ValueError("gross")
     used_basic_guess = monthly_basic is None
     if monthly_basic is None:

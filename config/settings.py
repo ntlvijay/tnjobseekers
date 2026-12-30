@@ -8,6 +8,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("image/svg+xml", ".svg")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -91,8 +92,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "django.middleware.gzip.GZipMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.middleware.gzip.GZipMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "pages.language.UiLanguageMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -172,6 +173,9 @@ else:
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
             "LOCATION": "tnjobseekers",
             "TIMEOUT": 300,
+            "OPTIONS": {
+                "MAX_ENTRIES": 2000,
+            },
         }
     }
     if not DEBUG:
