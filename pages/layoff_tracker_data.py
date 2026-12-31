@@ -238,7 +238,7 @@ _DISTRICT_NEWS_MAP = {
     ),
     "krishnagiri": (
         "coimbatore-hosur-auto-ev-manufacturing-shift",
-        "ola-edtech-byjus-startup-layoff-lessons",
+        "india-startup-layoffs-2026-recap-ai-restructuring",
         "india-final-settlement-2-day-rule-gratuity-news",
     ),
     "madurai": (
@@ -268,7 +268,7 @@ _DISTRICT_NEWS_MAP = {
     ),
     "vellore": (
         "chennai-omr-siruseri-it-park-layoff-hiring-shift",
-        "infosys-pip-freshers-appraisal-layoff-news",
+        "india-startup-layoffs-2026-recap-ai-restructuring",
         "india-final-settlement-2-day-rule-gratuity-news",
     ),
     "tirunelveli": (

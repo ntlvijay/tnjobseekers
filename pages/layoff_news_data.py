@@ -46,6 +46,107 @@ def format_news_date(iso_date: str, lang: str = "en") -> str:
 
 LAYOFF_NEWS = (
     {
+        "slug": "india-startup-layoffs-2026-recap-ai-restructuring",
+        "category": "tech-startups",
+        "cat_en": "Tech & Startups",
+        "cat_ta": "டெக் & ஸ்டார்ட்அப்",
+        "company": "India Startups · 2026 Recap",
+        "dateline_en": "Bengaluru / Chennai",
+        "dateline_ta": "பெங்களூரு / சென்னை",
+        "published": "2026-12-31",
+        "read_mins": 5,
+        "title_en": "2026 India startup layoffs recap: Nearly 6,400 roles cut across 49 startups as AI reshapes hiring",
+        "title_ta": "2026 இந்திய ஸ்டார்ட்அப் பணிநீக்க அறிக்கை: 49 நிறுவனங்களில் 6,400 பணியிழப்பு — AI மாற்றம் என்ன சொல்கிறது?",
+        "summary_en": "Indian startups cut nearly 6,400 jobs across 49 companies in 2026, down from ~9,000 in 2025, as restructuring shifted from cash crunches to AI automation.",
+        "summary_ta": "2026-இல் 49 இந்திய ஸ்டார்ட்அப்களில் சுமார் 6,400 பணியிடங்கள் குறைக்கப்பட்டன; நிதிப் பற்றாக்குறையை விட AI ஆட்டோமேஷன் மற்றும் மறுசீரமைப்பே முக்கியக் காரணமாக மாறியுள்ளது.",
+        "takeaway_en": "Fewer total cuts do not mean easier hiring: entry-level tech hiring fell 15–20% and mid-level staff (4–10 yrs) faced the sharpest squeeze, so protect your dues and focus on hands-on skills.",
+        "takeaway_ta": "மொத்தப் பணிநீக்க எண்ணிக்கை குறைந்தாலும் வேலை வாய்ப்பு எளிதாகவில்லை — புதிய பட்டதாரி ஆளெடுப்பு 15–20% குறைந்துள்ளது; 4–10 ஆண்டு அனுபவமுள்ளவர்களும் சவாலைச் சந்தித்ததால் ஆவணப் பாதுகாப்பும் நேரடி திறன் மேம்பாடும் அவசியம்.",
+        "sections": (
+            {
+                "h_en": "The 2026 numbers: Fewer raw cuts than 2025, but a deeper structural shift",
+                "h_ta": "2026 புள்ளிவிவரம்: 2025-ஐ விட எண்ணிக்கை குறைவு, ஆனால் மாற்றம் ஆழமானது",
+                "p_en": (
+                    "According to year-end data compiled by executive search firm Longhouse and reported by The Economic Times, Indian startups cut nearly 6,400 roles across 49 companies during 2026 — lower than the roughly 9,000 layoffs across 40+ startups recorded in 2025.\n\n"
+                    "The bigger story, however, is why the cuts happened. Earlier waves were largely forced by funding freezes, cash crunches, and sudden regulatory shocks. Throughout 2026, startup restructuring — including efficiency and AI-linked trims reported at companies such as Livspace, Flipkart, Swiggy Instamart, GoKwik, and Acko — reflected permanent operating-model changes rather than temporary fundraising pauses."
+                ),
+                "p_ta": (
+                    "திறன் ஆலோசனை நிறுவனமான Longhouse தொகுத்து The Economic Times வெளியிட்ட ஆண்டு இறுதித் தகவலின்படி, 2026-இல் 49 இந்திய ஸ்டார்ட்அப் நிறுவனங்களில் சுமார் 6,400 பணியிடங்கள் குறைக்கப்பட்டன. இது 2025-இல் 40-க்கும் மேற்பட்ட ஸ்டார்ட்அப்களில் நடந்த சுமார் 9,000 பணிநீக்கங்களை விட எண்ணிக்கையில் குறைவானது.\n\n"
+                    "ஆனால் இந்த ஆண்டு பணிநீக்கத்திற்கான காரணம் மாறிவிட்டது. முன்பு முதலீட்டுப் பற்றாக்குறை மற்றும் நிதி நெருக்கடியே முக்கியக் காரணமாக இருந்தது. 2026-இல் Livspace, Flipkart, Swiggy Instamart, GoKwik, Acko போன்ற நிறுவனங்களில் பதிவான ஆள்குறைப்புகள் தற்காலிக நிதித் தடையால் அல்லாமல், AI ஆட்டோமேஷன் மற்றும் நிரந்தரச் செயல்பாட்டு மாற்றங்களால் நடந்தன."
+                ),
+            },
+            {
+                "h_en": "Fresher hiring down 15–20% and mid-level squeeze (4–10 years)",
+                "h_ta": "புதிய பட்டதாரி ஆளெடுப்பு 15–20% சரிவு & 4–10 ஆண்டு அனுபவத்தினருக்கு அழுத்தம்",
+                "p_en": (
+                    "Staffing data from the same review highlights two clear pressure points for Tamil Nadu graduates and Bengaluru/Chennai tech workers. First, entry-level technology hiring dropped by roughly 15% to 20% compared to 2025 as routine coding, manual QA testing, basic data reporting, and L1 support workflows were increasingly automated.\n\n"
+                    "Second, mid-level professionals with 4 to 10 years of experience bore a major share of restructuring where layers of middle management or non-hands-on coordination shrank. At the same time, active demand stayed strong for applied AI workflows, cloud engineering, data infrastructure, cybersecurity, and hands-on product roles across Bengaluru, Chennai GCCs, and Coimbatore."
+                ),
+                "p_ta": (
+                    "தமிழ்நாடு பட்டதாரிகள் மற்றும் சென்னை, பெங்களூரு தொழில்நுட்ப ஊழியர்களுக்கு இரண்டு முக்கிய அழுத்தங்கள் இந்த ஆய்வில் தெளிவாகத் தெரிகின்றன. முதலாவதாக, வழக்கமான கோடிங், மேனுவல் டெஸ்டிங், அடிப்படை டேட்டா அறிக்கை மற்றும் L1 சப்போர்ட் பணிகளை AI எளிதாக்கியதால், 2025-ஐ விட 2026-இல் புதிய பட்டதாரி (Fresher) டெக் ஆளெடுப்பு சுமார் 15% முதல் 20% வரை குறைந்துள்ளது.\n\n"
+                    "இரண்டாவதாக, நேரடி தொழில்நுட்பம் அல்லாத ஒருங்கிணைப்பு மற்றும் நடுத்தர மேலாண்மை அடுக்குகள் சுருங்கியதால் 4 முதல் 10 ஆண்டு அனுபவம் உள்ள ஊழியர்கள் அதிகம் பாதிக்கப்பட்டனர். அதே நேரத்தில் Applied AI, கிளவுட், டேட்டா கட்டமைப்பு, சைபர் செக்யூரிட்டி மற்றும் நேரடி தயாரிப்புப் பணிகளுக்கு பெங்களூரு, சென்னை GCC மற்றும் கோவையில் தேவை தொடர்ந்து வலுவாக உள்ளது."
+                ),
+            },
+            {
+                "h_en": "Protecting your settlement, PF, and safety if your startup restructures",
+                "h_ta": "ஸ்டார்ட்அப் மறுசீரமைப்பில் உங்கள் செட்டில்மென்ட், PF மற்றும் பாதுகாப்பை உறுதி செய்வது எப்படி",
+                "p_en": (
+                    "Startup exits move fast — sometimes with same-day laptop revocation. Before signing any mutual separation letter, ask politely for 48 hours to review the written breakup. Under India's enforced Four Labour Codes, pending earned wages are due within 2 working days (Code on Wages Section 17(2)), gratuity is due within 30 days (Code on Social Security Section 56(3)–(4), including 1-year pro-rata gratuity for fixed-term staff under Section 53), and CBIC Circular No. 178/10/2022-GST confirms no 18% GST applies to employee notice buyouts.\n\n"
+                    "On PF, check your Date of Exit and KYC on the official EPFO portal — under EPF Scheme, 2026 you can claim up to 75% via Form 31 after 1 month unemployed (keeping 25% minimum balance), and remember Section 192A TDS is 10% with PAN or 20% without PAN if combined continuous service is under 5 years and withdrawal exceeds ₹50,000. Always verify recruiters independently and never pay upfront registration or resume fees."
+                ),
+                "p_ta": (
+                    "ஸ்டார்ட்அப் பணிநீக்கங்கள் மிக வேகமாக — சில சமயம் அன்றே லேப்டாப் அணுகலை நிறுத்தி — நடக்கும். எந்தவொரு பிரிவு ஒப்பந்தத்திலும் கையெழுத்திடும் முன் படிக்க 48 மணி நேரம் கேளுங்கள். அமலான 4 தொழிலாளர் சட்டத் தொகுப்புகளின்படி, உழைத்த இறுதி சம்பளம் 2 வேலை நாட்களிலும் (ஊதியச் சட்டம் பிரிவு 17(2)), கிராஜுவிட்டி 30 நாட்களிலும் (சமூகப் பாதுகாப்புச் சட்டம் பிரிவு 56(3)–(4); Fixed-term ஊழியருக்கு 1 ஆண்டு விகிதாச்சாரக் கிராஜுவிட்டி பிரிவு 53) வழங்கப்பட வேண்டும்; CBIC சுற்றறிக்கை 178/10/2022-GST படி நோட்டீஸ் பைஅவுட்டிற்கு 18% GST இல்லை.\n\n"
+                    "PF-க்கு அதிகாரப்பூர்வ EPFO தளத்தில் Date of Exit மற்றும் KYC-ஐச் சரிபாருங்கள் — EPF Scheme, 2026 படி 1 மாதம் வேலையின்றி இருந்தால் Form 31 மூலம் 75% முன்பணம் எடுக்கலாம் (25% குறைந்தபட்ச இருப்பு). மொத்த தொடர் சேவை 5 ஆண்டுகளுக்குள் இருந்து ₹50,000-க்கு மேல் எடுத்தால் பிரிவு 192A TDS (PAN உடன் 10% / PAN இன்றி 20%) பொருந்தும். அவசரத்தில் கட்டணம் கேட்கும் போலி வேலை முகவர்களிடம் ஏமாற வேண்டாம்."
+                ),
+            },
+        ),
+        "checklist_en": (
+            "Check your notice pay, unused leave cash, and gratuity in our Final Settlement Calculator before signing any startup release letter.",
+            "Estimate Form 31 (75%) vs Form 19 payout and Section 192A TDS using our free PF Withdrawal Calculator before touching your UAN balance.",
+            "Ask HR 15 days before your Last Working Day about converting corporate family health insurance into an individual plan.",
+            "Screen sudden WhatsApp or Gmail 'urgent startup hiring' offers with our Fake Job / HR Check tool before sharing documents.",
+        ),
+        "checklist_ta": (
+            "ஸ்டார்ட்அப் பிரிவுக் கடிதத்தில் கையெழுத்திடும் முன் எங்கள் செட்டில்மென்ட் கணக்கீட்டுக் கருவியில் நோட்டீஸ் சம்பளம், விடுப்புப் பணம் மற்றும் கிராஜுவிட்டியைச் சரிபாருங்கள்.",
+            "PF எடுப்பதற்கு முன் எங்கள் இலவச PF & TDS கணக்கீட்டுக் கருவியில் Form 31 (75%) vs Form 19 தொகை மற்றும் வரி விவரத்தைப் பாருங்கள்.",
+            "கடைசி வேலை நாளுக்கு 15 நாட்கள் முன்பே அலுவலக குடும்ப மருத்துவக் காப்பீட்டை தனி பாலிசியாக மாற்ற HR-இடம் மெயிலில் கேளுங்கள்.",
+            "WhatsApp அல்லது Gmail-இல் வரும் திடீர் வேலை அழைப்புகளை ஆவணங்கள் அனுப்பும் முன் எங்கள் போலி HR சோதனைக் கருவியில் சரிபாருங்கள்.",
+        ),
+        "sources": (
+            {
+                "name_en": "The Economic Times — Startups & Tech Layoffs Coverage",
+                "name_ta": "The Economic Times — ஸ்டார்ட்அப் & டெக் பணிநீக்கச் செய்திகள்",
+                "note_en": "Reporting on 2026 Indian startup layoffs (Longhouse data: ~6,400 roles across 49 startups vs ~9,000 in 2025) and AI-led restructuring.",
+                "note_ta": "2026 இந்திய ஸ்டார்ட்அப் பணிநீக்கங்கள் (Longhouse தகவல்: 49 நிறுவனங்களில் ~6,400 பணிகள்) மற்றும் AI மறுசீரமைப்பு குறித்த செய்திகள்.",
+                "url": "https://economictimes.indiatimes.com/tech/startups",
+                "official": False,
+            },
+            {
+                "name_en": "Financial Express — Startups & Digital Economy",
+                "name_ta": "Financial Express — ஸ்டார்ட்அப் & டிஜிட்டல் பொருளாதாரம்",
+                "note_en": "Coverage of Indian consumer-tech restructuring, fresher hiring trends, and specialized AI/cloud hiring.",
+                "note_ta": "இந்திய டெக் ஸ்டார்ட்அப் மறுசீரமைப்பு, புதிய பட்டதாரி ஆளெடுப்புப் போக்கு மற்றும் AI/கிளவுட் தேவைகள் குறித்த செய்திகள்.",
+                "url": "https://www.financialexpress.com/business/start-ups/",
+                "official": False,
+            },
+            {
+                "name_en": "Ministry of Labour & Employment, Govt. of India",
+                "name_ta": "இந்திய அரசு — தொழிலாளர் நல அமைச்சகம்",
+                "note_en": "Official statutory portal for India's Four Labour Codes, 2-day final wage timeline, and gratuity rules.",
+                "note_ta": "இந்தியாவின் 4 தொழிலாளர் சட்டத் தொகுப்புகள், 2 நாள் ஊதிய விதி மற்றும் கிராஜுவிட்டி விதிகளுக்கான அதிகாரப்பூர்வ தளம்.",
+                "url": "https://www.labour.gov.in/",
+                "official": True,
+            },
+            {
+                "name_en": "EPFO Official Portal — Member Services & Circulars",
+                "name_ta": "EPFO அதிகாரப்பூர்வ தளம் — உறுப்பினர் சேவைகள் & சுற்றறிக்கைகள்",
+                "note_en": "Official guidance on EPF Scheme, 2026 withdrawals, Date of Exit, and KYC verification.",
+                "note_ta": "EPF Scheme, 2026 PF எடுப்பு, Date of Exit மற்றும் KYC சரிபார்ப்புக்கான அதிகாரப்பூர்வ தளம்.",
+                "url": "https://www.epfo.gov.in/",
+                "official": True,
+            },
+        ),
+    },
+    {
         "slug": "epfo-3-0-auto-claim-5-lakh-upi-atm-withdrawal-status",
         "category": "rights-policy",
         "cat_en": "Labour & PF Rules",
