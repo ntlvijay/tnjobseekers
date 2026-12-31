@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load langlabel static %}
 
-{% block title %}வேலைPechu — Tamil Nadu Jobs, Job Requests &amp; Layoff Support{% endblock %}
-{% block og_title %}வேலைPechu — Tamil Nadu Jobs, Layoff News &amp; Career Discussion{% endblock %}
-{% block twitter_title %}வேலைPechu — Tamil Nadu Jobs &amp; Layoff Support{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}சென்னை, கோவை, மதுரை, திருச்சி, சேலம் உட்பட தமிழ்நாடு முழுவதும் வேலை தேடுபவர்கள் தங்களுக்குத் தேவையான பணியைப் பதிவிடலாம். பணிநீக்கச் செய்திகள், அனுபவக் கதைகள் மற்றும் இலவச கருவிகள்.{% else %}Looking for a job in Chennai, Coimbatore, Madurai, Trichy, Salem, or anywhere in Tamil Nadu? Post what you need, read layoff news &amp; stories, and use free salary and settlement tools.{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}வேலைPechu — தமிழ்நாடு வேலை வாய்ப்பு, வேலைத் தேவைகள் &amp; பணிநீக்க உதவி{% else %}வேலைPechu — Tamil Nadu Jobs, Job Requests &amp; Layoff Support{% endif %}{% endblock %}
+{% block og_title %}{% if ui_lang == "ta" %}வேலைPechu — தமிழ்நாடு வேலை வாய்ப்பு &amp; பணிநீக்க உதவி{% else %}வேலைPechu — Tamil Nadu Jobs, Layoff News &amp; Career Discussion{% endif %}{% endblock %}
+{% block twitter_title %}{% if ui_lang == "ta" %}வேலைPechu — தமிழ்நாடு வேலை வாய்ப்பு &amp; பணிநீக்க உதவி{% else %}வேலைPechu — Tamil Nadu Jobs &amp; Layoff Support{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}தமிழ்நாடு வேலை வாய்ப்பு: சென்னை, கோவை, மதுரை, சேலம் உள்ளிட்ட அனைத்து மாவட்டங்களிலும் இலவச வேலைத் தேவைகள், பணிநீக்கச் செய்திகள், PF &amp; சம்பளக் கருவிகள்.{% else %}Looking for a job in Chennai, Coimbatore, Madurai, Trichy, Salem, or anywhere in Tamil Nadu? Post what you need, read layoff news &amp; stories, and use free salary and settlement tools.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் வேலைத் தேவைகள், பணிநீக்கச் செய்திகள், அனுபவக் கதைகள் மற்றும் பொதுப் பதில்கள்.{% else %}Free public job requests, layoff news &amp; community stories, and salary tools across Tamil Nadu.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாடு வேலைத் தேவைகள், பணிநீக்கச் செய்திகள் &amp; ஆதரவு.{% else %}Free public job requests, layoff news, community stories, and salary tools across Tamil Nadu.{% endif %}{% endblock %}
 

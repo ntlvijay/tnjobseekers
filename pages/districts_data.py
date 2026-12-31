@@ -2,7 +2,7 @@
 
 from listings.choices import District
 
-DISTRICT_LASTMOD = "2026-12-30"
+DISTRICT_LASTMOD = "2026-12-31"
 
 FEATURED_DISTRICT_SLUGS = (
     "chennai",

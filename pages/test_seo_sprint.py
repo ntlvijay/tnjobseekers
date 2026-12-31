@@ -461,3 +461,35 @@ class OgCardsAndCrossLinksTests(TestCase):
                 for block in blocks:
                     parsed = json.loads(block)
                     self.assertIn("@context", parsed)
+
+    def test_tamil_home_title_and_district_employment_office_block(self):
+        import html as html_mod
+        import re
+
+        home_ta = self.client.get("/?lang=ta", HTTP_HOST="velaipechu.com")
+        self.assertEqual(home_ta.status_code, 200)
+        body = home_ta.content.decode("utf-8")
+        title_m = re.search(r"<title>(.*?)</title>", body, re.S)
+        self.assertIsNotNone(title_m)
+        self.assertIn("தமிழ்நாடு வேலை வாய்ப்பு", title_m.group(1))
+        desc_m = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', body)
+        self.assertIsNotNone(desc_m)
+        desc_text = html_mod.unescape(desc_m.group(1))
+        self.assertIn("தமிழ்நாடு வேலை வாய்ப்பு", desc_text)
+        self.assertLessEqual(len(desc_text), 160)
+
+        for slug in ("salem", "perambalur"):
+            for lang, expected_heading in (
+                ("en", "District Employment Office"),
+                ("ta", "மாவட்ட வேலைவாய்ப்பு அலுவலகம்"),
+            ):
+                res = self.client.get(
+                    reverse("pages:district-detail", kwargs={"district": slug}) + f"?lang={lang}",
+                    HTTP_HOST="velaipechu.com",
+                )
+                self.assertEqual(res.status_code, 200)
+                self.assertContains(res, expected_heading)
+                self.assertContains(res, "tnvelaivaaippu.gov.in")
+                self.assertContains(res, "https://www.tnprivatejobs.tn.gov.in/")
+                self.assertContains(res, "https://ncs.gov.in/")
+

@@ -12,7 +12,7 @@ from pages.language import current_lang
 
 SITE_NAME = "வேலைPechu"
 SITE_NAME_EN = "Velaipechu"
-SITE_LASTMOD = "2026-12-30"
+SITE_LASTMOD = "2026-12-31"
 INDEX_DIRECTIVE = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
 NOINDEX_DIRECTIVE = "noindex, follow"
 CANONICAL_KEYS = ("district", "category", "situation", "page", "q")

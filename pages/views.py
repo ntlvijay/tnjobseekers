@@ -595,6 +595,10 @@ def district_detail(request, district):
                 f"{info['name']} மாவட்டத்தின் முக்கிய வேலைப் பகுதிகள்: {info['hubs']}. முக்கிய துறைகள்: {info['sectors']}.",
             ),
             (
+                f"{info['name']} மாவட்ட வேலைவாய்ப்பு அலுவலகத்தில் (Employment Office) பதிவு செய்வது எப்படி?",
+                f"{info['name']} மாவட்ட வேலைவாய்ப்பு அலுவலகப் பதிவு மற்றும் 3 ஆண்டு புதுப்பித்தல் தமிழ்நாடு அரசின் அதிகாரப்பூர்வ tnvelaivaaippu.gov.in மற்றும் தனியார் வேலைவாய்ப்பு தளமான tnprivatejobs.tn.gov.in ஆகியவற்றில் முற்றிலும் இலவசம். வேலைPechu அரசு அலுவலகம் அல்ல; இது சுயாதீன சமூகத் தளம் மட்டுமே.",
+            ),
+            (
                 f"{info['name']} வேலைக்கு வேலைPechu-இல் கட்டணம் உள்ளதா?",
                 "இல்லை. வேலைPechu முற்றிலும் இலவசம்; வேலைக்காக யாரிடமும் பணம் செலுத்த வேண்டாம்.",
             ),
@@ -604,6 +608,10 @@ def district_detail(request, district):
             (
                 f"Where are the main hiring hubs in {info['name_en']} district?",
                 f"Key towns and work hubs in {info['name_en']} include {info['hubs_en']}. Major sectors include {info['sectors_en']}.",
+            ),
+            (
+                f"How do I register at the {info['name_en']} District Employment Office?",
+                f"Official Tamil Nadu District Employment Office registration and 3-year renewal for {info['name_en']} are completely free on the Government of Tamil Nadu portal (tnvelaivaaippu.gov.in) and the official TN Private Job Portal (tnprivatejobs.tn.gov.in). வேலைPechu is an independent community platform, not a government office.",
             ),
             (
                 f"Is it free to post a job request for {info['name_en']} on வேலைPechu?",

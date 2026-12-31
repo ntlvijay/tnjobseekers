@@ -163,6 +163,30 @@
 </section>
 {% endif %}
 
+<section class="panel" aria-labelledby="district-govt-heading">
+  <header class="section-head">
+    <div>
+      <h2 id="district-govt-heading">{% if ui_lang == "ta" %}{{ district.name }} மாவட்ட வேலைவாய்ப்பு அலுவலகம் &amp; அதிகாரப்பூர்வ அரசு தளங்கள்{% else %}{{ district.name_en }} District Employment Office &amp; Official Govt Portals{% endif %}</h2>
+      <p class="section-note">
+        {% if ui_lang == "ta" %}வேலைPechu அரசு அலுவலகம் அல்ல — சுயாதீன சமூகத் தளம். அதிகாரப்பூர்வ பதிவு மற்றும் 3 ஆண்டு புதுப்பித்தல் இலவசம்.{% else %}வேலைPechu is an independent community site, not a government office. Official state registration and 3-year renewal are completely free.{% endif %}
+      </p>
+    </div>
+  </header>
+  <div class="info-card">
+    <p>
+      {% if ui_lang == "ta" %}
+      {{ district.name }} மாவட்ட வேலைவாய்ப்பு அலுவலகப் பதிவு, கல்வித் தகுதி சேர்க்கை மற்றும் 3 ஆண்டு புதுப்பித்தலுக்கு தமிழ்நாடு அரசின் <strong>tnvelaivaaippu.gov.in</strong> தளத்தைப் பயன்படுத்தலாம். அரசு நடத்தும் தனியார் வேலைவாய்ப்பு முகாம்கள் மற்றும் மத்திய அரசு வேலைப் பதிவுகளுக்கு கீழே உள்ள அதிகாரப்பூர்வ தளங்களைப் பாருங்கள்:
+      {% else %}
+      For {{ district.name_en }} District Employment Office registration, qualification updates, and 3-year renewal, use the official Government of Tamil Nadu portal (<strong>tnvelaivaaippu.gov.in</strong>). For official state-run private job drives and national openings, check these verified portals:
+      {% endif %}
+    </p>
+    <div class="district-pills" style="margin-top: 0.75rem;">
+      <a class="district-pill" href="https://www.tnprivatejobs.tn.gov.in/" target="_blank" rel="noopener noreferrer">{% if ui_lang == "ta" %}TN அரசு தனியார் வேலைவாய்ப்பு தளம் (tnprivatejobs.tn.gov.in)<span class="sr-only"> (புதிய தாவலில் திறக்கும்)</span>{% else %}TN Govt Private Job Portal (tnprivatejobs.tn.gov.in)<span class="sr-only"> (opens in new tab)</span>{% endif %}</a>
+      <a class="district-pill" href="https://ncs.gov.in/" target="_blank" rel="noopener noreferrer">{% if ui_lang == "ta" %}தேசிய வேலைவாய்ப்பு சேவை (ncs.gov.in)<span class="sr-only"> (புதிய தாவலில் திறக்கும்)</span>{% else %}National Career Service (ncs.gov.in)<span class="sr-only"> (opens in new tab)</span>{% endif %}</a>
+    </div>
+  </div>
+</section>
+
 <section class="panel" aria-labelledby="district-faq-heading">
   <header class="section-head">
     <h2 id="district-faq-heading">{% if ui_lang == "ta" %}அடிக்கடி கேட்கப்படும் கேள்விகள்{% else %}Common questions{% endif %}</h2>
