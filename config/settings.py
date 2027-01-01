@@ -179,6 +179,9 @@ STORAGES = {
     },
 }
 WHITENOISE_MAX_AGE = 0 if DEBUG else 31536000
+WHITENOISE_MIMETYPES = {
+    ".webmanifest": "application/manifest+json",
+}
 
 REDIS_URL = env("REDIS_URL", default="")
 if REDIS_URL:

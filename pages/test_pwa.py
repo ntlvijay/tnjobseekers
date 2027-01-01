@@ -57,6 +57,11 @@ class PWAManifestAndAssetsTests(SimpleTestCase):
             self.assertTrue(sc["url"].startswith("/"))
             self.assertTrue(sc["name"])
 
+        from whitenoise.media_types import MediaTypes
+
+        mt = MediaTypes(extra_types=getattr(settings, "WHITENOISE_MIMETYPES", None))
+        self.assertEqual(mt.get_type("site.webmanifest"), "application/manifest+json")
+
     def test_pwa_js_under_budget_and_passes_node_runtime_tests(self):
         pwa_js = STATIC_DIR / "js" / "pwa.js"
         self.assertTrue(pwa_js.exists())
