@@ -28,7 +28,15 @@ from pages.language import current_lang, safe_next
 from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld, graph_ld, title_with_place
 from pages.share import post_share_payload
 from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm, ReportForm
-from seekers.models import REACTION_EMOJIS, Comment, CommentReaction, JobRequest, ThreadTyping
+from seekers.models import (
+    REACTION_EMOJIS,
+    Comment,
+    CommentReaction,
+    DirectThread,
+    JobRequest,
+    ThreadTyping,
+    users_blocked_between,
+)
 from seekers.thread import etag_matches, serialize_comment, serialize_thread, thread_etag, thread_version
 
 POSTED_WINDOWS = {
@@ -368,7 +376,10 @@ def _find_serialized_comment(thread_payload, comment_id):
 
 
 def request_detail(request, slug):
-    post = get_object_or_404(JobRequest.objects.select_related("author").defer(*_AUTHOR_DEFER), slug=slug)
+    post = get_object_or_404(
+        JobRequest.objects.select_related("author", "author__profile").defer(*_AUTHOR_DEFER),
+        slug=slug,
+    )
     form = _comment_form(request)
     if request.method == "POST":
         if not request.user.is_authenticated:
@@ -453,11 +464,41 @@ def request_detail(request, slug):
         {"name": post.public_title, "url": request.build_absolute_uri(post.get_absolute_url())},
     ]
     page_ld = dumps_ld(graph_ld(discussion_ld(request, post, comment_count), breadcrumb_ld(request, crumbs)))
+    author_profile = getattr(post.author, "profile", None)
+    is_post_author = request.user.is_authenticated and request.user.pk == post.author_id
+    author_accepts_dm = author_profile.accepts_dm_requests if author_profile is not None else True
+    dm_blocked = (
+        users_blocked_between(request.user.pk, post.author_id)
+        if request.user.is_authenticated and not is_post_author
+        else False
+    )
+    existing_dm_thread = None
+    if request.user.is_authenticated and not is_post_author and not dm_blocked:
+        existing_dm_thread = (
+            DirectThread.objects.filter(
+                Q(requester_id=request.user.pk, recipient_id=post.author_id, job_request=post)
+                | Q(requester_id=post.author_id, recipient_id=request.user.pk, job_request=post)
+                | (
+                    (
+                        Q(requester_id=request.user.pk, recipient_id=post.author_id)
+                        | Q(requester_id=post.author_id, recipient_id=request.user.pk)
+                    )
+                    & Q(status=DirectThread.Status.ACCEPTED)
+                )
+            )
+            .filter(status__in=(DirectThread.Status.PENDING, DirectThread.Status.ACCEPTED))
+            .order_by("-last_message_at")
+            .first()
+        )
+    can_dm_author = bool(author_accepts_dm and not is_post_author and not dm_blocked)
     response = render(
         request,
         "requests/detail.html",
         {
             "post": post,
+            "author_profile": author_profile if (author_profile and (author_profile.is_public or is_post_author)) else None,
+            "can_dm_author": can_dm_author,
+            "existing_dm_thread": existing_dm_thread,
             "form": form,
             "thread": thread_data,
             "page_ld": page_ld,

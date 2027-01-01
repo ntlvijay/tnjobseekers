@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}செய்திப் பெட்டி — வேலைPechu{% else %}Messages — வேலைPechu{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}உங்கள் தனிப்பட்ட செய்திக் கோரிக்கைகள் மற்றும் உரையாடல்கள்.{% else %}Your private message requests and active chats on வேலைPechu.{% endif %}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    <div class="detail-column">
+      <h1>{% if ui_lang == "ta" %}தனிப்பட்ட செய்திகள்{% else %}Private Messages{% endif %}</h1>
+      <p class="page-lead">{% if ui_lang == "ta" %}நீங்கள் அனுமதித்த பிறகே மற்றவர்கள் தொடர்ந்து பேச முடியும். சந்தேகமான கோரிக்கைகளை ஒரே தட்டில் நிராகரிக்கலாம்.{% else %}Every conversation starts as a message request. Accept to chat privately, or decline and block in one tap.{% endif %}</p>
+      <nav class="vp-dm-tabs" aria-label="{% if ui_lang == 'ta' %}செய்தி பிரிவுகள்{% else %}Message folders{% endif %}">
+        <a href="{% url 'dm:inbox' %}?tab=active{% if ui_lang == 'ta' %}&amp;lang=ta{% endif %}" class="vp-dm-tab{% if tab == 'active' %} is-active{% endif %}">
+          {% if ui_lang == "ta" %}செயலில் உள்ளவை{% else %}Active Chats{% endif %} ({{ active_items|length }})
+        </a>
+        <a href="{% url 'dm:inbox' %}?tab=requests{% if ui_lang == 'ta' %}&amp;lang=ta{% endif %}" class="vp-dm-tab{% if tab == 'requests' %} is-active{% endif %}">
+          {% if ui_lang == "ta" %}வந்த கோரிக்கைகள்{% else %}Requests{% endif %}{% if request_items %} <span class="vp-dm-pill">{{ request_items|length }}</span>{% endif %}
+        </a>
+        <a href="{% url 'dm:inbox' %}?tab=sent{% if ui_lang == 'ta' %}&amp;lang=ta{% endif %}" class="vp-dm-tab{% if tab == 'sent' %} is-active{% endif %}">
+          {% if ui_lang == "ta" %}அனுப்பியவை{% else %}Sent{% endif %} ({{ sent_items|length }})
+        </a>
+      </nav>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="detail-column">
+  <p class="vp-dm-safety" role="note">
+    {% icon "shield-alert" %}
+    <span>{% if ui_lang == "ta" %}பாதுகாப்பு குறிப்பு: வேலைக்காக பதிவுக் கட்டணம், டெபாசிட் அல்லது OTP ஒருபோதும் பகிர வேண்டாம்.{% else %}Safety reminder: Never pay registration fees, security deposits, or share OTPs with anyone.{% endif %}</span>
+  </p>
+
+  {% if tab == "requests" %}
+    {% if request_items %}
+    <div class="vp-dm-list">
+      {% for item in request_items %}
+      <a class="card vp-dm-row{% if item.unread %} is-unread{% endif %}" href="{{ item.thread.get_absolute_url|localized:ui_lang }}">
+        <span class="post-avatar" aria-hidden="true" style="--av: {{ item.other_avatar }}">{{ item.other_initials }}</span>
+        <div class="vp-dm-row-body">
+          <div class="vp-dm-row-top">
+            <strong>{{ item.other_name }}</strong>
+            {% if item.other_profile %}<span class="chip">{{ item.other_profile.get_role_display|in_lang:ui_lang }}</span>{% endif %}
+            <span class="vp-dm-time">{{ item.thread.last_message_at|date:"d M" }}</span>
+          </div>
+          {% if item.thread.job_request %}
+          <p class="vp-dm-context">{% if ui_lang == "ta" %}பதிவு:{% else %}Re:{% endif %} {{ item.thread.job_request.public_title|truncatechars:70 }}</p>
+          {% endif %}
+          <p class="vp-dm-preview">{{ item.thread.last_message_preview }}</p>
+        </div>
+        <span class="vp-dm-badge">{% if ui_lang == "ta" %}பார்{% else %}Review{% endif %}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card vp-dm-empty">
+      <p>{% if ui_lang == "ta" %}புதிய செய்திக் கோரிக்கைகள் எதுவும் இல்லை.{% else %}No pending message requests right now.{% endif %}</p>
+    </div>
+    {% endif %}
+
+  {% elif tab == "sent" %}
+    {% if sent_items %}
+    <div class="vp-dm-list">
+      {% for item in sent_items %}
+      <a class="card vp-dm-row" href="{{ item.thread.get_absolute_url|localized:ui_lang }}">
+        <span class="post-avatar" aria-hidden="true" style="--av: {{ item.other_avatar }}">{{ item.other_initials }}</span>
+        <div class="vp-dm-row-body">
+          <div class="vp-dm-row-top">
+            <strong>{{ item.other_name }}</strong>
+            <span class="vp-dm-time">{{ item.thread.last_message_at|date:"d M" }}</span>
+          </div>
+          {% if item.thread.job_request %}
+          <p class="vp-dm-context">{% if ui_lang == "ta" %}பதிவு:{% else %}Re:{% endif %} {{ item.thread.job_request.public_title|truncatechars:70 }}</p>
+          {% endif %}
+          <p class="vp-dm-preview">{{ item.thread.last_message_preview }}</p>
+        </div>
+        <span class="chip">{% if ui_lang == "ta" %}காத்திருக்கிறது{% else %}Pending{% endif %}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card vp-dm-empty">
+      <p>{% if ui_lang == "ta" %}காத்திருக்கும் அனுப்பிய கோரிக்கைகள் இல்லை.{% else %}No pending sent requests.{% endif %}</p>
+    </div>
+    {% endif %}
+
+  {% else %}
+    {% if active_items %}
+    <div class="vp-dm-list">
+      {% for item in active_items %}
+      <a class="card vp-dm-row{% if item.unread %} is-unread{% endif %}" href="{{ item.thread.get_absolute_url|localized:ui_lang }}">
+        <span class="post-avatar" aria-hidden="true" style="--av: {{ item.other_avatar }}">{{ item.other_initials }}</span>
+        <div class="vp-dm-row-body">
+          <div class="vp-dm-row-top">
+            <strong>{{ item.other_name }}</strong>
+            {% if item.unread %}<span class="vp-dm-dot" aria-label="{% if ui_lang == 'ta' %}படிக்காதது{% else %}Unread{% endif %}"></span>{% endif %}
+            <span class="vp-dm-time">{{ item.thread.last_message_at|date:"d M" }}</span>
+          </div>
+          {% if item.thread.job_request %}
+          <p class="vp-dm-context">{% if ui_lang == "ta" %}பதிவு:{% else %}Re:{% endif %} {{ item.thread.job_request.public_title|truncatechars:70 }}</p>
+          {% endif %}
+          <p class="vp-dm-preview">{{ item.thread.last_message_preview }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card vp-dm-empty">
+      <p>{% if ui_lang == "ta" %}செயலில் உள்ள தனிப்பட்ட உரையாடல்கள் இல்லை. எந்த வேலைத் தேவைப் பதிவிலும் "செய்திக் கோரிக்கை" மூலம் தொடர்பு கொள்ளலாம்.{% else %}No active private chats yet. Open any job request and tap "Send Message Request" to connect safely.{% endif %}</p>
+      <a class="btn-primary" href="{% lang_url 'seekers:list' %}">{% if ui_lang == "ta" %}வேலைத் தேவைகளைப் பார்{% else %}Browse Job Requests{% endif %}</a>
+    </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -28,10 +28,10 @@ class ModerationEventAdmin(admin.ModelAdmin):
 @admin.register(ContentReport)
 class ContentReportAdmin(admin.ModelAdmin):
     list_display = ("created_at", "status", "reason", "target_link", "reporter", "detail")
-    list_select_related = ("reporter", "job_request", "comment", "layoff_story", "story_comment")
+    list_select_related = ("reporter", "job_request", "comment", "layoff_story", "story_comment", "direct_thread")
     list_filter = ("status", "reason")
     search_fields = ("detail", "reporter__email", "job_request__title", "comment__body", "layoff_story__title", "story_comment__body")
-    readonly_fields = ("reporter", "job_request", "comment", "layoff_story", "story_comment", "reason", "detail", "created_at")
+    readonly_fields = ("reporter", "job_request", "comment", "layoff_story", "story_comment", "direct_thread", "reason", "detail", "created_at")
     actions = ("mark_reviewed", "mark_dismissed")
     ordering = ("status", "-created_at")
 
@@ -52,6 +52,9 @@ class ContentReportAdmin(admin.ModelAdmin):
         if obj.layoff_story_id:
             url = reverse("admin:seekers_layoffstory_change", args=[obj.layoff_story_id])
             return format_html('<a href="{}">Story: {}</a>', url, obj.layoff_story)
+        if obj.direct_thread_id:
+            url = reverse("admin:seekers_directthread_change", args=[obj.direct_thread_id])
+            return format_html('<a href="{}">DM Thread #{}</a>', url, obj.direct_thread_id)
         return "—"
 
     @admin.action(description="Mark as reviewed")

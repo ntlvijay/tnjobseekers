@@ -1848,6 +1848,8 @@ self.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/admin/") ||
     url.pathname.startsWith("/accounts/") ||
+    url.pathname.startsWith("/messages/") ||
+    url.pathname.startsWith("/members/") ||
     url.pathname.startsWith("/lang/") ||
     url.pathname === "/ping/" ||
     url.pathname === "/health/" ||
@@ -1951,6 +1953,8 @@ def robots_txt(request):
             "Disallow: /lang/",
             "Disallow: /offline/",
             "Disallow: /sw.js",
+            "Disallow: /messages/",
+            "Disallow: /members/",
             f"Sitemap: {sitemap_url}",
             f"Sitemap: {news_sitemap_url}",
             "",

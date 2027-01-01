@@ -30,7 +30,13 @@
         <div class="post-author">
           <span class="post-avatar" aria-hidden="true" style="--av: {{ post.avatar_hex }}">{{ post.initials }}</span>
           <div class="post-author-meta">
-            <p class="post-name">{{ post.author_name }}</p>
+            <p class="post-name">
+              {% if author_profile %}
+              <a class="vp-hero-profile-link" href="{{ author_profile.get_absolute_url|localized:ui_lang }}">{{ post.author_name }}</a>
+              {% else %}
+              {{ post.author_name }}
+              {% endif %}
+            </p>
             <p class="post-date">{{ post.created_at|date:"d M Y" }}</p>
           </div>
         </div>
@@ -56,10 +62,24 @@
     <a class="btn-external" href="{% url 'seekers:edit' post.slug %}">{% if ui_lang == "ta" %}திருத்துக{% else %}Edit{% endif %}</a>
     <a class="link-button" href="{% url 'seekers:delete' post.slug %}">{% if ui_lang == "ta" %}நீக்குக{% else %}Delete{% endif %}</a>
   </p>
-  {% elif user.is_authenticated %}
-  <p class="detail-actions">
+  {% else %}
+  <div class="detail-actions">
+    {% if existing_dm_thread %}
+    <a class="btn-primary" href="{{ existing_dm_thread.get_absolute_url|localized:ui_lang }}">{% icon "mail" %} <span>{% if ui_lang == "ta" %}தனிப்பட்ட உரையாடலைத் திற{% else %}Open Private Chat{% endif %}</span></a>
+    {% elif can_dm_author %}
+      {% if user.is_authenticated %}
+      <a class="btn-primary" href="{% url 'dm:start-post' post.slug %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}">{% icon "mail" %} <span>{% if ui_lang == "ta" %}செய்திக் கோரிக்கை அனுப்பு{% else %}Send Message Request{% endif %}</span></a>
+      {% else %}
+      <a class="btn-primary" href="{% url 'login' %}?next={% url 'dm:start-post' post.slug %}">{% icon "mail" %} <span>{% if ui_lang == "ta" %}செய்தி அனுப்ப உள்நுழையவும்{% else %}Sign in to Message{% endif %}</span></a>
+      {% endif %}
+    {% endif %}
+    {% if author_profile %}
+    <a class="btn-external" href="{{ author_profile.get_absolute_url|localized:ui_lang }}">{% icon "user" %} <span>{% if ui_lang == "ta" %}சுயவிவரம்{% else %}View Profile{% endif %}</span></a>
+    {% endif %}
+    {% if user.is_authenticated %}
     <a class="link-button" href="{% url 'seekers:report' post.slug %}">{% if ui_lang == "ta" %}புகார்{% else %}Report{% endif %}</a>
-  </p>
+    {% endif %}
+  </div>
   {% endif %}
   {% if post_share %}
   <aside class="share-bar share-bar--post" aria-label="{% if ui_lang == 'ta' %}இந்தக் கோரிக்கையைப் பகிர்{% else %}Share this request{% endif %}">

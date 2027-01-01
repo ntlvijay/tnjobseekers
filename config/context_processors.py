@@ -11,6 +11,7 @@ from pages.seo import (
     switch_urls,
     website_graph,
 )
+from seekers.dm_views import dm_unread_count_for
 
 
 def show_ad_slots(request):
@@ -23,6 +24,8 @@ def show_ad_slots(request):
         or path.startswith("/admin/")
         or path.startswith("/health/")
         or path.startswith("/ping/")
+        or path.startswith("/messages/")
+        or path.startswith("/members/")
         or path in {"/offline/", "/sw.js"}
     ):
         return False
@@ -45,7 +48,7 @@ def site(request):
     show_google_one_tap = (
         bool(google_client_id)
         and not (user and user.is_authenticated)
-        and not path.startswith(("/admin/", "/health/", "/ping/", "/accounts/logout/"))
+        and not path.startswith(("/admin/", "/health/", "/ping/", "/accounts/logout/", "/messages/", "/members/"))
         and path not in {"/disclaimer/", "/privacy/", "/offline/", "/sw.js"}
     )
     raw_next = (request.GET.get("next") or "").strip()
@@ -92,4 +95,5 @@ def site(request):
         "og_locale_alt": "en_IN" if lang == "ta" else "ta_IN",
         "site_ld": site_ld,
         "feed_url": request.build_absolute_uri("/feed.xml"),
+        "dm_unread_count": dm_unread_count_for(user),
     }

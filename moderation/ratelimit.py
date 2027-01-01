@@ -20,6 +20,11 @@ LIMITS = {
     "story_comment": (20, 600),
     "story_react": (40, 60),
     "google_auth": (20, 600),
+    "profile_edit": (15, 3600),
+    "dm_request": (5, 86400),
+    "dm_send": (30, 600),
+    "dm_poll": (30, 60),
+    "dm_block": (20, 3600),
 }
 
 
@@ -41,6 +46,11 @@ def _identity(request, action):
         "story",
         "story_comment",
         "story_react",
+        "profile_edit",
+        "dm_request",
+        "dm_send",
+        "dm_poll",
+        "dm_block",
     } and getattr(request.user, "is_authenticated", False):
         return f"{action}:u{request.user.pk}"
     return f"{action}:ip{client_ip(request)}"

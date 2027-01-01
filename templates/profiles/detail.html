@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load langlabel %}
+
+{% block title %}{{ profile.display_name }} — வேலைPechu{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}{{ profile.display_name }} — வேலைPechu உறுப்பினர் சுயவிவரம்.{% else %}{{ profile.display_name }} — member profile on வேலைPechu.{% endif %}{% endblock %}
+{% block og_description %}{{ profile.display_name }} — வேலைPechu member profile.{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    <div class="detail-column">
+      <div class="vp-profile-head">
+        <span class="post-avatar vp-profile-avatar" aria-hidden="true" style="--av: {{ profile.avatar_hex }}">{{ profile.initials }}</span>
+        <div class="vp-profile-identity">
+          <div class="vp-profile-name-row">
+            <h1>{{ profile.display_name }}</h1>
+            <span class="chip chip--role">{{ profile.get_role_display|in_lang:ui_lang }}</span>
+            {% if profile.verified_badge %}
+            <span class="chip chip--verified">{% icon "check-circle" %} {{ profile.verified_badge }}</span>
+            {% endif %}
+          </div>
+          {% if profile.public_headline %}
+          <p class="vp-profile-headline">{{ profile.public_headline }}</p>
+          {% endif %}
+          <div class="chips">
+            {% if profile.district %}
+            <span class="chip">{% icon "map-pin" %} {{ profile.get_district_display|in_lang:ui_lang }}</span>
+            {% endif %}
+            {% if profile.category %}
+            <span class="chip">{{ profile.get_category_display|in_lang:ui_lang }}</span>
+            {% endif %}
+            {% if profile.experience_band %}
+            <span class="chip">{{ profile.get_experience_band_display|in_lang:ui_lang }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="vp-profile-cta-row">
+        {% if is_owner %}
+        <a class="btn-hero-primary" href="{% lang_url 'profile' %}">{% icon "pen-line" %} <span>{% if ui_lang == "ta" %}சுயவிவரத்தைத் திருத்து{% else %}Edit My Profile{% endif %}</span></a>
+        <a class="btn-hero-ghost" href="{% lang_url 'dm:inbox' %}">{% icon "mail" %} <span>{% if ui_lang == "ta" %}செய்திப் பெட்டி{% else %}Messages{% endif %}</span></a>
+        {% elif existing_thread %}
+        <a class="btn-hero-primary" href="{{ existing_thread.get_absolute_url|localized:ui_lang }}">{% icon "mail" %} <span>{% if ui_lang == "ta" %}உரையாடலைத் திற{% else %}Open Chat{% endif %}</span></a>
+        {% elif can_message %}
+          {% if user.is_authenticated %}
+          <a class="btn-hero-primary" href="{% url 'dm:start-member' profile.handle %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}">{% icon "mail" %} <span>{% if ui_lang == "ta" %}செய்திக் கோரிக்கை அனுப்பு{% else %}Send Message Request{% endif %}</span></a>
+          {% else %}
+          <a class="btn-hero-primary" href="{% url 'login' %}?next={% url 'dm:start-member' profile.handle %}">{% icon "mail" %} <span>{% if ui_lang == "ta" %}செய்தி அனுப்ப உள்நுழையவும்{% else %}Sign in to Message{% endif %}</span></a>
+          {% endif %}
+        {% endif %}
+        {% if profile.portfolio_url %}
+        <a class="btn-hero-ghost" href="{{ profile.portfolio_url }}" target="_blank" rel="noopener noreferrer">{% icon "arrow-right" %} <span>{% if ui_lang == "ta" %}போர்ட்ஃபோலியோ / இணைப்பு{% else %}Portfolio / Link{% endif %}</span></a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="detail-column">
+  {% if is_owner and not profile.is_public %}
+  <p class="info-card" role="status">{% if ui_lang == "ta" %}உங்கள் சுயவிவரம் தற்போது தனிப்பட்டதாக உள்ளது. உங்களுக்கு மட்டுமே தெரியும்.{% else %}Your profile is currently hidden from other members. Only you can see this page.{% endif %}</p>
+  {% endif %}
+
+  {% if profile.public_bio %}
+  <section class="card vp-profile-bio">
+    <h2>{% if ui_lang == "ta" %}அறிமுகம்{% else %}About{% endif %}</h2>
+    <div class="detail-body">{{ profile.public_bio|linebreaks }}</div>
+  </section>
+  {% endif %}
+
+  <section class="panel">
+    <header class="section-head">
+      <h2>{% if ui_lang == "ta" %}வேலைத் தேவைகள்{% else %}Job Requests{% endif %} ({{ job_requests|length }})</h2>
+    </header>
+    {% if job_requests %}
+    <div class="post-grid">
+      {% for post in job_requests %}
+        {% include "partials/request_card.html" with card_heading="h3" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="section-note">{% if ui_lang == "ta" %}இன்னும் வேலைத் தேவைப் பதிவுகள் இல்லை.{% else %}No public job requests posted yet.{% endif %}</p>
+    {% endif %}
+  </section>
+
+  {% if public_stories %}
+  <section class="panel">
+    <header class="section-head">
+      <h2>{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள்{% else %}Layoff Stories{% endif %} ({{ public_stories|length }})</h2>
+    </header>
+    <div class="vp-profile-story-list">
+      {% for story in public_stories %}
+      <a class="card vp-mini-story" href="{{ story.get_absolute_url|localized:ui_lang }}">
+        <strong>{{ story.public_title }}</strong>
+        <span class="section-note">{{ story.get_district_display|in_lang:ui_lang }} · {{ story.created_at|date:"d M Y" }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

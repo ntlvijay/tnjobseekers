@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load static langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}{{ other_name }} உடனான உரையாடல் — வேலைPechu{% else %}Chat with {{ other_name }} — வேலைPechu{% endif %}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block extra_js %}
+{% if can_reply %}
+<script src="{% static 'js/dm-poll.js' %}" defer></script>
+{% endif %}
+{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    <div class="detail-column">
+      <a class="vp-back-link" href="{% lang_url 'dm:inbox' %}">← {% if ui_lang == "ta" %}செய்திப் பெட்டி{% else %}Back to Messages{% endif %}</a>
+      <div class="vp-profile-head">
+        <span class="post-avatar" aria-hidden="true" style="--av: {{ other_avatar }}">{{ other_initials }}</span>
+        <div class="vp-profile-identity">
+          <div class="vp-profile-name-row">
+            <h1>
+              {% if other_profile and other_profile.is_public %}
+              <a class="vp-hero-profile-link" href="{{ other_profile.get_absolute_url|localized:ui_lang }}">{{ other_name }}</a>
+              {% else %}
+              {{ other_name }}
+              {% endif %}
+            </h1>
+            {% if other_profile %}
+            <span class="chip chip--role">{{ other_profile.get_role_display|in_lang:ui_lang }}</span>
+            {% endif %}
+          </div>
+          {% if thread.job_request %}
+          <p class="vp-profile-headline">
+            {% if ui_lang == "ta" %}பதிவு:{% else %}Regarding:{% endif %}
+            <a class="vp-hero-context-link" href="{{ thread.job_request.get_absolute_url|localized:ui_lang }}">{{ thread.job_request.public_title }}</a>
+          </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="detail-column">
+  <p class="vp-dm-safety" role="note">
+    {% icon "shield-alert" %}
+    <span>{% if ui_lang == "ta" %}பாதுகாப்பு: வேலைக்காக எந்தக் கட்டணமும், டெபாசிட்டும், OTP-யும் பகிர வேண்டாம்.{% else %}Safety: Never pay registration fees, security deposits, or share OTPs. Phone numbers are allowed once accepted.{% endif %}</span>
+  </p>
+
+  <section
+    class="card vp-dm-thread"
+    data-dm-thread
+    data-poll-url="{% url 'dm:poll' thread.public_id %}"
+    data-last-id="{{ last_id }}"
+  >
+    <div class="vp-dm-log" data-dm-log aria-live="polite">
+      {% for msg in chat_messages %}
+      <div class="vp-dm-bubble{% if msg.sender_id == user.pk %} is-mine{% endif %}" data-msg-id="{{ msg.pk }}">
+        <p class="vp-dm-bubble-meta"><strong>{{ msg.sender_name }}</strong> · <span>{{ msg.created_at|date:"d M, h:i A" }}</span></p>
+        <div class="vp-dm-bubble-body">{{ msg.body|linebreaks }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if thread.status == "pending" %}
+      {% if is_recipient %}
+      <div class="vp-dm-consent-box">
+        <p><strong>{% if ui_lang == "ta" %}{{ other_name }} உங்களுக்கு செய்திக் கோரிக்கை அனுப்பியுள்ளார்.{% else %}{{ other_name }} wants to connect with you.{% endif %}</strong> {% if ui_lang == "ta" %}ஏற்றுக்கொண்டால் தனிப்பட்ட முறையில் பேசவும் தொடர்பு விவரங்களைப் பகிரவும் முடியும்.{% else %}Accept to reply and share contact details privately, or decline safely.{% endif %}</p>
+        <div class="vp-dm-consent-actions">
+          <form method="post" action="{% url 'dm:accept' thread.public_id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-primary">{% if ui_lang == "ta" %}ஏற்றுக்கொள்{% else %}Accept Request{% endif %}</button>
+          </form>
+          <form method="post" action="{% url 'dm:decline' thread.public_id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-external">{% if ui_lang == "ta" %}நிராகரி{% else %}Decline{% endif %}</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <p class="info-card">{% if ui_lang == "ta" %}உங்கள் கோரிக்கை {{ other_name }} அவர்களின் அனுமதிக்காகக் காத்திருக்கிறது. அவர்கள் ஏற்றவுடன் மேலும் செய்திகள் அனுப்பலாம்.{% else %}Waiting for {{ other_name }} to accept your message request. You can send more messages once accepted.{% endif %}</p>
+      {% endif %}
+    {% elif can_reply %}
+      <form method="post" class="vp-dm-composer" data-dm-form>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <label class="visually-hidden" for="{{ form.body.id_for_label }}">{% if ui_lang == "ta" %}செய்தி{% else %}Message{% endif %}</label>
+        {{ form.body }}
+        {{ form.body.errors }}
+        <div class="vp-dm-composer-bar">
+          <button type="submit" class="btn-primary">{% icon "send" %} <span>{% if ui_lang == "ta" %}அனுப்பு{% else %}Send{% endif %}</span></button>
+        </div>
+      </form>
+    {% else %}
+      <p class="info-card">{% if ui_lang == "ta" %}இந்த உரையாடல் மூடப்பட்டுள்ளது. புதிய செய்திகள் அனுப்ப முடியாது.{% else %}This conversation is closed. New messages cannot be sent.{% endif %}</p>
+    {% endif %}
+
+    <footer class="vp-dm-foot-actions">
+      <a class="link-button" href="{% url 'dm:report' thread.public_id %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}">{% if ui_lang == "ta" %}புகார் செய்{% else %}Report{% endif %}</a>
+      {% if not blocked %}
+      <form method="post" action="{% url 'dm:block' thread.public_id %}">
+        {% csrf_token %}
+        <button type="submit" class="link-button">{% if ui_lang == "ta" %}உறுப்பினரைத் தடை செய்{% else %}Block Member{% endif %}</button>
+      </form>
+      {% endif %}
+    </footer>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}செய்திக் கோரிக்கை அனுப்பு — வேலைPechu{% else %}Send Message Request — வேலைPechu{% endif %}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    <div class="detail-column">
+      <a class="vp-back-link" href="{% if job_request %}{{ job_request.get_absolute_url|localized:ui_lang }}{% else %}{{ recipient_profile.get_absolute_url|localized:ui_lang }}{% endif %}">← {% if ui_lang == "ta" %}திரும்பு{% else %}Back{% endif %}</a>
+      <h1>{% if ui_lang == "ta" %}{{ recipient_profile.display_name }}-க்கு செய்திக் கோரிக்கை{% else %}Message Request to {{ recipient_profile.display_name }}{% endif %}</h1>
+      {% if job_request %}
+      <p class="page-lead">{% if ui_lang == "ta" %}தொடர்புடைய பதிவு:{% else %}Regarding:{% endif %} {{ job_request.public_title }}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="detail-column">
+  <article class="card vp-account-card">
+    <p class="vp-dm-safety" role="note">
+      {% icon "shield" %}
+      <span>{% if ui_lang == "ta" %}முதல் அறிமுகச் செய்தி மட்டுமே அனுப்பப்படும். அவர்கள் கோரிக்கையை ஏற்ற பின்பே தொடர்ந்து பேசவும் தொலைபேசி எண்ணைப் பகிரவும் முடியும்.{% else %}You can send one brief intro message first. Once {{ recipient_profile.display_name }} accepts, private replies and phone-number sharing unlock automatically.{% endif %}</span>
+    </p>
+
+    <form method="post" class="vp-form-stack">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="field">
+        <label for="{{ form.body.id_for_label }}">{% if ui_lang == "ta" %}உங்கள் அறிமுகச் செய்தி{% else %}Your Introduction Message{% endif %}</label>
+        {{ form.body }}
+        {{ form.body.errors }}
+      </div>
+      <div class="vp-form-actions">
+        <button type="submit" class="btn-primary">{% icon "send" %} <span>{% if ui_lang == "ta" %}கோரிக்கை அனுப்பு{% else %}Send Request{% endif %}</span></button>
+        <a class="btn-external" href="{% if job_request %}{{ job_request.get_absolute_url|localized:ui_lang }}{% else %}{{ recipient_profile.get_absolute_url|localized:ui_lang }}{% endif %}">{% if ui_lang == "ta" %}ரத்து{% else %}Cancel{% endif %}</a>
+      </div>
+    </form>
+  </article>
+</div>
+{% endblock %}

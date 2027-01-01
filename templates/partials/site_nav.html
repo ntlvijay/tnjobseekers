@@ -12,10 +12,27 @@
 </nav>
 <nav class="nav-links nav-account" aria-label="{% if ui_lang == 'ta' %}கணக்கு நிர்வாகம்{% else %}Account{% endif %}">
   {% if user.is_authenticated %}
-  {% if user.has_usable_password %}
-  <a href="{% url 'password_change' %}">{% if ui_lang == "ta" %}கடவுச்சொல்{% else %}Password{% endif %}</a>
-  {% endif %}
-  <form method="post" action="{% url 'logout' %}" class="logout-form">
+  <a
+    class="nav-dm-link"
+    href="{% lang_url 'dm:inbox' %}"
+    title="{% if ui_lang == 'ta' %}தனிப்பட்ட செய்திகள்{% else %}Messages{% endif %}"
+    aria-label="{% if ui_lang == 'ta' %}செய்திகள்{% else %}Messages{% endif %}{% if dm_unread_count %} ({{ dm_unread_count }}){% endif %}"
+    {% if request.resolver_match and request.resolver_match.namespace == "dm" %}aria-current="page"{% endif %}
+  >
+    {% icon "mail" %}
+    <span class="nav-dm-label">{% if ui_lang == "ta" %}செய்திகள்{% else %}Messages{% endif %}</span>
+    {% if dm_unread_count %}<span class="nav-badge" aria-hidden="true">{{ dm_unread_count }}</span>{% endif %}
+  </a>
+  <a
+    class="nav-profile-link"
+    href="{% lang_url 'profile' %}"
+    title="{% if ui_lang == 'ta' %}என் சுயவிவரம் &amp; கணக்கு{% else %}My Profile &amp; Account{% endif %}"
+    {% if request.resolver_match and request.resolver_match.url_name == "profile" %}aria-current="page"{% endif %}
+  >
+    {% icon "user" %}
+    <span class="nav-profile-label">{% if ui_lang == "ta" %}கணக்கு{% else %}Profile{% endif %}</span>
+  </a>
+  <form method="post" action="{% url 'logout' %}" class="logout-form nav-drawer-only">
     {% csrf_token %}
     <button type="submit" class="link-button">{% if ui_lang == "ta" %}வெளியேறுக{% else %}Log out{% endif %}</button>
   </form>

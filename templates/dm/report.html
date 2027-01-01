@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}உரையாடல் புகார் — வேலைPechu{% else %}Report Conversation — வேலைPechu{% endif %}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    <div class="detail-column">
+      <a class="vp-back-link" href="{{ thread.get_absolute_url|localized:ui_lang }}">← {% if ui_lang == "ta" %}உரையாடலுக்குத் திரும்பு{% else %}Back to Chat{% endif %}</a>
+      <h1>{% if ui_lang == "ta" %}{{ other_name }} பற்றி புகார் செய்{% else %}Report Conversation with {{ other_name }}{% endif %}</h1>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="detail-column">
+  <article class="card vp-account-card">
+    <form method="post" class="vp-form-stack">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="field">
+        <label for="{{ form.reason.id_for_label }}">{% if ui_lang == "ta" %}காரணம்{% else %}Reason{% endif %}</label>
+        {{ form.reason }}
+        {{ form.reason.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.detail.id_for_label }}">{% if ui_lang == "ta" %}விவரம் (விருப்பம்){% else %}Details (optional){% endif %}</label>
+        {{ form.detail }}
+        {{ form.detail.errors }}
+      </div>
+      <label class="vp-check-label">
+        <input type="checkbox" name="also_block" value="1" checked>
+        <span>{% if ui_lang == "ta" %}இந்த உறுப்பினரையும் தடை செய்து உரையாடலை மூடு{% else %}Also block {{ other_name }} and close this chat{% endif %}</span>
+      </label>
+      <div class="vp-form-actions">
+        <button type="submit" class="btn-primary">{% if ui_lang == "ta" %}புகார் அனுப்பு{% else %}Submit Report{% endif %}</button>
+      </div>
+    </form>
+  </article>
+</div>
+{% endblock %}

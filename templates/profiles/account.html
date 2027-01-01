@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% load langlabel %}
+
+{% block title %}{% if ui_lang == "ta" %}என் சுயவிவரம் — வேலைPechu{% else %}My Profile — வேலைPechu{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}உங்கள் வேலைPechu சுயவிவரம், தனிப்பட்ட செய்தி அமைப்புகள் மற்றும் பதிவுகளை நிர்வகிக்கவும்.{% else %}Manage your வேலைPechu profile, direct message privacy, job requests, and blocked members.{% endif %}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block page_hero %}
+<section class="vp-page-banner vp-page-banner--compact">
+  <div class="wrap">
+    <div class="detail-column">
+      <div class="vp-profile-head">
+        <span class="post-avatar vp-profile-avatar" aria-hidden="true" style="--av: {{ profile.avatar_hex }}">{{ profile.initials }}</span>
+        <div class="vp-profile-identity">
+          <h1>{% if ui_lang == "ta" %}என் சுயவிவரம் &amp; கணக்கு{% else %}My Profile &amp; Account{% endif %}</h1>
+          <p class="vp-profile-headline">{{ profile.display_name }} · @{{ profile.handle }}</p>
+        </div>
+      </div>
+      <div class="vp-profile-cta-row">
+        <a class="btn-hero-primary" href="{{ profile.get_absolute_url|localized:ui_lang }}">{% icon "user" %} <span>{% if ui_lang == "ta" %}பொது சுயவிவரம் பார்{% else %}View Public Profile{% endif %}</span></a>
+        <a class="btn-hero-ghost" href="{% lang_url 'dm:inbox' %}">{% icon "mail" %} <span>{% if ui_lang == "ta" %}செய்திப் பெட்டி{% else %}Messages{% endif %}{% if dm_unread_count %} ({{ dm_unread_count }}){% endif %}</span></a>
+        {% if user.has_usable_password %}
+        <a class="btn-hero-ghost" href="{% url 'password_change' %}">{% if ui_lang == "ta" %}கடவுச்சொல் மாற்று{% else %}Change Password{% endif %}</a>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}" class="vp-inline-form">
+          {% csrf_token %}
+          <button type="submit" class="btn-hero-ghost">{% if ui_lang == "ta" %}வெளியேறுக{% else %}Log out{% endif %}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="detail-column vp-account-stack">
+  <section class="card vp-account-card">
+    <h2>{% if ui_lang == "ta" %}சுயவிவரம் &amp; தனியுரிமை அமைப்புகள்{% else %}Profile &amp; Privacy Settings{% endif %}</h2>
+    <p class="section-note">{% if ui_lang == "ta" %}உங்கள் மின்னஞ்சல் முகவரி பொதுவில் ஒருபோதும் காட்டப்படாது. பொது சுயவிவரத்தில் தொலைபேசி எண்ணைச் சேர்க்க வேண்டாம்.{% else %}Your login email is never shown publicly. Keep phone numbers out of your public bio — share them only inside accepted private chats.{% endif %}</p>
+
+    <form method="post" class="vp-form-stack" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <div class="vp-form-grid">
+        <div class="field">
+          <label for="{{ form.display_name.id_for_label }}">{% if ui_lang == "ta" %}காட்சிப் பெயர்{% else %}Display Name{% endif %}</label>
+          {{ form.display_name }}
+          {{ form.display_name.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.role.id_for_label }}">{% if ui_lang == "ta" %}நீங்கள் யார்?{% else %}Your Role{% endif %}</label>
+          {{ form.role }}
+          {{ form.role.errors }}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="{{ form.headline.id_for_label }}">{% if ui_lang == "ta" %}சுருக்கத் தலைப்பு (விருப்பம்){% else %}Short Headline (optional){% endif %}</label>
+        {{ form.headline }}
+        <p class="field-hint">{% if ui_lang == "ta" %}எ.கா: புகைப்படக் கலைஞர் · மதுரை அல்லது Java Developer · சென்னை{% else %}e.g. Freelance Photographer · Madurai, or Hiring Manager · Coimbatore{% endif %}</p>
+        {{ form.headline.errors }}
+      </div>
+
+      <div class="vp-form-grid">
+        <div class="field">
+          <label for="{{ form.district.id_for_label }}">{% if ui_lang == "ta" %}மாவட்டம்{% else %}District{% endif %}</label>
+          {{ form.district }}
+          {{ form.district.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.category.id_for_label }}">{% if ui_lang == "ta" %}துறை{% else %}Field / Department{% endif %}</label>
+          {{ form.category }}
+          {{ form.category.errors }}
+        </div>
+      </div>
+
+      <div class="vp-form-grid">
+        <div class="field">
+          <label for="{{ form.experience_band.id_for_label }}">{% if ui_lang == "ta" %}அனுபவம்{% else %}Experience{% endif %}</label>
+          {{ form.experience_band }}
+          {{ form.experience_band.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.portfolio_url.id_for_label }}">{% if ui_lang == "ta" %}LinkedIn / GitHub / போர்ட்ஃபோலியோ (https://){% else %}LinkedIn / GitHub / Portfolio (https://){% endif %}</label>
+          {{ form.portfolio_url }}
+          {{ form.portfolio_url.errors }}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="{{ form.bio.id_for_label }}">{% if ui_lang == "ta" %}உங்களைப் பற்றி (விருப்பம்){% else %}Short Bio (optional){% endif %}</label>
+        {{ form.bio }}
+        {{ form.bio.errors }}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.dm_policy.id_for_label }}">{% if ui_lang == "ta" %}தனிப்பட்ட செய்தி (DM) அனுமதி{% else %}Direct Message Requests{% endif %}</label>
+        {{ form.dm_policy }}
+        {{ form.dm_policy.errors }}
+      </div>
+
+      <div class="vp-check-row">
+        <label class="vp-check-label">
+          {{ form.is_public }}
+          <span>{% if ui_lang == "ta" %}மற்ற உறுப்பினர்கள் என் சுயவிவரத்தைப் பார்க்க அனுமதி{% else %}Show my profile page to other members{% endif %}</span>
+        </label>
+        <label class="vp-check-label">
+          {{ form.email_dm_alerts }}
+          <span>{% if ui_lang == "ta" %}புதிய செய்திக் கோரிக்கை வந்தால் மின்னஞ்சல் அறிவிப்பு (இயக்கப்படும்போது){% else %}Email me when a new message request arrives (when email alerts are enabled){% endif %}</span>
+        </label>
+      </div>
+
+      <div class="vp-form-actions">
+        <button type="submit" class="btn-primary">{% if ui_lang == "ta" %}மாற்றங்களைச் சேமி{% else %}Save Profile{% endif %}</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card vp-account-card">
+    <div class="vp-section-bar">
+      <h2>{% if ui_lang == "ta" %}என் வேலைத் தேவைகள்{% else %}My Job Requests{% endif %} ({{ my_requests|length }})</h2>
+      <a class="btn-external" href="{% lang_url 'seekers:create' %}">+ {% if ui_lang == "ta" %}புதிய பதிவு{% else %}New Request{% endif %}</a>
+    </div>
+    {% if my_requests %}
+    <div class="vp-own-list">
+      {% for post in my_requests %}
+      <div class="vp-own-row">
+        <div>
+          <a href="{{ post.get_absolute_url|localized:ui_lang }}"><strong>{{ post.public_title }}</strong></a>
+          <p class="section-note">{{ post.get_district_display|in_lang:ui_lang }} · {{ post.created_at|date:"d M Y" }} · {{ post.comment_count }} {% if ui_lang == "ta" %}பதில்கள்{% else %}replies{% endif %}</p>
+        </div>
+        <div class="vp-own-actions">
+          <a class="link-button" href="{% url 'seekers:edit' post.slug %}">{% if ui_lang == "ta" %}திருத்து{% else %}Edit{% endif %}</a>
+          <a class="link-button" href="{% url 'seekers:delete' post.slug %}">{% if ui_lang == "ta" %}நீக்கு{% else %}Delete{% endif %}</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="section-note">{% if ui_lang == "ta" %}நீங்கள் இன்னும் வேலைத் தேவைப் பதிவு செய்யவில்லை.{% else %}You have not posted any job requests yet.{% endif %}</p>
+    {% endif %}
+  </section>
+
+  <section class="card vp-account-card">
+    <div class="vp-section-bar">
+      <h2>{% if ui_lang == "ta" %}என் பணிநீக்கக் கதைகள்{% else %}My Layoff Stories{% endif %} ({{ my_stories|length }})</h2>
+      <a class="btn-external" href="{% lang_url 'stories:create' %}">+ {% if ui_lang == "ta" %}கதை பகிர்{% else %}Share Story{% endif %}</a>
+    </div>
+    {% if my_stories %}
+    <div class="vp-own-list">
+      {% for story in my_stories %}
+      <div class="vp-own-row">
+        <div>
+          <a href="{{ story.get_absolute_url|localized:ui_lang }}"><strong>{{ story.public_title }}</strong></a>
+          <p class="section-note">
+            {{ story.created_at|date:"d M Y" }}
+            {% if story.is_anonymous %}· <em>{% if ui_lang == "ta" %}பெயர் மறைக்கப்பட்டது (பொது சுயவிவரத்தில் தெரியாது){% else %}Anonymous (hidden from your public profile){% endif %}</em>{% endif %}
+          </p>
+        </div>
+        <div class="vp-own-actions">
+          <a class="link-button" href="{% url 'stories:edit' story.slug %}">{% if ui_lang == "ta" %}திருத்து{% else %}Edit{% endif %}</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="section-note">{% if ui_lang == "ta" %}நீங்கள் இன்னும் எந்தக் கதையும் பகிரவில்லை.{% else %}No layoff stories shared yet.{% endif %}</p>
+    {% endif %}
+  </section>
+
+  {% if blocked_users %}
+  <section class="card vp-account-card">
+    <h2>{% if ui_lang == "ta" %}தடைசெய்யப்பட்ட உறுப்பினர்கள்{% else %}Blocked Members{% endif %}</h2>
+    <div class="vp-own-list">
+      {% for blk in blocked_users %}
+      <div class="vp-own-row">
+        <span>{{ blk.display_name }}</span>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="unblock">
+          <input type="hidden" name="user_id" value="{{ blk.user_id }}">
+          <button type="submit" class="link-button">{% if ui_lang == "ta" %}தடை நீக்கு{% else %}Unblock{% endif %}</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

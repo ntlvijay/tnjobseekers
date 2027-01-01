@@ -5,7 +5,14 @@ from django.db.models import Q
 
 from moderation.models import ContentReport
 from pages.language import phrase
-from seekers.models import Comment, JobRequest, LayoffStory, StoryComment
+from seekers.models import (
+    Comment,
+    JobRequest,
+    LayoffStory,
+    MemberProfile,
+    StoryComment,
+    _blocked_hits,
+)
 
 
 class AriaInvalidMixin:
@@ -205,4 +212,71 @@ class StoryCommentForm(AriaInvalidMixin, forms.ModelForm):
 
     def clean_parent(self):
         return self.cleaned_data.get("parent") or None
+
+
+class MemberProfileForm(AriaInvalidMixin, forms.ModelForm):
+    display_name = forms.CharField(
+        max_length=80,
+        required=True,
+        label="Display name",
+        widget=forms.TextInput(attrs={"class": "control", "autocomplete": "name"}),
+    )
+
+    class Meta:
+        model = MemberProfile
+        fields = (
+            "role",
+            "headline",
+            "district",
+            "category",
+            "experience_band",
+            "bio",
+            "portfolio_url",
+            "dm_policy",
+            "is_public",
+            "email_dm_alerts",
+        )
+        widgets = {
+            "role": forms.Select(attrs={"class": "control"}),
+            "headline": forms.TextInput(attrs={"class": "control", "maxlength": 120}),
+            "district": forms.Select(attrs={"class": "control"}),
+            "category": forms.Select(attrs={"class": "control"}),
+            "experience_band": forms.Select(attrs={"class": "control"}),
+            "bio": forms.Textarea(attrs={"class": "control", "rows": 4, "maxlength": 600}),
+            "portfolio_url": forms.URLInput(attrs={"class": "control", "maxlength": 240, "placeholder": "https://..."}),
+            "dm_policy": forms.Select(attrs={"class": "control"}),
+        }
+
+    def __init__(self, *args, user=None, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+        if user is not None and not self.is_bound:
+            self.fields["display_name"].initial = (user.first_name or "").strip()
+
+    def clean_display_name(self):
+        name = " ".join((self.cleaned_data.get("display_name") or "").split())
+        if not name:
+            raise forms.ValidationError(phrase("Enter a display name.", "காட்சிப் பெயரை உள்ளிடவும்."))
+        if _blocked_hits(name):
+            raise forms.ValidationError(
+                phrase(
+                    "Remove phone numbers or blocked words from your display name.",
+                    "பெயரில் தொலைபேசி எண் அல்லது தடைசெய்யப்பட்ட சொற்களைச் சேர்க்க வேண்டாம்.",
+                )
+            )
+        return name
+
+
+class DirectRequestForm(AriaInvalidMixin, forms.Form):
+    body = forms.CharField(
+        max_length=1200,
+        widget=forms.Textarea(attrs={"class": "control", "rows": 4, "maxlength": 1200}),
+    )
+
+
+class DirectMessageForm(AriaInvalidMixin, forms.Form):
+    body = forms.CharField(
+        max_length=2000,
+        widget=forms.Textarea(attrs={"class": "control", "rows": 3, "maxlength": 2000}),
+    )
 

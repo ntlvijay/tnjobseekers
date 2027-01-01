@@ -3,11 +3,15 @@ from django.contrib import admin
 from seekers.models import (
     Comment,
     CommentReaction,
+    DirectMessage,
+    DirectThread,
     JobRequest,
     LayoffStory,
+    MemberProfile,
     StoryComment,
     StoryReaction,
     ThreadTyping,
+    UserBlock,
 )
 
 
@@ -73,3 +77,34 @@ class StoryCommentAdmin(admin.ModelAdmin):
 class StoryReactionAdmin(admin.ModelAdmin):
     list_display = ("story", "user", "emoji", "created_at")
     list_select_related = ("story", "user")
+
+
+@admin.register(MemberProfile)
+class MemberProfileAdmin(admin.ModelAdmin):
+    list_display = ("handle", "user", "role", "district", "dm_policy", "is_public", "verified_badge", "updated_at")
+    list_select_related = ("user",)
+    list_filter = ("role", "dm_policy", "is_public", "district")
+    search_fields = ("handle", "headline", "user__first_name", "user__email")
+    readonly_fields = ("created_at", "updated_at")
+
+
+class DirectMessageInline(admin.TabularInline):
+    model = DirectMessage
+    extra = 0
+    readonly_fields = ("sender", "body", "created_at")
+
+
+@admin.register(DirectThread)
+class DirectThreadAdmin(admin.ModelAdmin):
+    list_display = ("public_id", "requester", "recipient", "status", "job_request", "last_message_at")
+    list_select_related = ("requester", "recipient", "job_request")
+    list_filter = ("status",)
+    search_fields = ("requester__email", "recipient__email", "last_message_preview")
+    readonly_fields = ("public_id", "created_at", "updated_at")
+    inlines = [DirectMessageInline]
+
+
+@admin.register(UserBlock)
+class UserBlockAdmin(admin.ModelAdmin):
+    list_display = ("blocker", "blocked", "created_at")
+    list_select_related = ("blocker", "blocked")

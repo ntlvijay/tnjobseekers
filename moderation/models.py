@@ -91,6 +91,13 @@ class ContentReport(models.Model):
         on_delete=models.CASCADE,
         related_name="reports",
     )
+    direct_thread = models.ForeignKey(
+        "seekers.DirectThread",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="reports",
+    )
     reason = models.CharField(max_length=16, choices=Reason.choices)
     detail = models.CharField(max_length=400, blank=True)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.OPEN)
@@ -106,6 +113,7 @@ class ContentReport(models.Model):
                     | Q(comment__isnull=False)
                     | Q(layoff_story__isnull=False)
                     | Q(story_comment__isnull=False)
+                    | Q(direct_thread__isnull=False)
                 ),
                 name="report_has_target",
             ),
@@ -129,6 +137,11 @@ class ContentReport(models.Model):
                 condition=Q(story_comment__isnull=False, reporter__isnull=False),
                 name="unique_open_story_comment_report",
             ),
+            models.UniqueConstraint(
+                fields=("reporter", "direct_thread"),
+                condition=Q(direct_thread__isnull=False, reporter__isnull=False),
+                name="unique_open_dm_report",
+            ),
         ]
 
     def __str__(self):
@@ -140,6 +153,8 @@ class ContentReport(models.Model):
             return f"StoryComment {self.story_comment_id} ({self.reason})"
         if self.layoff_story_id:
             return f"Story {self.layoff_story_id} ({self.reason})"
+        if self.direct_thread_id:
+            return f"DM {self.direct_thread_id} ({self.reason})"
         return f"Report ({self.reason})"
 
     def save(self, *args, **kwargs):

@@ -10,6 +10,7 @@ from pages import views as page_views
 from pages.feeds import JobRequestFeed
 
 from seekers import google_auth
+from seekers import profile_views
 from seekers import views as seeker_views
 
 admin.site.site_header = "வேலைPechu"
@@ -23,6 +24,9 @@ urlpatterns = [
     path("accounts/google/", google_auth.google_sign_in, name="google-login"),
     path("accounts/google/csrf/", google_auth.google_csrf, name="google-csrf"),
     path("accounts/logout/", seeker_views.SeekerLogoutView.as_view(), name="logout"),
+    path("accounts/profile/", profile_views.my_profile, name="profile"),
+    path("members/", include("seekers.profile_urls")),
+    path("messages/", include("seekers.dm_urls")),
     path("accounts/password-reset/", seeker_views.SeekerPasswordResetView.as_view(), name="password_reset"),
     path(
         "accounts/password-reset/sent/",
