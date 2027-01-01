@@ -4,9 +4,14 @@
 {% block title %}{% if ui_lang == "ta" %}HR வார்த்தைகள் &amp; மாதிரி மின்னஞ்சல்கள் — வேலைPechu{% else %}HR Words Explained &amp; Sample Emails — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}HR வார்த்தைகளின் அர்த்தம் &amp; மாதிரி மின்னஞ்சல்கள்{% else %}What HR Words Actually Mean + Copy-Paste Sample Emails{% endif %}{% endblock %}
 {% block twitter_title %}{% if ui_lang == "ta" %}HR வார்த்தைகள் &amp; மாதிரி மின்னஞ்சல்கள்{% else %}HR Words Explained &amp; Sample Emails{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}'Resign yourself', '14-day PIP', 'Garden leave' போன்ற HR வார்த்தைகளின் எளிய தமிழ் &amp; ஆங்கில விளக்கங்களும், உடனே காப்பி செய்து அனுப்பக்கூடிய மின்னஞ்சல் மாதிரிகளும்.{% else %}Plain Indian English and Tamil explanations of HR layoff words ('resign yourself', '14-day PIP', 'garden leave') plus ready-to-send emails for HR, PF delays, and interviews.{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}'Resign yourself', '14-day PIP', 'Garden leave' போன்ற HR வார்த்தைகளின் எளிய விளக்கங்களும் உடனே காப்பி செய்து அனுப்பும் மின்னஞ்சல்களும்.{% else %}Plain Indian English &amp; Tamil meanings of HR layoff phrases ('resign yourself', '14-day PIP', 'garden leave') plus copy-paste HR reply emails.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}HR சொல்லும் வார்த்தைகளின் எளிய அர்த்தம் மற்றும் காப்பி செய்து அனுப்பக்கூடிய மின்னஞ்சல் மாதிரிகள்.{% else %}Plain explanations of HR layoff phrases and ready-to-send reply emails.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}HR சொல்லும் வார்த்தைகளின் எளிய அர்த்தம் மற்றும் காப்பி செய்து அனுப்பக்கூடிய மின்னஞ்சல் மாதிரிகள்.{% else %}Plain explanations of HR layoff phrases and ready-to-send reply emails.{% endif %}{% endblock %}
+{% block og_image %}{{ page_og_image }}{% endblock %}
+{% block og_image_width %}1200{% endblock %}
+{% block og_image_height %}630{% endblock %}
+{% block og_image_alt %}{% if ui_lang == "ta" %}HR வார்த்தைகள் &amp; மாதிரி மின்னஞ்சல்கள் — வேலைPechu{% else %}HR Layoff Words Explained and Sample Emails — வேலைPechu{% endif %}{% endblock %}
+{% block twitter_image %}{{ page_og_image }}{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/layoff.css' %}">
 {% endblock %}
@@ -86,6 +91,12 @@
 </section>
 <p class="empty-state" role="status" aria-live="polite" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் வார்த்தை இல்லை.{% else %}No HR phrases match that search.{% endif %}</p>
 
+{% if show_real_ads and adsense_slots.feed %}
+<section class="panel">
+  {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+</section>
+{% endif %}
+
 <!-- Copy-Paste Sample Emails -->
 <section class="panel" id="scripts" aria-labelledby="scripts-heading">
   <header class="section-head">
@@ -113,6 +124,9 @@
           <span>{% if ui_lang == "ta" %}காப்பி செய்{% else %}Copy{% endif %}</span>
         </button>
       </div>
+      {% if ui_lang == "ta" %}
+      <p class="lo-script-lang-note">இந்திய நிறுவன HR-களுக்கு ஆங்கிலத்தில் அனுப்புவதே வழக்கம் — <code>[ ]</code> இடங்களை உங்கள் விவரங்களுடன் மாற்றி அனுப்பவும்.</p>
+      {% endif %}
       <pre class="lo-script-pre">{{ script.body }}</pre>
     </article>
     {% endfor %}

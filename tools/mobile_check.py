@@ -166,6 +166,7 @@ def main() -> int:
         "/requests/",
         first_req.get_absolute_url() if first_req else "/requests/",
         "/districts/chennai/",
+        "/districts/salem/?lang=ta",
         "/layoff/",
         "/layoff/news/",
         "/layoff/news/tcs-bench-restructuring-employee-guide/",
@@ -174,10 +175,13 @@ def main() -> int:
         first_story.get_absolute_url() if first_story else "/layoff/stories/",
         "/layoff/settlement/",
         "/layoff/pf-calculator/",
+        "/layoff/pf-calculator/?lang=ta",
         "/layoff/notice-buyout/",
         "/layoff/scam-check/",
         "/tools/ctc/",
+        "/tools/resume/",
         "/guides/job-scams/",
+        "/guides/payslip-terms-meaning-tamil/?lang=ta",
         "/accounts/login/",
     ]
     viewports = ((360, 800, True), (1366, 800, False))

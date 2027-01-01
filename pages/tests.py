@@ -556,14 +556,18 @@ class GrowthCalculatorsTrackerAndNewsSitemapTests(TestCase):
         self.assertContains(art, "/static/og/news/tcs-bench-restructuring-employee-guide.jpg")
         self.assertContains(art, '"width":1200')
 
-        # Google News sitemap is valid XML and listed in robots.txt
+        # Google News sitemap is valid XML obeying the 48-hour freshness rule and listed in robots.txt
+        from datetime import date, timedelta
+        from django.utils import timezone
         from pages.layoff_news_data import LAYOFF_NEWS
 
         ns = self.client.get(reverse("news-sitemap"))
         self.assertEqual(ns.status_code, 200)
         root = ET.fromstring(ns.content)
         urls = list(root)
-        self.assertEqual(len(urls), len(LAYOFF_NEWS) * 2)
+        cutoff = timezone.localdate() - timedelta(days=2)
+        recent_count = sum(1 for item in LAYOFF_NEWS if date.fromisoformat(item["published"]) >= cutoff)
+        self.assertEqual(len(urls), recent_count * 2)
 
         robots = self.client.get(reverse("robots"))
         self.assertContains(robots, "/news-sitemap.xml")

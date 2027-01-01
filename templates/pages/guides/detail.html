@@ -31,13 +31,28 @@
     {% for section in sections %}
     <section class="info-card">
       <h2>{{ section.heading }}</h2>
-      <p>{{ section.body }}</p>
+      <p>{{ section.body|linebreaksbr }}</p>
     </section>
+    {% if forloop.counter == 2 %}
+      {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+    {% endif %}
     {% endfor %}
+
+    {% if faq_pairs %}
+    <section class="info-stack" aria-labelledby="guide-faq-heading">
+      <h2 id="guide-faq-heading">{% if ui_lang == "ta" %}அடிக்கடி கேட்கப்படும் கேள்விகள்{% else %}Common Questions{% endif %}</h2>
+      {% for question, answer in faq_pairs %}
+      <section class="info-card">
+        <h3>{{ question }}</h3>
+        <p>{{ answer }}</p>
+      </section>
+      {% endfor %}
+    </section>
+    {% endif %}
 
     {% if cta_url %}
     <section class="info-card">
-      <div class="hero-actions" style="margin-top: 0;">
+      <div class="hero-actions mt-0">
         <a class="btn-primary" href="{{ cta_url }}">{{ cta_label }}</a>
         <a class="link-pill" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்ட வாரியாகத் தேடுங்கள்{% else %}Browse by District{% endif %}</a>
       </div>
@@ -47,7 +62,7 @@
     {% if other_guides %}
     <section class="info-card" aria-label="{% if ui_lang == 'ta' %}மேலும் வழிகாட்டிகள்{% else %}More guides{% endif %}">
       <h2>{% if ui_lang == "ta" %}மேலும் வழிகாட்டிகள்{% else %}More Career &amp; Safety Guides{% endif %}</h2>
-      <div class="district-pills" style="margin-top: 0.75rem;">
+      <div class="district-pills mt-md">
         {% for item in other_guides %}
         <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug=item.slug %}">{{ item.title }}</a>
         {% endfor %}

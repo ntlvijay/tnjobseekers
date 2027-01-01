@@ -4,7 +4,7 @@
 {% block title %}{% if ui_lang == "ta" %}பணிநீக்க உதவி — வேலைPechu{% else %}Layoff Support (Tamil Nadu) — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}பணிநீக்க உதவி — செய்திகள், கதைகள், இறுதி செட்டில்மென்ட் &amp; 48 மணி நேரப் பட்டியல்{% else %}Layoff Support — News, Stories, Final Settlement Calculator &amp; 48-Hr Checklist{% endif %}{% endblock %}
 {% block twitter_title %}{% if ui_lang == "ta" %}பணிநீக்க உதவி — வேலைPechu{% else %}Layoff Support (Tamil Nadu) — வேலைPechu{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை போனாலோ திடீர் PIP வந்தாலோ என்ன செய்ய வேண்டும்? இறுதி செட்டில்மென்ட் &amp; கிராஜுவிட்டி கணக்கீடு, போலி HR சோதனை, மாதிரி மின்னஞ்சல் மற்றும் 1 பக்க PDF பட்டியல்.{% else %}Lost your job or put on a sudden PIP in Tamil Nadu? Free final settlement &amp; gratuity calculator, fake job checker, HR words explained, sample emails, and a 1-page printable checklist.{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் பணிநீக்கம் அல்லது PIP வந்ததா? இலவச செட்டில்மென்ட், கிராஜுவிட்டி கணக்கீடு, போலி HR சோதனை &amp; 48 மணி PDF பட்டியல்.{% else %}Lost your job or put on a PIP in Tamil Nadu? Free final settlement &amp; gratuity calculator, fake HR check, sample emails, and a 48-hour PDF checklist.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு, போலி HR சோதனை, HR வார்த்தை விளக்கம் &amp; 1 பக்க PDF பட்டியல்.{% else %}Free final settlement &amp; savings calculator, fake job check, HR words explained &amp; 1-page PDF checklist for Tamil Nadu.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு, போலி HR சோதனை, HR வார்த்தை விளக்கம் &amp; 1 பக்க PDF பட்டியல்.{% else %}Free final settlement &amp; savings calculator, fake job check, HR words explained &amp; 1-page PDF checklist.{% endif %}{% endblock %}
 {% block extra_head %}
@@ -33,16 +33,14 @@
     {% endif %}
     <div class="hero-actions">
       <a class="btn-hero-primary" href="{% lang_url 'pages:layoff-settlement' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}செட்டில்மென்ட் &amp; சேமிப்பு கணக்கீடு{% else %}Settlement &amp; Savings Calculator{% endif %}</span></a>
-      <a class="btn-hero-ghost" href="{{ '/requests/new/?situation=immediate'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}உடனே சேரத் தயார் எனப் பதிவிடு{% else %}Post “Can join immediately”{% endif %}</span></a>
-      <a class="btn-hero-ghost" href="{% lang_url 'stories:create' %}">{% icon "pen-line" %} <span>{% if ui_lang == "ta" %}உங்கள் கதையைப் பகிர்{% else %}Share Your Story{% endif %}</span></a>
-      <button type="button" class="btn-hero-ghost" data-print-sheet>{% icon "printer" %} <span>{% if ui_lang == "ta" %}1 பக்க PDF சேமி{% else %}Save 1-Page PDF{% endif %}</span></button>
+      <a class="btn-hero-ghost" href="#survival-sheet">{% icon "file-text" %} <span>{% if ui_lang == "ta" %}48 மணி பட்டியல் / PDF{% else %}48-Hr Checklist &amp; PDF{% endif %}</span></a>
     </div>
   </div>
 </section>
 {% endblock %}
 
 {% block content %}
-<section class="lo-bento no-print" style="margin-top: 0;" aria-label="{% if ui_lang == 'ta' %}பணிநீக்கக் கருவிகள்{% else %}Layoff tools{% endif %}">
+<section class="lo-bento no-print mt-0" aria-label="{% if ui_lang == 'ta' %}பணிநீக்கக் கருவிகள்{% else %}Layoff tools{% endif %}">
   <a class="lo-tool-card lo-tool-card--teal" href="{% lang_url 'pages:layoff-settlement' %}">
     <div class="lo-tool-icon">{% icon "calculator" %}</div>
     <div class="lo-tool-body">
@@ -167,6 +165,12 @@
   </div>
 </section>
 
+{% if show_real_ads and adsense_slots.feed %}
+<section class="panel no-print">
+  {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+</section>
+{% endif %}
+
 <!-- Latest Layoff News -->
 {% if latest_news %}
 <section class="panel no-print" aria-labelledby="lo-news-heading">
@@ -267,7 +271,10 @@
       <h2 id="lo-urgent-heading">{% icon "user-search" %} {% if ui_lang == "ta" %}உடனே சேரத் தயார் &amp; பணிநீக்கம் ஆனோர் பதிவுகள்{% else %}People Who Can Join Immediately{% endif %}</h2>
       <p class="section-note">{% if ui_lang == "ta" %}பொதுப் பதிவுகள் — வேலை வாய்ப்பு தெரிந்தால் பொதுவில் பதிலளிக்கலாம்.{% else %}Public job requests from Tamil Nadu. Reply publicly if your office has an opening.{% endif %}</p>
     </div>
-    <a class="link-pill" href="{{ '/requests/?situation=ready'|localized:ui_lang }}">{% if ui_lang == "ta" %}அனைத்தும்{% else %}View all{% endif %}</a>
+    <div class="section-actions">
+      <a class="btn-primary lo-btn-sm" href="{{ '/requests/new/?situation=immediate'|localized:ui_lang }}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}உடனே சேரத் தயார் பதிவு{% else %}Post “Can join immediately”{% endif %}</span></a>
+      <a class="link-pill" href="{{ '/requests/?situation=ready'|localized:ui_lang }}">{% if ui_lang == "ta" %}அனைத்தும்{% else %}View all{% endif %}</a>
+    </div>
   </header>
   <div class="post-grid">
     {% for post in urgent_posts %}

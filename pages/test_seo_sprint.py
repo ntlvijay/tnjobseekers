@@ -82,12 +82,20 @@ class CanonicalHreflangAndRobotsTests(TestCase):
         self.assertEqual(canonical_url(news_req), "http://velaipechu.com/layoff/news/?lang=ta")
 
     def test_requests_canonical_validates_facets_and_normalizes_page(self):
+        # District & situation filters on /requests/ are noindex so /districts/<slug>/ owns district SEO.
         valid = self.rf.get("/requests/?district=chennai&page=02&lang=ta", HTTP_HOST="velaipechu.com")
         self.assertEqual(
             canonical_url(valid),
             "http://velaipechu.com/requests/?district=chennai&page=2&lang=ta",
         )
-        self.assertEqual(robots_for_request(valid), INDEX_DIRECTIVE)
+        self.assertEqual(robots_for_request(valid), NOINDEX_DIRECTIVE)
+
+        cat_only = self.rf.get("/requests/?category=it&page=02&lang=ta", HTTP_HOST="velaipechu.com")
+        self.assertEqual(
+            canonical_url(cat_only),
+            "http://velaipechu.com/requests/?category=it&page=2&lang=ta",
+        )
+        self.assertEqual(robots_for_request(cat_only), INDEX_DIRECTIVE)
 
         bogus = self.rf.get("/requests/?district=invalid_place&page=abc", HTTP_HOST="velaipechu.com")
         self.assertEqual(canonical_url(bogus), "http://velaipechu.com/requests/")
@@ -98,12 +106,12 @@ class CanonicalHreflangAndRobotsTests(TestCase):
 
         notice = self.rf.get("/requests/?situation=notice", HTTP_HOST="velaipechu.com")
         self.assertEqual(canonical_url(notice), "http://velaipechu.com/requests/?situation=notice")
-        self.assertEqual(robots_for_request(notice), INDEX_DIRECTIVE)
+        self.assertEqual(robots_for_request(notice), NOINDEX_DIRECTIVE)
 
         for value, _label in JobRequest.Situation.choices:
             sit_req = self.rf.get(f"/requests/?situation={value}", HTTP_HOST="velaipechu.com")
             self.assertEqual(canonical_url(sit_req), f"http://velaipechu.com/requests/?situation={value}")
-            self.assertEqual(robots_for_request(sit_req), INDEX_DIRECTIVE)
+            self.assertEqual(robots_for_request(sit_req), NOINDEX_DIRECTIVE)
 
         unicode_page = self.rf.get("/requests/?page=%C2%B2", HTTP_HOST="velaipechu.com")
         self.assertEqual(canonical_url(unicode_page), "http://velaipechu.com/requests/")

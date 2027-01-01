@@ -77,6 +77,20 @@ class ContentReport(models.Model):
         on_delete=models.CASCADE,
         related_name="reports",
     )
+    layoff_story = models.ForeignKey(
+        "seekers.LayoffStory",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="reports",
+    )
+    story_comment = models.ForeignKey(
+        "seekers.StoryComment",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="reports",
+    )
     reason = models.CharField(max_length=16, choices=Reason.choices)
     detail = models.CharField(max_length=400, blank=True)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.OPEN)
@@ -87,7 +101,12 @@ class ContentReport(models.Model):
         ordering = ["status", "-created_at"]
         constraints = [
             models.CheckConstraint(
-                condition=Q(job_request__isnull=False) | Q(comment__isnull=False),
+                condition=(
+                    Q(job_request__isnull=False)
+                    | Q(comment__isnull=False)
+                    | Q(layoff_story__isnull=False)
+                    | Q(story_comment__isnull=False)
+                ),
                 name="report_has_target",
             ),
             models.UniqueConstraint(
@@ -100,6 +119,16 @@ class ContentReport(models.Model):
                 condition=Q(comment__isnull=False, reporter__isnull=False),
                 name="unique_open_comment_report",
             ),
+            models.UniqueConstraint(
+                fields=("reporter", "layoff_story"),
+                condition=Q(story_comment__isnull=True, layoff_story__isnull=False, reporter__isnull=False),
+                name="unique_open_story_report",
+            ),
+            models.UniqueConstraint(
+                fields=("reporter", "story_comment"),
+                condition=Q(story_comment__isnull=False, reporter__isnull=False),
+                name="unique_open_story_comment_report",
+            ),
         ]
 
     def __str__(self):
@@ -107,11 +136,17 @@ class ContentReport(models.Model):
             return f"Comment {self.comment_id} ({self.reason})"
         if self.job_request_id:
             return f"Request {self.job_request_id} ({self.reason})"
+        if self.story_comment_id:
+            return f"StoryComment {self.story_comment_id} ({self.reason})"
+        if self.layoff_story_id:
+            return f"Story {self.layoff_story_id} ({self.reason})"
         return f"Report ({self.reason})"
 
     def save(self, *args, **kwargs):
         if self.comment_id and not self.job_request_id:
             self.job_request_id = self.comment.job_request_id
+        if self.story_comment_id and not self.layoff_story_id:
+            self.layoff_story_id = self.story_comment.story_id
         super().save(*args, **kwargs)
 
 

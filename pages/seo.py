@@ -160,9 +160,9 @@ def robots_for_request(request):
             return NOINDEX_DIRECTIVE
     if path == "/requests/":
         if (
-            (district and district not in _VALID_DISTRICTS)
+            district
+            or situation
             or (category and category not in _VALID_CATEGORIES)
-            or (situation and situation not in _VALID_SITUATIONS)
         ):
             return NOINDEX_DIRECTIVE
     if path == "/layoff/stories/" and active_facets >= 1:

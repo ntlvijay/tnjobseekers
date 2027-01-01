@@ -23,8 +23,8 @@
 
 {% block content %}
 <article class="reading-shell">
-  <p class="info-card" style="margin: 0 0 1rem;"><strong>{% if comment %}{{ comment.public_body|truncatechars:160 }}{% else %}{{ post.public_title }}{% endif %}</strong></p>
-  <form method="post" class="info-card tool-form stack" style="max-width: none; margin-top: 0;">
+  <p class="info-card mb-sm"><strong>{% if comment %}{{ comment.public_body|truncatechars:160 }}{% elif story_comment %}{{ story_comment.public_body|truncatechars:160 }}{% elif story %}{{ story.public_title }}{% else %}{{ post.public_title }}{% endif %}</strong></p>
+  <form method="post" class="info-card tool-form stack mt-0">
     {% csrf_token %}
     {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% elif form.errors %}<p class="errorlist" role="alert">{% if ui_lang == "ta" %}கீழே உள்ள பிழையைச் சரிபார்த்து மீண்டும் அனுப்புங்கள்.{% else %}Please fix the highlighted fields below and try again.{% endif %}</p>{% endif %}
     <div{% if form.reason.errors %} class="field-has-error"{% endif %}>
@@ -37,8 +37,8 @@
       {{ form.detail }}
       {{ form.detail.errors }}
     </div>
-    <div class="detail-actions" style="margin-top: 0;">
-      <button class="btn-primary" style="width: auto;" type="submit">{% if ui_lang == "ta" %}புகாரை அனுப்புக{% else %}Send report{% endif %}</button>
+    <div class="detail-actions mt-0">
+      <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}புகாரை அனுப்புக{% else %}Send report{% endif %}</button>
       <a class="link-button" href="{{ cancel }}">{% if ui_lang == "ta" %}ரத்து{% else %}Cancel{% endif %}</a>
     </div>
   </form>

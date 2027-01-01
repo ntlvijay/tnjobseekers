@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% load static langlabel %}
 
-{% block title %}{% if ui_lang == "ta" %}நோட்டீஸ் காலம் பைஅவுட் &amp; வரி கணக்கீடு — வேலைPechu{% else %}Notice Period Buyout &amp; Tax Calculator (Basic vs Gross, India) — வேலைPechu{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}நோட்டீஸ் காலம் பைஅவுட் &amp; வரி கணக்கீடு — வேலைPechu{% else %}Notice Period Buyout Calculator (India) — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}நோட்டீஸ் காலம் பைஅவுட் கணக்கீடு (Basic vs Gross){% else %}India Notice Period Buyout &amp; Tax Calculator (Basic vs Gross){% endif %}{% endblock %}
 {% block twitter_title %}{% if ui_lang == "ta" %}நோட்டீஸ் காலம் பைஅவுட் கணக்கீடு{% else %}Notice Period Buyout Calculator — India{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}90 நாள் அல்லது 60 நாள் நோட்டீஸ் காலத்தில் முன்கூட்டியே வெளியேறினால் எவ்வளவு பைஅவுட் தொகை (Basic vs Gross), GST விதி மற்றும் வரி (Form 16) விவரத்தை இலவசமாகக் கணக்கிடுங்கள்.{% else %}Free India notice period buyout calculator: compare recovery on Basic vs Gross salary, check the CBIC no-GST rule and Form 16 tax impact, and copy an HR waiver email.{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}60/90 நாள் நோட்டீஸ் பைஅவுட் (Basic vs Gross), 18% GST விலக்கு விதி, Form 16 வரி மற்றும் HR மின்னஞ்சல் மாதிரியை இலவசமாகப் பாருங்கள்.{% else %}Free India notice buyout calculator: compare Basic vs Gross recovery, verify the CBIC no-GST circular, check Form 16 tax &amp; copy an HR waiver email.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}Basic vs Gross நோட்டீஸ் பைஅவுட் தொகை, GST விலக்கு &amp; HR மாதிரி மின்னஞ்சல்.{% else %}Compare notice period buyout on Basic vs Gross salary, check tax rules, and copy an HR waiver script.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}Basic vs Gross நோட்டீஸ் பைஅவுட் தொகை &amp; வரி விவரம்.{% else %}Compare notice period buyout on Basic vs Gross salary &amp; check Form 16 tax rules.{% endif %}{% endblock %}
 {% block og_image %}{{ page_og_image }}{% endblock %}
 {% block og_image_width %}1200{% endblock %}
 {% block og_image_height %}630{% endblock %}
-{% block og_image_alt %}Notice Period Buyout and Tax Calculator India — வேலைPechu{% endblock %}
+{% block og_image_alt %}{% if ui_lang == "ta" %}நோட்டீஸ் காலம் பைஅவுட் &amp; வரி கணக்கீடு — வேலைPechu{% else %}Notice Period Buyout and Tax Calculator India — வேலைPechu{% endif %}{% endblock %}
 {% block twitter_image %}{{ page_og_image }}{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/layoff.css' %}">
@@ -20,6 +20,7 @@
 {% endblock %}
 {% block extra_js %}
 <script src="{% static 'js/layoff.js' %}" defer></script>
+<script src="{% static 'js/calc-live.js' %}" defer></script>
 <script src="{% static 'js/share.js' %}" defer></script>
 {% endblock %}
 
@@ -43,7 +44,7 @@
 
 {% block content %}
 <div class="lo-calc-layout{% if result or error %} has-result{% endif %}">
-  <form method="post" action="{% url 'pages:layoff-notice-buyout' %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}#result" class="card lo-calc-form stack">
+  <form method="post" action="{% url 'pages:layoff-notice-buyout' %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}#result" class="card lo-calc-form stack" data-live-calc="buyout">
     {% csrf_token %}
     {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
 
@@ -88,6 +89,7 @@
       </div>
     </div>
 
+    <div class="lo-live-preview" data-live-preview hidden aria-live="polite"></div>
     <button class="btn-primary" type="submit">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}பைஅவுட் கணக்கிடு{% else %}Calculate Buyout{% endif %}</span></button>
   </form>
 
@@ -97,7 +99,8 @@
     {% endif %}
 
     {% if result %}
-    <div class="card lo-result-hero">
+    <div class="card lo-result-hero" data-summary-root>
+      <div data-summary-source>
       <p class="kicker">
         {% if result.calc_basis == "basic" %}
           {% if ui_lang == "ta" %}மதிப்பிடப்பட்ட பைஅவுட் தொகை (BASIC அடிப்படையில்){% else %}ESTIMATED BUYOUT (BASIC SALARY BASIS){% endif %}
@@ -144,6 +147,10 @@
         <strong>Form 16 Income Tax Catch:</strong> Under Indian tax rulings, employees generally cannot deduct notice recovery paid to an ex-employer from taxable income, and buyout reimbursement from your new employer is usually taxed as salary. Always ask your new HR if they cover buyout reimbursement or a joining bonus.
         {% endif %}
       </p>
+      </div>
+      <div class="vp-copy-summary-row">
+        <button type="button" class="btn-external lo-btn-sm" data-copy-summary data-summary-title="{% if ui_lang == 'ta' %}நோட்டீஸ் பைஅவுட் கணக்கீடு — வேலைPechu{% else %}Notice Period Buyout Estimate — வேலைPechu{% endif %}" data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது ✓{% else %}Copied ✓{% endif %}">{% icon "copy" %} <span>{% if ui_lang == "ta" %}கணக்கீட்டை நகலெடு{% else %}Copy estimate summary{% endif %}</span></button>
+      </div>
     </div>
 
     {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
@@ -173,6 +180,9 @@
       data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது ✓{% else %}Copied ✓{% endif %}"
     >{% icon "copy" %} <span>{% if ui_lang == "ta" %}நகலெடு{% else %}Copy email{% endif %}</span></button>
   </div>
+  {% if ui_lang == "ta" %}
+  <p class="lo-script-lang-note">இந்திய நிறுவன HR-களுக்கு ஆங்கிலத்தில் மின்னஞ்சல் அனுப்புவதே வழக்கம் — கீழுள்ள ஆங்கில மாதிரியில் <code>[ ]</code> இடங்களை உங்கள் விவரங்களுடன் மாற்றி அனுப்புங்கள்.</p>
+  {% endif %}
   <pre class="lo-script-pre" id="buyout-script">Subject: Request for early release / adjustment of earned leave against notice period — [Your Name, Emp ID]
 
 Dear [Manager / HR Name],

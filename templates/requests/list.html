@@ -20,7 +20,7 @@
         <a class="btn-hero-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}வேலைத் தேவை பதிவிடு{% else %}Post a Job Request{% endif %}</span></a>
       </div>
     </div>
-    <div style="margin-top: 1.25rem;">
+    <div class="mt-xl">
       {% include "partials/filter_bar.html" %}
     </div>
   </div>
@@ -36,16 +36,16 @@
         {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
       {% endif %}
     {% empty %}
-    <div class="empty-state" style="border: 0; border-radius: 0;">
+    <div class="empty-state empty-state--flush">
       {% if selected_district or selected_category or selected_situation or selected_posted or search_q %}
       <p>{% if ui_lang == "ta" %}இந்தத் தேடலுக்கு ஏற்ற கோரிக்கைகள் எதுவும் கிடைக்கவில்லை.{% else %}No requests match these filters.{% endif %}</p>
-      <div class="empty-actions" style="margin-top: 0.85rem;">
+      <div class="empty-actions mt-md">
         <a class="btn-external" href="{% lang_url 'seekers:list' %}">{% if ui_lang == "ta" %}வடிகட்டிகளை அழி{% else %}Clear filters{% endif %}</a>
         <a class="btn-primary" href="{% lang_url 'seekers:create' %}">{% if ui_lang == "ta" %}வேலைத் தேவை பதிவிடு{% else %}Post a Job Request{% endif %}</a>
       </div>
       {% else %}
       <p>{% if ui_lang == "ta" %}இதுவரை கோரிக்கைகள் எதுவும் பதிவாகவில்லை. உங்கள் வேலைத் தேவையை முதன்முதலில் பதிவிடுங்கள்.{% else %}No requests yet. You can add the first post.{% endif %}</p>
-      <div class="empty-actions" style="margin-top: 0.85rem;">
+      <div class="empty-actions mt-md">
         <a class="btn-primary" href="{% lang_url 'seekers:create' %}">{% if ui_lang == "ta" %}வேலைத் தேவை பதிவிடு{% else %}Post a Job Request{% endif %}</a>
       </div>
       {% endif %}

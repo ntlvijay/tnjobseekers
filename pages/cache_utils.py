@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import math
 
 from django.conf import settings
 from django.core.cache import cache
@@ -66,6 +67,76 @@ def jr_cache_ver() -> str:
 def story_cache_ver() -> str:
     versions = cache.get_many(("vp:story_ver", "vp:sitemap_ver"))
     return f"{versions.get('vp:story_ver', 1)}:{versions.get('vp:sitemap_ver', 1)}"
+
+
+class CachedPaginator:
+    """Lightweight in-memory paginator backed by an integer count (zero QuerySets)."""
+
+    def __init__(self, count: int, per_page: int):
+        self.count = max(0, int(count))
+        self.per_page = max(1, int(per_page))
+        self.num_pages = max(1, math.ceil(self.count / self.per_page)) if self.count else 1
+
+
+class CachedPage:
+    """Django Page-compatible wrapper over an already-evaluated list + count tuple."""
+
+    def __init__(self, items: list, *, per_page: int, count: int, number: int = 1):
+        self.object_list = list(items)
+        self.number = number
+        self.paginator = CachedPaginator(count, per_page)
+
+    def __iter__(self):
+        return iter(self.object_list)
+
+    def __len__(self):
+        return len(self.object_list)
+
+    def __bool__(self):
+        return bool(self.object_list)
+
+    def __getitem__(self, index):
+        return self.object_list[index]
+
+    def has_previous(self) -> bool:
+        return self.number > 1
+
+    def has_next(self) -> bool:
+        return self.number < self.paginator.num_pages
+
+    def previous_page_number(self) -> int:
+        return max(1, self.number - 1)
+
+    def next_page_number(self) -> int:
+        return min(self.paginator.num_pages, self.number + 1)
+
+
+def cached_first_page(
+    cache_key: str,
+    queryset_factory,
+    *,
+    per_page: int,
+    ttl: int = PAGE_MICROCACHE_TTL,
+    stale_ttl: int = STALE_LKG_TTL,
+    label: str = "page1",
+) -> CachedPage:
+    """Micro-cache page 1 as a pickle-safe (list, total_count) tuple with zero QuerySets."""
+
+    def _load():
+        qs = queryset_factory()
+        items = list(qs[:per_page])
+        total = qs.count() if len(items) == per_page else len(items)
+        return (items, total)
+
+    items, total = cached_db_read(
+        cache_key,
+        _load,
+        lambda: ([], 0),
+        ttl=ttl,
+        stale_ttl=stale_ttl,
+        label=label,
+    )
+    return CachedPage(items, per_page=per_page, count=total, number=1)
 
 
 def cached_db_read(

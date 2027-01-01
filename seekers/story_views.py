@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db import DatabaseError, IntegrityError
+from django.db import DatabaseError, IntegrityError, transaction
 from django.db.models import Count, Prefetch, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,18 +17,22 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from listings.choices import District
+from moderation.models import ContentReport
 from moderation.ratelimit import allow_rate
+from pages.cache_utils import cached_first_page, db_circuit_open, story_cache_ver, trip_db_circuit
 from pages.language import current_lang
+from pages.share import share_payload
 from pages.seo import (
     SITE_NAME,
     breadcrumb_ld,
     choice_label,
+    collection_ld as build_collection_ld,
     dumps_ld,
     graph_ld,
     localize_path,
     origin,
 )
-from seekers.forms import LayoffStoryForm, StoryCommentForm
+from seekers.forms import LayoffStoryForm, ReportForm, StoryCommentForm
 from seekers.models import (
     STORY_REACTION_EMOJIS,
     LayoffStory,
@@ -125,46 +129,78 @@ def story_list(request):
     if district not in valid_districts:
         district = ""
 
-    try:
-        qs = (
-            LayoffStory.objects.select_related("author")
-            .defer(*_AUTHOR_DEFER)
-            .annotate(
-                comment_count=Count("comments", distinct=True),
-                reaction_count=Count("reactions", distinct=True),
-            )
-            .order_by("-created_at", "-pk")
-        )
-        if stage:
-            qs = qs.filter(stage=stage)
-        if sector:
-            qs = qs.filter(sector=sector)
-        if district:
-            qs = qs.filter(district=district)
-        if q:
-            for token in q.split()[:6]:
-                qs = qs.filter(
-                    Q(title__icontains=token)
-                    | Q(body__icontains=token)
-                    | Q(company_or_sector__icontains=token)
+    is_default_page1 = (
+        not stage
+        and not sector
+        and not district
+        and not q
+        and (request.GET.get("page") or "1") in {"", "1"}
+    )
+    if is_default_page1:
+        page_obj = cached_first_page(
+            f"vp:stories:p1:{story_cache_ver()}",
+            lambda: (
+                LayoffStory.objects.select_related("author")
+                .defer(*_AUTHOR_DEFER)
+                .annotate(
+                    comment_count=Count("comments", distinct=True),
+                    reaction_count=Count("reactions", distinct=True),
                 )
-        paginator = Paginator(qs, 12)
-        page_obj = paginator.get_page(request.GET.get("page"))
-        page_obj.object_list = list(page_obj.object_list)
-    except DatabaseError:
-        logger.warning("story_list: database unavailable")
+                .order_by("-created_at", "-pk")
+            ),
+            per_page=12,
+            label="story_list default page 1",
+        )
+    elif db_circuit_open():
         page_obj = Paginator([], 12).get_page(1)
+    else:
+        try:
+            qs = (
+                LayoffStory.objects.select_related("author")
+                .defer(*_AUTHOR_DEFER)
+                .annotate(
+                    comment_count=Count("comments", distinct=True),
+                    reaction_count=Count("reactions", distinct=True),
+                )
+                .order_by("-created_at", "-pk")
+            )
+            if stage:
+                qs = qs.filter(stage=stage)
+            if sector:
+                qs = qs.filter(sector=sector)
+            if district:
+                qs = qs.filter(district=district)
+            if q:
+                for token in q.split()[:6]:
+                    qs = qs.filter(
+                        Q(title__icontains=token)
+                        | Q(body__icontains=token)
+                        | Q(company_or_sector__icontains=token)
+                    )
+            paginator = Paginator(qs, 12)
+            page_obj = paginator.get_page(request.GET.get("page"))
+            page_obj.object_list = list(page_obj.object_list)
+        except DatabaseError:
+            trip_db_circuit()
+            logger.warning("story_list: database unavailable")
+            page_obj = Paginator([], 12).get_page(1)
     params = request.GET.copy()
     params.pop("page", None)
 
     crumbs = _story_crumbs(request, lang)
-    collection_ld = {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "name": "Tamil Nadu Layoff Stories & Community Support",
-        "url": request.build_absolute_uri(request.path),
-        "inLanguage": ["en", "ta"],
-    }
+    collection_ld = build_collection_ld(
+        request,
+        (
+            "தமிழ்நாடு பணிநீக்கக் கதைகள் & சமூக ஆதரவு"
+            if lang == "ta"
+            else "Tamil Nadu Layoff Stories & Community Support"
+        ),
+        description=(
+            "தமிழ்நாடு ஊழியர்களின் உண்மை பணிநீக்க அனுபவங்கள், PIP கதைகள் & பொது ஆதரவு."
+            if lang == "ta"
+            else "Real layoff stories, PIP experiences, and job comebacks shared across Tamil Nadu."
+        ),
+    )
     page_ld = dumps_ld(graph_ld(collection_ld, breadcrumb_ld(request, crumbs)))
 
     return render(
@@ -184,6 +220,11 @@ def story_list(request):
             "crumbs": crumbs,
             "page_ld": page_ld,
             "page_og_image": request.build_absolute_uri("/static/og/layoff-stories.jpg"),
+            "share": share_payload(
+                lang,
+                request=request,
+                title="தமிழ்நாடு பணிநீக்கக் கதைகள் & சமூக ஆதரவு" if lang == "ta" else "Tamil Nadu Layoff Stories & Community Support",
+            ),
         },
     )
 
@@ -263,6 +304,7 @@ def story_detail(request, slug):
     total_comments = sum(1 + len(c.replies.all()) for c in top_comments)
 
     def _pack(c):
+        is_mine = request.user.is_authenticated and c.author_id == request.user.id
         return {
             "id": c.pk,
             "author_name": c.author_name,
@@ -271,9 +313,10 @@ def story_detail(request, slug):
             "body": c.public_body,
             "created_iso": c.created_at.isoformat(),
             "created_label": relative_time(c.created_at, lang),
-            "mine": request.user.is_authenticated and c.author_id == request.user.id,
-            "delete_url": reverse("stories:comment-delete", args=[c.pk])
-            if request.user.is_authenticated and c.author_id == request.user.id
+            "mine": is_mine,
+            "delete_url": reverse("stories:comment-delete", args=[c.pk]) if is_mine else "",
+            "report_url": reverse("stories:comment-report", args=[c.pk])
+            if request.user.is_authenticated and not is_mine
             else "",
             "replies": [_pack(r) for r in c.replies.all()] if c.parent_id is None else [],
         }
@@ -497,3 +540,86 @@ def story_comment_delete(request, pk):
             "cancel": story_url + "#story-comments",
         },
     )
+
+
+def _handle_story_report(request, *, story, story_comment=None):
+    lang = current_lang(request)
+    cancel_url = localize_path(story.get_absolute_url(), lang)
+    if story_comment is not None:
+        cancel_url = f"{cancel_url}#story-comment-{story_comment.pk}"
+    form = ReportForm(request.POST or None)
+    if request.method == "POST":
+        if not allow_rate(request, "report"):
+            form.add_error(
+                None,
+                _say(
+                    request,
+                    "Too many reports right now. Wait a few minutes and try again.",
+                    "அதிக புகார்கள் அனுப்பப்பட்டுவிட்டன. சிறிது நேரம் கழித்து மீண்டும் முயலவும்.",
+                ),
+            )
+        elif form.is_valid():
+            try:
+                with transaction.atomic():
+                    ContentReport.objects.create(
+                        reporter=request.user,
+                        layoff_story=story,
+                        story_comment=story_comment,
+                        reason=form.cleaned_data["reason"],
+                        detail=form.cleaned_data.get("detail", ""),
+                    )
+            except IntegrityError:
+                messages.info(
+                    request,
+                    _say(
+                        request,
+                        "You already reported this. Our team will review it.",
+                        "நீங்கள் இதை ஏற்கெனவே புகாரளித்துவிட்டீர்கள். எங்கள் குழு பரிசீலிக்கும்.",
+                    ),
+                )
+                return redirect(cancel_url)
+            except DatabaseError:
+                trip_db_circuit()
+                logger.warning("story_report: database unavailable")
+                form.add_error(
+                    None,
+                    _say(
+                        request,
+                        "Could not submit your report right now. Please try again shortly.",
+                        "இப்போது புகாரை அனுப்ப முடியவில்லை. சிறிது நேரத்தில் மீண்டும் முயலவும்.",
+                    ),
+                )
+            else:
+                messages.success(
+                    request,
+                    _say(
+                        request,
+                        "Thanks. Staff will review this report privately.",
+                        "நன்றி. பணியாளர்கள் இந்தப் புகாரைத் தனிப்பட்ட முறையில் பரிசீலிப்பார்கள்.",
+                    ),
+                )
+                return redirect(cancel_url)
+    return render(
+        request,
+        "requests/report.html",
+        {
+            "story": story,
+            "story_comment": story_comment,
+            "form": form,
+            "cancel": cancel_url,
+        },
+    )
+
+
+@login_required
+@never_cache
+def story_report(request, slug):
+    story = get_object_or_404(LayoffStory, slug=slug)
+    return _handle_story_report(request, story=story)
+
+
+@login_required
+@never_cache
+def story_comment_report(request, pk):
+    comment = get_object_or_404(StoryComment.objects.select_related("story"), pk=pk)
+    return _handle_story_report(request, story=comment.story, story_comment=comment)

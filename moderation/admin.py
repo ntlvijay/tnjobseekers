@@ -28,10 +28,10 @@ class ModerationEventAdmin(admin.ModelAdmin):
 @admin.register(ContentReport)
 class ContentReportAdmin(admin.ModelAdmin):
     list_display = ("created_at", "status", "reason", "target_link", "reporter", "detail")
-    list_select_related = ("reporter", "job_request", "comment")
+    list_select_related = ("reporter", "job_request", "comment", "layoff_story", "story_comment")
     list_filter = ("status", "reason")
-    search_fields = ("detail", "reporter__email", "job_request__title", "comment__body")
-    readonly_fields = ("reporter", "job_request", "comment", "reason", "detail", "created_at")
+    search_fields = ("detail", "reporter__email", "job_request__title", "comment__body", "layoff_story__title", "story_comment__body")
+    readonly_fields = ("reporter", "job_request", "comment", "layoff_story", "story_comment", "reason", "detail", "created_at")
     actions = ("mark_reviewed", "mark_dismissed")
     ordering = ("status", "-created_at")
 
@@ -46,6 +46,12 @@ class ContentReportAdmin(admin.ModelAdmin):
         if obj.job_request_id:
             url = reverse("admin:seekers_jobrequest_change", args=[obj.job_request_id])
             return format_html('<a href="{}">{}</a>', url, obj.job_request)
+        if obj.story_comment_id:
+            url = reverse("admin:seekers_storycomment_change", args=[obj.story_comment_id])
+            return format_html('<a href="{}">Story Comment #{}</a>', url, obj.story_comment_id)
+        if obj.layoff_story_id:
+            url = reverse("admin:seekers_layoffstory_change", args=[obj.layoff_story_id])
+            return format_html('<a href="{}">Story: {}</a>', url, obj.layoff_story)
         return "—"
 
     @admin.action(description="Mark as reviewed")

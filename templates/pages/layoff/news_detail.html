@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static langlabel %}
 
-{% block title %}{{ article_title }} — வேலைPechu{% endblock %}
+{% block title %}{{ article_seo_title|default:article_title }} — வேலைPechu{% endblock %}
 {% block og_title %}{{ article_title }}{% endblock %}
 {% block twitter_title %}{{ article_title }}{% endblock %}
 {% block description %}{{ article_meta_desc|default:article_summary }}{% endblock %}
@@ -14,7 +14,8 @@
 {% block og_image_alt %}{{ article_title }}{% endblock %}
 {% block twitter_image %}{{ page_og_image }}{% endblock %}
 {% block extra_head %}
-<meta property="article:published_time" content="{{ article.published }}">
+<meta property="article:published_time" content="{{ article_published_iso }}">
+<meta property="article:modified_time" content="{{ article_modified_iso }}">
 <meta property="article:section" content="{{ article.cat_en }}">
 <link rel="stylesheet" href="{% static 'css/layoff.css' %}">
 {% endblock %}
@@ -32,14 +33,14 @@
     {% include "partials/layoff_nav.html" %}
     <div class="reading-shell">
       <a class="vp-back-link" href="{% lang_url 'pages:layoff-news-index' %}">← {% if ui_lang == "ta" %}அனைத்து பணிநீக்கச் செய்திகள்{% else %}All Layoff News{% endif %}</a>
-      <div class="chips" style="margin-bottom: 0.7rem;">
+      <div class="chips mb-sm">
         <span class="chip chip--immediate">{{ article.company }}</span>
         <span class="chip">{{ article_cat }}</span>
       </div>
       <h1>{{ article_title }}</h1>
       <p class="page-lead">{{ article_summary }}</p>
       <p class="lo-news-byline">
-        <span><strong>{% if ui_lang == "ta" %}வேலைPechu பணிச் செய்திப் பிரிவு{% else %}வேலைPechu Career Desk{% endif %}</strong></span>
+        <span><a href="{% lang_url 'pages:about' %}#editorial-standards"><strong>{% if ui_lang == "ta" %}வேலைPechu பணிச் செய்திப் பிரிவு{% else %}வேலைPechu Career Desk{% endif %}</strong></a></span>
         <span aria-hidden="true">·</span>
         <span>{{ article_dateline }}</span>
         <span aria-hidden="true">·</span>
@@ -59,7 +60,17 @@
     <p>{{ article_takeaway }}</p>
   </div>
 
-  <div class="info-stack" style="margin-top: 1.15rem;">
+  <nav class="vp-jump-bar" aria-label="{% if ui_lang == 'ta' %}பிரிவிற்குச் செல்க{% else %}Jump to section{% endif %}">
+    {% if checklist %}
+    <a class="vp-jump-link" href="#lo-action-heading">{% if ui_lang == "ta" %}சரிபார்ப்புப் பட்டியல் ↓{% else %}Checklist ↓{% endif %}</a>
+    {% endif %}
+    {% if sources %}
+    <a class="vp-jump-link" href="#lo-sources-heading">{% if ui_lang == "ta" %}அதிகாரப்பூர்வ ஆதாரங்கள் ↓{% else %}Official Sources ↓{% endif %}</a>
+    {% endif %}
+    <a class="vp-jump-link" href="#article-share">{% if ui_lang == "ta" %}பகிர் ↓{% else %}Share ↓{% endif %}</a>
+  </nav>
+
+  <div class="info-stack mt-lg">
     {% for section in sections %}
     <section class="info-card lo-news-section">
       <h2>{{ section.heading }}</h2>
@@ -68,6 +79,13 @@
       {% endfor %}
     </section>
     {% if forloop.counter == 2 %}
+      <aside class="lo-story-bridge" aria-label="{% if ui_lang == 'ta' %}பணிநீக்கக் கதைகள்{% else %}Community stories{% endif %}">
+        <p>{% if ui_lang == "ta" %}இதே போன்ற சூழலைச் சந்திக்கிறீர்களா? மற்றவர்களின் அனுபவங்களைப் படிக்கலாம் அல்லது பெயரை மறைத்தும் உங்கள் கதையைப் பகிரலாம்.{% else %}Going through a similar situation? Read peer experiences or share your story anonymously with the Tamil Nadu community.{% endif %}</p>
+        <div class="hero-actions mt-0">
+          <a class="btn-external lo-btn-sm" href="{% if story_sector %}{{ '/layoff/stories/?sector='|add:story_sector|localized:ui_lang }}{% else %}{% lang_url 'stories:list' %}{% endif %}">{% if ui_lang == "ta" %}கதைகளைப் பார்{% else %}Read peer stories{% endif %}</a>
+          <a class="btn-primary lo-btn-sm" href="{% lang_url 'stories:create' %}">{% icon "pen-line" %} <span>{% if ui_lang == "ta" %}கதையைப் பகிர்{% else %}Share anonymously{% endif %}</span></a>
+        </div>
+      </aside>
       {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
     {% endif %}
     {% endfor %}
@@ -81,7 +99,24 @@
         <li>{{ point }}</li>
         {% endfor %}
       </ul>
+      {% if recommended_tools %}
+      <div class="lo-tool-chips" aria-label="{% if ui_lang == 'ta' %}தொடர்புடைய இலவச கருவிகள்{% else %}Recommended free tools{% endif %}">
+        {% for tool in recommended_tools %}
+        <a class="district-pill" href="{{ tool.url }}">{{ tool.label }} →</a>
+        {% endfor %}
+        {% if article_district %}
+        <a class="district-pill" href="{{ article_district.url }}">{{ article_district.label }} →</a>
+        {% endif %}
+      </div>
+      {% endif %}
     </section>
+    {% endif %}
+
+    {% if whatsapp_channel_url %}
+    <aside class="vp-wa-banner" aria-label="{% if ui_lang == 'ta' %}WhatsApp சேனல்{% else %}WhatsApp Channel{% endif %}">
+      <p>{% if ui_lang == "ta" %}வாராந்திர தமிழ்நாடு பணிநீக்கச் செய்திகள், GCC ஆளெடுப்பு &amp; EPFO விதிகளை நேரடியாகப் பெற வேலைPechu WhatsApp சேனலில் இணையுங்கள்.{% else %}Get weekly Tamil Nadu layoff briefings, GCC hiring shifts &amp; EPFO updates straight on our official வேலைPechu WhatsApp Channel.{% endif %}</p>
+      <a class="share-btn share-btn-primary" href="{{ whatsapp_channel_url }}" target="_blank" rel="noopener noreferrer">{% if ui_lang == "ta" %}WhatsApp சேனலில் இணை{% else %}Follow WhatsApp Channel{% endif %}</a>
+    </aside>
     {% endif %}
 
     {% if sources %}
@@ -121,9 +156,13 @@
         <p>{% if ui_lang == "ta" %}உங்கள் பணிநீக்கக் கதையைப் பகிரலாம், இறுதி செட்டில்மென்ட் தொகையைக் கணக்கிடலாம், அல்லது உடனே சேரத் தயார் எனப் பதிவிடலாம்.{% else %}Share your story with the Tamil Nadu community, estimate your final settlement, or post a public job request for free.{% endif %}</p>
       </div>
       <div class="lo-hero-actions">
-        <a class="btn-primary" href="{% lang_url 'stories:create' %}">{% icon "pen-line" %} <span>{% if ui_lang == "ta" %}உங்கள் கதையைப் பகிர்{% else %}Share Your Story{% endif %}</span></a>
-        <a class="btn-external" href="{% lang_url 'pages:layoff-pf-calc' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}PF &amp; TDS கணக்கீடு{% else %}PF &amp; TDS Calculator{% endif %}</span></a>
-        <a class="btn-external" href="{% lang_url 'pages:layoff-tracker' %}">{% icon "newspaper" %} <span>{% if ui_lang == "ta" %}பணிநீக்க டிராக்கர்{% else %}Layoff Tracker{% endif %}</span></a>
+        {% for tool in recommended_tools|slice:":2" %}
+        <a class="{% if forloop.first %}btn-primary{% else %}btn-external{% endif %}" href="{{ tool.url }}">{% icon tool.icon %} <span>{{ tool.label }}</span></a>
+        {% endfor %}
+        <a class="btn-external" href="{% lang_url 'stories:create' %}">{% icon "pen-line" %} <span>{% if ui_lang == "ta" %}உங்கள் கதையைப் பகிர்{% else %}Share Your Story{% endif %}</span></a>
+        {% if article_district %}
+        <a class="btn-external" href="{{ article_district.url }}">{% icon "map-pin" %} <span>{{ article_district.label }}</span></a>
+        {% endif %}
       </div>
     </section>
   </div>
@@ -153,7 +192,7 @@
 </section>
 {% endif %}
 
-<section class="panel">
+<section class="panel" id="article-share">
   {% include "partials/share_bar.html" %}
 </section>
 {% endblock %}

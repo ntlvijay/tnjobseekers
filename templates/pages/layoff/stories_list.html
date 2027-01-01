@@ -4,19 +4,22 @@
 {% block title %}{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள் &amp; சமூக ஆதரவு — வேலைPechu{% else %}Layoff Stories &amp; Community Support (Tamil Nadu) — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள் &amp; சமூக ஆதரவு{% else %}Tamil Nadu Layoff Stories — Read, Comment &amp; Support{% endif %}{% endblock %}
 {% block twitter_title %}{% if ui_lang == "ta" %}பணிநீக்கக் கதைகள் — வேலைPechu{% else %}Layoff Stories — வேலைPechu{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் பணிநீக்கத்தை எதிர்கொண்டவர்களின் உண்மை அனுபவங்கள், மீண்டு வந்த கதைகள் மற்றும் பொது ஆதரவுக் கருத்துகள். பெயரை மறைத்தும் பகிரலாம்.{% else %}Read real layoff stories, PIP experiences, and bounce-back journeys shared by people across Tamil Nadu. Post your story (anonymously if you prefer) and support others in the comments.{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் பணிநீக்கத்தை எதிர்கொண்டவர்களின் உண்மை அனுபவங்கள், மீண்டு வந்த கதைகள் மற்றும் பொது ஆதரவுக் கருத்துகள். பெயரை மறைத்தும் பகிரலாம்.{% else %}Read real layoff stories, PIP experiences, and job comebacks across Tamil Nadu. Post anonymously and support others in free public discussions.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு ஊழியர்களின் உண்மை பணிநீக்க அனுபவங்கள் &amp; மீண்டு வந்த கதைகள்.{% else %}Real layoff stories, advice, and supportive public comments from Tamil Nadu job seekers.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டு ஊழியர்களின் உண்மை பணிநீக்கக் கதைகள் &amp; பொது ஆதரவு.{% else %}Real layoff stories, advice, and supportive public comments from Tamil Nadu.{% endif %}{% endblock %}
 {% block og_image %}{{ page_og_image }}{% endblock %}
 {% block og_image_width %}1200{% endblock %}
 {% block og_image_height %}630{% endblock %}
-{% block og_image_alt %}Tamil Nadu Layoff Stories and Community Support — வேலைPechu{% endblock %}
+{% block og_image_alt %}{% if ui_lang == "ta" %}தமிழ்நாடு பணிநீக்கக் கதைகள் &amp; சமூக ஆதரவு — வேலைPechu{% else %}Tamil Nadu Layoff Stories and Community Support — வேலைPechu{% endif %}{% endblock %}
 {% block twitter_image %}{{ page_og_image }}{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/layoff.css' %}">
 {% endblock %}
 {% block structured_data %}
 <script type="application/ld+json">{{ page_ld|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/share.js' %}" defer></script>
 {% endblock %}
 
 {% block page_hero %}
@@ -42,7 +45,7 @@
       </div>
     </div>
 
-    <div style="margin-top: 1.25rem;">
+    <div class="mt-xl">
       <form class="filter-bar spotlight-bar" method="get" action="{% url 'stories:list' %}">
         {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
         <div class="spotlight-row">
@@ -134,17 +137,20 @@
         </span>
       </a>
     </article>
+    {% if forloop.counter == 4 and not forloop.last or forloop.counter == 8 and not forloop.last %}
+      {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+    {% endif %}
     {% empty %}
-    <div class="empty-state" style="border: 0; border-radius: 0;">
+    <div class="empty-state empty-state--flush">
       {% if search_q or selected_stage or selected_sector or selected_district %}
       <p>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் கதைகள் இல்லை. வடிகட்டிகளை அழித்துப் பார்க்கலாம் அல்லது உங்கள் கதையைப் பகிரலாம்.{% else %}No layoff stories match those filters yet. Clear your filters or share your story to help others.{% endif %}</p>
-      <div class="empty-actions" style="margin-top: 0.85rem;">
+      <div class="empty-actions mt-md">
         <a class="btn-external" href="{% lang_url 'stories:list' %}">{% if ui_lang == "ta" %}வடிகட்டிகளை அழி{% else %}Clear filters{% endif %}</a>
         <a class="btn-primary" href="{% lang_url 'stories:create' %}">{% if ui_lang == "ta" %}உங்கள் கதையைப் பகிர்{% else %}Share Your Story{% endif %}</a>
       </div>
       {% else %}
       <p>{% if ui_lang == "ta" %}இன்னும் கதைகள் இல்லை. முதல் கதையை நீங்கள் பகிரலாம்.{% else %}No layoff stories yet. Share your story to help others.{% endif %}</p>
-      <div class="empty-actions" style="margin-top: 0.85rem;">
+      <div class="empty-actions mt-md">
         <a class="btn-primary" href="{% lang_url 'stories:create' %}">{% if ui_lang == "ta" %}உங்கள் கதையைப் பகிர்{% else %}Share Your Story{% endif %}</a>
       </div>
       {% endif %}
@@ -164,4 +170,8 @@
   {% endif %}
 </nav>
 {% endif %}
+
+<section class="panel">
+  {% include "partials/share_bar.html" %}
+</section>
 {% endblock %}

@@ -81,6 +81,10 @@
       <a class="btn-external" href="{% url 'stories:edit' story.slug %}">{% if ui_lang == "ta" %}திருத்துக{% else %}Edit{% endif %}</a>
       <a class="link-button" href="{% url 'stories:delete' story.slug %}">{% if ui_lang == "ta" %}நீக்குக{% else %}Delete{% endif %}</a>
     </p>
+    {% elif user.is_authenticated %}
+    <p class="detail-actions">
+      <a class="link-button" href="{% url 'stories:report' story.slug %}">{% if ui_lang == "ta" %}புகார்{% else %}Report{% endif %}</a>
+    </p>
     {% endif %}
 
     {% if story_share %}
@@ -110,7 +114,7 @@
       </div>
     </header>
 
-    <div class="thread-log" style="max-height: none;">
+    <div class="thread-log thread-log--expanded">
       {% for node in comments %}
       <article class="thread-msg{% if node.mine %} is-mine{% endif %}" id="story-comment-{{ node.id }}">
         <span class="thread-avatar" aria-hidden="true" style="background: {{ node.avatar }}">{{ node.initials }}</span>
@@ -126,6 +130,8 @@
             {% endif %}
             {% if node.delete_url %}
             <a class="thread-delete" href="{{ node.delete_url }}">{% if ui_lang == "ta" %}நீக்குக{% else %}Delete{% endif %}</a>
+            {% elif node.report_url %}
+            <a class="thread-report" href="{{ node.report_url }}">{% if ui_lang == "ta" %}புகார்{% else %}Report{% endif %}</a>
             {% endif %}
           </div>
           {% if node.replies %}
@@ -139,9 +145,13 @@
                   <time datetime="{{ reply.created_iso }}">{{ reply.created_label }}</time>
                 </p>
                 <div class="thread-bubble">{{ reply.body|linebreaksbr }}</div>
-                {% if reply.delete_url %}
+                {% if reply.delete_url or reply.report_url %}
                 <div class="thread-actions">
+                  {% if reply.delete_url %}
                   <a class="thread-delete" href="{{ reply.delete_url }}">{% if ui_lang == "ta" %}நீக்குக{% else %}Delete{% endif %}</a>
+                  {% elif reply.report_url %}
+                  <a class="thread-report" href="{{ reply.report_url }}">{% if ui_lang == "ta" %}புகார்{% else %}Report{% endif %}</a>
+                  {% endif %}
                 </div>
                 {% endif %}
               </div>

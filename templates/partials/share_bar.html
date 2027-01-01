@@ -1,17 +1,18 @@
 {% if share %}
 <aside class="share-bar" aria-label="{% if ui_lang == 'ta' %}பகிர்{% else %}Share{% endif %}">
   <div class="share-bar-copy">
-    <h2>{% if ui_lang == "ta" %}பகிர{% else %}Share{% endif %}</h2>
+    <h2>{% if ui_lang == "ta" %}இந்தப் பக்கத்தைப் பகிரவும்{% else %}Share this page{% endif %}</h2>
     {% if ui_lang == "ta" %}
-    <p>WhatsApp, Instagram, அல்லது YouTube.</p>
+    <p>நண்பர்கள் அல்லது குழுக்களுடன் WhatsApp, LinkedIn-இல் உடனே பகிரலாம்.</p>
     {% else %}
-    <p>WhatsApp, Instagram, or YouTube.</p>
+    <p>Send this exact page directly on WhatsApp, LinkedIn, or copy the link.</p>
     {% endif %}
   </div>
   <div class="share-actions">
-    <a class="share-btn share-btn-primary" href="{{ share.whatsapp }}" rel="noopener noreferrer" target="_blank">{% if ui_lang == "ta" %}WhatsApp{% else %}Send on WhatsApp{% endif %}</a>
-    <button type="button" class="share-btn" data-share-copy="{{ share.instagram }}" data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது{% else %}Copied{% endif %}">{% if ui_lang == "ta" %}Instagram{% else %}Copy Instagram{% endif %}</button>
-    <a class="share-btn" href="{{ share.youtube }}" rel="noopener noreferrer" target="_blank">YouTube</a>
+    <a class="share-btn share-btn-primary" href="{{ share.whatsapp }}" rel="noopener noreferrer" target="_blank">{% if ui_lang == "ta" %}WhatsApp பகிர்{% else %}Send on WhatsApp{% endif %}</a>
+    <a class="share-btn" href="{{ share.linkedin }}" rel="noopener noreferrer" target="_blank">LinkedIn</a>
+    <button type="button" class="share-btn" data-share-copy="{{ share.url }}" data-copied="{% if ui_lang == 'ta' %}இணைப்பு நகலெடுக்கப்பட்டது{% else %}Link copied{% endif %}">{% if ui_lang == "ta" %}இணைப்பு நகல்{% else %}Copy link{% endif %}</button>
+    <button type="button" class="share-btn" data-web-share data-share-title="{{ share.title }}" data-share-text="{{ share.text }}" data-share-url="{{ share.url }}">{% if ui_lang == "ta" %}பகிர்{% else %}Share{% endif %}</button>
   </div>
 </aside>
 {% endif %}

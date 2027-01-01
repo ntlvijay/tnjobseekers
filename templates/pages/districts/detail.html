@@ -96,7 +96,7 @@
     {% empty %}
     <div class="empty-state">
       <p>{% if ui_lang == "ta" %}உங்கள் வேலைத் தேவையைப் பதிவிட்டுத் தொடங்குங்கள்.{% else %}Post your job request to start the conversation in {{ district.name_en }}.{% endif %}</p>
-      <div class="empty-actions" style="margin-top: 0.85rem;">
+      <div class="empty-actions mt-md">
         <a class="btn-primary" href="{{ '/requests/new/?district='|add:district.slug|localized:ui_lang }}">{% if ui_lang == "ta" %}{{ district.name }}-இல் வேலைத் தேவை பதிவிடு{% else %}Post a job request in {{ district.name_en }}{% endif %}</a>
       </div>
     </div>
@@ -163,6 +163,19 @@
 </section>
 {% endif %}
 
+{% if show_real_ads and adsense_slots.feed %}
+<section class="panel">
+  {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+</section>
+{% endif %}
+
+{% if whatsapp_channel_url %}
+<aside class="vp-wa-banner" aria-label="{% if ui_lang == 'ta' %}WhatsApp சேனல்{% else %}WhatsApp Channel{% endif %}">
+  <p>{% if ui_lang == "ta" %}{{ district.name }} &amp; தமிழ்நாடு வேலை வாய்ப்பு, பணிநீக்கச் செய்திகள் &amp; EPFO அறிவிப்புகளைப் பெற வேலைPechu WhatsApp சேனலில் இணையுங்கள்.{% else %}Follow the official வேலைPechu WhatsApp Channel for {{ district.name_en }} &amp; Tamil Nadu hiring shifts, layoff briefings, and EPFO updates.{% endif %}</p>
+  <a class="share-btn share-btn-primary" href="{{ whatsapp_channel_url }}" target="_blank" rel="noopener noreferrer">{% if ui_lang == "ta" %}WhatsApp சேனலில் இணை{% else %}Follow WhatsApp Channel{% endif %}</a>
+</aside>
+{% endif %}
+
 <section class="panel" aria-labelledby="district-govt-heading">
   <header class="section-head">
     <div>
@@ -180,9 +193,10 @@
       For {{ district.name_en }} District Employment Office registration, qualification updates, and 3-year renewal, use the official Government of Tamil Nadu portal (<strong>tnvelaivaaippu.gov.in</strong>). For official state-run private job drives and national openings, check these verified portals:
       {% endif %}
     </p>
-    <div class="district-pills" style="margin-top: 0.75rem;">
-      <a class="district-pill" href="https://www.tnprivatejobs.tn.gov.in/" target="_blank" rel="noopener noreferrer">{% if ui_lang == "ta" %}TN அரசு தனியார் வேலைவாய்ப்பு தளம் (tnprivatejobs.tn.gov.in)<span class="sr-only"> (புதிய தாவலில் திறக்கும்)</span>{% else %}TN Govt Private Job Portal (tnprivatejobs.tn.gov.in)<span class="sr-only"> (opens in new tab)</span>{% endif %}</a>
-      <a class="district-pill" href="https://ncs.gov.in/" target="_blank" rel="noopener noreferrer">{% if ui_lang == "ta" %}தேசிய வேலைவாய்ப்பு சேவை (ncs.gov.in)<span class="sr-only"> (புதிய தாவலில் திறக்கும்)</span>{% else %}National Career Service (ncs.gov.in)<span class="sr-only"> (opens in new tab)</span>{% endif %}</a>
+    <div class="district-pills mt-md">
+      <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug='tamil-nadu-employment-office-registration' %}">{% if ui_lang == "ta" %}வேலைவாய்ப்பு அலுவலகப் பதிவு &amp; புதுப்பித்தல் வழிகாட்டி →{% else %}TN Employment Office Registration &amp; Renewal Guide →{% endif %}</a>
+      <a class="district-pill" href="https://www.tnprivatejobs.tn.gov.in/" target="_blank" rel="noopener noreferrer">{% if ui_lang == "ta" %}TN அரசு தனியார் வேலைவாய்ப்பு தளம் (tnprivatejobs.tn.gov.in)<span class="visually-hidden"> (புதிய தாவலில் திறக்கும்)</span>{% else %}TN Govt Private Job Portal (tnprivatejobs.tn.gov.in)<span class="visually-hidden"> (opens in new tab)</span>{% endif %}</a>
+      <a class="district-pill" href="https://ncs.gov.in/" target="_blank" rel="noopener noreferrer">{% if ui_lang == "ta" %}தேசிய வேலைவாய்ப்பு சேவை (ncs.gov.in)<span class="visually-hidden"> (புதிய தாவலில் திறக்கும்)</span>{% else %}National Career Service (ncs.gov.in)<span class="visually-hidden"> (opens in new tab)</span>{% endif %}</a>
     </div>
   </div>
 </section>

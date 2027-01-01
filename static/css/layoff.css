@@ -1,20 +1,31 @@
-/* Dedicated Layoff Hub stylesheet — loaded only on /layoff/* for zero impact on other routes. */
+/* Dedicated Layoff Support stylesheet — loaded on /layoff/* and district pages. */
 
 .print-only {
   display: none;
 }
 
-/* Segmented sub-navigation: 2x2 grid on phones (all 4 visible), single bar on tablets/desktop */
+/* Horizontally scrollable pill rail on phones (zero page overflow), crisp wrapped bar on desktop */
 .lo-subnav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.3rem;
-  padding: 0.3rem;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem;
   margin: 0 0 1.25rem;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
   border: 1px solid var(--line);
   border-radius: 0.85rem;
   background: var(--bg-elev);
   box-shadow: var(--shadow-sm);
+}
+
+.lo-subnav::-webkit-scrollbar {
+  display: none;
 }
 
 .vp-hero .lo-subnav,
@@ -43,43 +54,99 @@
 
 .lo-tab {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   gap: 0.38rem;
-  min-width: 0;
   min-height: 44px;
-  padding: 0.42rem 0.55rem;
+  padding: 0.42rem 0.78rem;
   border-radius: 0.6rem;
+  scroll-snap-align: start;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.25;
-  text-align: center;
+  white-space: nowrap;
   text-decoration: none;
   transition: background-color 140ms ease, color 140ms ease;
 }
 
 .lo-tab span {
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
-@media (min-width: 720px) {
+@media (min-width: 960px) {
   .lo-subnav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex-wrap: wrap;
+    overflow-x: visible;
     margin-bottom: 1.35rem;
   }
 
   .lo-tab {
     font-size: 0.84rem;
-    padding: 0.45rem 0.7rem;
-    white-space: nowrap;
+    padding: 0.45rem 0.78rem;
   }
 }
 
-@media (min-width: 1060px) {
-  .lo-subnav--6 {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
+.lo-tool-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.lo-story-bridge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--emerald);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.lo-story-bridge p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.lo-script-lang-note {
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.lo-live-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.85rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid rgba(15, 118, 110, 0.28);
+  border-radius: var(--radius-sm);
+  background: var(--emerald-soft);
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.lo-live-preview strong {
+  color: var(--emerald-deep);
+  font-size: 1.08rem;
+}
+
+.lo-live-preview span {
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 
 .lo-tab .lucide {

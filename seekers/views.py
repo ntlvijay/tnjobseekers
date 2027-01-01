@@ -23,6 +23,7 @@ from django.views.decorators.http import require_GET, require_POST
 from listings.choices import Category, District
 from moderation.models import ContentReport
 from moderation.ratelimit import allow_rate
+from pages.cache_utils import cached_first_page, db_circuit_open, jr_cache_ver, trip_db_circuit
 from pages.language import current_lang, safe_next
 from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld, graph_ld, title_with_place
 from pages.share import post_share_payload
@@ -203,31 +204,55 @@ def request_list(request):
         situation = ""
     if posted not in POSTED_WINDOWS:
         posted = ""
-    try:
-        posts = (
-            JobRequest.objects.select_related("author")
-            .defer(*_AUTHOR_DEFER)
-            .annotate(comment_count=Count("comments"))
+    is_default_page1 = (
+        not district
+        and not category
+        and not situation
+        and not posted
+        and not tokens
+        and (request.GET.get("page") or "1") in {"", "1"}
+    )
+    if is_default_page1:
+        page_obj = cached_first_page(
+            f"vp:requests:p1:{jr_cache_ver()}",
+            lambda: (
+                JobRequest.objects.select_related("author")
+                .defer(*_AUTHOR_DEFER)
+                .annotate(comment_count=Count("comments"))
+                .order_by("-created_at", "-pk")
+            ),
+            per_page=10,
+            label="request_list default page 1",
         )
-        if district:
-            posts = posts.filter(district=district)
-        if category:
-            posts = posts.filter(category=category)
-        if situation == "ready":
-            posts = posts.filter(
-                situation__in=(JobRequest.Situation.LAYOFF, JobRequest.Situation.IMMEDIATE)
-            )
-        elif situation:
-            posts = posts.filter(situation=situation)
-        if posted:
-            posts = posts.filter(created_at__gte=timezone.now() - POSTED_WINDOWS[posted])
-        posts = apply_keyword_search(posts, tokens)
-        posts = posts.order_by("-created_at", "-pk")
-        page_obj = Paginator(posts, 10).get_page(request.GET.get("page"))
-        page_obj.object_list = list(page_obj.object_list)
-    except DatabaseError:
-        logger.warning("request_list: database unavailable")
+    elif db_circuit_open():
         page_obj = Paginator([], 10).get_page(1)
+    else:
+        try:
+            posts = (
+                JobRequest.objects.select_related("author")
+                .defer(*_AUTHOR_DEFER)
+                .annotate(comment_count=Count("comments"))
+            )
+            if district:
+                posts = posts.filter(district=district)
+            if category:
+                posts = posts.filter(category=category)
+            if situation == "ready":
+                posts = posts.filter(
+                    situation__in=(JobRequest.Situation.LAYOFF, JobRequest.Situation.IMMEDIATE)
+                )
+            elif situation:
+                posts = posts.filter(situation=situation)
+            if posted:
+                posts = posts.filter(created_at__gte=timezone.now() - POSTED_WINDOWS[posted])
+            posts = apply_keyword_search(posts, tokens)
+            posts = posts.order_by("-created_at", "-pk")
+            page_obj = Paginator(posts, 10).get_page(request.GET.get("page"))
+            page_obj.object_list = list(page_obj.object_list)
+        except DatabaseError:
+            trip_db_circuit()
+            logger.warning("request_list: database unavailable")
+            page_obj = Paginator([], 10).get_page(1)
     params = request.GET.copy()
     params.pop("page", None)
     if search_q:

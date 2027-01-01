@@ -4,9 +4,14 @@
 {% block title %}{% if ui_lang == "ta" %}போலி வேலை / HR சோதனை — வேலைPechu{% else %}Fake Job / HR Message Check — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}போலி வேலை / HR சோதனை{% else %}Free Fake Job &amp; HR Scam Check (Tamil Nadu){% endif %}{% endblock %}
 {% block twitter_title %}{% if ui_lang == "ta" %}போலி வேலை / HR சோதனை{% else %}Fake Job / HR Message Check{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}WhatsApp, Telegram அல்லது மெயிலில் வந்த வேலை செய்தியை ஒட்டுங்கள் — பதிவுக் கட்டணம், போலி ரெஸ்யூம் கட்டணம், ஆதார் திருட்டை உடனே காட்டும். சேமிக்கப்படாது.{% else %}Paste any WhatsApp, Telegram, or email job offer to check for registration fees, paid resume traps, fake Gmail HR accounts, and Aadhaar/OTP scams. Nothing is saved.{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}WhatsApp, Telegram அல்லது மெயிலில் வந்த வேலை செய்தியை ஒட்டுங்கள் — பதிவுக் கட்டணம், போலி ரெஸ்யூம் கட்டணம், ஆதார் திருட்டை உடனே காட்டும். சேமிக்கப்படாது.{% else %}Paste any WhatsApp, Telegram, or email job message to spot fee traps, fake Gmail HR IDs, and Aadhaar/OTP scams in seconds. Nothing is saved.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}WhatsApp/மெயில் வேலை செய்தியை ஒட்டி போலி HR &amp; கட்டண மோசடிகளை உடனே சோதியுங்கள்.{% else %}Paste any WhatsApp or email job message to spot fee traps and fake HR scams.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}WhatsApp/மெயில் வேலை செய்தியை ஒட்டி போலி HR &amp; கட்டண மோசடிகளை உடனே சோதியுங்கள்.{% else %}Paste any WhatsApp or email job message to spot fee traps and fake HR scams.{% endif %}{% endblock %}
+{% block og_image %}{{ page_og_image }}{% endblock %}
+{% block og_image_width %}1200{% endblock %}
+{% block og_image_height %}630{% endblock %}
+{% block og_image_alt %}{% if ui_lang == "ta" %}போலி வேலை &amp; HR சோதனை — வேலைPechu{% else %}Free Fake Job and HR Scam Check — வேலைPechu{% endif %}{% endblock %}
+{% block twitter_image %}{{ page_og_image }}{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/layoff.css' %}">
 {% endblock %}
@@ -15,6 +20,7 @@
 {% endblock %}
 {% block extra_js %}
 <script src="{% static 'js/layoff.js' %}" defer></script>
+<script src="{% static 'js/share.js' %}" defer></script>
 {% endblock %}
 
 {% block page_hero %}
@@ -39,6 +45,7 @@
 <div class="lo-calc-layout{% if analysis %} has-result{% endif %}">
   <form method="post" action="{% url 'pages:layoff-scam-check' %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}#result" class="card lo-calc-form stack">
     {% csrf_token %}
+    {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
     <div>
       <label class="field-label" for="scam-input">{% if ui_lang == "ta" %}சந்தேகமான வேலை செய்தி அல்லது இணைப்பை ஒட்டுங்கள்{% else %}Paste the job message or link here{% endif %}</label>
       <textarea
@@ -122,6 +129,7 @@
         {% endif %}
       </p>
     </div>
+    {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
     {% else %}
     <div class="card lo-empty-preview">
       <div class="lo-tool-icon lo-tool-icon--rose">{% icon "shield-alert" %}</div>
@@ -143,6 +151,16 @@
     {% endif %}
   </div>
 </div>
+
+<section class="panel" aria-label="{% if ui_lang == 'ta' %}தொடர்புடைய பாதுகாப்பு மற்றும் பணக் கருவிகள்{% else %}Related safety and career tools{% endif %}">
+  <div class="district-pills">
+    <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug='job-scams' %}">{% if ui_lang == "ta" %}வேலை மோசடி தடுப்பு வழிகாட்டி{% else %}Job Scam Safety Guide{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-decoder' %}">{% if ui_lang == "ta" %}HR வார்த்தைகள் &amp; மெயில்கள்{% else %}HR Words &amp; Emails{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'pages:layoff-settlement' %}">{% if ui_lang == "ta" %}செட்டில்மென்ட் கணக்கீடு{% else %}Settlement Calculator{% endif %}</a>
+    <a class="district-pill" href="{% lang_url 'seekers:create' %}">{% if ui_lang == "ta" %}வேலைத் தேவை பதிவிடு{% else %}Post a Job Request{% endif %}</a>
+  </div>
+</section>
+
 {% if faq_pairs %}
 <section class="panel" aria-labelledby="scam-faq-heading">
   <header class="section-head">
@@ -158,4 +176,8 @@
   </div>
 </section>
 {% endif %}
+
+<section class="panel">
+  {% include "partials/share_bar.html" %}
+</section>
 {% endblock %}

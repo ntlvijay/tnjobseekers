@@ -262,7 +262,8 @@ main#main:focus,
   outline-offset: 2px;
 }
 
-.visually-hidden {
+.visually-hidden,
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -272,6 +273,76 @@ main#main:focus,
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.mt-0 { margin-top: 0; }
+.mt-sm { margin-top: 0.5rem; }
+.mt-md { margin-top: 0.85rem; }
+.mt-lg { margin-top: 1.15rem; }
+.mt-xl { margin-top: 1.25rem; }
+.mb-sm { margin-bottom: 0.7rem; }
+.empty-state--flush { border: 0; border-radius: 0; }
+.thread-log--expanded { max-height: none; }
+
+.vp-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.9rem 0 0;
+}
+
+.vp-jump-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-elev);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.vp-jump-link:hover,
+.vp-jump-link:focus-visible {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
+  color: var(--emerald-deep);
+}
+
+.vp-wa-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.95rem 1.15rem;
+  margin-top: 1rem;
+  border: 1px solid rgba(15, 118, 110, 0.25);
+  border-radius: var(--radius-md);
+  background: var(--emerald-soft);
+}
+
+.vp-wa-banner p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.vp-copy-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
 }
 
 .wrap {
@@ -677,7 +748,7 @@ a.brand:hover .brand-ta {
   }
 }
 
-/* ── Sleek Dark Safety Disclaimer Ribbon (Always Running) ─ */
+/* ── Calm Static Safety Trust Ribbon (No Jarring Marquee) ─ */
 .ticker {
   display: flex;
   align-items: stretch;
@@ -692,32 +763,34 @@ a.brand:hover .brand-ta {
 .ticker-viewport {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 1.75rem, #000 calc(100% - 1.75rem), transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.75rem, #000 calc(100% - 1.75rem), transparent);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ticker-viewport::-webkit-scrollbar {
+  display: none;
 }
 
 .ticker-track {
   display: flex;
+  align-items: center;
+  min-width: 100%;
   width: max-content;
-  will-change: transform;
-  animation: ticker-rtl 38s linear infinite;
-}
-
-.ticker:hover .ticker-track,
-.ticker:focus-within .ticker-track {
-  animation-play-state: paused;
 }
 
 .ticker-seq {
   display: flex;
   align-items: center;
-  gap: 2.25rem;
+  justify-content: center;
+  flex: 1;
+  gap: 1.25rem;
   margin: 0;
-  padding: 0.34rem 1.25rem;
+  padding: 0.36rem 1rem;
   white-space: nowrap;
   color: #cbd5e1;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 500;
 }
 

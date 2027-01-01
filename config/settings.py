@@ -73,12 +73,14 @@ PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=
 _DEFAULT_CSP_REPORT_ONLY = (
     "default-src 'self'; "
     "script-src 'self' 'unsafe-inline' https://accounts.google.com "
+    "https://static.cloudflareinsights.com "
     "https://pagead2.googlesyndication.com https://partner.googleadservices.com "
     "https://tpc.googlesyndication.com https://*.adtrafficquality.google; "
     "style-src 'self' 'unsafe-inline' https://accounts.google.com; "
     "img-src 'self' data: https:; "
     "font-src 'self'; "
-    "connect-src 'self' https://accounts.google.com https://pagead2.googlesyndication.com "
+    "connect-src 'self' https://accounts.google.com https://cloudflareinsights.com "
+    "https://pagead2.googlesyndication.com "
     "https://*.adtrafficquality.google https://*.google.com; "
     "frame-src https://accounts.google.com https://googleads.g.doubleclick.net "
     "https://tpc.googlesyndication.com https://www.google.com; "
@@ -251,6 +253,8 @@ ADSENSE_SLOT_FEED = env("ADSENSE_SLOT_FEED", default="")
 ADSENSE_SLOT_DETAIL = env("ADSENSE_SLOT_DETAIL", default="")
 ADSENSE_SLOT_SIDEBAR = env("ADSENSE_SLOT_SIDEBAR", default="")
 ADSENSE_SLOT_FOOTER = env("ADSENSE_SLOT_FOOTER", default="")
+CLOUDFLARE_ANALYTICS_TOKEN = env("CLOUDFLARE_ANALYTICS_TOKEN", default="").strip()
+WHATSAPP_CHANNEL_URL = env("WHATSAPP_CHANNEL_URL", default="").strip()
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="").strip()
 GOOGLE_SITE_VERIFICATION = env("GOOGLE_SITE_VERIFICATION", default="")
 GOOGLE_SITE_VERIFICATION_FILE = (
@@ -277,3 +281,4 @@ if not DEBUG and "console.EmailBackend" in EMAIL_BACKEND:
         "DEBUG=False still has no SMTP. Password reset will not email anyone until SMTP is set."
     )
     EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
+EMAIL_RESET_CONFIGURED = "dummy.EmailBackend" not in EMAIL_BACKEND

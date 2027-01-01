@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load langlabel static %}
 
-{% block title %}{% if ui_lang == "ta" %}வேலைPechu — தமிழ்நாடு வேலை வாய்ப்பு, வேலைத் தேவைகள் &amp; பணிநீக்க உதவி{% else %}வேலைPechu — Tamil Nadu Jobs, Job Requests &amp; Layoff Support{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}வேலைPechu — தமிழ்நாடு வேலை வாய்ப்பு &amp; பணிநீக்க உதவி{% else %}வேலைPechu — Tamil Nadu Jobs, Job Requests &amp; Layoff Support{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}வேலைPechu — தமிழ்நாடு வேலை வாய்ப்பு &amp; பணிநீக்க உதவி{% else %}வேலைPechu — Tamil Nadu Jobs, Layoff News &amp; Career Discussion{% endif %}{% endblock %}
 {% block twitter_title %}{% if ui_lang == "ta" %}வேலைPechu — தமிழ்நாடு வேலை வாய்ப்பு &amp; பணிநீக்க உதவி{% else %}வேலைPechu — Tamil Nadu Jobs &amp; Layoff Support{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}தமிழ்நாடு வேலை வாய்ப்பு: சென்னை, கோவை, மதுரை, சேலம் உள்ளிட்ட அனைத்து மாவட்டங்களிலும் இலவச வேலைத் தேவைகள், பணிநீக்கச் செய்திகள், PF &amp; சம்பளக் கருவிகள்.{% else %}Looking for a job in Chennai, Coimbatore, Madurai, Trichy, Salem, or anywhere in Tamil Nadu? Post what you need, read layoff news &amp; stories, and use free salary and settlement tools.{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}தமிழ்நாடு வேலை வாய்ப்பு: சென்னை, கோவை, மதுரை, சேலம் உள்ளிட்ட அனைத்து மாவட்டங்களிலும் இலவச வேலைத் தேவைகள், பணிநீக்கச் செய்திகள், PF &amp; சம்பளக் கருவிகள்.{% else %}Find work in Chennai, Coimbatore, Madurai, Salem &amp; Tamil Nadu. Post free job requests, read layoff news, and use free PF &amp; settlement calculators.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதும் வேலைத் தேவைகள், பணிநீக்கச் செய்திகள், அனுபவக் கதைகள் மற்றும் பொதுப் பதில்கள்.{% else %}Free public job requests, layoff news &amp; community stories, and salary tools across Tamil Nadu.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாடு வேலைத் தேவைகள், பணிநீக்கச் செய்திகள் &amp; ஆதரவு.{% else %}Free public job requests, layoff news, community stories, and salary tools across Tamil Nadu.{% endif %}{% endblock %}
 
@@ -80,7 +80,32 @@
 {% block content %}
 <div class="feed-shell">
   <div class="feed-main">
-    <section aria-label="{% if ui_lang == 'ta' %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent job requests{% endif %}">
+    {% if posts|length < 4 %}
+    <!-- Lead with active Layoff News while organic job request volume ramps up -->
+    <section aria-label="{% if ui_lang == 'ta' %}பணிநீக்கச் செய்திகள்{% else %}Layoff news and briefings{% endif %}">
+      <header class="section-head">
+        <div>
+          <h2>{% icon "newspaper" %} {% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் &amp; நிறுவன மாற்றங்கள்{% else %}Layoff News &amp; Company Briefings{% endif %}</h2>
+          <p class="section-note">{% if ui_lang == "ta" %}முக்கிய நிறுவனங்களின் பெஞ்ச், மறுசீரமைப்பு &amp; PF/செட்டில்மென்ட் வழிகாட்டிகள்.{% else %}Company-by-company updates, Tamil Nadu hiring shifts, and employee rights briefings.{% endif %}</p>
+        </div>
+        <a class="section-link" href="{% lang_url 'pages:layoff-news-index' %}">{% if ui_lang == "ta" %}அனைத்துச் செய்திகள்{% else %}All news{% endif %} {% icon "arrow-right" %}</a>
+      </header>
+      <div class="home-pulse-grid">
+        {% for item in latest_news %}
+        <a class="home-mini-card" href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}">
+          <div class="home-mini-top">
+            <span class="home-company-badge">{{ item.company }}</span>
+            <span class="home-mini-meta">{{ item.read_mins }} {% if ui_lang == "ta" %}நிமிடம்{% else %}min{% endif %}</span>
+          </div>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.summary|truncatechars:120 }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section{% if posts|length < 4 %} class="panel"{% endif %} aria-label="{% if ui_lang == 'ta' %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent job requests{% endif %}">
       <header class="section-head">
         <div>
           <h2>{% if ui_lang == "ta" %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent Job Requests{% endif %}</h2>
@@ -96,13 +121,13 @@
             {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
           {% endif %}
         {% empty %}
-        <div class="empty-state" style="border: 0; border-radius: 0;">
+        <div class="empty-state empty-state--flush">
           {% if ui_lang == "ta" %}
           <p>இதுவரை கோரிக்கைகள் எதுவும் பதிவாகவில்லை. உங்கள் வேலைத் தேவையை முதன்முதலில் பதிவிடுங்கள்.</p>
           {% else %}
           <p>No requests yet. Post the job you need.</p>
           {% endif %}
-          <div class="empty-actions" style="margin-top: 0.85rem;">
+          <div class="empty-actions mt-md">
             <a class="btn-primary" href="{% lang_url 'seekers:create' %}">{% if ui_lang == "ta" %}வேலைத் தேவை பதிவிடு{% else %}Post a Job Request{% endif %}</a>
           </div>
         </div>
@@ -115,6 +140,7 @@
       </div>
     </section>
 
+    {% if posts|length >= 4 %}
     <!-- Latest Layoff News & Company Briefings -->
     <section class="panel" aria-label="{% if ui_lang == 'ta' %}பணிநீக்கச் செய்திகள்{% else %}Layoff news and briefings{% endif %}">
       <header class="section-head">
@@ -137,6 +163,7 @@
         {% endfor %}
       </div>
     </section>
+    {% endif %}
 
     <!-- Recent Community Layoff Stories -->
     {% if latest_stories %}
@@ -198,7 +225,7 @@
         <li><span>03</span><p>Share genuine job leads, official company career links, or helpful advice openly in the comments.</p></li>
         {% endif %}
       </ol>
-      <div class="district-pills" style="margin-top: 1rem;">
+      <div class="district-pills mt-lg">
         <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug='how-this-site-works' %}">{% if ui_lang == "ta" %}தளம் செயல்படும் விதம்{% else %}How வேலைPechu works{% endif %}</a>
         <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug='how-to-post' %}">{% if ui_lang == "ta" %}பதிவிடுவது எப்படி{% else %}How to post clearly{% endif %}</a>
         <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug='job-scams' %}">{% if ui_lang == "ta" %}வேலை மோசடி சரிபார்ப்பு{% else %}Job scam checklist{% endif %}</a>
@@ -245,6 +272,20 @@
           <span class="rail-tool-copy">
             <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் வழிகாட்டி{% else %}Resume Checklist{% endif %}</strong>
             <span>{% if ui_lang == "ta" %}விண்ணப்பிக்கும் முன் சரிபார்க்க{% else %}8-point honest resume check{% endif %}</span>
+          </span>
+        </a>
+        <a class="rail-tool" href="{% lang_url 'pages:guide-detail' slug='payslip-terms-meaning-tamil' %}">
+          <span class="rail-tool-icon">{% icon "book-open" %}</span>
+          <span class="rail-tool-copy">
+            <strong>{% if ui_lang == "ta" %}சம்பளச் சீட்டு (Payslip) தமிழ் அர்த்தம்{% else %}Payslip Terms Explained in Tamil{% endif %}</strong>
+            <span>{% if ui_lang == "ta" %}Basic, HRA, Cell Phone Reimbursement, TDS{% else %}Basic, HRA, reimbursements &amp; deductions{% endif %}</span>
+          </span>
+        </a>
+        <a class="rail-tool" href="{% lang_url 'pages:guide-detail' slug='tamil-nadu-employment-office-registration' %}">
+          <span class="rail-tool-icon">{% icon "map-pin" %}</span>
+          <span class="rail-tool-copy">
+            <strong>{% if ui_lang == "ta" %}TN வேலைவாய்ப்பு அலுவலகப் பதிவு{% else %}TN Employment Office Guide{% endif %}</strong>
+            <span>{% if ui_lang == "ta" %}tnvelaivaaippu.gov.in பதிவு &amp; 3 ஆண்டு புதுப்பித்தல்{% else %}Free registration &amp; 3-year renewal steps{% endif %}</span>
           </span>
         </a>
         <a class="rail-tool" href="{% lang_url 'pages:guide-index' %}">

@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load static langlabel %}
 
-{% block title %}{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் &amp; நிறுவன விவரங்கள் — வேலைPechu{% else %}Layoff News &amp; Company Updates (India &amp; Tamil Nadu) — வேலைPechu{% endif %}{% endblock %}
+{% block title %}{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் &amp; நிறுவன விவரங்கள் — வேலைPechu{% else %}India &amp; Tamil Nadu Layoff News &amp; Updates — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் &amp; நிறுவன விவரங்கள்{% else %}Layoff News &amp; Company Updates — India &amp; Tamil Nadu{% endif %}{% endblock %}
 {% block twitter_title %}{% if ui_lang == "ta" %}பணிநீக்கச் செய்திகள் — வேலைPechu{% else %}Layoff News &amp; Company Updates — வேலைPechu{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}TCS, Infosys, Wipro, Cognizant, Amazon, Flipkart, சென்னை OMR, கோவை, ஓசூர் பணிநீக்கச் செய்திகள், PF &amp; செட்டில்மென்ட் விதிகள் — தமிழ் மற்றும் ஆங்கிலத்தில்.{% else %}Company-by-company layoff briefings and hiring shifts across TCS, Infosys, Wipro, Cognizant, HCLTech, Amazon, startups, Chennai OMR, Coimbatore, Hosur, and Indian labour/PF rules.{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}TCS, Infosys, Wipro, Cognizant, Amazon, Flipkart, சென்னை OMR, கோவை, ஓசூர் பணிநீக்கச் செய்திகள், PF &amp; செட்டில்மென்ட் விதிகள் — தமிழ் மற்றும் ஆங்கிலத்தில்.{% else %}Verified layoff briefings and hiring shifts across TCS, Infosys, Wipro, Cognizant, Amazon, startups, Chennai OMR, Coimbatore, Hosur &amp; EPFO rules.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}இந்தியா &amp; தமிழ்நாடு நிறுவனப் பணிநீக்கச் செய்திகள், பெஞ்ச் மாற்றங்கள் மற்றும் ஊழியர் வழிகாட்டி.{% else %}Company layoff briefings, Tamil Nadu hiring shifts, and India wage/PF updates in English and Tamil.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}இந்தியா &amp; தமிழ்நாடு நிறுவனப் பணிநீக்கச் செய்திகள் &amp; ஊழியர் வழிகாட்டி.{% else %}Company layoff briefings, Tamil Nadu hiring shifts, and India wage/PF updates.{% endif %}{% endblock %}
 {% block extra_head %}
@@ -84,6 +84,12 @@
   {% endfor %}
 </section>
 <p class="empty-state" role="status" aria-live="polite" data-decoder-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் செய்திகள் இல்லை.{% else %}No layoff news articles match that search.{% endif %}</p>
+
+{% if show_real_ads and adsense_slots.feed %}
+<section class="panel">
+  {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+</section>
+{% endif %}
 
 <section class="panel card lo-cta-strip">
   <div>

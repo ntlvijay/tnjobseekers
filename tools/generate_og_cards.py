@@ -276,6 +276,50 @@ def main() -> int:
                     footer_right="velaipechu.com/layoff/stories/",
                 ),
             ),
+            (
+                OG_DIR / "settlement-calculator.jpg",
+                build_card_html(
+                    badge="Free India Tool",
+                    kicker="Final Settlement · Gratuity",
+                    headline="Final Settlement, Gratuity & Savings Calculator (India)",
+                    subline="Estimate notice pay, unused earned leave cash, 15/26 gratuity, and how many months your savings cover rent & EMIs.",
+                    footer_left="Private · Zero Data Saved · English & Tamil",
+                    footer_right="velaipechu.com/layoff/settlement/",
+                ),
+            ),
+            (
+                OG_DIR / "scam-check.jpg",
+                build_card_html(
+                    badge="Free Safety Tool",
+                    kicker="Fake HR · Job Scam Check",
+                    headline="Free Fake Job & WhatsApp HR Message Checker (Tamil Nadu)",
+                    subline="Paste any suspicious WhatsApp, Telegram, or email job offer to spot registration fees, fake Gmail HR IDs & OTP traps.",
+                    footer_left="Private · Messages Never Saved · English & Tamil",
+                    footer_right="velaipechu.com/layoff/scam-check/",
+                ),
+            ),
+            (
+                OG_DIR / "hr-decoder.jpg",
+                build_card_html(
+                    badge="Free Exit Guide",
+                    kicker="HR Phrases · Sample Emails",
+                    headline="HR Layoff Words Explained & Copy-Paste Sample Emails",
+                    subline="Plain meanings of 'resign yourself', '14-day PIP', and 'garden leave' plus ready-to-send emails for HR & PF delays.",
+                    footer_left="One-Tap Copy · Plain Indian English & Tamil",
+                    footer_right="velaipechu.com/layoff/decoder/",
+                ),
+            ),
+            (
+                OG_DIR / "ctc-calculator.jpg",
+                build_card_html(
+                    badge="Free Salary Tool",
+                    kicker="2026 EPFO ₹25,000 Ceiling",
+                    headline="Annual CTC to Monthly In-Hand Salary Calculator (India)",
+                    subline="Break down fixed pay, variable bonus, and employee PF updated for the Code on Wages 50% Basic & ₹25,000 EPFO ceiling.",
+                    footer_left="Private · Zero Data Saved · English & Tamil",
+                    footer_right="velaipechu.com/tools/ctc/",
+                ),
+            ),
         ]
     )
 

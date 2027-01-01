@@ -21,6 +21,7 @@
     <div{% if form.title.errors %} class="field-has-error"{% endif %}>
       <label class="field-label" for="id_title">{% if ui_lang == "ta" %}எதிர்பார்க்கும் பணி / பதவி{% else %}What work do you want?{% endif %}</label>
       {{ form.title }}
+      <p class="help-text">{% if ui_lang == "ta" %}எ.கா. Tally &amp; GST கணக்காளர் (2 ஆண்டு) — மதுரை, அல்லது பகுதிநேர புகைப்படக்கலைஞர் — சேலம்{% else %}Example: Tally &amp; GST Accountant (2 yrs) — Madurai, or Java Developer (Immediate Joiner) — Chennai OMR{% endif %}</p>
       {{ form.title.errors }}
     </div>
     <div class="tool-form-pair">

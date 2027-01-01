@@ -1643,6 +1643,89 @@ LAYOFF_NEWS = (
 )
 
 
+_SEO_TITLES: dict[str, tuple[str, str]] = {
+    "india-startup-layoffs-2026-recap-ai-restructuring": (
+        "2026 India Startup Layoffs: 6,400 Cuts & AI Shift",
+        "2026 இந்திய ஸ்டார்ட்அப் பணிநீக்கம்: 6,400 வெட்டு",
+    ),
+    "epfo-3-0-auto-claim-5-lakh-upi-atm-withdrawal-status": (
+        "EPFO 3.0 ₹5 Lakh Auto-Claim & UPI PF Status 2026",
+        "EPFO 3.0 ₹5 லட்சம் PF & UPI எடுப்பு நிலை 2026",
+    ),
+    "chennai-coimbatore-gcc-hiring-vs-it-services-shift": (
+        "Chennai & Coimbatore GCC Hiring vs IT Services Shift",
+        "சென்னை & கோவை GCC ஆளெடுப்பு vs IT மாற்றம்",
+    ),
+    "tcs-bench-restructuring-employee-guide": (
+        "TCS 35-Day Bench Policy: Guide for Chennai IT Staff",
+        "TCS 35-நாள் பெஞ்ச் விதி: தமிழ்நாடு IT வழிகாட்டி",
+    ),
+    "infosys-pip-freshers-appraisal-layoff-news": (
+        "Infosys PIP, Freshers & Appraisal Rules: Staff Guide",
+        "Infosys PIP & மதிப்பீட்டு விதிகள்: ஊழியர் வழிகாட்டி",
+    ),
+    "wipro-restructuring-mid-level-managers-news": (
+        "Wipro Mid-Level Restructuring: Rights & Next Steps",
+        "Wipro நடுத்தரப் பணி மாற்றம்: ஊழியர் உரிமைகள்",
+    ),
+    "cognizant-chennai-project-rampdowns-layoff-news": (
+        "Cognizant Chennai Ramp-Downs: Bench & Exit Guide",
+        "Cognizant சென்னை பெஞ்ச் & வெளியேற்ற வழிகாட்டி",
+    ),
+    "hcltech-techm-accenture-it-restructuring-news": (
+        "HCLTech, TechM & Accenture Shifts: TN Staff Guide",
+        "HCLTech, TechM, Accenture மாற்றங்கள்: TN வழிகாட்டி",
+    ),
+    "amazon-india-corporate-operations-layoffs-news": (
+        "Amazon India Corporate Cuts: Severance & Exit Guide",
+        "Amazon இந்தியா பணிநீக்கம்: செட்டில்மென்ட் வழிகாட்டி",
+    ),
+    "flipkart-swiggy-paytm-indian-startup-layoffs": (
+        "Flipkart, Swiggy & Paytm Cuts: Exit Rights Guide",
+        "Flipkart, Swiggy, Paytm பணிநீக்கம்: உரிமைகள்",
+    ),
+    "ola-edtech-byjus-startup-layoff-lessons": (
+        "Ola & EdTech Layoffs: Protecting Dues & PF Guide",
+        "Ola & எட்டெக் பணிநீக்கம்: சம்பளம் & PF பாதுகாப்பு",
+    ),
+    "global-tech-ai-automation-layoffs-india-impact": (
+        "Global AI Tech Layoffs: Impact on Tamil Nadu Jobs",
+        "AI தொழில்நுட்ப பணிநீக்கம்: தமிழ்நாடு தாக்கம்",
+    ),
+    "chennai-omr-siruseri-it-park-layoff-hiring-shift": (
+        "Chennai OMR & Siruseri IT Park Hiring Shift 2026",
+        "சென்னை OMR & சிறுசேரி IT ஆளெடுப்பு மாற்றம்",
+    ),
+    "coimbatore-hosur-auto-ev-manufacturing-shift": (
+        "Coimbatore & Hosur Auto-EV Hiring & Shift Guide",
+        "கோவை & ஓசூர் ஆட்டோ–EV ஆளெடுப்பு வழிகாட்டி",
+    ),
+    "tiruppur-salem-erode-textile-msme-job-shifts": (
+        "Tiruppur, Salem & Erode Textile MSME Job Shifts",
+        "திருப்பூர், சேலம், ஈரோடு ஜவுளி வேலை மாற்றம்",
+    ),
+    "india-final-settlement-2-day-rule-gratuity-news": (
+        "India 2-Day Final Pay & 30-Day Gratuity Law 2026",
+        "2 நாள் இறுதி சம்பளம் & 30 நாள் கிராஜுவிட்டி விதி",
+    ),
+    "epfo-pf-withdrawal-date-of-exit-after-layoff-news": (
+        "EPFO PF Withdrawal & Date of Exit After Layoff",
+        "பணிநீக்கத்திற்குப் பின் EPFO PF & Date of Exit",
+    ),
+}
+
+
+def news_seo_title(item: dict, lang: str = "en", max_len: int = 54) -> str:
+    """Return a concise <=54-char SERP <title> prefix (before ' — வேலைPechu')."""
+    pair = _SEO_TITLES.get(item["slug"])
+    if pair:
+        return pair[1] if lang == "ta" else pair[0]
+    raw = (item["title_ta"] if lang == "ta" else item["title_en"]).strip()
+    if len(raw) <= max_len:
+        return raw
+    return raw[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:—–-")
+
+
 def news_meta_desc(item: dict, lang: str = "en", max_len: int = 160) -> str:
     """Return a clean <=160-char SERP meta description without cutting mid-word."""
     raw = (item["summary_ta"] if lang == "ta" else item["summary_en"]).strip()

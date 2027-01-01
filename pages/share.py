@@ -1,4 +1,4 @@
-"""WhatsApp / Instagram-ready share text for the public .com."""
+"""WhatsApp / LinkedIn / Copy-link share payloads for VelaiPechu pages."""
 
 from urllib.parse import quote
 
@@ -23,16 +23,46 @@ INSTAGRAM_TA = (
 )
 
 
-def share_payload(lang="en"):
+def share_payload(lang="en", *, request=None, title=None, text=None):
+    """Build WhatsApp / LinkedIn / Copy-link / Web Share payload for the current page."""
     tamil = lang == "ta"
-    url = SITE_URL_TA if tamil else SITE_URL
-    text = TEXT_TA if tamil else TEXT_EN
-    instagram = INSTAGRAM_TA if tamil else INSTAGRAM_EN
+    if request is not None:
+        from pages.seo import canonical_url
+
+        url = canonical_url(request)
+    else:
+        url = SITE_URL_TA if tamil else SITE_URL
+
+    clean_title = (title or "").strip()
+    if text:
+        share_text = f"{text.strip()} {url}"
+    elif clean_title:
+        if tamil:
+            share_text = f"{clean_title} — வேலைPechu\n{url}"
+        else:
+            share_text = f"{clean_title} — வேலைPechu\n{url}"
+    else:
+        if request is not None and request.path != "/":
+            share_text = (
+                f"வேலைPechu — தமிழ்நாடு வேலை & பணிநீக்க உதவி: {url}"
+                if tamil
+                else f"வேலைPechu — Free Tamil Nadu career & layoff tools: {url}"
+            )
+        else:
+            share_text = TEXT_TA if tamil else TEXT_EN
+
+    if clean_title:
+        instagram = f"{clean_title}\nவேலைPechu\n{url}"
+    else:
+        instagram = INSTAGRAM_TA if tamil else INSTAGRAM_EN
+
     return {
         "url": url,
-        "text": text,
+        "title": clean_title or "வேலைPechu",
+        "text": share_text,
         "instagram": instagram,
-        "whatsapp": "https://api.whatsapp.com/send?text=" + quote(text),
+        "whatsapp": "https://api.whatsapp.com/send?text=" + quote(share_text),
+        "linkedin": "https://www.linkedin.com/sharing/share-offsite/?url=" + quote(url, safe=""),
         "youtube": YOUTUBE_SHORT,
     }
 

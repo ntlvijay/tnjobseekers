@@ -1,4 +1,5 @@
 import logging
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 
@@ -10,6 +11,7 @@ from django.db.models import Count
 from django.http import Http404, HttpResponse, HttpResponseNotFound
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from xml.sax.saxutils import escape
 
 from listings.choices import Category, District
@@ -57,6 +59,7 @@ from pages.layoff_news_data import (
     format_news_date,
     get_layoff_news,
     news_meta_desc,
+    news_seo_title,
 )
 from pages.layoff_tracker_data import TRACKER_FILTERS, TRACKER_ROWS, news_for_district
 from pages.notice_buyout import estimate_notice_buyout
@@ -276,7 +279,7 @@ def home(request):
             "featured_districts": featured_districts,
             "latest_news": latest_news,
             "latest_stories": latest_stories,
-            "share": share_payload(lang),
+            "share": share_payload(lang, request=request),
         },
     )
 
@@ -322,7 +325,14 @@ def about(request):
     return render(
         request,
         "pages/about.html",
-        {"form": form, "share": share_payload(current_lang(request))},
+        {
+            "form": form,
+            "share": share_payload(
+                current_lang(request),
+                request=request,
+                title="வேலைPechu பற்றி" if current_lang(request) == "ta" else "About வேலைPechu",
+            ),
+        },
     )
 
 
@@ -418,6 +428,12 @@ def ctc(request):
     context["crumbs"] = ctc_crumbs
     context["faq_pairs"] = faq_pairs
     context["page_ld"] = ctc_ld
+    context["page_og_image"] = request.build_absolute_uri("/static/og/ctc-calculator.jpg")
+    context["share"] = share_payload(
+        lang,
+        request=request,
+        title="ஆண்டு CTC & மாத சம்பள கணக்கீடு" if lang == "ta" else "Annual CTC to In-Hand Salary Calculator",
+    )
     return _render_cacheable(request, "pages/ctc.html", context)
 
 
@@ -489,7 +505,16 @@ def resume(request):
     return _render_cacheable(
         request,
         "pages/resume.html",
-        {"page_ld": resume_ld, "crumbs": crumbs, "faq_pairs": faq_pairs},
+        {
+            "page_ld": resume_ld,
+            "crumbs": crumbs,
+            "faq_pairs": faq_pairs,
+            "share": share_payload(
+                lang,
+                request=request,
+                title="ரெஸ்யூம் சரிபார்ப்பு வழிகாட்டி" if lang == "ta" else "Resume Checklist for Tamil Nadu Job Seekers",
+            ),
+        },
     )
 
 
@@ -631,12 +656,16 @@ def district_detail(request, district):
             "name": f"{info['name_en']}, Tamil Nadu, India",
         },
     )
-    page_ld = dumps_ld(
-        graph_ld(
-            dist_collection,
-            breadcrumb_ld(request, crumbs),
-            faq_ld(faq_pairs),
-        )
+    page_ld = _cached_page_ld(
+        request,
+        f"district:{district}",
+        lambda: dumps_ld(
+            graph_ld(
+                dist_collection,
+                breadcrumb_ld(request, crumbs),
+                faq_ld(faq_pairs),
+            )
+        ),
     )
     return _render_cacheable(
         request,
@@ -651,7 +680,15 @@ def district_detail(request, district):
             "categories": Category.choices,
             "crumbs": crumbs,
             "page_ld": page_ld,
-            "share": share_payload(lang),
+            "share": share_payload(
+                lang,
+                request=request,
+                title=(
+                    f"{info['name']} மாவட்ட வேலை வாய்ப்பு & வழிகாட்டி"
+                    if lang == "ta"
+                    else f"Jobs & Career Guide for {info['name_en']}, Tamil Nadu"
+                ),
+            ),
         },
     )
 
@@ -698,8 +735,12 @@ def layoff_hub(request):
             "recent_stories": recent_stories,
             "urgent_posts": urgent_posts,
             "crumbs": crumbs,
-            "page_ld": dumps_ld(breadcrumb_ld(request, crumbs)),
-            "share": share_payload(lang),
+            "page_ld": _cached_page_ld(request, "layoff_hub", lambda: dumps_ld(breadcrumb_ld(request, crumbs))),
+            "share": share_payload(
+                lang,
+                request=request,
+                title="தமிழ்நாடு பணிநீக்க உதவி & 48 மணி பட்டியல்" if lang == "ta" else "Tamil Nadu Layoff Support & 48-Hr Checklist",
+            ),
         },
     )
 
@@ -751,9 +792,118 @@ def layoff_news_index(request):
             "news_categories": NEWS_CATEGORIES,
             "crumbs": crumbs,
             "page_ld": page_ld,
-            "share": share_payload(lang),
+            "share": share_payload(
+                lang,
+                request=request,
+                title="பணிநீக்கச் செய்திகள் & நிறுவன மாற்றங்கள்" if lang == "ta" else "India & Tamil Nadu Layoff News & Company Briefings",
+            ),
         },
     )
+
+
+def _news_recommended_tools(item, lang):
+    """Build clickable 1-tap tool links matched to each news briefing's content and category."""
+    corpus = " ".join(
+        [item["slug"], item["title_en"], item["summary_en"]]
+        + list(item.get("checklist_en", ()))
+    ).lower()
+    catalog = {
+        "settlement": (
+            "pages:layoff-settlement",
+            "calculator",
+            "இறுதி செட்டில்மென்ட் கணக்கீடு" if lang == "ta" else "Settlement & Gratuity Calculator",
+        ),
+        "pf": (
+            "pages:layoff-pf-calc",
+            "calculator",
+            "PF & TDS கணக்கீடு" if lang == "ta" else "PF Withdrawal & TDS Calculator",
+        ),
+        "buyout": (
+            "pages:layoff-notice-buyout",
+            "file-text",
+            "நோட்டீஸ் பைஅவுட் கணக்கீடு" if lang == "ta" else "Notice Buyout Calculator",
+        ),
+        "scam": (
+            "pages:layoff-scam-check",
+            "shield-alert",
+            "போலி HR / வேலை சோதனை" if lang == "ta" else "Fake Job / HR Check",
+        ),
+        "decoder": (
+            "pages:layoff-decoder",
+            "messages-square",
+            "HR வார்த்தைகள் & மாதிரி மெயில்" if lang == "ta" else "HR Words & Sample Emails",
+        ),
+        "tracker": (
+            "pages:layoff-tracker",
+            "newspaper",
+            "பணிநீக்க & ஆளெடுப்பு டிராக்கர்" if lang == "ta" else "Layoff & Hiring Tracker",
+        ),
+    }
+    picks = []
+    if any(k in corpus for k in ("pf", "epfo", "form 31", "form 19", "192a", "uan")):
+        picks.append("pf")
+    if any(k in corpus for k in ("settlement", "gratuity", "severance", "2-day", "retrenchment", "layoff")):
+        picks.append("settlement")
+    if any(k in corpus for k in ("buyout", "notice", "gcc", "hiring")):
+        picks.append("buyout")
+    if any(k in corpus for k in ("pip", "bench", "forced", "resign", "hr email", "appraisal")):
+        picks.append("decoder")
+    if any(k in corpus for k in ("scam", "fake job", "fee", "startup", "fresher")):
+        picks.append("scam")
+    if not picks:
+        picks.extend(["settlement", "pf", "tracker"])
+    for fallback_key in ("settlement", "pf", "decoder", "tracker"):
+        if len(picks) >= 3:
+            break
+        if fallback_key not in picks:
+            picks.append(fallback_key)
+
+    tools = []
+    for key in picks[:3]:
+        url_name, icon_name, label = catalog[key]
+        tools.append(
+            {
+                "url": localize_path(reverse(url_name), lang),
+                "icon": icon_name,
+                "label": label,
+            }
+        )
+    return tools
+
+
+def _news_district_link(item, lang):
+    """Match a briefing to its most relevant Tamil Nadu district hub."""
+    slug = item["slug"]
+    corpus = f"{slug} {item.get('dateline_en', '')} {item['title_en']}".lower()
+    if "tiruppur" in corpus:
+        dist = "tiruppur"
+    elif "hosur" in corpus:
+        dist = "krishnagiri"
+    elif "coimbatore" in corpus:
+        dist = "coimbatore"
+    elif "salem" in corpus:
+        dist = "salem"
+    elif "madurai" in corpus:
+        dist = "madurai"
+    else:
+        dist = "chennai"
+    label = district_label(dist, lang)
+    return {
+        "slug": dist,
+        "label": f"{label} மாவட்டப் பக்கம்" if lang == "ta" else f"{label} District Guide",
+        "url": localize_path(reverse("pages:district-detail", kwargs={"district": dist}), lang),
+    }
+
+
+def _news_story_sector(item):
+    cat = item.get("category", "")
+    if cat == "it-services":
+        return "it"
+    if cat == "tech-startups":
+        return "startup"
+    if "auto" in item["slug"] or "textile" in item["slug"]:
+        return "manufacturing"
+    return ""
 
 
 def layoff_news_detail(request, slug):
@@ -854,6 +1004,9 @@ def layoff_news_detail(request, slug):
             "layoff_tab": "news",
             "article": item,
             "article_title": title,
+            "article_seo_title": news_seo_title(item, lang),
+            "article_published_iso": f"{item['published']}T09:00:00+05:30",
+            "article_modified_iso": f"{item.get('lastmod') or item['published']}T09:00:00+05:30",
             "article_summary": summary,
             "article_meta_desc": news_meta_desc(item, lang),
             "article_takeaway": takeaway,
@@ -865,9 +1018,12 @@ def layoff_news_detail(request, slug):
             "checklist": checklist,
             "sources": sources,
             "related_news": related,
+            "recommended_tools": _news_recommended_tools(item, lang),
+            "article_district": _news_district_link(item, lang),
+            "story_sector": _news_story_sector(item),
             "crumbs": crumbs,
             "page_ld": page_ld,
-            "share": share_payload(lang),
+            "share": share_payload(lang, request=request, title=title),
         },
     )
 
@@ -910,29 +1066,37 @@ def layoff_pf_calculator(request):
             ),
         ]
     page_og_image = request.build_absolute_uri("/static/og/pf-calculator.jpg")
-    page_ld = dumps_ld(
-        graph_ld(
-            breadcrumb_ld(request, crumbs),
-            tool_ld(
-                request,
-                "இந்திய PF எடுப்பு & TDS வரி கணக்கீடு" if lang == "ta" else "India PF Withdrawal & TDS Tax Calculator",
-                (
-                    "EPF Scheme 2026 (75% Form 31 முன்பணம் மற்றும் 12 மாத Form 19 முழு எடுப்பு), 5 ஆண்டு விதி, Form 15G மற்றும் பிரிவு 192A TDS (10%/20%) கணக்கிடும் இலவசக் கருவி."
-                    if lang == "ta"
-                    else "Free private EPFO calculator updated for EPF Scheme 2026 (75% Form 31 advance vs 12-month Form 19 settlement), 5-year service rule, Form 15G, and Section 192A TDS (10%/20%)."
+    page_ld = _cached_page_ld(
+        request,
+        "pf_calc",
+        lambda: dumps_ld(
+            graph_ld(
+                breadcrumb_ld(request, crumbs),
+                tool_ld(
+                    request,
+                    "இந்திய PF எடுப்பு & TDS வரி கணக்கீடு" if lang == "ta" else "India PF Withdrawal & TDS Tax Calculator",
+                    (
+                        "EPF Scheme 2026 (75% Form 31 முன்பணம் மற்றும் 12 மாத Form 19 முழு எடுப்பு), 5 ஆண்டு விதி, Form 15G மற்றும் பிரிவு 192A TDS (10%/20%) கணக்கிடும் இலவசக் கருவி."
+                        if lang == "ta"
+                        else "Free private EPFO calculator updated for EPF Scheme 2026 (75% Form 31 advance vs 12-month Form 19 settlement), 5-year service rule, Form 15G, and Section 192A TDS (10%/20%)."
+                    ),
+                    category="FinanceApplication",
                 ),
-                category="FinanceApplication",
-            ),
-            faq_ld(faq_pairs),
-        )
+                faq_ld(faq_pairs),
+            )
+        ),
     )
     context = {
-        "layoff_tab": "settlement",
+        "layoff_tab": "pf",
         "crumbs": crumbs,
         "page_ld": page_ld,
         "page_og_image": page_og_image,
         "faq_pairs": faq_pairs,
-        "share": share_payload(lang),
+        "share": share_payload(
+            lang,
+            request=request,
+            title="PF பணம் எடுப்பு & TDS வரி கணக்கீடு" if lang == "ta" else "PF Withdrawal & TDS Tax Calculator (India)",
+        ),
         "balance_input": "",
         "years_input": "3",
         "months_input": "0",
@@ -1011,29 +1175,37 @@ def layoff_notice_buyout(request):
             ),
         ]
     page_og_image = request.build_absolute_uri("/static/og/notice-buyout.jpg")
-    page_ld = dumps_ld(
-        graph_ld(
-            breadcrumb_ld(request, crumbs),
-            tool_ld(
-                request,
-                "இந்திய நோட்டீஸ் பைஅவுட் & வரி கணக்கீடு" if lang == "ta" else "India Notice Period Buyout & Tax Calculator",
-                (
-                    "Basic vs Gross நோட்டீஸ் பைஅவுட், CBIC GST விலக்கு சுற்றறிக்கை, Form 16 வரித் தாக்கம் மற்றும் HR மின்னஞ்சல் மாதிரியுடன் இலவசக் கருவி."
-                    if lang == "ta"
-                    else "Free private calculator comparing Basic vs Gross notice period buyout, CBIC no-GST circular, Form 16 tax impact, and HR email script."
+    page_ld = _cached_page_ld(
+        request,
+        "notice_buyout",
+        lambda: dumps_ld(
+            graph_ld(
+                breadcrumb_ld(request, crumbs),
+                tool_ld(
+                    request,
+                    "இந்திய நோட்டீஸ் பைஅவுட் & வரி கணக்கீடு" if lang == "ta" else "India Notice Period Buyout & Tax Calculator",
+                    (
+                        "Basic vs Gross நோட்டீஸ் பைஅவுட், CBIC GST விலக்கு சுற்றறிக்கை, Form 16 வரித் தாக்கம் மற்றும் HR மின்னஞ்சல் மாதிரியுடன் இலவசக் கருவி."
+                        if lang == "ta"
+                        else "Free private calculator comparing Basic vs Gross notice period buyout, CBIC no-GST circular, Form 16 tax impact, and HR email script."
+                    ),
+                    category="FinanceApplication",
                 ),
-                category="FinanceApplication",
-            ),
-            faq_ld(faq_pairs),
-        )
+                faq_ld(faq_pairs),
+            )
+        ),
     )
     context = {
-        "layoff_tab": "settlement",
+        "layoff_tab": "buyout",
         "crumbs": crumbs,
         "page_ld": page_ld,
         "page_og_image": page_og_image,
         "faq_pairs": faq_pairs,
-        "share": share_payload(lang),
+        "share": share_payload(
+            lang,
+            request=request,
+            title="நோட்டீஸ் காலம் பைஅவுட் & வரி கணக்கீடு" if lang == "ta" else "Notice Period Buyout & Tax Calculator (India)",
+        ),
         "gross_input": "",
         "basic_input": "",
         "contract_input": "90",
@@ -1107,13 +1279,17 @@ def layoff_tracker(request):
         request,
         "pages/layoff/tracker.html",
         {
-            "layoff_tab": "news",
+            "layoff_tab": "tracker",
             "crumbs": crumbs,
             "page_ld": page_ld,
             "page_og_image": page_og_image,
             "tracker_filters": TRACKER_FILTERS,
             "tracker_rows": rows,
-            "share": share_payload(lang),
+            "share": share_payload(
+                lang,
+                request=request,
+                title="இந்தியா & தமிழ்நாடு பணிநீக்கம் & ஆளெடுப்பு டிராக்கர்" if lang == "ta" else "India & Tamil Nadu Layoff & Hiring Tracker",
+            ),
         },
     )
 
@@ -1191,6 +1367,12 @@ def layoff_settlement(request):
         "crumbs": crumbs,
         "faq_pairs": faq_pairs,
         "page_ld": settlement_ld,
+        "page_og_image": request.build_absolute_uri("/static/og/settlement-calculator.jpg"),
+        "share": share_payload(
+            lang,
+            request=request,
+            title="இறுதி செட்டில்மென்ட், கிராஜுவிட்டி & சேமிப்பு கணக்கீடு" if lang == "ta" else "Final Settlement, Gratuity & Savings Calculator",
+        ),
         "gross_input": source.get("gross", ""),
         "basic_input": source.get("basic", ""),
         "years_input": source.get("years", ""),
@@ -1279,9 +1461,15 @@ def layoff_scam_check(request):
             "crumbs": crumbs,
             "faq_pairs": faq_pairs,
             "page_ld": scam_ld,
+            "page_og_image": request.build_absolute_uri("/static/og/scam-check.jpg"),
             "message_text": message_text,
             "analysis": analysis,
             "samples": SAMPLE_SCAMS,
+            "share": share_payload(
+                lang,
+                request=request,
+                title="போலி வேலை / HR செய்தி சோதனை" if lang == "ta" else "Free Fake Job & HR Message Scam Check",
+            ),
         },
     )
 
@@ -1317,9 +1505,14 @@ def layoff_decoder(request):
             "layoff_tab": "decoder",
             "crumbs": crumbs,
             "page_ld": decoder_ld,
+            "page_og_image": request.build_absolute_uri("/static/og/hr-decoder.jpg"),
             "decoder_items": HR_DECODER_ITEMS,
             "scripts": COPY_SCRIPTS,
-            "share": share_payload(lang),
+            "share": share_payload(
+                lang,
+                request=request,
+                title="HR வார்த்தைகள் & மாதிரி மின்னஞ்சல்கள்" if lang == "ta" else "HR Words Explained & Copy-Paste Sample Emails",
+            ),
         },
     )
 
@@ -1348,24 +1541,29 @@ def layoff_guide_detail(request, slug):
     ]
     crumbs = _layoff_crumbs(request, lang, title)
     lastmod = guide.get("lastmod", "2026-12-26")
+    faq_pairs = guide.get("faqs_ta" if lang == "ta" else "faqs_en", ())
+    ld_nodes = [article_ld(request, title, desc, lastmod), breadcrumb_ld(request, crumbs)]
+    if faq_pairs:
+        ld_nodes.append(faq_ld(faq_pairs))
     page_ld = _cached_page_ld(
         request,
         f"lguide:{slug}",
-        lambda: dumps_ld(graph_ld(article_ld(request, title, desc, lastmod), breadcrumb_ld(request, crumbs))),
+        lambda: dumps_ld(graph_ld(*ld_nodes)),
     )
     return _render_cacheable(
         request,
         "pages/layoff/guide_detail.html",
         {
-            "layoff_tab": "guides",
+            "layoff_tab": "hub",
             "guide": guide,
             "guide_title": title,
             "guide_desc": desc,
             "sections": sections,
+            "faq_pairs": faq_pairs,
             "other_guides": other_guides,
             "crumbs": crumbs,
             "page_ld": page_ld,
-            "share": share_payload(lang),
+            "share": share_payload(lang, request=request, title=title),
         },
     )
 
@@ -1417,7 +1615,11 @@ def guide_index(request):
             "guides": cards,
             "crumbs": crumbs,
             "page_ld": page_ld,
-            "share": share_payload(lang),
+            "share": share_payload(
+                lang,
+                request=request,
+                title="தமிழ்நாடு வேலை & பாதுகாப்பு வழிகாட்டிகள்" if lang == "ta" else "Tamil Nadu Job Search & Safety Guides",
+            ),
         },
     )
 
@@ -1457,10 +1659,14 @@ def guide_detail(request, slug):
         {"name": title, "url": request.build_absolute_uri(request.path)},
     ]
     lastmod = guide.get("lastmod", "2026-12-25")
+    faq_pairs = guide.get("faqs_ta" if lang == "ta" else "faqs_en", ())
+    ld_nodes = [article_ld(request, title, desc, lastmod), breadcrumb_ld(request, crumbs)]
+    if faq_pairs:
+        ld_nodes.append(faq_ld(faq_pairs))
     page_ld = _cached_page_ld(
         request,
         f"guide:{slug}",
-        lambda: dumps_ld(graph_ld(article_ld(request, title, desc, lastmod), breadcrumb_ld(request, crumbs))),
+        lambda: dumps_ld(graph_ld(*ld_nodes)),
     )
     cta_url = localize_path(reverse(guide["cta_url_name"]), lang) if guide.get("cta_url_name") else ""
     cta_label = (guide["cta_ta"] if lang == "ta" else guide["cta_en"]) if cta_url else ""
@@ -1472,12 +1678,13 @@ def guide_detail(request, slug):
             "guide_title": title,
             "guide_desc": desc,
             "sections": sections,
+            "faq_pairs": faq_pairs,
             "other_guides": other_guides,
             "cta_url": cta_url,
             "cta_label": cta_label,
             "crumbs": crumbs,
             "page_ld": page_ld,
-            "share": share_payload(lang),
+            "share": share_payload(lang, request=request, title=title),
         },
     )
 
@@ -1577,8 +1784,10 @@ def robots_txt(request):
 
 
 def news_sitemap_xml(request):
-    """Google News & Discover XML sitemap covering bilingual Layoff News briefings."""
-    cache_key = f"vp:news_sitemap:{request.scheme}:{request.get_host()}"
+    """Google News XML sitemap (48-hour freshness window per Google News spec; all briefings remain in sitemap.xml)."""
+    today = timezone.localdate()
+    cutoff = today - timedelta(days=2)
+    cache_key = f"vp:news_sitemap:{today.isoformat()}:{request.scheme}:{request.get_host()}"
     body = cache.get(cache_key)
     if body is None:
         parts = [
@@ -1588,6 +1797,12 @@ def news_sitemap_xml(request):
             'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
         ]
         for item in LAYOFF_NEWS:
+            try:
+                pub_date = date.fromisoformat(item["published"])
+            except ValueError:
+                continue
+            if pub_date < cutoff:
+                continue
             path = reverse("pages:layoff-news-detail", kwargs={"slug": item["slug"]})
             loc_en = request.build_absolute_uri(path)
             loc_ta = f"{loc_en}?lang=ta"
