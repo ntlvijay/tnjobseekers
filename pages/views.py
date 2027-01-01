@@ -625,7 +625,7 @@ def district_index(request):
     for info in all_districts(lang):
         info["count"] = counts.get(info["slug"], 0)
         info["region"] = _DISTRICT_REGIONS.get(info["slug"], "central")
-        info["search"] = f"{info['slug']} {info['name_en']} {info['name']} {info['hubs_en']} {info['hubs']} {info['sectors_en']}".lower()
+        info["search"] = f"{info['slug']} {info['name_en']} {info['name']} {info['hubs_en']} {info['hubs']} {info['sectors_en']} {info['sectors']}".lower()
         rows.append(info)
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},

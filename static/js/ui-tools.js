@@ -72,7 +72,10 @@
       if (emptyEl) emptyEl.hidden = shown > 0;
     };
     const sched = () => { if (!fid) fid = raf(apply); };
-    if (searchEl) searchEl.addEventListener("input", sched);
+    if (searchEl) {
+      searchEl.addEventListener("input", sched);
+      searchEl.addEventListener("search", sched);
+    }
     regionBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         activeRegion = btn.dataset.distRegion || "all";

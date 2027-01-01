@@ -423,3 +423,7 @@ console.log(JSON.stringify(results));
         self.assertContains(self.client.get(reverse("pages:privacy"), HTTP_HOST="velaipechu.com"), "vp-tldr-grid")
         self.assertContains(self.client.get(reverse("pages:disclaimer"), HTTP_HOST="velaipechu.com"), "vp-tldr-grid")
         self.assertContains(self.client.get(reverse("feed-page"), HTTP_HOST="velaipechu.com"), "data-copy-feed")
+
+        # Global [hidden] CSS reset must exist so display:flex/grid cards never ignore HTML hidden
+        tokens_css = (ROOT / "static" / "css" / "tokens.css").read_text(encoding="utf-8")
+        self.assertRegex(tokens_css, r"\[hidden\]\s*\{\s*display:\s*none\s*!important;")

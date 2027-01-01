@@ -139,6 +139,10 @@
   font-size: 0.9rem;
 }
 
+.lo-live-preview[hidden] {
+  display: none;
+}
+
 .lo-live-preview strong {
   color: var(--emerald-deep);
   font-size: 1.08rem;
