@@ -1811,6 +1811,83 @@ def feed_page(request):
     return _render_cacheable(request, "pages/feed.html", {"posts": posts})
 
 
+_SERVICE_WORKER_JS = """/* வேலைPechu lightweight PWA Service Worker (network-first HTML + offline fallback). */
+const CACHE_NAME = "vp-pwa-v1";
+const OFFLINE_URL = "/offline/";
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.add(new Request(OFFLINE_URL, { cache: "reload" })))
+      .then(() => self.skipWaiting())
+      .catch(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith("vp-pwa-") && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET" || req.mode !== "navigate") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (
+    url.pathname.startsWith("/admin/") ||
+    url.pathname.startsWith("/accounts/") ||
+    url.pathname.startsWith("/lang/") ||
+    url.pathname === "/ping/" ||
+    url.pathname === "/health/" ||
+    url.pathname === "/sw.js"
+  ) {
+    return;
+  }
+  event.respondWith(
+    fetch(req).catch(() =>
+      caches.match(OFFLINE_URL).then(
+        (cached) =>
+          cached ||
+          new Response("Offline — please check your internet connection.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          })
+      )
+    )
+  );
+});
+"""
+
+
+def service_worker_js(request):
+    response = HttpResponse(
+        _SERVICE_WORKER_JS,
+        content_type="application/javascript; charset=utf-8",
+    )
+    response["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response["Service-Worker-Allowed"] = "/"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
+
+def offline_page(request):
+    response = render(request, "pages/offline.html")
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return apply_conditional_etag(request, response, cache_control="public, max-age=3600")
+
+
 def ping(request):
     response = HttpResponse("ok", content_type="text/plain")
     response["Cache-Control"] = "no-store"
@@ -1872,6 +1949,8 @@ def robots_txt(request):
             "Disallow: /health/",
             "Disallow: /ping/",
             "Disallow: /lang/",
+            "Disallow: /offline/",
+            "Disallow: /sw.js",
             f"Sitemap: {sitemap_url}",
             f"Sitemap: {news_sitemap_url}",
             "",

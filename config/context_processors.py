@@ -23,6 +23,7 @@ def show_ad_slots(request):
         or path.startswith("/admin/")
         or path.startswith("/health/")
         or path.startswith("/ping/")
+        or path in {"/offline/", "/sw.js"}
     ):
         return False
     if path in {"/disclaimer/", "/privacy/", "/requests/new/", "/layoff/stories/new/"}:
@@ -45,7 +46,7 @@ def site(request):
         bool(google_client_id)
         and not (user and user.is_authenticated)
         and not path.startswith(("/admin/", "/health/", "/ping/", "/accounts/logout/"))
-        and path not in {"/disclaimer/", "/privacy/"}
+        and path not in {"/disclaimer/", "/privacy/", "/offline/", "/sw.js"}
     )
     raw_next = (request.GET.get("next") or "").strip()
     google_next_url = ""

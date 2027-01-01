@@ -1,0 +1,132 @@
+{% load langlabel %}
+<!DOCTYPE html>
+<html lang="{{ ui_lang|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b1715">
+  <title>Offline — வேலைPechu</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #0b1715;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      line-height: 1.6;
+    }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 1.5rem 1rem;
+    }
+    .off-card {
+      width: 100%;
+      max-width: 28rem;
+      background: #122320;
+      border: 1px solid rgba(110, 231, 183, 0.24);
+      border-radius: 1.15rem;
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.5);
+    }
+    .off-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1.1rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .off-brand .accent { color: #34d399; }
+    h1 {
+      margin: 0 0 0.3rem;
+      font-size: 1.4rem;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .off-ta-title {
+      margin: 0 0 1rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+    p {
+      margin: 0 0 0.85rem;
+      font-size: 0.94rem;
+      color: #cbd5e1;
+    }
+    .off-ta {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 1.35rem;
+    }
+    .off-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+    .btn-try {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.6rem 1.2rem;
+      border-radius: 0.65rem;
+      border: 0;
+      background: #10b981;
+      color: #042f26;
+      font: inherit;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-try:hover { background: #34d399; }
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.6rem 1.1rem;
+      border-radius: 0.65rem;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .btn-home:hover { background: rgba(255, 255, 255, 0.08); }
+    .btn-try:focus-visible,
+    .btn-home:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="off-card">
+    <div class="off-brand">
+      {% brand_mark "off" %}
+      <span><span lang="ta">வேலை</span><span class="accent">Pechu</span></span>
+    </div>
+    <h1>You are offline</h1>
+    <p class="off-ta-title" lang="ta">இணைய இணைப்பு இல்லை</p>
+    <p>Check your mobile data or Wi-Fi and tap Try again. Salary calculators, layoff news, and Tamil Nadu job requests will load right away once reconnected.</p>
+    <p class="off-ta" lang="ta">உங்கள் மொபைல் டேட்டா அல்லது Wi-Fi இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும். இணைப்பு வந்ததும் கணக்கீடுகள் மற்றும் வேலைத் தேவைகள் உடனே திறக்கும்.</p>
+    <div class="off-actions">
+      <button type="button" class="btn-try" id="vp-retry">Try again / மீண்டும் முயற்சி</button>
+      <a class="btn-home" href="/">Home / முகப்பு</a>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var btn = document.getElementById("vp-retry");
+      if (btn) btn.addEventListener("click", function () { window.location.reload(); });
+    })();
+  </script>
+</body>
+</html>

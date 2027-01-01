@@ -16,6 +16,10 @@
   <link rel="alternate" type="application/rss+xml" title="{% if ui_lang == 'ta' %}வேலைPechu வேலைத் தேவைகள்{% else %}வேலைPechu job requests{% endif %}" href="{{ feed_url }}">
   <meta name="robots" content="{% block robots %}{{ robots_content }}{% endblock %}">
   <meta name="theme-color" content="#0b1715">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="வேலைPechu">
   <meta name="color-scheme" content="light">
   <meta property="og:site_name" content="வேலைPechu">
   <meta property="og:title" content="{% block og_title %}{% if ui_lang == 'ta' %}வேலைPechu — தமிழ்நாடு வேலைத் தேவைகள் &amp; வழிகாட்டி{% else %}வேலைPechu — Tamil Nadu Job Requests &amp; Career Help{% endif %}{% endblock %}">
@@ -127,6 +131,15 @@
           <span class="footer-brand"><span lang="ta">வேலை</span><span class="brand-accent">Pechu</span></span>
         </a>
         <p class="footer-note">{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. அரசு இணையதளம் அல்லது வேலைவாய்ப்பு முகமை அல்ல.{% else %}An independent job community and career guide for Tamil Nadu. Not a government portal or placement agency.{% endif %}</p>
+        <div class="vp-footer-install-wrap no-print" data-pwa-footer hidden>
+          <button type="button" class="vp-footer-install" data-pwa-footer-btn>
+            {% icon "download" %}
+            <span>{% if ui_lang == "ta" %}வேலைPechu ஆப் நிறுவு{% else %}Install வேலைPechu App{% endif %}</span>
+          </button>
+          <p class="vp-ios-tip" data-pwa-ios-tip hidden>
+            {% if ui_lang == "ta" %}Safari-ல் <strong>Share</strong> தட்டி <strong>Add to Home Screen</strong> என்பதைத் தேர்ந்தெடுக்கவும்.{% else %}In Safari, tap <strong>Share</strong> and choose <strong>Add to Home Screen</strong>.{% endif %}
+          </p>
+        </div>
       </div>
       <nav class="footer-col" aria-label="{% if ui_lang == 'ta' %}பிரிவுகள்{% else %}Explore{% endif %}">
         <p class="footer-heading">{% if ui_lang == "ta" %}பிரிவுகள்{% else %}Explore{% endif %}</p>
@@ -157,7 +170,24 @@
     </div>
     {% include "partials/disclaimer_strip.html" %}
   </footer>
+  <aside
+    class="vp-pwa-bar no-print"
+    data-pwa-bar
+    aria-label="{% if ui_lang == 'ta' %}வேலைPechu ஆப் நிறுவு{% else %}Install வேலைPechu app{% endif %}"
+    hidden
+  >
+    <span class="vp-pwa-icon" aria-hidden="true">{% brand_mark "pwa" %}</span>
+    <div class="vp-pwa-copy">
+      <strong class="vp-pwa-title">{% if ui_lang == "ta" %}வேலைPechu ஆப் நிறுவு{% else %}Install வேலைPechu{% endif %}</strong>
+      <span class="vp-pwa-sub">{% if ui_lang == "ta" %}கணக்கீடுகள் &amp; செய்திகளுக்கு உடனடி அணுகல்{% else %}1-tap access to calculators &amp; layoff alerts{% endif %}</span>
+    </div>
+    <div class="vp-pwa-actions">
+      <button type="button" class="vp-pwa-btn" data-pwa-install>{% if ui_lang == "ta" %}நிறுவு{% else %}Install{% endif %}</button>
+      <button type="button" class="vp-pwa-close" data-pwa-dismiss aria-label="{% if ui_lang == 'ta' %}மூடு{% else %}Dismiss{% endif %}">{% icon "x" %}</button>
+    </div>
+  </aside>
   <script src="{% static 'js/header-nav.js' %}" defer></script>
+  <script src="{% static 'js/pwa.js' %}" defer></script>
   {% if google_client_id and not user.is_authenticated %}
   <div
     id="vp-google-auth"

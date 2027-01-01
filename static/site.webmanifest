@@ -1,22 +1,59 @@
 {
-  "name": "வேலைPechu",
+  "id": "/",
+  "name": "வேலைPechu — Tamil Nadu Career & Layoff Help",
   "short_name": "வேலைPechu",
-  "description": "Public job requests and discussion for Tamil Nadu.",
+  "description": "Free Tamil Nadu job requests, salary & layoff calculators, PF/TDS tools, and layoff briefings in English and Tamil.",
   "start_url": "/",
-  "display": "browser",
-  "background_color": "#f5f4ef",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1715",
   "theme_color": "#0b1715",
-  "lang": "en",
+  "lang": "en-IN",
+  "categories": ["business", "finance", "news", "utilities"],
   "icons": [
     {
-      "src": "/static/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png"
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/static/logo.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "CTC Calculator",
+      "short_name": "CTC Calc",
+      "url": "/tools/ctc/",
+      "icons": [{ "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Settlement Calculator",
+      "short_name": "Settlement",
+      "url": "/layoff/settlement/",
+      "icons": [{ "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Layoff News",
+      "short_name": "News",
+      "url": "/layoff/news/",
+      "icons": [{ "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Job Requests",
+      "short_name": "Requests",
+      "url": "/requests/",
+      "icons": [{ "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

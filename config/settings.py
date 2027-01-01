@@ -84,6 +84,7 @@ _DEFAULT_CSP_REPORT_ONLY = (
     "https://*.adtrafficquality.google https://*.google.com; "
     "frame-src https://accounts.google.com https://googleads.g.doubleclick.net "
     "https://tpc.googlesyndication.com https://www.google.com; "
+    "worker-src 'self'; "
     "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
 )
 CSP_REPORT_ONLY = env(
