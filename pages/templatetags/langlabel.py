@@ -63,3 +63,39 @@ def icon(name):
         f'width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
         f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{inner}</svg>'
     )
+
+
+@register.simple_tag
+def brand_mark(slot="hdr"):
+    """Inline Monolith VP Nexus brand emblem with slot-scoped SVG gradient IDs."""
+    s = "".join(ch for ch in str(slot) if ch.isalnum()) or "hdr"
+    return mark_safe(
+        f'<svg class="vp-emblem" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" '
+        f'width="36" height="36" aria-hidden="true" focusable="false">'
+        f'<defs>'
+        f'<linearGradient id="vpbg-{s}" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0%" stop-color="#112a26"/>'
+        f'<stop offset="55%" stop-color="#0a1816"/>'
+        f'<stop offset="100%" stop-color="#050b0a"/>'
+        f'</linearGradient>'
+        f'<radialGradient id="vpgw-{s}" cx="78%" cy="25%" r="60%">'
+        f'<stop offset="0%" stop-color="#34d399" stop-opacity="0.24"/>'
+        f'<stop offset="100%" stop-color="#34d399" stop-opacity="0"/>'
+        f'</radialGradient>'
+        f'<linearGradient id="vpv-{s}" x1="0" y1="0" x2="0.8" y2="1">'
+        f'<stop offset="0%" stop-color="#ffffff"/>'
+        f'<stop offset="100%" stop-color="#e2e8f0"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="vpp-{s}" x1="0" y1="1" x2="1" y2="0">'
+        f'<stop offset="0%" stop-color="#0f766e"/>'
+        f'<stop offset="52%" stop-color="#10b981"/>'
+        f'<stop offset="100%" stop-color="#6ee7b7"/>'
+        f'</linearGradient>'
+        f'</defs>'
+        f'<rect width="64" height="64" rx="16" fill="url(#vpbg-{s})"/>'
+        f'<rect width="64" height="64" rx="16" fill="url(#vpgw-{s})"/>'
+        f'<rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="rgba(110,231,183,0.34)" stroke-width="1.35"/>'
+        f'<polygon points="10.2,17.5 17.8,17.5 23.8,37.8 30.4,17.5 37.8,17.5 27.8,47.5 19.8,47.5" fill="url(#vpv-{s})"/>'
+        f'<path fill-rule="evenodd" d="M40.6 17.5 H47.6 C52.7 17.5 55.8 20.8 55.8 25.8 C55.8 31 52.5 34.4 47.2 34.4 H40.5 L36.1 47.5 H29.5 L39.5 17.5 Z M43.9 23.1 L42.0 28.9 H46.5 C48.4 28.9 49.6 27.7 49.6 25.9 C49.6 24.2 48.5 23.1 46.6 23.1 Z" fill="url(#vpp-{s})"/>'
+        f'</svg>'
+    )
