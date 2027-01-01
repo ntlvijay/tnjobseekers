@@ -1,0 +1,20 @@
+{% if faq_pairs %}
+<section class="panel" aria-labelledby="{{ faq_id|default:'faq-heading' }}">
+  <header class="section-head">
+    <h2 id="{{ faq_id|default:'faq-heading' }}">{{ faq_heading }}</h2>
+  </header>
+  <div class="vp-faq-list">
+    {% for question, answer in faq_pairs %}
+    <details class="vp-faq-item"{% if forloop.first %} open{% endif %}>
+      <summary class="vp-faq-q">
+        <span>{{ question }}</span>
+        <span class="vp-faq-icon" aria-hidden="true"></span>
+      </summary>
+      <div class="vp-faq-a">
+        <p>{{ answer }}</p>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

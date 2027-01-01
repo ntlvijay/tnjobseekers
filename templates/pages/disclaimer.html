@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load langlabel %}
 
 {% block title %}{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு — வேலைPechu{% else %}Disclaimer — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு அறிக்கை{% else %}Disclaimer{% endif %}{% endblock %}
@@ -21,48 +22,73 @@
 
 {% block content %}
 <article class="reading-shell">
-  <div class="info-stack">
+  <div class="vp-tldr-grid" aria-label="{% if ui_lang == 'ta' %}முக்கிய எச்சரிக்கைகள்{% else %}Key rules at a glance{% endif %}">
+    <div class="vp-tldr-card">
+      <strong>{% if ui_lang == "ta" %}வேலைக்காகப் பணம் தர வேண்டாம்{% else %}Never Pay for Any Job{% endif %}</strong>
+      <span>{% if ui_lang == "ta" %}பதிவு, நேர்காணல் அல்லது லேப்டாப் கட்டணம் கேட்டால் அது மோசடி.{% else %}Treat any registration, interview, or processing fee as a red flag.{% endif %}</span>
+    </div>
+    <div class="vp-tldr-card">
+      <strong>{% if ui_lang == "ta" %}அரசு / முகமை தளம் அல்ல{% else %}Not a Govt or Agency Site{% endif %}</strong>
+      <span>{% if ui_lang == "ta" %}சுயாதீன சமூகத் தளம் — வேலை உத்தரவாதம் வழங்குவதில்லை.{% else %}Independent community guide with zero placement or visa guarantees.{% endif %}</span>
+    </div>
+    <div class="vp-tldr-card">
+      <strong>{% if ui_lang == "ta" %}பொது உரையாடல் மட்டும்{% else %}Public Threads Only{% endif %}</strong>
+      <span>{% if ui_lang == "ta" %}தொலைபேசி எண், ஆதார், PAN போன்றவற்றைப் பகிர வேண்டாம்.{% else %}Never share personal phone numbers, home addresses, or Aadhaar/PAN.{% endif %}</span>
+    </div>
+  </div>
+
+  <div class="vp-article-surface">
     {% if ui_lang == "ta" %}
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>1. தளத்தின் இயல்பு</h2>
       <p>இந்த இணையதளம் ஒரு வேலைவாய்ப்பு முகமை (Placement / Recruitment Agency) அல்ல. நாங்கள் யாருக்கும் நேரடியாக வேலை பெற்றுத் தருவதில்லை. வேலை வாய்ப்பு உத்தரவாதம், விசா உத்தரவாதம் அல்லது வெளிநாட்டு வேலைவாய்ப்புகள் எதுவும் இங்கு வழங்கப்படுவதில்லை.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>2. கட்டணங்கள் மற்றும் பணப்பரிவர்த்தனை எச்சரிக்கை</h2>
       <p>வேலைக்காக யாரிடமும் பணம் கொடுக்க வேண்டாம். இந்த இணையதளத்திற்கும் எவ்விதக் கட்டணமும் செலுத்தத் தேவையில்லை. பதிவுக் கட்டணம், நேர்காணல் கட்டணம் அல்லது ஆவணச் செயலாக்கக் கட்டணம் (Processing fee) கோரப்பட்டால் உடனடியாக எச்சரிக்கையடையுங்கள். இந்தத் தளம் பயனர்களிடம் எதற்காகவும் கட்டணம் வசூலிப்பதில்லை.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>3. பொதுப் பதிவுகள்</h2>
       <p>வேலைத் தேவைகளும் கருத்துகளும் பொதுவெளியில் இருக்கும். ஒரு பதில் வேலை வாய்ப்பு உத்தரவாதம் அல்ல.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>4. தனிப்பட்ட தகவல்</h2>
       <p>பொதுப் பதிவுகளிலோ கருத்துகளிலோ உங்கள் தொலைபேசி எண், முழு வீட்டு முகவரி, ஆதார்/PAN போன்ற தனிப்பட்ட விவரங்களைப் பகிர வேண்டாம். இந்தத் தளம் விண்ணப்பங்களையோ ரெஸ்யூம் கோப்புகளையோ ஏற்பதில்லை.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>5. தகவலின் துல்லியம்</h2>
-      <p>பயனர்கள் எழுதும் விவரங்கள் அவர்களுடையவை மட்டுமே. அவை நிறுவனங்களின் நேரடி அதிகாரப்பூர்வ அறிக்கைகள் அல்ல.</p>
+      <p>பயனர்கள் எழுதும் விவரங்கள் அவர்களுடையவை மட்டுமே. அவை நிறுவனங்களின் நேரடி அதிகாரப்பூர்வ அறிக்கைகள் அல்ல. கணக்கீட்டுக் கருவிகள் தோராய மதிப்பீடுகள் மட்டுமே — சட்ட அல்லது வரி ஆலோசனை அல்ல.</p>
+      <div class="district-pills mt-md">
+        <a class="district-pill" href="{% lang_url 'pages:layoff-scam-check' %}">போலி வேலை / HR சோதனை</a>
+        <a class="district-pill" href="{% lang_url 'pages:privacy' %}">தனியுரிமைக் கொள்கை</a>
+        <a class="district-pill" href="{% lang_url 'pages:about' %}#write-to-us">எங்களுக்கு எழுதுங்கள்</a>
+      </div>
     </section>
     {% else %}
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>1. Independent Platform</h2>
       <p>This website is not a placement or recruiting agency. We do not arrange jobs on your behalf, and we never offer job guarantees, visa promises, or overseas placement packages.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>2. Zero Fees — Never Pay for a Job</h2>
       <p>Never pay anyone for a job, including this website. Treat any request for a registration fee, interview fee, or processing fee as a warning sign. வேலைPechu does not accept job applications and never charges job seekers.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>3. Public Posts &amp; Comments</h2>
       <p>All job requests and comments on this site are visible to the public. A comment from another member is not a confirmed job offer.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>4. Protect Your Personal Details</h2>
       <p>Do not share your personal phone number, full home address, or government ID numbers (such as Aadhaar or PAN) in any public post or comment. This website does not accept job applications or CV files.</p>
     </section>
-    <section class="info-card">
-      <h2>5. User-Written Information</h2>
-      <p>Posts and comments reflect the words of individual users and are not official statements from any employer.</p>
+    <section class="vp-article-sec">
+      <h2>5. Accuracy &amp; Indicative Calculators</h2>
+      <p>Posts and comments reflect the words of individual users and are not official statements from any employer. All salary, PF, settlement, and buyout calculators provide indicative estimates only — not legal or tax advice.</p>
+      <div class="district-pills mt-md">
+        <a class="district-pill" href="{% lang_url 'pages:layoff-scam-check' %}">Fake Job / HR Check</a>
+        <a class="district-pill" href="{% lang_url 'pages:privacy' %}">Privacy Policy</a>
+        <a class="district-pill" href="{% lang_url 'pages:about' %}#write-to-us">Contact Us</a>
+      </div>
     </section>
     {% endif %}
   </div>

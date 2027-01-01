@@ -30,7 +30,34 @@
   const render = () => {
     rid = 0;
     let label = "", mainVal = "", sub = "";
-    if (mode === "settlement") {
+    if (mode === "ctc") {
+      let annual = parseNum("ctc");
+      const fRaw = parseNum("fixed"), vRaw = parseNum("variable"), pfPct = optNum("pf", 12);
+      if ((fRaw !== null && !Number.isFinite(fRaw)) || (vRaw !== null && !Number.isFinite(vRaw))) return hide();
+      if (annual === null && (fRaw !== null || vRaw !== null)) annual = (fRaw || 0) + (vRaw || 0);
+      if (!inRange(annual, 1, 1e8) || !inRange(pfPct, 0, 40)) return hide();
+      let fixed = annual, variable = 0;
+      if (fRaw !== null && vRaw === null) {
+        if (!inRange(fRaw, 0, annual)) return hide();
+        fixed = fRaw; variable = annual - fRaw;
+      } else if (vRaw !== null && fRaw === null) {
+        if (!inRange(vRaw, 0, annual)) return hide();
+        variable = vRaw; fixed = annual - vRaw;
+      } else if (fRaw !== null && vRaw !== null) {
+        if (!inRange(fRaw, 0, annual) || !inRange(vRaw, 0, annual) || Math.abs(fRaw + vRaw - annual) > 1) return hide();
+        fixed = fRaw; variable = annual - fRaw;
+      }
+      const moFixed = Math.round((fixed / 12) * 100) / 100;
+      const basic = Math.min(moFixed * 0.5, 25000);
+      const empPf = Math.round((basic * pfPct) / 100);
+      const moIn = Math.round(moFixed - empPf);
+      const yrIn = moIn * 12;
+      label = isTa ? "உடனடி மாதக் கைச் சம்பளம்" : "Live monthly in-hand preview";
+      mainVal = `${inr(moIn)}${isTa ? "/மாதம்" : "/mo"}`;
+      sub = annual < 1e5
+        ? (isTa ? "குறிப்பு: இது மாத சம்பளம் போல் உள்ளது — 12 ஆல் பெருக்கி உள்ளிடவும்" : "Heads up: looks like monthly pay — multiply by 12 for annual CTC")
+        : (isTa ? `PF ${inr(empPf)}/மாதம் · ஆண்டு கைச் சம்பளம் ${inr(yrIn)}${variable > 0 ? ` · போனஸ் ${inr(variable)}` : ""}` : `PF ${inr(empPf)}/mo · Annual fixed ${inr(yrIn)}${variable > 0 ? ` · Bonus ${inr(variable)}` : ""}`);
+    } else if (mode === "settlement") {
       const gross = parseNum("gross"), basicRaw = parseNum("basic");
       const years = optNum("years", 0), notice = optNum("notice", 0), leave = optNum("leave", 0);
       if (!inRange(gross, 1, 1e7) || !inRange(years, 0, 50) || !inRange(notice, 0, 180) || !inRange(leave, 0, 300)) return hide();
@@ -82,7 +109,22 @@
     out.append(left, right);
     out.hidden = false;
   };
+
   const sched = () => { if (!rid) rid = raf(render); };
   form.addEventListener("input", sched);
   form.addEventListener("change", sched);
+  form.addEventListener("click", (e) => {
+    const btn = e.target instanceof Element ? e.target.closest("[data-preset]") : null;
+    if (!btn) return;
+    try {
+      const vals = JSON.parse(btn.getAttribute("data-preset") || "{}");
+      Object.entries(vals).forEach(([k, v]) => {
+        const el = form.querySelector(`[name="${k}"]`);
+        if (!el) return;
+        if (el.type === "checkbox") el.checked = Boolean(v);
+        else el.value = String(v);
+      });
+      render();
+    } catch (err) { /* ignore malformed preset */ }
+  });
 })();

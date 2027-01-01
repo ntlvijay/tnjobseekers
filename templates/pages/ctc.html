@@ -21,13 +21,13 @@
   <div class="wrap">
     {% include "partials/breadcrumbs.html" %}
     {% if ui_lang == "ta" %}
-    <p class="section-kicker">இலவச சம்பளக் கருவி · விவரங்கள் சேமிக்கப்படாது</p>
+    <p class="section-kicker">இலவச சம்பளக் கருவி · 2026 ₹25,000 EPFO வரம்பு</p>
     <h1>ஆண்டு CTC &amp; மாத சம்பள கணக்கீடு</h1>
-    <p class="page-lead">உங்கள் ஆண்டு CTC-யிலிருந்து மாதம் கையில் கிடைக்கும் தோராய சம்பளத்தையும் ஊழியர் PF பிடித்தத்தையும் (ஊதியச் சட்டம் 50% அடிப்படை &amp; செப்டம்பர் 2026 S.O. 5109(E) ₹25,000 EPFO வரம்பு) கணக்கிடுங்கள். வருமான வரி, தொழில் வரி மற்றும் முதலாளர் PF இதில் கழிக்கப்படவில்லை.</p>
+    <p class="page-lead">உங்கள் ஆண்டு CTC-யிலிருந்து மாதம் கையில் கிடைக்கும் தோராய சம்பளத்தையும் ஊழியர் PF பிடித்தத்தையும் (ஊதியச் சட்டம் 50% அடிப்படை &amp; செப்டம்பர் 2026 S.O. 5109(E) ₹25,000 EPFO வரம்பு) கணக்கிடுங்கள். நீங்கள் உள்ளிடும் எண்கள் சேமிக்கப்படாது.</p>
     {% else %}
-    <p class="section-kicker">FREE SALARY CALCULATOR · UPDATED FOR 2026 EPFO ₹25,000 CEILING</p>
+    <p class="section-kicker">FREE SALARY CALCULATOR · UPDATED FOR 2026 ₹25,000 EPFO CEILING</p>
     <h1>Annual CTC to In-Hand Salary Calculator</h1>
-    <p class="page-lead">Estimate monthly take-home pay from your annual CTC, including fixed pay, variable bonus, and employee PF — updated for the Code on Wages 50% basic pay rule and the September 2026 ₹25,000/month EPFO statutory ceiling (S.O. 5109(E)). Indicative estimate only — excludes income tax, professional tax, employer PF, and gratuity.</p>
+    <p class="page-lead">Estimate monthly take-home pay from your annual CTC, including fixed pay, variable bonus, and employee PF — updated for the Code on Wages 50% basic pay rule and the September 2026 ₹25,000/month EPFO ceiling (S.O. 5109(E)). Private — nothing you type is saved.</p>
     {% endif %}
   </div>
 </section>
@@ -36,80 +36,138 @@
 {% block content %}
 <article>
   <div class="tool-split{% if result or error %} has-result{% endif %}">
-  <form method="get" action="{% url 'pages:ctc' %}#result" class="stack tool-form info-card">
-    {% if ui_lang == "ta" %}
-    <input type="hidden" name="lang" value="ta">
-    {% endif %}
-    <div>
-      <label class="field-label" for="ctc">{% if ui_lang == "ta" %}ஆண்டு CTC (₹){% else %}Annual CTC (INR){% endif %}</label>
-      <input class="control" id="ctc" name="ctc" inputmode="decimal" {% if error %}aria-invalid="true" aria-describedby="ctc-error"{% endif %} placeholder="{% if ui_lang == "ta" %}எ.கா. 600000{% else %}e.g. 600000{% endif %}" value="{{ ctc_input }}">
-    </div>
-    <div class="tool-form-pair">
-      <div>
-        <label class="field-label" for="fixed">{% if ui_lang == "ta" %}நிலையான ஊதியம் (ஆண்டு, ₹){% else %}Fixed (annual, INR){% endif %}</label>
-        <input class="control" id="fixed" name="fixed" inputmode="decimal" aria-describedby="ctc-split-help" value="{{ fixed_input }}">
-      </div>
-      <div>
-        <label class="field-label" for="variable">{% if ui_lang == "ta" %}மாறும் ஊதியம் (ஆண்டு, ₹){% else %}Variable (annual, INR){% endif %}</label>
-        <input class="control" id="variable" name="variable" inputmode="decimal" aria-describedby="ctc-split-help" value="{{ variable_input }}">
-      </div>
-    </div>
-    <p class="help-text" id="ctc-split-help">{% if ui_lang == "ta" %}நிலையான + மாறும் ஊதியம் ஆண்டு CTC-க்குச் சமமாக இருக்க வேண்டும். காலியாக விட்டால் முழு CTC-யும் நிலையான ஊதியமாகக் கருதப்படும்.{% else %}Fixed plus variable should equal annual CTC. Leave both blank to treat the full CTC as fixed.{% endif %}</p>
-    <div>
-      <label class="field-label" for="pf">{% if ui_lang == "ta" %}PF பிடித்தம் % (விருப்பத்தேர்வு, இயல்பு 12%){% else %}PF % (optional, default 12){% endif %}</label>
-      <input class="control" id="pf" name="pf" inputmode="decimal" value="{{ pf_input|default:'12' }}">
-    </div>
-    <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}கணக்கிடுக{% else %}Estimate{% endif %}</button>
-  </form>
+    <form method="get" action="{% url 'pages:ctc' %}#result" class="card stack tool-form" data-live-calc="ctc">
+      {% if ui_lang == "ta" %}
+      <input type="hidden" name="lang" value="ta">
+      {% endif %}
 
-  <div class="tool-split-output" id="result" tabindex="-1" aria-live="polite">
-  {% if error %}
-  <p class="info-card result-card" id="ctc-error" role="alert">{{ error }}</p>
-  {% endif %}
+      <div class="vp-preset-bar" aria-label="{% if ui_lang == 'ta' %}விரைவு எடுத்துக்காட்டுகள்{% else %}Quick CTC presets{% endif %}">
+        <span class="vp-preset-label">{% if ui_lang == "ta" %}விரைவு தேர்வு{% else %}Quick try{% endif %}</span>
+        <button type="button" class="vp-preset-chip" data-preset='{"ctc":"400000","fixed":"","variable":"","pf":"12"}'>₹4L</button>
+        <button type="button" class="vp-preset-chip" data-preset='{"ctc":"600000","fixed":"","variable":"","pf":"12"}'>₹6L</button>
+        <button type="button" class="vp-preset-chip" data-preset='{"ctc":"1000000","fixed":"900000","variable":"100000","pf":"12"}'>₹10L</button>
+        <button type="button" class="vp-preset-chip" data-preset='{"ctc":"1500000","fixed":"1300000","variable":"200000","pf":"12"}'>₹15L</button>
+        <button type="button" class="vp-preset-chip" data-preset='{"ctc":"2400000","fixed":"2000000","variable":"400000","pf":"12"}'>₹24L</button>
+      </div>
 
-  {% if result %}
-  <div class="card result-card" data-summary-root>
-    <div data-summary-source>
-    {% if result.looks_monthly %}
-    <p class="ctc-hint" role="status">{% if ui_lang == "ta" %}இது மாத CTC போலத் தெரிகிறது. இந்தப் பக்கம் ஆண்டுத் தொகையை எதிர்பார்க்கிறது. மாதச் சம்பளம் என்றால் அதை 12 ஆல் பெருக்கி உள்ளிடவும். கீழே உள்ள மதிப்பீடு இதை ஆண்டு CTC ஆகக் கருதுகிறது.{% else %}This looks like a monthly CTC. This page expects an annual amount. If this is monthly pay, multiply by 12 and estimate again. The figure below treats this as annual CTC.{% endif %}</p>
-    {% endif %}
-    {% if ui_lang == "ta" %}
-    <p class="meta-line">ஆண்டு CTC: ₹{{ result.annual }}</p>
-    <p class="meta-line">நிலையான ஊதியம்: ₹{{ result.fixed }} ஆண்டு (மாதம் ₹{{ result.monthly_fixed }})</p>
-    {% if result.has_variable %}
-    <p class="meta-line">மாறும் ஊதியம்: ₹{{ result.variable }} ஆண்டு</p>
-    {% endif %}
-    <p class="meta-line">PF கணக்கீட்டு அடிப்படை ஊதியம்: ₹{{ result.basic_guess }} ({{ result.pf_percent }}%)</p>
-    <p class="meta-line">ஊழியர் PF பிடித்தம் (மாதம்): ₹{{ result.employee_pf }}</p>
-    <p class="verified"><span>தோராயமாக மாதத்தில் கையில் கிடைக்கும் தொகை</span> <strong>₹{{ result.monthly_in_hand }}</strong></p>
-    <p class="meta-line">தோராயமாக ஆண்டில் கையில் கிடைக்கும் தொகை (நிலையான ஊதியம் மட்டும்): ₹{{ result.annual_in_hand }}</p>
-    {% if result.has_variable %}
-    <p class="meta-line">மாறும் ஊதியம் முழுவதும் கிடைத்தால் ஆண்டில் கையில் கிடைக்கும் தொகை: ₹{{ result.annual_in_hand_with_variable }}</p>
-    {% endif %}
-    <p class="meta-line">தோராய மதிப்பீடு மட்டுமே; நிதி ஆலோசனையல்ல. முதலாளர் PF மற்றும் பணிக்கொடை கையில் கிடைக்காது.</p>
-    {% else %}
-    <p class="meta-line">Annual CTC: ₹{{ result.annual }}</p>
-    <p class="meta-line">Fixed: ₹{{ result.fixed }} a year (₹{{ result.monthly_fixed }} a month)</p>
-    {% if result.has_variable %}
-    <p class="meta-line">Variable: ₹{{ result.variable }} a year</p>
-    {% endif %}
-    <p class="meta-line">PF wage base: ₹{{ result.basic_guess }} at {{ result.pf_percent }}%</p>
-    <p class="meta-line">Employee PF (monthly): ₹{{ result.employee_pf }}</p>
-    <p class="verified"><span>Estimated monthly in-hand</span> <strong>₹{{ result.monthly_in_hand }}</strong></p>
-    <p class="meta-line">Estimated annual in-hand (fixed pay): ₹{{ result.annual_in_hand }}</p>
-    {% if result.has_variable %}
-    <p class="meta-line">If variable bonus is paid in full: ₹{{ result.annual_in_hand_with_variable }} a year</p>
-    {% endif %}
-    <p class="meta-line">Indicative estimate only — employer PF and gratuity inside CTC are not paid as monthly cash.</p>
-    {% endif %}
+      <div class="vp-calc-section-title">{% if ui_lang == "ta" %}1. ஆண்டு CTC &amp; பகிர்வு{% else %}1. Annual CTC &amp; Pay Structure{% endif %}</div>
+      <div>
+        <label class="field-label" for="ctc">{% if ui_lang == "ta" %}ஆண்டு CTC (₹){% else %}Annual CTC (₹){% endif %}</label>
+        <input class="control" id="ctc" name="ctc" inputmode="decimal" {% if error %}aria-invalid="true" aria-describedby="ctc-error"{% endif %} placeholder="{% if ui_lang == 'ta' %}எ.கா. 600000{% else %}e.g. 600000{% endif %}" value="{{ ctc_input }}">
+      </div>
+      <div class="tool-form-pair">
+        <div>
+          <label class="field-label" for="fixed">{% if ui_lang == "ta" %}நிலையான ஊதியம் (ஆண்டு, ₹){% else %}Fixed Pay (Annual, ₹){% endif %}</label>
+          <input class="control" id="fixed" name="fixed" inputmode="decimal" aria-describedby="ctc-split-help" placeholder="{% if ui_lang == 'ta' %}விருப்பம்{% else %}Optional{% endif %}" value="{{ fixed_input }}">
+        </div>
+        <div>
+          <label class="field-label" for="variable">{% if ui_lang == "ta" %}மாறும் போனஸ் (ஆண்டு, ₹){% else %}Variable Bonus (Annual, ₹){% endif %}</label>
+          <input class="control" id="variable" name="variable" inputmode="decimal" aria-describedby="ctc-split-help" placeholder="{% if ui_lang == 'ta' %}விருப்பம்{% else %}Optional{% endif %}" value="{{ variable_input }}">
+        </div>
+      </div>
+      <p class="help-text" id="ctc-split-help">{% if ui_lang == "ta" %}நிலையான + மாறும் ஊதியம் ஆண்டு CTC-க்குச் சமமாக இருக்க வேண்டும். காலியாக விட்டால் முழு CTC-யும் நிலையான ஊதியமாகக் கருதப்படும்.{% else %}Fixed plus variable should equal annual CTC. Leave both blank to treat the full CTC as fixed pay.{% endif %}</p>
+
+      <div class="vp-calc-section-title">{% if ui_lang == "ta" %}2. ஊழியர் PF பிடித்தம்{% else %}2. Employee PF Contribution{% endif %}</div>
+      <div>
+        <label class="field-label" for="pf">{% if ui_lang == "ta" %}PF பிடித்தம் % (விருப்பம், இயல்பு 12%){% else %}Employee PF % (optional, default 12%){% endif %}</label>
+        <input class="control" id="pf" name="pf" inputmode="decimal" value="{{ pf_input|default:'12' }}">
+      </div>
+
+      <div class="vp-ctc-live" data-live-preview hidden aria-live="polite"></div>
+      <button class="btn-primary" type="submit">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}மாத சம்பளம் கணக்கிடு{% else %}Calculate Monthly In-Hand{% endif %}</span></button>
+    </form>
+
+    <div class="tool-split-output" id="result" tabindex="-1" aria-live="polite">
+      {% if error %}
+      <div class="info-card result-card" id="ctc-error" role="alert"><p>{{ error }}</p></div>
+      {% endif %}
+
+      {% if result %}
+      <div class="vp-ctc-hero" data-summary-root>
+        <div data-summary-source>
+          {% if result.looks_monthly %}
+          <p class="ctc-hint" role="status">{% if ui_lang == "ta" %}இது மாத CTC போலத் தெரிகிறது. இந்தப் பக்கம் ஆண்டுத் தொகையை எதிர்பார்க்கிறது. மாதச் சம்பளம் என்றால் அதை 12 ஆல் பெருக்கி உள்ளிடவும்.{% else %}This looks like a monthly CTC. This calculator expects an annual amount — multiply monthly pay by 12 and calculate again.{% endif %}</p>
+          {% endif %}
+          <p class="vp-ctc-kicker">{% if ui_lang == "ta" %}மாதக் கைச் சம்பளம் (வரிக்கு முன்){% else %}ESTIMATED MONTHLY IN-HAND (BEFORE TAX){% endif %}</p>
+          <div class="vp-ctc-big lo-big-number">₹{{ result.monthly_in_hand }} <small>{% if ui_lang == "ta" %}/ மாதம்{% else %}/ month{% endif %}</small></div>
+          <p class="meta-line">
+            {% if ui_lang == "ta" %}
+            ஆண்டு CTC: ₹{{ result.annual }} · ஊழியர் PF: ₹{{ result.employee_pf }}/மாதம் ({{ result.pf_percent }}%)
+            {% else %}
+            Annual CTC: ₹{{ result.annual }} · Employee PF: ₹{{ result.employee_pf }}/mo ({{ result.pf_percent }}%)
+            {% endif %}
+          </p>
+
+          {% if result.pct_takehome or result.pct_pf or result.pct_var %}
+          <div class="vp-ctc-bar" role="img" aria-label="{% if ui_lang == 'ta' %}ஆண்டு CTC பகிர்வு{% else %}Annual CTC split{% endif %}">
+            {% if result.pct_takehome %}<span class="vp-ctc-seg--takehome" style="width: {{ result.pct_takehome }}%"></span>{% endif %}
+            {% if result.pct_pf %}<span class="vp-ctc-seg--pf" style="width: {{ result.pct_pf }}%"></span>{% endif %}
+            {% if result.pct_var %}<span class="vp-ctc-seg--var" style="width: {{ result.pct_var }}%"></span>{% endif %}
+          </div>
+          <div class="vp-ctc-legend">
+            {% if result.pct_takehome %}<span><i class="vp-dot vp-ctc-seg--takehome" aria-hidden="true"></i> {% if ui_lang == "ta" %}கைச் சம்பளம் ({{ result.pct_takehome }}%){% else %}Fixed in-hand ({{ result.pct_takehome }}%){% endif %}</span>{% endif %}
+            {% if result.pct_pf %}<span><i class="vp-dot vp-ctc-seg--pf" aria-hidden="true"></i> {% if ui_lang == "ta" %}ஊழியர் PF ({{ result.pct_pf }}%){% else %}Employee PF ({{ result.pct_pf }}%){% endif %}</span>{% endif %}
+            {% if result.pct_var %}<span><i class="vp-dot vp-ctc-seg--var" aria-hidden="true"></i> {% if ui_lang == "ta" %}மாறும் போனஸ் ({{ result.pct_var }}%){% else %}Variable ({{ result.pct_var }}%){% endif %}</span>{% endif %}
+          </div>
+          {% endif %}
+
+          <dl class="vp-ctc-dl">
+            <div>
+              <dt>{% if ui_lang == "ta" %}ஆண்டு நிலையான ஊதியம்{% else %}Annual Fixed Pay{% endif %}</dt>
+              <dd>₹{{ result.fixed }} (₹{{ result.monthly_fixed }}/mo)</dd>
+            </div>
+            {% if result.has_variable %}
+            <div>
+              <dt>{% if ui_lang == "ta" %}ஆண்டு மாறும் போனஸ்{% else %}Annual Variable Bonus{% endif %}</dt>
+              <dd>₹{{ result.variable }}</dd>
+            </div>
+            {% endif %}
+            <div>
+              <dt>{% if ui_lang == "ta" %}PF கணக்கீட்டு அடிப்படை (50% / ₹25k வரம்பு){% else %}PF Wage Base (50% Basic / ₹25k cap){% endif %}</dt>
+              <dd>₹{{ result.basic_guess }}/mo</dd>
+            </div>
+            <div>
+              <dt>{% if ui_lang == "ta" %}ஊழியர் PF பிடித்தம் ({{ result.pf_percent }}%){% else %}Employee PF Deduction ({{ result.pf_percent }}%){% endif %}</dt>
+              <dd>- ₹{{ result.employee_pf }}/mo</dd>
+            </div>
+            <div class="is-highlight">
+              <dt>{% if ui_lang == "ta" %}ஆண்டு கைச் சம்பளம் (நிலையானது மட்டும்){% else %}Annual In-Hand (Fixed Pay){% endif %}</dt>
+              <dd>₹{{ result.annual_in_hand }}</dd>
+            </div>
+            {% if result.has_variable %}
+            <div>
+              <dt>{% if ui_lang == "ta" %}முழு போனஸ் கிடைத்தால் ஆண்டு கைச் சம்பளம்{% else %}If variable bonus is paid in full{% endif %}</dt>
+              <dd>₹{{ result.annual_in_hand_with_variable }}</dd>
+            </div>
+            {% endif %}
+          </dl>
+
+          <p class="meta-line mt-sm">
+            {% if ui_lang == "ta" %}
+            தோராய மதிப்பீடு மட்டுமே — வருமான வரி, தொழில் வரி, ESI, முதலாளர் PF மற்றும் கிராஜுவிட்டி இதில் கழிக்கப்படவில்லை.
+            {% else %}
+            Indicative estimate only — income tax, professional tax, ESI, employer PF, and gratuity inside CTC are not deducted above.
+            {% endif %}
+          </p>
+        </div>
+        <div class="vp-copy-summary-row">
+          <button type="button" class="btn-external lo-btn-sm" data-copy-summary data-summary-title="{% if ui_lang == 'ta' %}ஆண்டு CTC கணக்கீடு — வேலைPechu{% else %}Annual CTC Estimate — வேலைPechu{% endif %}" data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது ✓{% else %}Copied ✓{% endif %}">{% icon "copy" %} <span>{% if ui_lang == "ta" %}கணக்கீட்டை நகலெடு{% else %}Copy estimate summary{% endif %}</span></button>
+        </div>
+      </div>
+      {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
+      {% else %}
+      <div class="vp-ctc-empty">
+        <p class="vp-ctc-kicker">{% if ui_lang == "ta" %}எதைக் கணக்கிடும்?{% else %}WHAT THIS CALCULATOR SHOWS{% endif %}</p>
+        <h2>{% if ui_lang == "ta" %}ஆஃபர் CTC-யை மாதக் கைச் சம்பளமாகப் பாருங்கள்{% else %}Turn any annual offer CTC into monthly take-home{% endif %}</h2>
+        <p class="section-note">{% if ui_lang == "ta" %}இடதுபுறம் உள்ள விரைவு பொத்தான்களில் (₹4L–₹24L) ஒன்றைத் தட்டவும் அல்லது உங்கள் CTC-ஐ உள்ளிடவும் — உடனடி கணிப்பு கீழேயே தோன்றும்.{% else %}Tap any quick preset (₹4L–₹24L) on the left or type your offer CTC for an instant live preview before submitting.{% endif %}</p>
+        <ul class="vp-ctc-empty-list">
+          <li>{% icon "check-circle" %}<span>{% if ui_lang == "ta" %}ஊதியச் சட்டத்தின் 50% Basic அடிப்படை &amp; செப். 2026 ₹25,000 EPFO உச்சவரம்பு (S.O. 5109(E)){% else %}Code on Wages 50% Basic rule &amp; Sept 2026 ₹25,000/month EPFO statutory ceiling (S.O. 5109(E)){% endif %}</span></li>
+          <li>{% icon "check-circle" %}<span>{% if ui_lang == "ta" %}நிலையான ஊதியம் vs மாறும் போனஸ் (Variable) தனித்தனி ஆண்டுக் கைத் தொகை{% else %}Clear separation between guaranteed fixed pay and annual variable bonus payouts{% endif %}</span></li>
+          <li>{% icon "check-circle" %}<span>{% if ui_lang == "ta" %}100% தனிப்பட்டது — உங்கள் சம்பள எண்கள் எங்கள் சேவையகத்தில் சேமிக்கப்படுவதில்லை{% else %}100% private — your salary numbers are never stored or shared{% endif %}</span></li>
+        </ul>
+      </div>
+      {% endif %}
     </div>
-    <div class="vp-copy-summary-row">
-      <button type="button" class="btn-external lo-btn-sm" data-copy-summary data-summary-title="{% if ui_lang == 'ta' %}ஆண்டு CTC கணக்கீடு — வேலைPechu{% else %}Annual CTC Estimate — வேலைPechu{% endif %}" data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது ✓{% else %}Copied ✓{% endif %}">{% icon "copy" %} <span>{% if ui_lang == "ta" %}கணக்கீட்டை நகலெடு{% else %}Copy estimate summary{% endif %}</span></button>
-    </div>
-  </div>
-  {% include "partials/ad_slot.html" with slot_id=adsense_slots.detail size="detail" %}
-  {% endif %}
-  </div>
   </div>
 
   <section class="panel" aria-label="{% if ui_lang == 'ta' %}தொடர்புடைய பணக் கருவிகள்{% else %}Related salary and exit calculators{% endif %}">
@@ -122,55 +180,48 @@
     </div>
   </section>
 
-  <div class="info-stack">
+  <section class="panel vp-article-surface">
     {% if ui_lang == "ta" %}
-    <section class="info-card">
+    <div class="vp-article-sec">
       <h2>மாத CTC vs ஆண்டு CTC</h2>
-      <p>இந்தப் பக்கம் ஆண்டுத் தொகையை எதிர்பார்க்கிறது. நேர்காணலில் சொல்லும் ₹30,000 பெரும்பாலும் மாத ஊதியம். ஆண்டு எண்ணுக்கு 12 ஆல் பெருக்குங்கள். சிறிய எண்ணை ஆண்டாக உள்ளிட்டால் மதிப்பீடு தவறாக இருக்கும்; பக்கம் அதை எச்சரிக்கும்.</p>
-    </section>
-    <section class="info-card">
+      <p>இந்தப் பக்கம் ஆண்டுத் தொகையை எதிர்பார்க்கிறது. நேர்காணலில் சொல்லும் ₹30,000 பெரும்பாலும் மாத ஊதியம் — ஆண்டு எண்ணுக்கு 12 ஆல் பெருக்குங்கள். சிறிய எண்ணை ஆண்டாக உள்ளிட்டால் பக்கம் அதை எச்சரிக்கும்.</p>
+    </div>
+    <div class="vp-article-sec">
       <h2>ஊழியர் PF (2026 புதிய ₹25,000 வரம்பு)</h2>
       <p>செப்டம்பர் 17, 2026 முதல் அமலான அரசிதழ் அறிவிப்பு S.O. 5109(E) படி கட்டாய EPFO ஊதிய வரம்பு ₹15,000-லிருந்து ₹25,000 ஆக உயர்த்தப்பட்டுள்ளது (மாத அதிகபட்ச கட்டாய PF ₹3,000). ஊதியச் சட்டத்தின்படி அடிப்படை ஊதியத்தை 50% எனக் கணக்கிடுகிறோம். முதலாளர் PF உங்கள் கையில் வராது; அது CTC-இல் இருக்கலாம்.</p>
-    </section>
-    <section class="info-card">
-      <h2>ESI மற்றும் வரி</h2>
-      <p>ESI, வருமான வரி, தொழில் வரி, பணிக்கொடை இங்கு கழிக்கப்படவில்லை. அவை சேர்ந்தால் கையில் கிடைப்பது இன்னும் குறையும். இது நிதி ஆலோசனை அல்ல; ஆஃபர் கடிதத்தை அந்த நிறுவனத்துடன் சரிபார்க்கவும்.</p>
-    </section>
-    {% else %}
-    <section class="info-card">
-      <h2>Monthly vs annual CTC</h2>
-      <p>This page expects an annual amount. ₹30,000 in an interview is usually monthly pay. Multiply by 12 for the annual box. If you enter a small number as annual, the estimate is wrong; the page will warn when it looks monthly.</p>
-    </section>
-    <section class="info-card">
-      <h2>Employee PF (2026 ₹25,000 Wage Ceiling)</h2>
-      <p>Effective September 17, 2026 (Gazette Notification S.O. 5109(E) under the Code on Social Security, 2020), the statutory EPFO wage ceiling increased from ₹15,000 to ₹25,000/month (max mandatory employee PF ₹3,000/month at 12%). We estimate basic pay at 50% of monthly fixed pay in line with the Code on Wages. Employer PF is not paid as monthly cash even when included inside CTC.</p>
-    </section>
-    <section class="info-card">
-      <h2>ESI and tax</h2>
-      <p>ESI, income tax, professional tax, and gratuity are not deducted here. If they apply, in-hand is lower. This is not tax advice. Check the offer with that company.</p>
-    </section>
-    {% endif %}
-  </div>
-  {% if faq_pairs %}
-  <section class="panel" aria-labelledby="ctc-faq-heading">
-    <header class="section-head">
-      <h2 id="ctc-faq-heading">{% if ui_lang == "ta" %}CTC &amp; சம்பளம் குறித்த கேள்விகள்{% else %}Common CTC &amp; In-Hand Salary Questions{% endif %}</h2>
-    </header>
-    <div class="info-stack">
-      {% for question, answer in faq_pairs %}
-      <section class="info-card">
-        <h3>{{ question }}</h3>
-        <p>{{ answer }}</p>
-      </section>
-      {% endfor %}
     </div>
+    <div class="vp-article-sec">
+      <h2>ESI மற்றும் வருமான வரி</h2>
+      <p>ESI, வருமான வரி, தொழில் வரி மற்றும் பணிக்கொடை இங்கு கழிக்கப்படவில்லை. அவை பொருந்தினால் கையில் கிடைப்பது இன்னும் சற்று குறையும். இது நிதி ஆலோசனை அல்ல; ஆஃபர் கடிதத்தை நிறுவனத்துடன் சரிபார்க்கவும்.</p>
+    </div>
+    {% else %}
+    <div class="vp-article-sec">
+      <h2>Monthly vs annual CTC</h2>
+      <p>This calculator expects an annual CTC figure. When an interviewer mentions ₹30,000, that is usually monthly pay — multiply by 12 (₹3,60,000) before entering it here. If you type a small figure, the calculator automatically warns that it looks monthly.</p>
+    </div>
+    <div class="vp-article-sec">
+      <h2>Employee PF (2026 ₹25,000 Statutory Wage Ceiling)</h2>
+      <p>Effective September 17, 2026 (Gazette Notification S.O. 5109(E) under the Code on Social Security, 2020), the statutory EPFO wage ceiling increased from ₹15,000 to ₹25,000/month (maximum mandatory employee PF ₹3,000/month at 12%). We estimate basic pay at 50% of monthly fixed pay in line with the Code on Wages. Employer PF is not paid as monthly cash even when counted inside CTC.</p>
+    </div>
+    <div class="vp-article-sec">
+      <h2>ESI and tax</h2>
+      <p>Income tax (TDS), professional tax, ESI (where gross pay is ₹21,000 or less), and gratuity are not deducted above. Actual net credit may be slightly lower depending on your tax regime and deductions — always verify your final breakup with HR.</p>
+    </div>
+    {% endif %}
   </section>
+
+  {% if ui_lang == "ta" %}
+    {% include "partials/faq_accordion.html" with faq_id="ctc-faq-heading" faq_heading="CTC & சம்பளம் குறித்த கேள்விகள்" %}
+  {% else %}
+    {% include "partials/faq_accordion.html" with faq_id="ctc-faq-heading" faq_heading="Common CTC & In-Hand Salary Questions" %}
   {% endif %}
+
   <section class="panel">
     {% include "partials/share_bar.html" %}
   </section>
 </article>
 {% endblock %}
 {% block extra_js %}
+<script src="{% static 'js/calc-live.js' %}" defer></script>
 <script src="{% static 'js/share.js' %}" defer></script>
 {% endblock %}

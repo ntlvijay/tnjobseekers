@@ -336,6 +336,9 @@ function run(mode, vals) {
   return { hidden: out.hidden, text: out.children.map(flat).join(" | ") };
 }
 const results = {
+  ctc_ok: run("ctc", { ctc: "1200000", fixed: "1000000", variable: "200000", pf: "12" }),
+  ctc_bad_split: run("ctc", { ctc: "1200000", fixed: "900000", variable: "900000", pf: "12" }),
+  ctc_bad_text: run("ctc", { ctc: "abc", fixed: "", variable: "", pf: "12" }),
   settlement_ok: run("settlement", { gross: "70000", basic: "", years: "5", notice: "60", leave: "12", fixed_term: false }),
   settlement_bad_basic: run("settlement", { gross: "70000", basic: "999999", years: "5", notice: "60", leave: "12", fixed_term: false }),
   settlement_bad_text: run("settlement", { gross: "70000", basic: "", years: "abc", notice: "60", leave: "12", fixed_term: false }),
@@ -349,6 +352,10 @@ console.log(JSON.stringify(results));
 """
         proc = subprocess.run([node, "-e", harness, str(js_path)], capture_output=True, text=True, check=True)
         data = json.loads(proc.stdout)
+        self.assertFalse(data["ctc_ok"]["hidden"])
+        self.assertIn("₹80,333", data["ctc_ok"]["text"])
+        self.assertTrue(data["ctc_bad_split"]["hidden"])
+        self.assertTrue(data["ctc_bad_text"]["hidden"])
         self.assertFalse(data["settlement_ok"]["hidden"])
         self.assertIn("₹2,54,962", data["settlement_ok"]["text"])
         self.assertTrue(data["settlement_bad_basic"]["hidden"])
@@ -362,3 +369,57 @@ console.log(JSON.stringify(results));
         self.assertTrue(data["buyout_bad_basic"]["hidden"])
         for name, res in data.items():
             self.assertNotIn("NaN", res["text"], name)
+
+    def test_wave1_and_wave2_2027_ui_upgrades(self):
+        # CTC empty + result cards + presets + accordion
+        ctc_empty = self.client.get(reverse("pages:ctc"), HTTP_HOST="velaipechu.com")
+        self.assertContains(ctc_empty, "vp-ctc-empty")
+        self.assertContains(ctc_empty, "vp-preset-chip")
+        self.assertContains(ctc_empty, 'data-live-calc="ctc"')
+        self.assertContains(ctc_empty, 'class="vp-faq-item"')
+
+        ctc_res = self.client.get(
+            reverse("pages:ctc") + "?ctc=1200000&fixed=1000000&variable=200000&pf=12",
+            HTTP_HOST="velaipechu.com",
+        )
+        self.assertContains(ctc_res, "vp-ctc-hero")
+        self.assertContains(ctc_res, "vp-ctc-bar")
+        self.assertContains(ctc_res, "₹80,333")
+
+        # Edge case: 100% variable / 0% fixed still renders stacked bar cleanly
+        ctc_var = self.client.get(
+            reverse("pages:ctc") + "?ctc=1000000&fixed=0&variable=1000000&pf=12",
+            HTTP_HOST="velaipechu.com",
+        )
+        self.assertContains(ctc_var, "vp-ctc-bar")
+        self.assertContains(ctc_var, "width: 100%")
+
+        # Resume interactive checklist + universal CTA banner (no missing layoff.css class)
+        res_page = self.client.get(reverse("pages:resume"), HTTP_HOST="velaipechu.com")
+        self.assertContains(res_page, "data-resume-checklist")
+        self.assertContains(res_page, "vp-cta-banner")
+        self.assertNotContains(res_page, "lo-cta-strip")
+
+        # Guides bento grid + unified article surface
+        g_idx = self.client.get(reverse("pages:guide-index"), HTTP_HOST="velaipechu.com")
+        self.assertContains(g_idx, "vp-guide-grid")
+        self.assertContains(g_idx, "vp-guide-cat")
+        g_det = self.client.get(
+            reverse("pages:guide-detail", kwargs={"slug": "basic-salary-50-percent-rule-india"}),
+            HTTP_HOST="velaipechu.com",
+        )
+        self.assertContains(g_det, "vp-article-surface")
+        self.assertContains(g_det, 'class="vp-faq-item"')
+
+        # Districts directory live search + region tabs (all 38 districts tagged)
+        d_idx = self.client.get(reverse("pages:district-index"), HTTP_HOST="velaipechu.com")
+        self.assertContains(d_idx, "data-district-directory")
+        self.assertContains(d_idx, 'data-dist-region="metro"')
+        self.assertContains(d_idx, 'data-dist-region="west"')
+        self.assertEqual(d_idx.content.decode("utf-8").count("data-dist-card"), 38)
+
+        # About trust strip, Privacy/Disclaimer TL;DR cards, Feed copy bar
+        self.assertContains(self.client.get(reverse("pages:about"), HTTP_HOST="velaipechu.com"), "vp-trust-strip")
+        self.assertContains(self.client.get(reverse("pages:privacy"), HTTP_HOST="velaipechu.com"), "vp-tldr-grid")
+        self.assertContains(self.client.get(reverse("pages:disclaimer"), HTTP_HOST="velaipechu.com"), "vp-tldr-grid")
+        self.assertContains(self.client.get(reverse("feed-page"), HTTP_HOST="velaipechu.com"), "data-copy-feed")

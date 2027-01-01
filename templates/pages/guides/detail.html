@@ -27,51 +27,63 @@
 
 {% block content %}
 <article class="reading-shell">
-  <div class="info-stack">
+  <nav class="vp-jump-bar mb-sm" aria-label="{% if ui_lang == 'ta' %}பிரிவிற்குச் செல்க{% else %}Jump to section{% endif %}">
     {% for section in sections %}
-    <section class="info-card">
+    <a class="vp-jump-link" href="#sec-{{ forloop.counter }}">{{ section.heading|truncatechars:36 }}</a>
+    {% endfor %}
+    {% if faq_pairs %}
+    <a class="vp-jump-link" href="#guide-faq-heading">{% if ui_lang == "ta" %}கேள்விகள் ↓{% else %}FAQs ↓{% endif %}</a>
+    {% endif %}
+  </nav>
+
+  <div class="vp-article-surface">
+    {% for section in sections %}
+    <section class="vp-article-sec" id="sec-{{ forloop.counter }}">
       <h2>{{ section.heading }}</h2>
       <p>{{ section.body|linebreaksbr }}</p>
     </section>
-    {% if forloop.counter == 2 %}
+    {% if forloop.counter == 2 and show_real_ads and adsense_slots.feed %}
       {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
     {% endif %}
     {% endfor %}
-
-    {% if faq_pairs %}
-    <section class="info-stack" aria-labelledby="guide-faq-heading">
-      <h2 id="guide-faq-heading">{% if ui_lang == "ta" %}அடிக்கடி கேட்கப்படும் கேள்விகள்{% else %}Common Questions{% endif %}</h2>
-      {% for question, answer in faq_pairs %}
-      <section class="info-card">
-        <h3>{{ question }}</h3>
-        <p>{{ answer }}</p>
-      </section>
-      {% endfor %}
-    </section>
-    {% endif %}
-
-    {% if cta_url %}
-    <section class="info-card">
-      <div class="hero-actions mt-0">
-        <a class="btn-primary" href="{{ cta_url }}">{{ cta_label }}</a>
-        <a class="link-pill" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்ட வாரியாகத் தேடுங்கள்{% else %}Browse by District{% endif %}</a>
-      </div>
-    </section>
-    {% endif %}
-
-    {% if other_guides %}
-    <section class="info-card" aria-label="{% if ui_lang == 'ta' %}மேலும் வழிகாட்டிகள்{% else %}More guides{% endif %}">
-      <h2>{% if ui_lang == "ta" %}மேலும் வழிகாட்டிகள்{% else %}More Career &amp; Safety Guides{% endif %}</h2>
-      <div class="district-pills mt-md">
-        {% for item in other_guides %}
-        <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug=item.slug %}">{{ item.title }}</a>
-        {% endfor %}
-        <a class="district-pill" href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Support{% endif %}</a>
-      </div>
-    </section>
-    {% endif %}
   </div>
-  {% include "partials/share_bar.html" %}
+
+  {% if ui_lang == "ta" %}
+    {% include "partials/faq_accordion.html" with faq_id="guide-faq-heading" faq_heading="அடிக்கடி கேட்கப்படும் கேள்விகள்" %}
+  {% else %}
+    {% include "partials/faq_accordion.html" with faq_id="guide-faq-heading" faq_heading="Common Questions" %}
+  {% endif %}
+
+  {% if cta_url %}
+  <section class="panel vp-cta-banner">
+    <div>
+      <h2>{% if ui_lang == "ta" %}அடுத்த நடைமுறைப் படி{% else %}Ready for the next step?{% endif %}</h2>
+      <p>{% if ui_lang == "ta" %}எங்கள் இலவசக் கருவிகள் மற்றும் மாவட்டப் பக்கங்களை உள்நுழைவு இன்றியே பயன்படுத்தலாம்.{% else %}Use our free, private tools or explore your Tamil Nadu district hub — no login required to browse.{% endif %}</p>
+    </div>
+    <div class="hero-actions mt-0">
+      <a class="btn-primary" href="{{ cta_url }}">{{ cta_label }}</a>
+      <a class="btn-external" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்ட வாரியாகத் தேடுங்கள்{% else %}Browse by District{% endif %}</a>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if other_guides %}
+  <section class="panel" aria-label="{% if ui_lang == 'ta' %}மேலும் வழிகாட்டிகள்{% else %}More guides{% endif %}">
+    <header class="section-head">
+      <h2>{% if ui_lang == "ta" %}மேலும் வழிகாட்டிகள்{% else %}More Career &amp; Safety Guides{% endif %}</h2>
+    </header>
+    <div class="district-pills">
+      {% for item in other_guides %}
+      <a class="district-pill" href="{% lang_url 'pages:guide-detail' slug=item.slug %}">{{ item.title }}</a>
+      {% endfor %}
+      <a class="district-pill" href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Support{% endif %}</a>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="panel">
+    {% include "partials/share_bar.html" %}
+  </section>
 </article>
 {% endblock %}
 {% block extra_js %}

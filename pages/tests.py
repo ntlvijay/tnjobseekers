@@ -31,7 +31,7 @@ class GuideTests(TestCase):
             self.assertContains(response, '"@type":"BreadcrumbList"')
             tamil = self.client.get(url + "?lang=ta")
             self.assertContains(tamil, guide["title_ta"])
-            self.assertContains(tamil, "info-card")
+            self.assertContains(tamil, "vp-article-surface")
 
     def test_legacy_city_guides_301_redirect_to_district_pages(self):
         for slug in ("chennai", "coimbatore", "madurai", "tiruppur"):

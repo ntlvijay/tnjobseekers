@@ -1,6 +1,6 @@
 import logging
 from datetime import date, timedelta
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from functools import lru_cache
 
 from django.conf import settings
@@ -197,16 +197,87 @@ def _layoff_guides_cards(lang):
     )
 
 
+_GUIDE_UI_META = {
+    "basic-salary-50-percent-rule-india": ("Salary & Labour Law", "ஊதியம் & சட்டம்", "calculator", 5, True),
+    "payslip-terms-meaning-tamil": ("Payslip & Tax", "சம்பளச் சீட்டு", "file-text", 5, True),
+    "tamil-nadu-employment-office-registration": ("Govt Portals", "அரசு தளம்", "map-pin", 4, True),
+    "job-scams": ("Job Safety", "மோசடி தடுப்பு", "shield-alert", 4, False),
+    "how-to-post": ("Job Search", "வேலைத் தேடல்", "pen-line", 3, False),
+    "how-this-site-works": ("Getting Started", "தொடக்கம்", "sparkles", 3, False),
+    "community-rules": ("Community Safety", "சமூக விதிகள்", "check-circle", 3, False),
+}
+
+DISTRICT_REGION_FILTERS = (
+    ("all", "All Districts", "அனைத்தும்"),
+    ("metro", "Chennai Metro", "சென்னை பகுதி"),
+    ("west", "West / Kongu", "மேற்கு / கொங்கு"),
+    ("south", "South TN", "தென் தமிழ்நாடு"),
+    ("central", "Central & Delta", "மத்திய & டெல்டா"),
+    ("north", "North & Vellore", "வடக்கு & வேலூர்"),
+)
+
+_DISTRICT_REGIONS = {
+    "chennai": "metro",
+    "chengalpattu": "metro",
+    "kanchipuram": "metro",
+    "tiruvallur": "metro",
+    "coimbatore": "west",
+    "tiruppur": "west",
+    "erode": "west",
+    "salem": "west",
+    "namakkal": "west",
+    "karur": "west",
+    "nilgiris": "west",
+    "dharmapuri": "west",
+    "krishnagiri": "west",
+    "madurai": "south",
+    "dindigul": "south",
+    "theni": "south",
+    "virudhunagar": "south",
+    "sivaganga": "south",
+    "ramanathapuram": "south",
+    "thoothukudi": "south",
+    "tirunelveli": "south",
+    "tenkasi": "south",
+    "kanniyakumari": "south",
+    "tiruchirappalli": "central",
+    "thanjavur": "central",
+    "tiruvarur": "central",
+    "nagapattinam": "central",
+    "mayiladuthurai": "central",
+    "pudukkottai": "central",
+    "ariyalur": "central",
+    "perambalur": "central",
+    "cuddalore": "central",
+    "vellore": "north",
+    "ranipet": "north",
+    "tirupathur": "north",
+    "tiruvannamalai": "north",
+    "viluppuram": "north",
+    "kallakurichi": "north",
+}
+
+
 @lru_cache(maxsize=4)
 def _career_guides_cards(lang):
-    return tuple(
-        {
-            "slug": guide["slug"],
-            "title": guide_title(guide, lang),
-            "desc": guide_desc(guide, lang),
-        }
-        for guide in GUIDES
-    )
+    cards = []
+    for guide in GUIDES:
+        cat_en, cat_ta, icon_name, read_mins, featured = _GUIDE_UI_META.get(
+            guide["slug"], ("Career Guide", "வழிகாட்டி", "book-open", 3, False)
+        )
+        cards.append(
+            {
+                "slug": guide["slug"],
+                "title": guide_title(guide, lang),
+                "desc": guide_desc(guide, lang),
+                "cat": cat_ta if lang == "ta" else cat_en,
+                "icon": icon_name,
+                "read_mins": read_mins,
+                "featured": featured,
+            }
+        )
+    cards.sort(key=lambda c: not c["featured"])
+    return tuple(cards)
 
 
 @lru_cache(maxsize=4)
@@ -380,21 +451,45 @@ def ctc(request):
             kind = str(exc) if str(exc) in {"number", "amount", "pf", "split"} else "number"
             context["error"] = _ctc_error(request, kind)
         else:
+            annual_val = breakdown["annual"]
+            annual_pf = breakdown["employee_pf"] * 12
+            annual_in = breakdown["annual_in_hand"]
+            var_val = breakdown["variable"]
+            if annual_val > 0:
+                pct_takehome = min(
+                    100,
+                    int((annual_in * 100 / annual_val).quantize(Decimal("1"), rounding=ROUND_HALF_UP)),
+                )
+                if var_val > 0:
+                    pct_pf = min(
+                        100 - pct_takehome,
+                        int((annual_pf * 100 / annual_val).quantize(Decimal("1"), rounding=ROUND_HALF_UP)),
+                    )
+                    pct_var = max(0, 100 - pct_takehome - pct_pf)
+                else:
+                    pct_pf = max(0, 100 - pct_takehome) if annual_pf > 0 else 0
+                    pct_var = 0
+            else:
+                pct_takehome = pct_pf = pct_var = 0
             context["result"] = {
-                "annual": format_inr(breakdown["annual"]),
+                "annual": format_inr(annual_val),
                 "fixed": format_inr(breakdown["fixed"]),
-                "variable": format_inr(breakdown["variable"]),
+                "variable": format_inr(var_val),
                 "monthly_fixed": format_inr(breakdown["monthly_fixed"]),
                 "pf_percent": breakdown["pf_percent"],
                 "basic_guess": format_inr(breakdown["basic_guess"]),
                 "employee_pf": format_inr(breakdown["employee_pf"]),
+                "annual_employee_pf": format_inr(annual_pf),
                 "monthly_in_hand": format_inr(breakdown["monthly_in_hand"]),
-                "annual_in_hand": format_inr(breakdown["annual_in_hand"]),
+                "annual_in_hand": format_inr(annual_in),
                 "annual_in_hand_with_variable": format_inr(
                     breakdown["annual_in_hand_with_variable"]
                 ),
-                "has_variable": breakdown["variable"] > 0,
+                "has_variable": var_val > 0,
                 "looks_monthly": breakdown["looks_monthly"],
+                "pct_takehome": pct_takehome,
+                "pct_pf": pct_pf,
+                "pct_var": pct_var,
             }
     lang = current_lang(request)
     ctc_crumbs = [
@@ -529,6 +624,8 @@ def district_index(request):
     rows = []
     for info in all_districts(lang):
         info["count"] = counts.get(info["slug"], 0)
+        info["region"] = _DISTRICT_REGIONS.get(info["slug"], "central")
+        info["search"] = f"{info['slug']} {info['name_en']} {info['name']} {info['hubs_en']} {info['hubs']} {info['sectors_en']}".lower()
         rows.append(info)
     crumbs = [
         {"name": "முகப்பு" if lang == "ta" else "Home", "url": request.build_absolute_uri("/")},
@@ -560,6 +657,7 @@ def district_index(request):
         "pages/districts/index.html",
         {
             "districts": rows,
+            "region_filters": DISTRICT_REGION_FILTERS,
             "crumbs": crumbs,
             "page_ld": page_ld,
         },

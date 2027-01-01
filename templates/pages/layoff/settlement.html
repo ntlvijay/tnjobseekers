@@ -48,6 +48,13 @@
     {% csrf_token %}
     {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
 
+    <div class="vp-preset-bar" aria-label="{% if ui_lang == 'ta' %}விரைவு எடுத்துக்காட்டுகள்{% else %}Quick sample scenarios{% endif %}">
+      <span class="vp-preset-label">{% if ui_lang == "ta" %}எடுத்துக்காட்டு{% else %}Try sample{% endif %}</span>
+      <button type="button" class="vp-preset-chip" data-preset='{"gross":"45000","basic":"","years":"3","notice":"30","leave":"10"}'>₹45k · 3 yr</button>
+      <button type="button" class="vp-preset-chip" data-preset='{"gross":"70000","basic":"","years":"5","notice":"60","leave":"12"}'>₹70k · 5 yr Exit</button>
+      <button type="button" class="vp-preset-chip" data-preset='{"gross":"120000","basic":"","years":"8","notice":"90","leave":"20"}'>₹1.2L · 8 yr</button>
+    </div>
+
     <div class="lo-form-section-title">{% if ui_lang == "ta" %}1. சம்பளம் &amp; பணி காலம்{% else %}1. Your Salary &amp; Years Worked{% endif %}</div>
     <div class="tool-form-pair">
       <div>
@@ -254,20 +261,10 @@
     {% endif %}
   </div>
 </section>
-{% if faq_pairs %}
-<section class="panel" aria-labelledby="settlement-faq-heading">
-  <header class="section-head">
-    <h2 id="settlement-faq-heading">{% if ui_lang == "ta" %}இறுதி செட்டில்மென்ட் &amp; கிராஜுவிட்டி கேள்விகள்{% else %}Common Final Settlement &amp; Gratuity Questions{% endif %}</h2>
-  </header>
-  <div class="info-stack">
-    {% for question, answer in faq_pairs %}
-    <section class="info-card">
-      <h3>{{ question }}</h3>
-      <p>{{ answer }}</p>
-    </section>
-    {% endfor %}
-  </div>
-</section>
+{% if ui_lang == "ta" %}
+  {% include "partials/faq_accordion.html" with faq_id="settlement-faq-heading" faq_heading="இறுதி செட்டில்மென்ட் & கிராஜுவிட்டி கேள்விகள்" %}
+{% else %}
+  {% include "partials/faq_accordion.html" with faq_id="settlement-faq-heading" faq_heading="Common Final Settlement & Gratuity Questions" %}
 {% endif %}
 
 <section class="panel">

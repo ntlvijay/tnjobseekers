@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load langlabel %}
+{% load static langlabel %}
 
 {% block title %}{% if ui_lang == "ta" %}தமிழ்நாடு மாவட்ட வாரியான வேலைத் தேவைகள் — வேலைPechu{% else %}Jobs &amp; Job Requests by Tamil Nadu District — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}தமிழ்நாடு மாவட்ட வாரியான வேலைத் தேடல்{% else %}Browse Jobs Across Tamil Nadu Districts{% endif %}{% endblock %}
@@ -29,9 +29,31 @@
 {% endblock %}
 
 {% block content %}
+<div class="vp-filter-toolbar" data-district-directory>
+  <div class="vp-search-wrap">
+    {% icon "search" %}
+    <label class="visually-hidden" for="district-search">{% if ui_lang == "ta" %}மாவட்டம் அல்லது ஊரைத் தேடு{% else %}Search district, town, or hub{% endif %}</label>
+    <input
+      type="search"
+      id="district-search"
+      class="control"
+      autocomplete="off"
+      placeholder="{% if ui_lang == 'ta' %}மாவட்டம், ஊர் அல்லது தொழில் பகுதி தேடு (எ.கா. OMR, Hosur, SIPCOT, Salem, Madurai)...{% else %}Search district, town, or hub (e.g. OMR, Hosur, SIPCOT, Salem, Madurai)...{% endif %}"
+      data-dist-search
+    >
+  </div>
+  <div class="vp-region-pills" role="group" aria-label="{% if ui_lang == 'ta' %}மண்டலம்{% else %}Tamil Nadu region{% endif %}">
+    {% for slug, label_en, label_ta in region_filters %}
+    <button type="button" class="vp-region-btn{% if forloop.first %} is-active{% endif %}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" data-dist-region="{{ slug }}">
+      {% if ui_lang == "ta" %}{{ label_ta }}{% else %}{{ label_en }}{% endif %}
+    </button>
+    {% endfor %}
+  </div>
+</div>
+
 <div class="district-grid">
   {% for d in districts %}
-  <a class="card district-card" href="{% lang_url 'pages:district-detail' district=d.slug %}">
+  <a class="card district-card" href="{% lang_url 'pages:district-detail' district=d.slug %}" data-dist-card data-region="{{ d.region }}" data-search="{{ d.search }}">
     <div class="district-card-top">
       <h2>{{ d.name }}</h2>
       {% if d.count %}
@@ -43,4 +65,8 @@
   </a>
   {% endfor %}
 </div>
+<p class="empty-state mt-md" role="status" aria-live="polite" data-dist-empty hidden>{% if ui_lang == "ta" %}இந்தத் தேடலுக்குப் பொருந்தும் மாவட்டம் இல்லை.{% else %}No Tamil Nadu districts match that search.{% endif %}</p>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/ui-tools.js' %}" defer></script>
 {% endblock %}

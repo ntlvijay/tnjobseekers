@@ -54,5 +54,10 @@
       </p>
     </form>
   </div>
+  <div class="auth-trust-row" aria-label="{% if ui_lang == 'ta' %}பாதுகாப்பு{% else %}Account privacy{% endif %}">
+    <span class="auth-trust-pill">{% if ui_lang == "ta" %}100% இலவசம்{% else %}100% Free{% endif %}</span>
+    <span class="auth-trust-pill">{% if ui_lang == "ta" %}தொலைபேசி எண் தேவையில்லை{% else %}No phone needed{% endif %}</span>
+    <span class="auth-trust-pill">{% if ui_lang == "ta" %}ரெஸ்யூம் கோப்பு இல்லை{% else %}No CV upload{% endif %}</span>
+  </div>
 </section>
 {% endblock %}

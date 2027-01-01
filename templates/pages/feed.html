@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load langlabel %}
+{% load static langlabel %}
 
 {% block title %}RSS — வேலைPechu{% endblock %}
 {% block og_title %}வேலைPechu RSS{% endblock %}
@@ -11,37 +11,48 @@
 {% block page_hero %}
 <section class="vp-page-banner vp-page-banner--compact">
   <div class="wrap">
-    <p class="section-kicker">RSS FEED</p>
-    <h1>RSS</h1>
+    <p class="section-kicker">RSS FEED · XML</p>
+    <h1>{% if ui_lang == "ta" %}RSS ஊட்டம்{% else %}RSS Feed{% endif %}</h1>
     {% if ui_lang == "ta" %}
-    <p class="page-lead">புதிய வேலைத் தேவைகளை ஒரு RSS வாசகத்தில் பெற, கீழ்க்காணும் முகவரியை நகலெடுக்கவும்.</p>
+    <p class="page-lead">புதிய தமிழ்நாடு வேலைத் தேவைகளை Feedly, Inoreader போன்ற RSS வாசகத்தில் உடனுக்குடன் பெற கீழுள்ள முகவரியை நகலெடுக்கவும்.</p>
     {% else %}
-    <p class="page-lead">Paste this address into an RSS reader to follow new Tamil Nadu job requests automatically.</p>
+    <p class="page-lead">Copy this feed address into Feedly, Inoreader, NetNewsWire, or any RSS reader to follow new Tamil Nadu job requests automatically.</p>
     {% endif %}
   </div>
 </section>
 {% endblock %}
 
 {% block content %}
-<div class="info-card feed-box">
-  <code class="feed-url-code">{{ feed_url }}</code>
-  <p style="margin: 0;"><a class="btn-primary" href="{{ feed_url }}">{% if ui_lang == "ta" %}XML ஊட்டம்{% else %}Open XML feed{% endif %}</a></p>
+<div class="card feed-box">
+  <p class="vp-ctc-kicker">{% if ui_lang == "ta" %}நேரடி XML முகவரி{% else %}DIRECT XML FEED URL{% endif %}</p>
+  <div class="vp-feed-bar">
+    <code class="feed-url-code">{{ feed_url }}</code>
+    <button type="button" class="btn-primary" data-copy-feed="{{ feed_url }}" data-copied="{% if ui_lang == 'ta' %}நகலெடுக்கப்பட்டது ✓{% else %}Copied ✓{% endif %}">{% icon "copy" %} <span>{% if ui_lang == "ta" %}முகவரி நகல்{% else %}Copy URL{% endif %}</span></button>
+    <a class="btn-external" href="{{ feed_url }}">{% if ui_lang == "ta" %}XML ஊட்டம் திற{% else %}Open XML feed{% endif %}</a>
+  </div>
 </div>
+
 <section class="panel" aria-label="{% if ui_lang == 'ta' %}சமீபத்திய வேலைத் தேவைகள்{% else %}Recent job requests{% endif %}">
   <header class="section-head">
     <h2>{% if ui_lang == "ta" %}சமீபத்திய பதிவுகள்{% else %}Latest requests{% endif %}</h2>
+    <a class="section-link" href="{% lang_url 'seekers:list' %}">{% if ui_lang == "ta" %}அனைத்துப் பதிவுகள்{% else %}View all requests{% endif %} {% icon "arrow-right" %}</a>
   </header>
-  <div class="post-grid">
-    {% for post in posts %}
-      {% include "partials/request_card.html" with card_heading="h3" %}
-      {% if forloop.counter == 4 and not forloop.last or forloop.counter == 8 and not forloop.last %}
-        {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
-      {% endif %}
-    {% empty %}
-    <div class="empty-state">
-      <p>{% if ui_lang == "ta" %}இதுவரை கோரிக்கைகள் எதுவும் பதிவாகவில்லை.{% else %}No requests yet.{% endif %}</p>
+  <div class="feed-surface">
+    <div class="feed-stream">
+      {% for post in posts %}
+        {% include "partials/request_card.html" with card_heading="h3" %}
+        {% if forloop.counter == 4 and not forloop.last or forloop.counter == 8 and not forloop.last %}
+          {% include "partials/ad_slot.html" with slot_id=adsense_slots.feed size="feed" placement="infeed" %}
+        {% endif %}
+      {% empty %}
+      <div class="empty-state empty-state--flush">
+        <p>{% if ui_lang == "ta" %}இதுவரை கோரிக்கைகள் எதுவும் பதிவாகவில்லை.{% else %}No requests yet.{% endif %}</p>
+      </div>
+      {% endfor %}
     </div>
-    {% endfor %}
   </div>
 </section>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/ui-tools.js' %}" defer></script>
 {% endblock %}

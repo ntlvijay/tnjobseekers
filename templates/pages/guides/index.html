@@ -5,8 +5,8 @@
 {% block og_title %}{% if ui_lang == "ta" %}வேலைத் தேடல் &amp; பாதுகாப்பு வழிகாட்டிகள்{% else %}Tamil Nadu Career &amp; Safety Guides{% endif %}{% endblock %}
 {% block twitter_title %}{% if ui_lang == "ta" %}வழிகாட்டிகள் — வேலைPechu{% else %}Career &amp; Safety Guides — வேலைPechu{% endif %}{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}50% Basic சம்பள விதி, சம்பளச் சீட்டு தமிழ் அர்த்தம், தமிழ்நாடு வேலைவாய்ப்பு அலுவலகப் பதிவு, போலி வேலை மோசடி சோதனை மற்றும் சமூக வழிகாட்டிகள்.{% else %}Practical Tamil Nadu guides: 50% Basic salary rule, payslip Tamil meanings, TN Employment Office registration, job scam checks, and community rules.{% endif %}{% endblock %}
-{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுவதற்கான நடைமுறை வழிகாட்டிகள் — பதிவிடுதல், மோசடித் தவிர்ப்பு மற்றும் சமூக விதிகள்.{% else %}Practical Tamil Nadu career guides on posting clearly, avoiding job scams, and staying safe online.{% endif %}{% endblock %}
-{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுவதற்கான நடைமுறை வழிகாட்டிகள்.{% else %}Practical Tamil Nadu career guides on posting clearly, avoiding job scams, and staying safe online.{% endif %}{% endblock %}
+{% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுவதற்கான நடைமுறை வழிகாட்டிகள் — சம்பள விதிகள், அரசு வேலைவாய்ப்பு பதிவு, மோசடித் தவிர்ப்பு.{% else %}Practical Tamil Nadu career guides on Indian salary rules, TN Employment Office registration, job scams, and staying safe online.{% endif %}{% endblock %}
+{% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுவதற்கான நடைமுறை வழிகாட்டிகள்.{% else %}Practical Tamil Nadu career guides on salary rules, govt portals, and staying safe online.{% endif %}{% endblock %}
 {% block structured_data %}
 {% if page_ld %}<script type="application/ld+json">{{ page_ld|safe }}</script>{% endif %}
 {% endblock %}
@@ -16,44 +16,52 @@
   <div class="wrap">
     {% include "partials/breadcrumbs.html" %}
     {% if ui_lang == "ta" %}
-    <p class="section-kicker">வேலைத் தேடல் வழிகாட்டிகள்</p>
+    <p class="section-kicker">வேலைத் தேடல் &amp; ஊதிய வழிகாட்டிகள்</p>
     <h1>வேலைத் தேடல் &amp; பாதுகாப்பு வழிகாட்டிகள்</h1>
-    <p class="page-lead">வேலைத் தேவையைத் தெளிவாகப் பதிவிடுவது, போலி வேலை மோசடிகளைத் தவிர்ப்பது மற்றும் பொது உரையாடல் விதிகள் குறித்த நடைமுறை வழிகாட்டிகள்.</p>
+    <p class="page-lead">50% Basic சம்பள விதி, சம்பளச் சீட்டு தமிழ் அர்த்தம், தமிழ்நாடு வேலைவாய்ப்பு அலுவலகப் பதிவு, போலி வேலை மோசடித் தவிர்ப்பு மற்றும் பொது உரையாடல் வழிகாட்டிகள்.</p>
     {% else %}
-    <p class="section-kicker">CAREER &amp; SAFETY GUIDES</p>
+    <p class="section-kicker">CAREER, SALARY &amp; SAFETY GUIDES</p>
     <h1>Career &amp; Safety Guides</h1>
-    <p class="page-lead">Practical Tamil Nadu guides on writing job requests that get real replies, spotting fake HR scams, and staying safe in public discussions.</p>
+    <p class="page-lead">Practical Tamil Nadu guides covering India's 50% Basic salary rule, payslip terms in Tamil, TN Employment Office registration, spotting fake HR scams, and writing clear job requests.</p>
     {% endif %}
   </div>
 </section>
 {% endblock %}
 
 {% block content %}
-<article class="reading-shell">
-  <div class="info-stack mt-0">
-    {% for guide in guides %}
-    <section class="info-card">
-      <h2><a href="{% lang_url 'pages:guide-detail' slug=guide.slug %}">{{ guide.title }}</a></h2>
-      <p>{{ guide.desc }}</p>
-      <p class="mt-sm">
-        <a class="section-link" href="{% lang_url 'pages:guide-detail' slug=guide.slug %}">
-          {% if ui_lang == "ta" %}முழு வழிகாட்டியை வாசிக்க{% else %}Read full guide{% endif %} {% icon "arrow-right" %}
-        </a>
-      </p>
-    </section>
-    {% endfor %}
-
-    <section class="info-card">
-      <h2>{% if ui_lang == "ta" %}மாவட்ட வாரியான வேலை வழிகாட்டிகள்{% else %}Looking for city or district career guides?{% endif %}</h2>
-      <p>{% if ui_lang == "ta" %}சென்னை, கோயம்புத்தூர், மதுரை, திருப்பூர், திருச்சி, ஓசூர் உட்பட தமிழ்நாட்டின் அனைத்து மாவட்டங்களுக்கான உள்ளூர் வேலைப் பகுதிகள் மற்றும் பதிவுகளை மாவட்டப் பக்கங்களில் காணலாம்.{% else %}Explore dedicated local hiring guides, industrial hubs, and live job requests for Chennai, Coimbatore, Madurai, Tiruppur, Trichy, Hosur, and every Tamil Nadu district.{% endif %}</p>
-      <div class="hero-actions mt-md">
-        <a class="btn-primary" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்டப் பக்கங்கள்{% else %}Browse All Districts{% endif %}</a>
-        <a class="link-pill" href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி &amp; கருவிகள்{% else %}Layoff Support &amp; Tools{% endif %}</a>
+<section class="vp-guide-grid" aria-label="{% if ui_lang == 'ta' %}வழிகாட்டிகள்{% else %}All career guides{% endif %}">
+  {% for guide in guides %}
+  <a class="vp-guide-card{% if guide.featured %} vp-guide-card--featured{% endif %}" href="{% lang_url 'pages:guide-detail' slug=guide.slug %}">
+    <div>
+      <div class="vp-guide-top">
+        <span class="vp-guide-cat">{% icon guide.icon %} <span>{{ guide.cat }}</span></span>
+        <span class="vp-guide-mins">{{ guide.read_mins }} {% if ui_lang == "ta" %}நிமிடம்{% else %}min read{% endif %}</span>
       </div>
-    </section>
+      <h2>{{ guide.title }}</h2>
+      <p>{{ guide.desc }}</p>
+    </div>
+    <span class="vp-guide-foot">
+      {% if ui_lang == "ta" %}முழு வழிகாட்டியை வாசிக்க{% else %}Read full guide{% endif %} {% icon "arrow-right" %}
+    </span>
+  </a>
+  {% endfor %}
+</section>
+
+<section class="panel vp-cta-banner">
+  <div>
+    <h2>{% if ui_lang == "ta" %}மாவட்ட வாரியான வேலை வழிகாட்டிகள் &amp; கருவிகள்{% else %}Looking for local district hubs or salary calculators?{% endif %}</h2>
+    <p>{% if ui_lang == "ta" %}சென்னை, கோயம்புத்தூர், மதுரை, திருப்பூர், திருச்சி, ஓசூர் உட்பட தமிழ்நாட்டின் அனைத்து மாவட்டங்களுக்கான உள்ளூர் வேலைப் பகுதிகள் மற்றும் இலவசக் கருவிகளைப் பாருங்கள்.{% else %}Explore local work hubs, Employment Office links, and free calculators for Chennai, Coimbatore, Madurai, Tiruppur, Trichy, Hosur, and every Tamil Nadu district.{% endif %}</p>
   </div>
-</article>
-{% include "partials/share_bar.html" %}
+  <div class="hero-actions mt-0">
+    <a class="btn-primary" href="{% lang_url 'pages:district-index' %}">{% if ui_lang == "ta" %}மாவட்டப் பக்கங்கள்{% else %}Browse All Districts{% endif %}</a>
+    <a class="btn-external" href="{% lang_url 'pages:ctc' %}">{% icon "calculator" %} <span>{% if ui_lang == "ta" %}CTC கணக்கீடு{% else %}CTC Calculator{% endif %}</span></a>
+    <a class="btn-external" href="{% lang_url 'pages:layoff-hub' %}">{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Support{% endif %}</a>
+  </div>
+</section>
+
+<section class="panel">
+  {% include "partials/share_bar.html" %}
+</section>
 {% endblock %}
 {% block extra_js %}
 <script src="{% static 'js/share.js' %}" defer></script>

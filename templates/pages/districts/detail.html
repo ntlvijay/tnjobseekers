@@ -201,19 +201,11 @@
   </div>
 </section>
 
-<section class="panel" aria-labelledby="district-faq-heading">
-  <header class="section-head">
-    <h2 id="district-faq-heading">{% if ui_lang == "ta" %}அடிக்கடி கேட்கப்படும் கேள்விகள்{% else %}Common questions{% endif %}</h2>
-  </header>
-  <div class="info-stack">
-    {% for question, answer in faq_pairs %}
-    <section class="info-card">
-      <h3>{{ question }}</h3>
-      <p>{{ answer }}</p>
-    </section>
-    {% endfor %}
-  </div>
-</section>
+{% if ui_lang == "ta" %}
+  {% include "partials/faq_accordion.html" with faq_id="district-faq-heading" faq_heading="அடிக்கடி கேட்கப்படும் கேள்விகள்" %}
+{% else %}
+  {% include "partials/faq_accordion.html" with faq_id="district-faq-heading" faq_heading="Common questions" %}
+{% endif %}
 
 <section class="panel" aria-label="{% if ui_lang == 'ta' %}அருகிலுள்ள மாவட்டங்கள்{% else %}Nearby Tamil Nadu districts{% endif %}">
   <header class="section-head">

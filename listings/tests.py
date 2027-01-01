@@ -312,7 +312,7 @@ class ToolTests(TestCase):
         self.assertContains(response, "employer PF")
         self.assertContains(response, "28,200")
         self.assertNotContains(response, "Monthly CTC (INR)")
-        self.assertNotContains(response, "Variable: ₹")
+        self.assertNotContains(response, "Annual Variable Bonus")
         self.assertNotContains(response, "This looks like a monthly CTC")
 
     def test_ctc_fixed_and_variable(self):
@@ -325,7 +325,8 @@ class ToolTests(TestCase):
         self.assertContains(response, "If variable bonus is paid in full")
         self.assertContains(response, "4,51,200")
         self.assertContains(response, "5,71,200")
-        self.assertContains(response, "Variable: ₹1,20,000")
+        self.assertContains(response, "Annual Variable Bonus")
+        self.assertContains(response, "₹1,20,000")
 
     def test_ctc_split_mismatch(self):
         response = self.client.get(

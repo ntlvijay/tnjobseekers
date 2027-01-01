@@ -25,64 +25,80 @@
 {% endblock %}
 
 {% block content %}
+<div class="vp-trust-strip" aria-label="{% if ui_lang == 'ta' %}முக்கிய அம்சங்கள்{% else %}Platform highlights{% endif %}">
+  <div class="vp-trust-stat">
+    <strong>{% if ui_lang == "ta" %}100% இலவசம்{% else %}100% Free{% endif %}</strong>
+    <span>{% if ui_lang == "ta" %}முகவர் கட்டணம் இல்லை{% else %}Zero broker or listing fees{% endif %}</span>
+  </div>
+  <div class="vp-trust-stat">
+    <strong>{% if ui_lang == "ta" %}5 கருவிகள்{% else %}5 Private Tools{% endif %}</strong>
+    <span>{% if ui_lang == "ta" %}எண்கள் சேமிக்கப்படாது{% else %}CTC, Settlement, PF, Buyout &amp; Scam{% endif %}</span>
+  </div>
+  <div class="vp-trust-stat">
+    <strong>{% if ui_lang == "ta" %}தமிழ் + EN{% else %}Bilingual EN + த{% endif %}</strong>
+    <span>{% if ui_lang == "ta" %}தமிழ்நாடு முழுவதற்கும்{% else %}Built for every Tamil Nadu district{% endif %}</span>
+  </div>
+  <div class="vp-trust-stat">
+    <strong>{% if ui_lang == "ta" %}CV இல்லை{% else %}Zero CV Uploads{% endif %}</strong>
+    <span>{% if ui_lang == "ta" %}தொலைபேசி எண் பாதுகாப்பு{% else %}Phone numbers auto-blocked publicly{% endif %}</span>
+  </div>
+</div>
+
 <div class="about-shell">
-  <article>
-    <div class="info-stack">
-      {% if ui_lang == "ta" %}
-      <section class="info-card">
-        <h2>சுயாதீன வழிகாட்டி தளம்</h2>
-        <p>வேலைப்பேச்சு என்பது தமிழ்நாட்டில் வேலை தேடும் இளைஞர்களுக்கான ஒரு சுயாதீன வழிகாட்டி தளம். இது எந்தவொரு அரசு இணையதளமோ, வணிக ரீதியான கட்டண வேலைத்தளமோ அல்லது ஆளெடுப்பு முகமையோ (Placement Agency) அல்ல.</p>
-      </section>
-      <section class="info-card">
-        <h2>வேலைத் தேவைகள்</h2>
-        <p>வேலை தேடுபவர்கள் எளிய முறையில் கணக்கு தொடங்கி, தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டம் குறித்த விவரங்களைப் பொதுப்பார்வைக்கு பதிவிடலாம். பிற பயனர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>
-      </section>
-      <section class="info-card">
-        <h2>பணிநீக்க உதவி &amp; இலவச கருவிகள்</h2>
-        <p>நிறுவனப் பணிநீக்கச் செய்திகள், அனுபவக் கதைகள் (பெயர் மறைத்தும் பகிரலாம்), இறுதி செட்டில்மென்ட், PF &amp; TDS, நோட்டீஸ் பைஅவுட், CTC கணக்கீடு மற்றும் போலி வேலை சோதனை ஆகியவை முற்றிலும் இலவசமாகக் கிடைக்கின்றன.</p>
-      </section>
-      <section class="info-card" id="editorial-standards">
-        <h2>ஆசிரியர் &amp; உண்மைச் சரிபார்ப்பு விதிகள்</h2>
-        <p>வேலைPechu-இல் வெளியாகும் பணிநீக்கச் செய்திகள், PF/TDS மற்றும் ஊதியக் கணக்கீடுகள் அனைத்தும் இந்திய அரசின் அரசிதழ் அறிவிப்புகள் (Four Labour Codes, S.O. 5109(E), EPFO, CBIC சுற்றறிக்கைகள்), நிறுவனங்களின் பொது அறிக்கைகள் மற்றும் முன்னணி இந்திய வணிக ஊடக ஆதாரங்களைச் சரிபார்த்தே எழுதப்படுகின்றன. ஏதேனும் எண் அல்லது இணைப்பில் திருத்தம் தேவைப்பட்டால் பக்கத்திலுள்ள படிவம் வழியாகத் தெரியப்படுத்துங்கள் — 48 மணி நேரத்திற்குள் சரிபார்த்து புதுப்பிப்போம்.</p>
-      </section>
-      <section class="info-card">
-        <h2>பயனர்கள் கவனிக்க வேண்டியவை</h2>
-        <p>மாவட்டம் மற்றும் பணித்துறை வாரியாகத் தேடுங்கள். பதில்களைப் பொதுவில் எழுதுங்கள். பதிவில் தனிப்பட்ட விவரங்களைப் பகிர வேண்டாம். இந்தத் தளம் விண்ணப்பங்களை ஏற்பதோ அல்லது ரெஸ்யூம் கோப்புகளை சேமிப்பதோ இல்லை.</p>
-        <p><a href="{% lang_url 'pages:disclaimer' %}">முழுப் பொறுப்புத் துறப்பு அறிக்கை →</a></p>
-      </section>
-      {% else %}
-      <section class="info-card">
-        <h2>Independent Community Platform</h2>
-        <p>Velaipechu is an independent job community and guide for people looking for work across Tamil Nadu. It is not a government website, not a commercial job portal, and not a placement or recruiting agency.</p>
-      </section>
-      <section class="info-card">
-        <h2>Public job requests</h2>
-        <p>Job seekers can create an account in a minute, post the kind of work they are looking for, and connect with helpful replies in public.</p>
-      </section>
-      <section class="info-card">
-        <h2>Layoff Support, News &amp; Free Calculators</h2>
-        <p>Alongside open job requests, we publish sourced company layoff briefings, host real Tamil Nadu layoff stories (with optional anonymous posting), and provide private calculators for final settlement, EPF/TDS, notice period buyout, CTC, and scam checks.</p>
-      </section>
-      <section class="info-card" id="editorial-standards">
-        <h2>Editorial &amp; Fact-Checking Standards</h2>
-        <p>Every layoff briefing, district employment guide, and calculator on வேலைPechu is verified against official Government of India notifications (Four Labour Codes, EPFO Gazette S.O. 5109(E), EPF Scheme 2026, CBIC circulars), public company disclosures, and established Indian business press reporting. Every news article lists clickable primary references. Spotted an outdated figure or broken link? Flag it through the Contact Us form and our desk will verify and correct it promptly.</p>
-      </section>
-      <section class="info-card">
-        <h2>How to stay safe here</h2>
-        <p>Filter requests by district and department, and keep all conversations public. Never share personal contact details such as your phone number, full home address, or government ID numbers in a public post. This site never collects applications or resume files.</p>
-        <p><a href="{% lang_url 'pages:disclaimer' %}">Read the full disclaimer →</a></p>
-      </section>
-      {% endif %}
-    </div>
+  <article class="vp-article-surface">
+    {% if ui_lang == "ta" %}
+    <section class="vp-article-sec">
+      <h2>சுயாதீன வழிகாட்டி தளம்</h2>
+      <p>வேலைப்பேச்சு என்பது தமிழ்நாட்டில் வேலை தேடும் இளைஞர்களுக்கான ஒரு சுயாதீன வழிகாட்டி தளம். இது எந்தவொரு அரசு இணையதளமோ, வணிக ரீதியான கட்டண வேலைத்தளமோ அல்லது ஆளெடுப்பு முகமையோ (Placement Agency) அல்ல.</p>
+    </section>
+    <section class="vp-article-sec">
+      <h2>வேலைத் தேவைகள்</h2>
+      <p>வேலை தேடுபவர்கள் எளிய முறையில் கணக்கு தொடங்கி, தங்களுக்குத் தேவையான பணி மற்றும் மாவட்டம் குறித்த விவரங்களைப் பொதுப்பார்வைக்கு பதிவிடலாம். பிற பயனர்கள் பொதுவெளியில் பதிலளிக்கலாம்.</p>
+    </section>
+    <section class="vp-article-sec">
+      <h2>பணிநீக்க உதவி &amp; இலவச கருவிகள்</h2>
+      <p>நிறுவனப் பணிநீக்கச் செய்திகள், அனுபவக் கதைகள் (பெயர் மறைத்தும் பகிரலாம்), இறுதி செட்டில்மென்ட், PF &amp; TDS, நோட்டீஸ் பைஅவுட், CTC கணக்கீடு மற்றும் போலி வேலை சோதனை ஆகியவை முற்றிலும் இலவசமாகக் கிடைக்கின்றன.</p>
+    </section>
+    <section class="vp-article-sec" id="editorial-standards">
+      <h2>ஆசிரியர் &amp; உண்மைச் சரிபார்ப்பு விதிகள்</h2>
+      <p>வேலைPechu-இல் வெளியாகும் பணிநீக்கச் செய்திகள், PF/TDS மற்றும் ஊதியக் கணக்கீடுகள் அனைத்தும் இந்திய அரசின் அரசிதழ் அறிவிப்புகள் (Four Labour Codes, S.O. 5109(E), EPFO, CBIC சுற்றறிக்கைகள்), நிறுவனங்களின் பொது அறிக்கைகள் மற்றும் முன்னணி இந்திய வணிக ஊடக ஆதாரங்களைச் சரிபார்த்தே எழுதப்படுகின்றன. ஏதேனும் எண் அல்லது இணைப்பில் திருத்தம் தேவைப்பட்டால் பக்கத்திலுள்ள படிவம் வழியாகத் தெரியப்படுத்துங்கள் — 48 மணி நேரத்திற்குள் சரிபார்த்து புதுப்பிப்போம்.</p>
+    </section>
+    <section class="vp-article-sec">
+      <h2>பயனர்கள் கவனிக்க வேண்டியவை</h2>
+      <p>மாவட்டம் மற்றும் பணித்துறை வாரியாகத் தேடுங்கள். பதில்களைப் பொதுவில் எழுதுங்கள். பதிவில் தனிப்பட்ட விவரங்களைப் பகிர வேண்டாம். இந்தத் தளம் விண்ணப்பங்களை ஏற்பதோ அல்லது ரெஸ்யூம் கோப்புகளை சேமிப்பதோ இல்லை. <a href="{% lang_url 'pages:disclaimer' %}">முழுப் பொறுப்புத் துறப்பு அறிக்கை →</a></p>
+    </section>
+    {% else %}
+    <section class="vp-article-sec">
+      <h2>Independent Community Platform</h2>
+      <p>Velaipechu is an independent job community and guide for people looking for work across Tamil Nadu. It is not a government website, not a commercial job portal, and not a placement or recruiting agency.</p>
+    </section>
+    <section class="vp-article-sec">
+      <h2>Public Job Requests</h2>
+      <p>Job seekers can create an account in a minute, post the kind of work they are looking for, and connect with helpful replies in public.</p>
+    </section>
+    <section class="vp-article-sec">
+      <h2>Layoff Support, News &amp; Free Calculators</h2>
+      <p>Alongside open job requests, we publish sourced company layoff briefings, host real Tamil Nadu layoff stories (with optional anonymous posting), and provide private calculators for final settlement, EPF/TDS, notice period buyout, CTC, and scam checks.</p>
+    </section>
+    <section class="vp-article-sec" id="editorial-standards">
+      <h2>Editorial &amp; Fact-Checking Standards</h2>
+      <p>Every layoff briefing, district employment guide, and calculator on வேலைPechu is verified against official Government of India notifications (Four Labour Codes, EPFO Gazette S.O. 5109(E), EPF Scheme 2026, CBIC circulars), public company disclosures, and established Indian business press reporting. Every news article lists clickable primary references. Spotted an outdated figure or broken link? Flag it through the Contact Us form and our desk will verify and correct it promptly.</p>
+    </section>
+    <section class="vp-article-sec">
+      <h2>How to Stay Safe Here</h2>
+      <p>Filter requests by district and department, and keep all conversations public. Never share personal contact details such as your phone number, full home address, or government ID numbers in a public post. This site never collects applications or resume files. <a href="{% lang_url 'pages:disclaimer' %}">Read the full disclaimer →</a></p>
+    </section>
+    {% endif %}
   </article>
 
   <section id="write-to-us" aria-labelledby="write-to-us-title">
-    <form method="post" action="{% url 'pages:about' %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}" class="info-card tool-form stack">
+    <form method="post" action="{% url 'pages:about' %}{% if ui_lang == 'ta' %}?lang=ta{% endif %}" class="card tool-form stack">
       {% csrf_token %}
       {% if ui_lang == "ta" %}<input type="hidden" name="lang" value="ta">{% endif %}
       <div>
-        <h2 id="write-to-us-title">{% if ui_lang == "ta" %}எங்களுக்கு எழுதுங்கள்{% else %}Contact Us{% endif %}</h2>
-        <p class="section-note">{% if ui_lang == "ta" %}பரிந்துரை, திருத்தம் அல்லது புகார் உள்ளதா? தனிப்பட்ட செய்தியாக அனுப்புங்கள் — எங்கள் குழு மட்டுமே இதைப் பார்க்கும்.{% else %}Have a suggestion, correction, or issue to report? Send us a private note — only our team reads it.{% endif %}</p>
+        <p class="vp-ctc-kicker">{% if ui_lang == "ta" %}தனிப்பட்ட செய்தி{% else %}PRIVATE MESSAGE TO DESK{% endif %}</p>
+        <h2 id="write-to-us-title" class="mt-0">{% if ui_lang == "ta" %}எங்களுக்கு எழுதுங்கள்{% else %}Contact Us{% endif %}</h2>
+        <p class="section-note">{% if ui_lang == "ta" %}பரிந்துரை, திருத்தம் அல்லது புகார் உள்ளதா? தனிப்பட்ட செய்தியாக அனுப்புங்கள் — எங்கள் குழு மட்டுமே இதைப் பார்க்கும்.{% else %}Have a suggestion, fact correction, or issue to report? Send us a private note — only our team reads it.{% endif %}</p>
       </div>
       {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors }}</p>{% elif form.errors %}<p class="errorlist" role="alert">{% if ui_lang == "ta" %}கீழே சுட்டிக்காட்டப்பட்ட பிழைகளைச் சரிபார்த்து மீண்டும் அனுப்புங்கள்.{% else %}Please fix the highlighted fields below and try again.{% endif %}</p>{% endif %}
       <div{% if form.name.errors %} class="field-has-error"{% endif %}>
@@ -104,7 +120,7 @@
         <label for="id_website">Company</label>
         {{ form.website }}
       </div>
-      <button class="btn-primary" type="submit">{% if ui_lang == "ta" %}அனுப்புக{% else %}Send{% endif %}</button>
+      <button class="btn-primary" type="submit">{% icon "send" %} <span>{% if ui_lang == "ta" %}செய்தி அனுப்புக{% else %}Send message{% endif %}</span></button>
     </form>
   </section>
 </div>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load langlabel %}
 
 {% block title %}{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை &amp; தனிப்பட்ட கருவிகள் — வேலைPechu{% else %}Privacy Policy &amp; Private Calculators — வேலைPechu{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}தனியுரிமைக் கொள்கை{% else %}Privacy{% endif %}{% endblock %}
@@ -21,54 +22,75 @@
 
 {% block content %}
 <article class="reading-shell">
-  <div class="info-stack">
+  <div class="vp-tldr-grid" aria-label="{% if ui_lang == 'ta' %}சுருக்கம்{% else %}Privacy summary{% endif %}">
+    <div class="vp-tldr-card">
+      <strong>{% if ui_lang == "ta" %}ரெஸ்யூம் கோப்புகள் இல்லை{% else %}Zero CV or Document Uploads{% endif %}</strong>
+      <span>{% if ui_lang == "ta" %}பெயரும் மின்னஞ்சலும் மட்டுமே கணக்கில் சேமிக்கப்படும்.{% else %}Accounts only store your display name and email address.{% endif %}</span>
+    </div>
+    <div class="vp-tldr-card">
+      <strong>{% if ui_lang == "ta" %}கணக்கீடுகள் சேமிக்கப்படாது{% else %}Private Calculators{% endif %}</strong>
+      <span>{% if ui_lang == "ta" %}சம்பளம், PF, செட்டில்மென்ட் எண்கள் சேவையகத்தில் சேமிக்கப்படாது.{% else %}Salary, PF, settlement &amp; scam-check inputs are never saved.{% endif %}</span>
+    </div>
+    <div class="vp-tldr-card">
+      <strong>{% if ui_lang == "ta" %}எண் பாதுகாப்பு{% else %}Phone Auto-Blocked{% endif %}</strong>
+      <span>{% if ui_lang == "ta" %}பொதுப் பதிவுகளில் தொலைபேசி எண்கள் தானாகத் தடுக்கப்படும்.{% else %}Personal phone numbers are blocked from public posts automatically.{% endif %}</span>
+    </div>
+  </div>
+
+  <div class="vp-article-surface">
     {% if ui_lang == "ta" %}
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>கணக்கில் சேமிக்கப்படும் விவரங்கள்</h2>
       <p>மின்னஞ்சல் அல்லது Google மூலம் கணக்கு தொடங்கும்போது உங்கள் பெயர் மற்றும் மின்னஞ்சல் முகவரி மட்டுமே சேமிக்கப்படுகிறது (மின்னஞ்சல் கணக்குகளுக்கு மறைகுறியாக்கப்பட்ட கடவுச்சொல் சேமிக்கப்படும்). இதன் மூலம் வேலைத் தேவைகள், பணிநீக்கக் கதைகள் மற்றும் கருத்துகளைப் பகிரலாம். ரெஸ்யூம் (CV) கோப்புகள் எதுவும் சேமிக்கப்படுவதில்லை; தளத்தைப் படிக்கக் கணக்கு தேவையில்லை.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>பொதுவெளியில் பகிரப்படும் தகவல்கள்</h2>
       <p>நீங்கள் பதிவிடும் வேலைத் தேவைகள், பணிநீக்கக் கதைகள் (பெயரை மறைக்கும் விருப்பம் தவிர) மற்றும் கருத்துகள் பொதுவெளியில் இருக்கும். தொலைபேசி எண், முழு வீட்டு முகவரி, ஆதார்/PAN போன்ற தனிப்பட்ட விவரங்களைப் பகிர வேண்டாம் — பொதுப் பதிவுகளில் உள்ள தொலைபேசி எண்கள் தானாகத் தடுக்கப்படும்.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>குக்கீகள் &amp; தனிப்பட்ட கருவிகள்</h2>
       <p>உங்கள் மொழித் தேர்வு <code>tn_lang</code> குக்கீயிலும், உள்நுழைவு நிலை செஷன் குக்கீயிலும் சேமிக்கப்படுகிறது. 48 மணி நேரப் பட்டியல் டிக் உங்கள் உலாவியில் மட்டும் சேமிக்கப்படும். இறுதி செட்டில்மென்ட், PF/TDS, நோட்டீஸ் பைஅவுட், CTC மற்றும் போலி வேலை சோதனைக் கருவிகளில் நீங்கள் உள்ளிடும் விவரங்கள் சேவையகத்தில் சேமிக்கப்படுவதில்லை.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>விளம்பரங்கள்</h2>
       <p>இத்தளத்தில் Google AdSense விளம்பரங்கள் காட்டப்படும்போது, பொருத்தமான விளம்பரங்களைக் காட்ட Google மற்றும் அதன் கூட்டாளர்கள் குக்கீகளைப் பயன்படுத்தலாம். உங்கள் Google விளம்பர அமைப்புகளில் இதை எப்போதும் கட்டுப்படுத்தலாம்.</p>
     </section>
-    <section class="info-card">
-      <h2>தொடர்புப் படிவம்</h2>
+    <section class="vp-article-sec">
+      <h2>தொடர்புப் படிவம் &amp; வெளி இணைப்புகள்</h2>
       <p>எங்களைப் பற்றி பக்கத்தில் உள்ள படிவத்தில் நீங்கள் அனுப்பும் பெயர், மின்னஞ்சல் மற்றும் செய்தி எங்கள் குழுவிற்கு மட்டுமே செல்லும்; பொதுவெளியில் காட்டப்படாது.</p>
+      <div class="district-pills mt-md">
+        <a class="district-pill" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google தனியுரிமைக் கொள்கை<span class="visually-hidden"> (புதிய தாவலில் திறக்கும்)</span></a>
+        <a class="district-pill" href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google விளம்பரக் கொள்கை<span class="visually-hidden"> (புதிய தாவலில் திறக்கும்)</span></a>
+        <a class="district-pill" href="{% lang_url 'pages:disclaimer' %}">பொறுப்புத் துறப்பு</a>
+      </div>
     </section>
     {% else %}
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>What your account stores</h2>
       <p>When you sign up with email or Google Sign-In, we store only your display name and email address (plus an encrypted password for email accounts) so you can post job requests, share layoff stories, and comment. We never collect or store CV files, and no account is required to browse.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>What is visible publicly</h2>
       <p>Job requests, layoff stories (unless you choose the anonymous option), and comments are visible to everyone. Never post personal phone numbers, street addresses, or government ID numbers — phone numbers are automatically blocked from public posts.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>Cookies &amp; private calculators</h2>
       <p>We use a <code>tn_lang</code> cookie to remember your English/Tamil preference and a standard session cookie to keep you signed in. Your 48-hour checklist ticks stay in your browser only. Inputs entered into our Settlement, PF/TDS, Notice Buyout, CTC, and Fake Job Check tools are never stored on our servers.</p>
     </section>
-    <section class="info-card">
+    <section class="vp-article-sec">
       <h2>Advertising</h2>
       <p>When Google AdSense ads are enabled on content pages, Google and its advertising partners may use cookies to serve relevant ads. You can manage your ad personalisation settings anytime through Google.</p>
     </section>
-    <section class="info-card">
-      <h2>Contact form</h2>
+    <section class="vp-article-sec">
+      <h2>Contact form &amp; external policies</h2>
       <p>Messages submitted via our About page contact form are stored privately for our team to review and are never displayed publicly.</p>
+      <div class="district-pills mt-md">
+        <a class="district-pill" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy<span class="visually-hidden"> (opens in new tab)</span></a>
+        <a class="district-pill" href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google advertising policies<span class="visually-hidden"> (opens in new tab)</span></a>
+        <a class="district-pill" href="{% lang_url 'pages:disclaimer' %}">Site Disclaimer</a>
+      </div>
     </section>
     {% endif %}
-    <section class="info-card">
-      <p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">{% if ui_lang == "ta" %}Google தனியுரிமைக் கொள்கை{% else %}Google privacy policy{% endif %}<span class="visually-hidden"> ({% if ui_lang == "ta" %}புதிய தாவலில் திறக்கும்{% else %}opens in new tab{% endif %})</span></a></p>
-      <p><a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">{% if ui_lang == "ta" %}Google விளம்பரக் கொள்கை{% else %}Google advertising policies{% endif %}<span class="visually-hidden"> ({% if ui_lang == "ta" %}புதிய தாவலில் திறக்கும்{% else %}opens in new tab{% endif %})</span></a></p>
-    </section>
   </div>
 </article>
 {% endblock %}
