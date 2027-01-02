@@ -35,13 +35,18 @@ def _bump_version(key: str) -> None:
         cache.set(key, 2, None)
 
 
-@receiver([post_save, post_delete], sender=JobRequest)
-def _on_job_request_change(sender, instance, **kwargs):
+def invalidate_job_request_caches(job_request_id=None) -> None:
     cache.delete("vp:district_counts")
     cache.delete("vp:db_down")
-    invalidate_thread_version(instance.pk)
+    if job_request_id:
+        invalidate_thread_version(job_request_id)
     _bump_version("vp:jr_ver")
     _bump_version("vp:sitemap_ver")
+
+
+@receiver([post_save, post_delete], sender=JobRequest)
+def _on_job_request_change(sender, instance, **kwargs):
+    invalidate_job_request_caches(instance.pk)
 
 
 @receiver([post_save, post_delete], sender=LayoffStory)

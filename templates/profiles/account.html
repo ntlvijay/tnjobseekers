@@ -1,9 +1,15 @@
 {% extends "base.html" %}
-{% load langlabel %}
+{% load static langlabel %}
 
 {% block title %}{% if ui_lang == "ta" %}என் சுயவிவரம் — வேலைPechu{% else %}My Profile — வேலைPechu{% endif %}{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}உங்கள் வேலைPechu சுயவிவரம், தனிப்பட்ட செய்தி அமைப்புகள் மற்றும் பதிவுகளை நிர்வகிக்கவும்.{% else %}Manage your வேலைPechu profile, direct message privacy, job requests, and blocked members.{% endif %}{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/profiles-dm.css' %}">
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/form-ux.js' %}" defer></script>
+{% endblock %}
 
 {% block page_hero %}
 <section class="vp-page-banner vp-page-banner--compact">
@@ -131,6 +137,11 @@
           <p class="section-note">{{ post.get_district_display|in_lang:ui_lang }} · {{ post.created_at|date:"d M Y" }} · {{ post.comment_count }} {% if ui_lang == "ta" %}பதில்கள்{% else %}replies{% endif %}</p>
         </div>
         <div class="vp-own-actions">
+          <form method="post" action="{% url 'seekers:toggle-hired' post.slug %}" class="vp-inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'profile' %}">
+            <button type="submit" class="link-button">{% if post.is_hired %}{% if ui_lang == "ta" %}மீண்டும் திற{% else %}Reopen{% endif %}{% else %}{% if ui_lang == "ta" %}வேலை கிடைத்தது{% else %}Mark Hired{% endif %}{% endif %}</button>
+          </form>
           <a class="link-button" href="{% url 'seekers:edit' post.slug %}">{% if ui_lang == "ta" %}திருத்து{% else %}Edit{% endif %}</a>
           <a class="link-button" href="{% url 'seekers:delete' post.slug %}">{% if ui_lang == "ta" %}நீக்கு{% else %}Delete{% endif %}</a>
         </div>

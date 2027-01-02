@@ -20,6 +20,7 @@ from moderation.models import ContentReport
 from moderation.ratelimit import allow_rate
 from pages.cache_utils import db_circuit_open, trip_db_circuit
 from pages.language import current_lang
+from seekers.dm_emails import notify_dm_accepted, notify_new_dm_request
 from seekers.forms import DirectMessageForm, DirectRequestForm, ReportForm
 from seekers.models import (
     DirectMessage,
@@ -277,6 +278,7 @@ def _handle_start_request(request, recipient, job_request=None):
                 )
             else:
                 invalidate_dm_unread(request.user.pk, recipient.pk)
+                notify_new_dm_request(request, thread, preview)
                 messages.success(
                     request,
                     _say(
@@ -305,6 +307,16 @@ def _handle_start_request(request, recipient, job_request=None):
 @never_cache
 def start_request_for_post(request, slug):
     post = get_object_or_404(JobRequest.objects.select_related("author"), slug=slug)
+    if post.is_hired:
+        messages.info(
+            request,
+            _say(
+                request,
+                "This job request is already marked as hired.",
+                "இந்த வேலைத் தேவை ஏற்கனவே 'வேலை கிடைத்தது' எனக் குறிக்கப்பட்டுள்ளது.",
+            ),
+        )
+        return redirect(post.get_absolute_url())
     return _handle_start_request(request, post.author, job_request=post)
 
 
@@ -476,6 +488,7 @@ def thread_accept(request, public_id):
     thread.recipient_last_read_at = now
     thread.save(update_fields=["status", "accepted_at", "recipient_last_read_at", "updated_at"])
     invalidate_dm_unread(thread.requester_id, thread.recipient_id)
+    notify_dm_accepted(request, thread)
     messages.success(
         request,
         _say(

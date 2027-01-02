@@ -70,6 +70,9 @@
 <section class="lo-news-grid" aria-label="{% if ui_lang == 'ta' %}பணிநீக்கச் செய்திகள்{% else %}Layoff news articles{% endif %}">
   {% for item in articles %}
   <article class="card lo-news-card" data-decoder-card data-tag="{{ item.category }}" data-search="{{ item.search }}">
+    <a class="lo-news-thumb" href="{% lang_url 'pages:layoff-news-detail' slug=item.slug %}" tabindex="-1" aria-hidden="true">
+      <img src="{% static 'og/news/'|add:item.slug|add:'.jpg' %}" alt="" width="1200" height="630" loading="lazy" decoding="async">
+    </a>
     <div class="lo-news-top">
       <span class="lo-company-tag">{{ item.company }}</span>
       <span class="lo-news-cat">{{ item.cat }}</span>

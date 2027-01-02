@@ -1,9 +1,12 @@
 {% extends "base.html" %}
-{% load langlabel %}
+{% load static langlabel %}
 
 {% block title %}{% if ui_lang == "ta" %}செய்திப் பெட்டி — வேலைPechu{% else %}Messages — வேலைPechu{% endif %}{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}உங்கள் தனிப்பட்ட செய்திக் கோரிக்கைகள் மற்றும் உரையாடல்கள்.{% else %}Your private message requests and active chats on வேலைPechu.{% endif %}{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/profiles-dm.css' %}">
+{% endblock %}
 
 {% block page_hero %}
 <section class="vp-page-banner vp-page-banner--compact">

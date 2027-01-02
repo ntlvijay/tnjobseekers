@@ -3,7 +3,11 @@
 
 {% block title %}{% if ui_lang == "ta" %}{{ other_name }} உடனான உரையாடல் — வேலைPechu{% else %}Chat with {{ other_name }} — வேலைPechu{% endif %}{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/profiles-dm.css' %}">
+{% endblock %}
 {% block extra_js %}
+<script src="{% static 'js/form-ux.js' %}" defer></script>
 {% if can_reply %}
 <script src="{% static 'js/dm-poll.js' %}" defer></script>
 {% endif %}

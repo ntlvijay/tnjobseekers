@@ -8,7 +8,9 @@
       {% else %}
       <h2><a href="{{ post.get_absolute_url|localized:ui_lang }}">{{ post.public_title }}</a></h2>
       {% endif %}
-      {% if post.situation and post.situation != "open" %}
+      {% if post.is_hired %}
+      <span class="chip chip--hired">{% icon "check-circle" %} {% if ui_lang == "ta" %}வேலை கிடைத்தது{% else %}Hired{% endif %}</span>
+      {% elif post.situation and post.situation != "open" %}
       <span class="chip chip--{{ post.situation }}">{{ post.get_situation_display|in_lang:ui_lang }}</span>
       {% endif %}
     </div>

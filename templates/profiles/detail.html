@@ -1,10 +1,13 @@
 {% extends "base.html" %}
-{% load langlabel %}
+{% load static langlabel %}
 
 {% block title %}{{ profile.display_name }} — வேலைPechu{% endblock %}
 {% block description %}{% if ui_lang == "ta" %}{{ profile.display_name }} — வேலைPechu உறுப்பினர் சுயவிவரம்.{% else %}{{ profile.display_name }} — member profile on வேலைPechu.{% endif %}{% endblock %}
 {% block og_description %}{{ profile.display_name }} — வேலைPechu member profile.{% endblock %}
 {% block robots %}noindex, follow{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/profiles-dm.css' %}">
+{% endblock %}
 
 {% block page_hero %}
 <section class="vp-page-banner vp-page-banner--compact">

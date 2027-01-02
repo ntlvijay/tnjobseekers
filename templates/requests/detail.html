@@ -11,6 +11,7 @@
 {% block extra_head %}
 <meta property="article:published_time" content="{{ post.created_at|date:'c' }}">
 <meta property="article:modified_time" content="{{ post.updated_at|date:'c' }}">
+<link rel="stylesheet" href="{% static 'css/profiles-dm.css' %}">
 {% endblock %}
 {% block structured_data %}
 <script type="application/ld+json">{{ page_ld|safe }}</script>
@@ -41,7 +42,9 @@
           </div>
         </div>
         <div class="chips">
-          {% if post.situation and post.situation != "open" %}
+          {% if post.is_hired %}
+          <span class="chip chip--hired">{% icon "check-circle" %} {% if ui_lang == "ta" %}வேலை கிடைத்தது{% else %}Hired{% endif %}</span>
+          {% elif post.situation and post.situation != "open" %}
           <span class="chip chip--{{ post.situation }}">{{ post.get_situation_display|in_lang:ui_lang }}</span>
           {% endif %}
           <span class="chip">{{ post.get_category_display|in_lang:ui_lang }}</span>
@@ -58,10 +61,17 @@
 <article class="card detail-sheet">
   <div class="detail-body">{{ post.public_description|linebreaks }}</div>
   {% if user == post.author %}
-  <p class="detail-actions">
+  <div class="detail-actions">
+    <form method="post" action="{% url 'seekers:toggle-hired' post.slug %}" class="vp-inline-form">
+      {% csrf_token %}
+      <button type="submit" class="btn-primary">
+        {% icon "check-circle" %}
+        <span>{% if post.is_hired %}{% if ui_lang == "ta" %}மீண்டும் திற{% else %}Reopen Request{% endif %}{% else %}{% if ui_lang == "ta" %}வேலை கிடைத்தது எனக் குறி{% else %}Mark as Hired{% endif %}{% endif %}</span>
+      </button>
+    </form>
     <a class="btn-external" href="{% url 'seekers:edit' post.slug %}">{% if ui_lang == "ta" %}திருத்துக{% else %}Edit{% endif %}</a>
     <a class="link-button" href="{% url 'seekers:delete' post.slug %}">{% if ui_lang == "ta" %}நீக்குக{% else %}Delete{% endif %}</a>
-  </p>
+  </div>
   {% else %}
   <div class="detail-actions">
     {% if existing_dm_thread %}

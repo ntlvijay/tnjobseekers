@@ -4,9 +4,12 @@
 {% block title %}{% if ui_lang == "ta" %}வேலைPechu பற்றி — தமிழ்நாடு வேலை &amp; பணிநீக்க வழிகாட்டி{% else %}About வேலைPechu — Tamil Nadu Career &amp; Layoff Guide{% endif %}{% endblock %}
 {% block og_title %}{% if ui_lang == "ta" %}வேலைPechu பற்றி{% else %}About வேலைPechu{% endif %}{% endblock %}
 {% block twitter_title %}{% if ui_lang == "ta" %}வேலைPechu பற்றி{% else %}About வேலைPechu{% endif %}{% endblock %}
-{% block description %}{% if ui_lang == "ta" %}வேலைப்பேச்சு என்பது தமிழ்நாட்டு வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. அரசு தளமோ வேலைவாய்ப்பு முகமையோ அல்ல.{% else %}Velaipechu is an independent guide for people looking for work in Tamil Nadu. Not a government site or a placement agency.{% endif %}{% endblock %}
+{% block description %}{% if ui_lang == "ta" %}வேலைப்பேச்சு என்பது தமிழ்நாட்டு வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி, பணிநீக்க உதவி &amp; இலவச சம்பளக் கருவிகள் தளம். முகமை அல்ல.{% else %}Velaipechu is an independent Tamil Nadu career community, layoff newsroom, and free Indian salary &amp; PF calculator guide — not a placement agency.{% endif %}{% endblock %}
 {% block og_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி. அரசு தளமோ முகமையோ அல்ல.{% else %}Velaipechu is an independent job community and guide for Tamil Nadu.{% endif %}{% endblock %}
 {% block twitter_description %}{% if ui_lang == "ta" %}தமிழ்நாட்டில் வேலை தேடுபவர்களுக்கான சுயாதீன வழிகாட்டி.{% else %}Velaipechu is an independent job community and guide for Tamil Nadu.{% endif %}{% endblock %}
+{% block structured_data %}
+{% if page_ld %}<script type="application/ld+json">{{ page_ld|safe }}</script>{% endif %}
+{% endblock %}
 
 {% block page_hero %}
 <section class="vp-page-banner vp-page-banner--compact">
@@ -131,4 +134,5 @@
 {% endblock %}
 {% block extra_js %}
 <script src="{% static 'js/share.js' %}" defer></script>
+<script src="{% static 'js/form-ux.js' %}" defer></script>
 {% endblock %}

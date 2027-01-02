@@ -25,6 +25,12 @@
           <a class="btn-hero-primary" href="{% lang_url 'seekers:create' %}">{% icon "plus-circle" %} <span>{% if ui_lang == "ta" %}வேலைத் தேவை பதிவிடு{% else %}Post a Job Request{% endif %}</span></a>
           <a class="btn-hero-ghost" href="{% lang_url 'pages:layoff-hub' %}">{% icon "life-buoy" %} <span>{% if ui_lang == "ta" %}பணிநீக்க உதவி{% else %}Layoff Support{% endif %}</span></a>
         </div>
+        <div class="vp-hero-tools" aria-label="{% if ui_lang == 'ta' %}இலவச கணக்கீடுகள்{% else %}Free calculators{% endif %}">
+          <span class="vp-hero-tools-label">{% if ui_lang == "ta" %}இலவச கருவிகள்:{% else %}Free tools:{% endif %}</span>
+          <a href="{% lang_url 'pages:ctc' %}">{% if ui_lang == "ta" %}CTC சம்பளம்{% else %}CTC Salary{% endif %}</a>
+          <a href="{% lang_url 'pages:layoff-settlement' %}">{% if ui_lang == "ta" %}செட்டில்மென்ட்{% else %}Settlement{% endif %}</a>
+          <a href="{% lang_url 'pages:layoff-pf-calc' %}">{% if ui_lang == "ta" %}PF &amp; TDS{% else %}PF &amp; TDS{% endif %}</a>
+        </div>
       </div>
 
       <aside class="vp-hero-panel" aria-label="{% if ui_lang == 'ta' %}விரைவு கருவிகள்{% else %}Quick career tools{% endif %}">

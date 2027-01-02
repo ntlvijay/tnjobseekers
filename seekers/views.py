@@ -25,7 +25,15 @@ from moderation.models import ContentReport
 from moderation.ratelimit import allow_rate
 from pages.cache_utils import cached_first_page, db_circuit_open, jr_cache_ver, trip_db_circuit
 from pages.language import current_lang, safe_next
-from pages.seo import breadcrumb_ld, choice_label, discussion_ld, dumps_ld, graph_ld, title_with_place
+from pages.seo import (
+    breadcrumb_ld,
+    choice_label,
+    collection_ld,
+    discussion_ld,
+    dumps_ld,
+    graph_ld,
+    title_with_place,
+)
 from pages.share import post_share_payload
 from seekers.forms import CommentForm, JobRequestForm, LoginForm, RegisterForm, ReportForm
 from seekers.models import (
@@ -37,6 +45,7 @@ from seekers.models import (
     ThreadTyping,
     users_blocked_between,
 )
+from seekers.signals import invalidate_job_request_caches
 from seekers.thread import etag_matches, serialize_comment, serialize_thread, thread_etag, thread_version
 
 POSTED_WINDOWS = {
@@ -286,11 +295,21 @@ def request_list(request):
         crumbs.append({"name": facet_work, "url": request.build_absolute_uri(request.get_full_path())})
     elif facet_situation:
         crumbs.append({"name": facet_situation, "url": request.build_absolute_uri(request.get_full_path())})
+    list_ld = dumps_ld(
+        graph_ld(
+            collection_ld(
+                request,
+                "தமிழ்நாடு வேலைத் தேவைகள்" if lang == "ta" else "Job Requests in Tamil Nadu",
+            ),
+            breadcrumb_ld(request, crumbs),
+        )
+    )
     return render(
         request,
         "requests/list.html",
         {
             "page_obj": page_obj,
+            "page_ld": list_ld,
             "districts": District.choices,
             "categories": Category.choices,
             "situations": JobRequest.Situation.choices,
@@ -490,7 +509,7 @@ def request_detail(request, slug):
             .order_by("-last_message_at")
             .first()
         )
-    can_dm_author = bool(author_accepts_dm and not is_post_author and not dm_blocked)
+    can_dm_author = bool(author_accepts_dm and not is_post_author and not dm_blocked and not post.is_hired)
     response = render(
         request,
         "requests/detail.html",
@@ -627,6 +646,31 @@ def request_create(request):
             messages.success(request, _say(request, "Your request is public.", "உங்கள் வேலைத் தேவை வெற்றிகரமாகப் பொதுவில் பதிவிடப்பட்டது."))
             return redirect(post.get_absolute_url())
     return render(request, "requests/form.html", {"form": form, "editing": False})
+
+
+@login_required
+@require_POST
+def request_toggle_hired(request, slug):
+    post = get_object_or_404(JobRequest, slug=slug, author=request.user)
+    new_state = not post.is_hired
+    JobRequest.objects.filter(pk=post.pk).update(is_hired=new_state, updated_at=timezone.now())
+    invalidate_job_request_caches(post.pk)
+    messages.success(
+        request,
+        _say(
+            request,
+            "Marked as hired! New message requests on this post are paused."
+            if new_state
+            else "Job request reopened for replies and message requests.",
+            "'வேலை கிடைத்தது' எனக் குறிக்கப்பட்டது! புதிய செய்திக் கோரிக்கைகள் நிறுத்தப்பட்டன."
+            if new_state
+            else "வேலைத் தேவை மீண்டும் திறக்கப்பட்டது.",
+        ),
+    )
+    nxt = safe_next(request.POST.get("next") or request.GET.get("next"), request)
+    if nxt != "/" and not nxt.startswith("/admin/"):
+        return redirect(nxt)
+    return redirect(post.get_absolute_url())
 
 
 @login_required

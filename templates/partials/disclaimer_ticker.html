@@ -1,11 +1,15 @@
 {% load langlabel %}
 <aside class="ticker" aria-label="{% if ui_lang == 'ta' %}பொறுப்புத் துறப்பு அறிக்கை{% else %}Disclaimer{% endif %}">
   <div class="ticker-viewport">
-    <div class="ticker-track">
-      <p class="ticker-seq">
-        {% include "partials/disclaimer_items.html" with item="span" %}
-      </p>
-    </div>
+    <p class="ticker-seq">
+      {% if ui_lang == "ta" %}
+      <span class="ticker-short">வேலைவாய்ப்பு முகமை அல்ல · கட்டணம் இல்லை</span>
+      <span class="ticker-full">வேலைவாய்ப்பு முகமை அல்ல · கட்டணம் இல்லை · தொலைபேசி எண்ணைப் பொதுவில் பகிர வேண்டாம்</span>
+      {% else %}
+      <span class="ticker-short">Not an agency · Never pay job fees</span>
+      <span class="ticker-full">Not a recruiting agency · Never pay anyone for a job · Keep phone numbers off public posts</span>
+      {% endif %}
+    </p>
   </div>
-  <a class="ticker-more" href="{% lang_url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Full disclaimer{% endif %}</a>
+  <a class="ticker-more" href="{% lang_url 'pages:disclaimer' %}">{% if ui_lang == "ta" %}பொறுப்புத் துறப்பு{% else %}Disclaimer{% endif %}</a>
 </aside>

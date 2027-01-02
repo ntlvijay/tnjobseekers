@@ -1,8 +1,14 @@
 {% extends "base.html" %}
-{% load langlabel %}
+{% load static langlabel %}
 
 {% block title %}{% if ui_lang == "ta" %}செய்திக் கோரிக்கை அனுப்பு — வேலைPechu{% else %}Send Message Request — வேலைPechu{% endif %}{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/profiles-dm.css' %}">
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/form-ux.js' %}" defer></script>
+{% endblock %}
 
 {% block page_hero %}
 <section class="vp-page-banner vp-page-banner--compact">

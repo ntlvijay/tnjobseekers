@@ -113,6 +113,17 @@ class JobRequestForm(AriaInvalidMixin, forms.ModelForm):
             "description": forms.Textarea(attrs={"class": "control", "rows": 6, "maxlength": 5000}),
         }
 
+    def clean_title(self):
+        title = " ".join((self.cleaned_data.get("title") or "").split())
+        if len(title) < 8 or len(title.split()) < 2:
+            raise forms.ValidationError(
+                phrase(
+                    "Use a clear title with your role and city (at least 2 words, e.g. Part-time Photographer in Madurai).",
+                    "உங்கள் பணி மற்றும் ஊரைக் குறிப்பிடும் தெளிவான தலைப்பை எழுதுங்கள் (குறைந்தது 2 சொற்கள், எ.கா. பகுதிநேர புகைப்படக்கலைஞர் — மதுரை).",
+                )
+            )
+        return title
+
     def clean_situation(self):
         return self.cleaned_data.get("situation") or JobRequest.Situation.OPEN
 

@@ -15,5 +15,6 @@ urlpatterns = [
     path("<slug:slug>/report/", views.request_report, name="report"),
     path("<slug:slug>/", views.request_detail, name="detail"),
     path("<slug:slug>/edit/", views.request_edit, name="edit"),
+    path("<slug:slug>/toggle-hired/", views.request_toggle_hired, name="toggle-hired"),
     path("<slug:slug>/delete/", views.request_delete, name="delete"),
 ]

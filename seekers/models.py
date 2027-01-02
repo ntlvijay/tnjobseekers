@@ -59,6 +59,7 @@ class JobRequest(models.Model):
         default=Situation.OPEN,
         db_index=True,
     )
+    is_hired = models.BooleanField(default=False, db_index=True)
     description = models.TextField(max_length=5000)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -48,8 +48,15 @@ def site(request):
     show_google_one_tap = (
         bool(google_client_id)
         and not (user and user.is_authenticated)
-        and not path.startswith(("/admin/", "/health/", "/ping/", "/accounts/logout/", "/messages/", "/members/"))
-        and path not in {"/disclaimer/", "/privacy/", "/offline/", "/sw.js"}
+        and (
+            path == "/"
+            or path.startswith(("/requests/", "/layoff/stories/", "/accounts/login/", "/accounts/register/"))
+        )
+    )
+    load_google_auth = (
+        bool(google_client_id)
+        and not (user and user.is_authenticated)
+        and (show_google_one_tap or path.startswith("/accounts/"))
     )
     raw_next = (request.GET.get("next") or "").strip()
     google_next_url = ""
@@ -69,6 +76,7 @@ def site(request):
         "ui_lang": lang,
         "google_client_id": google_client_id,
         "show_google_one_tap": show_google_one_tap,
+        "load_google_auth": load_google_auth,
         "google_next_url": google_next_url,
         "email_reset_configured": getattr(settings, "EMAIL_RESET_CONFIGURED", True),
         "cloudflare_analytics_token": (getattr(settings, "CLOUDFLARE_ANALYTICS_TOKEN", "") or "").strip(),

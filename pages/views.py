@@ -95,6 +95,7 @@ _JOB_REQUEST_CARD_FIELDS = (
     "district",
     "category",
     "situation",
+    "is_hired",
     "description",
     "created_at",
     "author__id",
@@ -393,15 +394,37 @@ def about(request):
                 else:
                     messages.success(request, _feedback_thanks(request))
                     return redirect(_about_url(request))
+    lang = current_lang(request)
+    about_ld = _cached_page_ld(
+        request,
+        "about_page",
+        lambda: dumps_ld(
+            graph_ld(
+                {
+                    "@type": "AboutPage",
+                    "name": "வேலைPechu பற்றி" if lang == "ta" else "About வேலைPechu",
+                    "url": request.build_absolute_uri(request.path),
+                    "inLanguage": "ta-IN" if lang == "ta" else "en-IN",
+                },
+                {
+                    "@type": "ContactPage",
+                    "name": "தொடர்பு — வேலைPechu" if lang == "ta" else "Contact வேலைPechu",
+                    "url": request.build_absolute_uri(request.path) + "#write-to-us",
+                    "inLanguage": "ta-IN" if lang == "ta" else "en-IN",
+                },
+            )
+        ),
+    )
     return render(
         request,
         "pages/about.html",
         {
             "form": form,
+            "page_ld": about_ld,
             "share": share_payload(
-                current_lang(request),
+                lang,
                 request=request,
-                title="வேலைPechu பற்றி" if current_lang(request) == "ta" else "About வேலைPechu",
+                title="வேலைPechu பற்றி" if lang == "ta" else "About வேலைPechu",
             ),
         },
     )
@@ -833,7 +856,22 @@ def layoff_hub(request):
             "recent_stories": recent_stories,
             "urgent_posts": urgent_posts,
             "crumbs": crumbs,
-            "page_ld": _cached_page_ld(request, "layoff_hub", lambda: dumps_ld(breadcrumb_ld(request, crumbs))),
+            "page_ld": _cached_page_ld(
+                request,
+                "layoff_hub",
+                lambda: dumps_ld(
+                    graph_ld(
+                        collection_ld(
+                            request,
+                            "தமிழ்நாடு & இந்தியா பணிநீக்க உதவி & இலவச கருவிகள்"
+                            if lang == "ta"
+                            else "India & Tamil Nadu Layoff Support, Rights & Free Calculators",
+                        ),
+                        breadcrumb_ld(request, crumbs),
+                        faq_ld(SETTLEMENT_FAQS["ta" if lang == "ta" else "en"][:4]),
+                    )
+                ),
+            ),
             "share": share_payload(
                 lang,
                 request=request,
@@ -1887,6 +1925,57 @@ def service_worker_js(request):
 def offline_page(request):
     response = render(request, "pages/offline.html")
     response["X-Robots-Tag"] = "noindex, nofollow"
+    return apply_conditional_etag(request, response, cache_control="public, max-age=3600")
+
+
+@lru_cache(maxsize=1)
+def _favicon_ico_bytes() -> bytes:
+    ico_path = settings.BASE_DIR / "static" / "favicon.ico"
+    return ico_path.read_bytes() if ico_path.exists() else b""
+
+
+def favicon_ico(request):
+    raw = _favicon_ico_bytes()
+    if not raw:
+        return redirect("/static/favicon.svg", permanent=True)
+    response = HttpResponse(raw, content_type="image/x-icon")
+    response["Cache-Control"] = "public, max-age=604800, immutable"
+    return response
+
+
+def llms_txt(request):
+    base = f"{request.scheme}://{request.get_host()}"
+    lines = [
+        "# வேலைPechu (VelaiPechu)",
+        "",
+        "> Independent, 100% free bilingual (English & Tamil via `?lang=ta`) Tamil Nadu job request community, India layoff newsroom, and private Indian salary/labour calculators. Not a government portal or placement agency.",
+        "",
+        "## Free Private Calculators (Updated for 2026 Indian Labour Codes & EPFO)",
+        f"- [CTC to In-Hand Salary Calculator]({base}/tools/ctc/): Estimates monthly fixed, variable, and employee PF using Code on Wages 50% Basic rule and Sept 2026 ₹25,000 EPFO wage ceiling (S.O. 5109(E)).",
+        f"- [Final Settlement & Gratuity Calculator]({base}/layoff/settlement/): Estimates notice pay, leave encashment, gratuity (Code on Social Security Sec 53, 1-year fixed-term / 5-year regular), and 2-working-day final pay timeline (Code on Wages Sec 17(2)).",
+        f"- [EPF Withdrawal & TDS Calculator]({base}/layoff/pf-calculator/): Covers EPF Scheme 2026 (75% Form 31 advance after 1 month unemployment, full Form 19 after 12 months) and Section 192A TDS (0% / 10% / 20%).",
+        f"- [Notice Period Buyout Calculator]({base}/layoff/notice-buyout/): Compares Basic vs Gross buyout and cites CBIC Circular 178/10/2022-GST (no GST on employee notice buyout).",
+        f"- [Job Scam & Fake HR Message Checker]({base}/layoff/scam-check/): Flags registration-fee scams, suspicious payment links, and WhatsApp/Telegram traps.",
+        f"- [Resume Checklist]({base}/tools/resume/): Printable 8-point checklist for Tamil Nadu & India job seekers.",
+        "",
+        "## Layoff Support, Tracker & Newsroom",
+        f"- [Layoff Support & 48-Hour Checklist]({base}/layoff/): Step-by-step action sheet, HR email templates, and Indian employee rights.",
+        f"- [India & Tamil Nadu Layoff News]({base}/layoff/news/): Sourced company briefings (TCS, Infosys, Wipro, Cognizant, Amazon, startups, Chennai OMR, Coimbatore, Hosur).",
+        f"- [Layoff & Hiring Tracker]({base}/layoff/tracker/): Sector & Tamil Nadu hub hiring/restructuring overview.",
+        f"- [Community Layoff Stories]({base}/layoff/stories/): First-hand employee experiences (optional anonymous posting).",
+        "",
+        "## Tamil Nadu Districts & Career Guides",
+        f"- [All Tamil Nadu Districts]({base}/districts/): Local hiring corridors, SIPCOT/IT parks, and employment exchange guidance across Tamil Nadu.",
+        f"- [Career & Payslip Guides]({base}/guides/): Basic salary 50% rule, Tamil payslip terms, TN employment office registration, and scam safety.",
+        f"- [Public Job Requests]({base}/requests/): Free open board where Tamil Nadu job seekers post work they need and connect safely via consent-first Message Requests.",
+        "",
+        "## Feeds & Sitemaps",
+        f"- [XML Sitemap]({base}/sitemap.xml)",
+        f"- [Google News Sitemap]({base}/news-sitemap.xml)",
+        f"- [RSS Feed]({base}/feed.xml)",
+        "",
+    ]
+    response = HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
     return apply_conditional_etag(request, response, cache_control="public, max-age=3600")
 
 

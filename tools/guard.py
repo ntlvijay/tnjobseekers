@@ -54,6 +54,7 @@ CONTENT_MODULES = (
 CSS_FILES = (
     ROOT / "static" / "css" / "tokens.css",
     ROOT / "static" / "css" / "layoff.css",
+    ROOT / "static" / "css" / "profiles-dm.css",
 )
 
 PY_DIRS = ("config", "pages", "seekers", "listings", "moderation")

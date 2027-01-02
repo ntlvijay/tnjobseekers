@@ -55,6 +55,9 @@
 
 {% block content %}
 <article class="reading-shell">
+  <figure class="lo-article-cover">
+    <img src="{% static 'og/news/'|add:article.slug|add:'.jpg' %}" alt="{{ article_title }}" width="1200" height="630" fetchpriority="high" decoding="async">
+  </figure>
   <div class="lo-takeaway-box">
     <p class="kicker">{% if ui_lang == "ta" %}முக்கியச் சுருக்கம்{% else %}IN BRIEF · KEY TAKEAWAY{% endif %}</p>
     <p>{{ article_takeaway }}</p>
