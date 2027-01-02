@@ -270,19 +270,49 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "seekers:list"
 LOGOUT_REDIRECT_URL = "home"
 
-EMAIL_BACKEND = env(
-    "EMAIL_BACKEND",
-    default="django.core.mail.backends.console.EmailBackend",
-)
+BREVO_API_KEY = env("BREVO_API_KEY", default="").strip()
+RESEND_API_KEY = env("RESEND_API_KEY", default="").strip()
+EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=8)
+_EXPLICIT_EMAIL_BACKEND = env("EMAIL_BACKEND", default="").strip()
+if _EXPLICIT_EMAIL_BACKEND:
+    EMAIL_BACKEND = _EXPLICIT_EMAIL_BACKEND
+elif BREVO_API_KEY:
+    EMAIL_BACKEND = "config.email_backends.BrevoAPIEmailBackend"
+elif RESEND_API_KEY:
+    EMAIL_BACKEND = "config.email_backends.ResendAPIEmailBackend"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 EMAIL_HOST = env("EMAIL_HOST", default="")
 EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@localhost")
+DEFAULT_FROM_EMAIL = (
+    env("DEFAULT_FROM_EMAIL", default="VelaiPechu <noreply@velaipechu.com>").strip()
+    or "VelaiPechu <noreply@velaipechu.com>"
+)
 if not DEBUG and "console.EmailBackend" in EMAIL_BACKEND:
     logging.getLogger(__name__).warning(
-        "DEBUG=False still has no SMTP. Password reset will not email anyone until SMTP is set."
+        "DEBUG=False still has no email provider. Set BREVO_API_KEY or RESEND_API_KEY for HTTPS delivery on Render Free."
     )
     EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
-EMAIL_RESET_CONFIGURED = "dummy.EmailBackend" not in EMAIL_BACKEND
+
+
+def _is_email_configured(backend: str, brevo_key: str, resend_key: str, email_host: str) -> bool:
+    if not backend or "dummy.EmailBackend" in backend:
+        return False
+    if "BrevoAPIEmailBackend" in backend:
+        return bool(brevo_key)
+    if "ResendAPIEmailBackend" in backend:
+        return bool(resend_key)
+    if "smtp.EmailBackend" in backend:
+        return bool(email_host)
+    return True
+
+
+EMAIL_RESET_CONFIGURED = _is_email_configured(
+    EMAIL_BACKEND,
+    BREVO_API_KEY,
+    RESEND_API_KEY,
+    EMAIL_HOST,
+)
