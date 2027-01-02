@@ -44,11 +44,13 @@ def enable_postgres_rls(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
+    atomic = False
+
     dependencies = [
         ("seekers", "0014_memberprofile_directthread_directmessage_userblock_and_more"),
     ]
 
     operations = [
-        migrations.RunPython(backfill_profiles, migrations.RunPython.noop),
         migrations.RunPython(enable_postgres_rls, migrations.RunPython.noop),
+        migrations.RunPython(backfill_profiles, migrations.RunPython.noop),
     ]
